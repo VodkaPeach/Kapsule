@@ -254,6 +254,7 @@
     btnRedo: document.getElementById('btn-redo'),
     btnSnapGrid: document.getElementById('btn-snap-grid'),
     btnAutoLayout: document.getElementById('btn-auto-layout'),
+    btnInstallPwa: document.getElementById('btn-install-pwa'),
     btnIoMenu: document.getElementById('btn-io-menu'),
     ioMenu: document.getElementById('io-menu'),
 
@@ -591,6 +592,84 @@
   // ==================== History & Persistence ====================
   let saveTimer = null;
   let toastTimer = null;
+  let currentFileHandle = null;
+
+  function loadProjectJsonText(text, fileName) {
+    try {
+      const parsed = JSON.parse(text);
+      pushHistory();
+      state = normalizeState(parsed);
+      clearClosureViolation();
+      sanitizeUiSelection();
+      persistState();
+      renderAll();
+      applyViewportTransform();
+      showToast(fileName ? ('已打开工程文件：' + fileName) : '已打开工程文件');
+    } catch (err) {
+      showToast('JSON 文件解析失败：' + err.message);
+    }
+  }
+
+  async function openProjectJsonFile() {
+    if (window.isSecureContext && typeof window.showOpenFilePicker === 'function') {
+      try {
+        const handles = await window.showOpenFilePicker({
+          multiple: false,
+          types: [{
+            description: '胶囊脑图工程 JSON',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        const handle = handles && handles[0];
+        if (!handle) return;
+        const file = await handle.getFile();
+        const text = await file.text();
+        currentFileHandle = handle;
+        loadProjectJsonText(text, file.name);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    dom.fileInputJson.value = '';
+    dom.fileInputJson.click();
+  }
+
+  async function saveProjectJsonFile(forceSaveAs) {
+    syncSystemsIntegrity();
+    const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
+    const content = JSON.stringify(state, null, 2);
+
+    if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
+      try {
+        let handle = (!forceSaveAs && currentFileHandle) ? currentFileHandle : null;
+        if (!handle) {
+          handle = await window.showSaveFilePicker({
+            suggestedName: slug + '.json',
+            types: [{
+              description: '胶囊脑图工程 JSON',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          currentFileHandle = handle;
+        }
+        const writable = await handle.createWritable();
+        await writable.write(content);
+        await writable.close();
+        dom.saveIndicator.textContent = '已保存到文件';
+        showToast('已保存工程文件：' + handle.name);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        if (!forceSaveAs && currentFileHandle) {
+          currentFileHandle = null;
+        }
+      }
+    }
+
+    downloadFile(slug + '.json', content, 'application/json;charset=utf-8');
+    showToast('已保存工程 JSON');
+  }
 
   function persistState() {
     syncSystemsIntegrity();
@@ -3326,13 +3405,11 @@
       if (act === 'batch-add') {
         openBatchModal();
       } else if (act === 'import-json') {
-        dom.fileInputJson.value = '';
-        dom.fileInputJson.click();
+        openProjectJsonFile();
       } else if (act === 'export-json') {
-        syncSystemsIntegrity();
-        const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
-        downloadFile(slug + '.json', JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
-        showToast('已保存工程 JSON');
+        saveProjectJsonFile(false);
+      } else if (act === 'export-json-as') {
+        saveProjectJsonFile(true);
       } else if (act === 'export-md') {
         exportStructureMarkdown();
       } else if (act === 'export-svg') {
@@ -3340,6 +3417,7 @@
       } else if (act === 'clear-board') {
         if (!window.confirm('确认清空整个工作台？所有胶囊、连线和系统将被清除（可先保存 JSON 备份）。')) return;
         pushHistory();
+        currentFileHandle = null;
         state = createInitialState();
         clearClosureViolation();
         sanitizeUiSelection();
@@ -3353,21 +3431,10 @@
     dom.fileInputJson.addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
+      currentFileHandle = null;
       const reader = new FileReader();
       reader.onload = function () {
-        try {
-          const parsed = JSON.parse(reader.result);
-          pushHistory();
-          state = normalizeState(parsed);
-          clearClosureViolation();
-          sanitizeUiSelection();
-          persistState();
-          renderAll();
-          applyViewportTransform();
-          showToast('已打开工程文件');
-        } catch (err) {
-          showToast('JSON 文件解析失败：' + err.message);
-        }
+        loadProjectJsonText(reader.result, file.name);
       };
       reader.readAsText(file, 'utf-8');
     });
@@ -3470,12 +3537,18 @@
         return;
       }
 
+      const mod = e.metaKey || e.ctrlKey;
+      const key = e.key.toLowerCase();
+
+      if (mod && key === 's') {
+        e.preventDefault();
+        saveProjectJsonFile(e.shiftKey);
+        return;
+      }
+
       const tag = document.activeElement && document.activeElement.tagName;
       const isEditing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
       if (isEditing) return;
-
-      const mod = e.metaKey || e.ctrlKey;
-      const key = e.key.toLowerCase();
 
       if (mod && key === 'z') {
         e.preventDefault();
@@ -3559,6 +3632,60 @@
     persistState();
   }
 
+  // ==================== PWA Registration & Install ====================
+  function setupPwa() {
+    let deferredInstallPrompt = null;
+
+    const isSwSupported = 'serviceWorker' in navigator
+      && (window.location.protocol === 'https:'
+        || window.location.hostname === 'localhost'
+        || window.location.hostname === '127.0.0.1');
+
+    if (isSwSupported) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+          // Silently ignore registration errors on unsupported static hosts
+        });
+      });
+    }
+
+    if (dom.btnInstallPwa) {
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        dom.btnInstallPwa.hidden = false;
+      });
+
+      dom.btnInstallPwa.addEventListener('click', async function () {
+        if (!deferredInstallPrompt) return;
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            dom.btnInstallPwa.hidden = true;
+          }
+        } catch (err) {
+          // Ignore prompt errors
+        }
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        dom.btnInstallPwa.hidden = true;
+        showToast('已安装为独立桌面应用');
+      });
+    }
+
+    window.addEventListener('offline', function () {
+      showToast('当前已离线，应用仍可正常使用');
+    });
+    window.addEventListener('online', function () {
+      showToast('网络已恢复');
+    });
+  }
+
   // ==================== Full Render & Bootstrap ====================
   function renderAll() {
     syncSystemsIntegrity();
@@ -3574,6 +3701,7 @@
   setupPoolInteractions();
   setupCanvasInteractions();
   setupGlobalBindings();
+  setupPwa();
   applyViewportTransform();
   renderAll();
 })();

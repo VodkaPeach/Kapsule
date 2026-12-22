@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="零依赖、可离线运行的胶囊关系脑图与封闭系统工作台">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="胶囊脑图">
   <title>胶囊关系脑图工作台</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -83,6 +93,14 @@
       </div>
 
       <div class="topbar-right">
+        <button id="btn-install-pwa" class="text-btn" type="button" title="安装为离线独立桌面应用" hidden>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2.5V9.5M5.2 6.8L8 9.5L10.8 6.8"/>
+            <path d="M2.5 11V12.5C2.5 13 3 13.5 3.5 13.5H12.5C13 13.5 13.5 13 13.5 12.5V11"/>
+          </svg>
+          <span>安装应用</span>
+        </button>
+
         <div class="dropdown-wrap">
           <button id="btn-io-menu" class="text-btn" type="button" aria-haspopup="true" aria-expanded="false">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -93,9 +111,10 @@
           </button>
           <div id="io-menu" class="dropdown-menu" role="menu" hidden>
             <button class="menu-item" type="button" data-action="batch-add">批量粘贴新建胶囊…</button>
-            <button class="menu-item" type="button" data-action="import-json">打开工程 JSON</button>
+            <button class="menu-item" type="button" data-action="import-json">打开工程 JSON…</button>
             <div class="menu-sep"></div>
             <button class="menu-item" type="button" data-action="export-json">保存工程 JSON</button>
+            <button class="menu-item" type="button" data-action="export-json-as">另存为工程 JSON…</button>
             <button class="menu-item" type="button" data-action="export-md">导出结构 Markdown</button>
             <button class="menu-item" type="button" data-action="export-svg">导出画布 SVG 矢量图</button>
             <div class="menu-sep"></div>

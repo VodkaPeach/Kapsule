@@ -285,6 +285,10 @@ button:disabled {
   color: var(--ink-primary);
 }
 
+.text-btn[hidden] {
+  display: none;
+}
+
 .text-btn[aria-pressed="true"] {
   background-color: var(--accent-soft);
   border-color: #bfd4ff;

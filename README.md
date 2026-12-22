@@ -24,10 +24,34 @@
 | `Cmd/Ctrl + C` / `Cmd/Ctrl + V` | 复制 / 粘贴选中画布胶囊 |
 | `Delete` / `Backspace` | 删除选中连线、解散选中系统或将选中胶囊退回待处理池 |
 | `Cmd/Ctrl + Z` / `Cmd/Ctrl + Shift + Z` | 撤销 / 重做 |
+| `Cmd/Ctrl + S` / `Cmd/Ctrl + Shift + S` | 保存 / 另存为工程 JSON（HTTPS/localhost 支持直接原地保存） |
 | `F` 键 | 适应画布视图 |
 
-## 启动方式
+## PWA 静态部署（推荐）
+
+项目已内置完整的 PWA 配置（[manifest.webmanifest](manifest.webmanifest)、[sw.js](sw.js)、多尺寸图标）与静态托管配置，全部采用相对路径，根域名或子路径均可直接部署。
+
+### 方式一：GitHub Pages（已配置自动部署）
+
+1. 将本仓库推送到 GitHub（默认分支 `main`）。
+2. 在仓库 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。
+3. 推送后 [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) 会自动完成发布。
+
+### 方式二：Cloudflare Pages / Netlify / Vercel
+
+直接连接仓库并将根目录作为发布目录即可（无需构建命令，构建输出目录填 `.`）。已提供 [_headers](_headers) 避免 CDN 缓存过期的 `sw.js` 与 `manifest.webmanifest`。
+
+### 安装为独立离线桌面应用
+
+部署完成后，在 Chrome / Edge 打开线上地址，点击顶栏「安装应用」按钮或地址栏右侧安装图标，即可安装为无地址栏、支持断网离线使用、可驻留 Dock / `Cmd+Tab` 的独立桌面工作台。
+
+## 本地预览与直接打开
 
 ```bash
+# 本地以 PWA 模式预览（Service Worker 需要 localhost 或 HTTPS）
+python3 -m http.server 8080
+# 然后访问 http://localhost:8080
+
+# 或直接双击打开（无 Service Worker）
 open index.html
 ```
