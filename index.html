@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>胶囊关系脑图工作台</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Workspace Toolbar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="btn-toggle-pool" class="icon-btn" type="button" title="折叠/展开待处理池" aria-label="折叠或展开待处理池">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
+            <line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/>
+          </svg>
+        </button>
+        <div class="brand-block">
+          <input id="board-title-input" class="board-title-input" type="text" value="胶囊关系脑图" aria-label="工作台标题">
+          <span id="save-indicator" class="save-indicator" aria-live="polite">已自动保存</span>
+        </div>
+      </div>
+
+      <div class="topbar-center" role="toolbar" aria-label="画布模式与连线工具">
+        <div class="segmented-group">
+          <button id="mode-select" class="seg-btn is-active" type="button" title="选择与框选模式：左键框选，右键拖动画布 (V)">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2.5L13 8L8.2 9.4L6.5 14L3 2.5Z"/>
+            </svg>
+            <span>选择</span>
+            <kbd>V</kbd>
+          </button>
+          <button id="mode-connect" class="seg-btn" type="button" title="连线模式：依次点击起点与终点胶囊，按 Esc 退出 (C)">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="3.5" cy="12" r="2"/>
+              <circle cx="12.5" cy="4" r="2"/>
+              <path d="M5.2 10.6C7.5 8.5 8.5 7.5 10.8 5.4"/>
+            </svg>
+            <span>连线</span>
+            <kbd>C</kbd>
+          </button>
+        </div>
+
+        <label class="inline-select-wrap" title="新建连线时默认使用的关系种类">
+          <span class="inline-label">默认关系</span>
+          <span id="active-rel-swatch" class="color-dot"></span>
+          <select id="active-relation-select" class="compact-select" aria-label="默认连线关系种类"></select>
+        </label>
+
+        <div class="toolbar-divider"></div>
+
+        <button id="btn-undo" class="icon-btn" type="button" title="撤销 (Ctrl/Cmd+Z)" aria-label="撤销" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 5.5H10C12.2 5.5 13.5 7 13.5 9C13.5 11 12.2 12.5 10 12.5H6"/>
+            <path d="M6.5 3L4 5.5L6.5 8"/>
+          </svg>
+        </button>
+        <button id="btn-redo" class="icon-btn" type="button" title="重做 (Ctrl/Cmd+Shift+Z)" aria-label="重做" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11.5 5.5H6C3.8 5.5 2.5 7 2.5 9C2.5 11 3.8 12.5 6 12.5H10"/>
+            <path d="M9.5 3L12 5.5L9.5 8"/>
+          </svg>
+        </button>
+
+        <button id="btn-snap-grid" class="text-btn" type="button" title="切换 20px 网格吸附" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5H14M2 10.5H14M5.5 2V14M10.5 2V14"/>
+          </svg>
+          <span>网格吸附</span>
+        </button>
+
+        <button id="btn-auto-layout" class="text-btn" type="button" title="按当前自定义分组排布画布上的胶囊">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2.5" width="4" height="2.5" rx="1.25"/>
+            <rect x="6" y="6.75" width="4" height="2.5" rx="1.25"/>
+            <rect x="10" y="11" width="4" height="2.5" rx="1.25"/>
+            <path d="M4 5V8H6M8 9.25V12.25H10"/>
+          </svg>
+          <span>按分组整理</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="dropdown-wrap">
+          <button id="btn-io-menu" class="text-btn" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2.5V10M5.2 5.2L8 2.5L10.8 5.2"/>
+              <path d="M2.5 10.5V12.5C2.5 13 3 13.5 3.5 13.5H12.5C13 13.5 13.5 13 13.5 12.5V10.5"/>
+            </svg>
+            <span>导入 / 导出</span>
+          </button>
+          <div id="io-menu" class="dropdown-menu" role="menu" hidden>
+            <button class="menu-item" type="button" data-action="batch-add">批量粘贴新建胶囊…</button>
+            <button class="menu-item" type="button" data-action="import-json">打开工程 JSON</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" type="button" data-action="export-json">保存工程 JSON</button>
+            <button class="menu-item" type="button" data-action="export-md">导出结构 Markdown</button>
+            <button class="menu-item" type="button" data-action="export-svg">导出画布 SVG 矢量图</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item is-danger" type="button" data-action="clear-board">清空整个工作台</button>
+          </div>
+        </div>
+
+        <button id="btn-toggle-inspector" class="icon-btn" type="button" title="折叠/展开右侧配置面板" aria-label="折叠或展开右侧配置面板">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
+            <line x1="10.5" y1="2.5" x2="10.5" y2="13.5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Workspace -->
+    <div class="workspace-body">
+      <!-- Left Sidebar: Pending Capsule Pool -->
+      <aside id="pool-sidebar" class="sidebar sidebar-left" aria-label="待处理胶囊池">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <h2 class="panel-title">待处理池</h2>
+            <span id="pool-count-badge" class="count-pill">0 / 0</span>
+          </div>
+          <button id="btn-new-capsule" class="primary-sm-btn" type="button">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="8" y1="3" x2="8" y2="13"/>
+              <line x1="3" y1="8" x2="13" y2="8"/>
+            </svg>
+            <span>新建胶囊</span>
+          </button>
+        </div>
+
+        <div class="pool-controls">
+          <div class="search-box">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4.5"/>
+              <line x1="10.5" y1="10.5" x2="13.8" y2="13.8"/>
+            </svg>
+            <input id="pool-search" type="search" placeholder="搜索胶囊、分组或属性" aria-label="搜索胶囊">
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-tabs" role="tablist" aria-label="放置状态筛选">
+              <button class="filter-tab is-active" type="button" data-pool-filter="unplaced">待处理</button>
+              <button class="filter-tab" type="button" data-pool-filter="all">全部</button>
+              <button class="filter-tab" type="button" data-pool-filter="placed">已上板</button>
+            </div>
+            <select id="pool-group-filter" class="compact-select" aria-label="按分组筛选"></select>
+          </div>
+        </div>
+
+        <div class="pool-hint">拖出到画布或双击投放；左键框选画布，右键拖动平移</div>
+
+        <div id="pool-list" class="pool-list" role="list"></div>
+      </aside>
+
+      <!-- Center: Infinite Graph Canvas -->
+      <main id="canvas-stage" class="canvas-stage" aria-label="脑图操作画布">
+        <!-- Compact Canvas Filter Strip -->
+        <div id="canvas-filter-bar" class="canvas-filter-bar" aria-label="画布显隐过滤">
+          <div id="group-legend-filters" class="legend-group"></div>
+          <div id="relation-legend-filters" class="legend-group"></div>
+        </div>
+
+        <!-- Connect Mode Banner -->
+        <div id="connect-banner" class="connect-banner" hidden>
+          <span id="connect-banner-text">连线模式：点击起点胶囊</span>
+          <button id="btn-cancel-connect" class="banner-close" type="button">退出 (Esc)</button>
+        </div>
+
+        <!-- System Closure Violation Diagnostic Banner -->
+        <div id="closure-banner" class="closure-banner" hidden role="alert">
+          <div class="closure-banner-body">
+            <div class="closure-banner-title" id="closure-banner-title">无法定义系统：存在跨边界关系</div>
+            <div class="closure-banner-desc" id="closure-banner-desc"></div>
+          </div>
+          <div class="closure-banner-actions">
+            <button id="btn-closure-expand" class="primary-sm-btn" type="button" hidden>自动纳入关联外部胶囊</button>
+            <button id="btn-closure-dismiss" class="text-btn" type="button">知道了</button>
+          </div>
+        </div>
+
+        <!-- Viewport Layer: 3 cleanly stacked layers for reliable hit-testing -->
+        <div id="canvas-viewport" class="canvas-viewport" tabindex="0">
+          <!-- Layer 1: System Boundary Frames -->
+          <div id="systems-world" class="canvas-world world-systems">
+            <div id="systems-layer" class="systems-layer"></div>
+          </div>
+
+          <!-- Layer 2: Full-Viewport SVG for 100% reliable Edge hit-testing at any coordinate -->
+          <svg id="edges-svg" class="edges-svg" aria-label="关系连线层">
+            <defs id="svg-defs"></defs>
+            <g id="edges-world-g">
+              <g id="edges-group"></g>
+              <path id="draft-edge" class="draft-edge" hidden></path>
+            </g>
+          </svg>
+
+          <!-- Layer 3: Interactive Capsule Nodes -->
+          <div id="nodes-world" class="canvas-world world-nodes">
+            <div id="nodes-layer" class="nodes-layer"></div>
+          </div>
+
+          <!-- Marquee Selection Box -->
+          <div id="marquee-box" class="marquee-box" hidden></div>
+        </div>
+
+        <!-- Empty Canvas State -->
+        <div id="canvas-empty" class="canvas-empty" hidden>
+          <p class="empty-title">画布为空</p>
+          <p class="empty-desc">在左侧新建或批量导入胶囊后拖入此处。左键拖动框选胶囊并可定义为系统，按住右键拖动画布平移。</p>
+          <div class="empty-actions">
+            <button id="btn-empty-new" class="primary-sm-btn" type="button">在画布新建胶囊</button>
+            <button id="btn-empty-batch" class="text-btn" type="button">批量粘贴导入</button>
+          </div>
+        </div>
+
+        <!-- Selection Floating Action Bar -->
+        <div id="selection-bar" class="selection-bar" hidden>
+          <span id="selection-bar-count" class="selection-bar-count">已选 0 个胶囊</span>
+          <span class="scale-divider"></span>
+          <button id="btn-sel-define-system" class="primary-sm-btn" type="button">定义为系统</button>
+          <button id="btn-sel-duplicate" class="text-btn" type="button" title="复制所选胶囊 (Ctrl/Cmd+D)">复制</button>
+          <button id="btn-sel-return" class="text-btn" type="button">退回池中</button>
+        </div>
+
+        <!-- Bottom-left Drafting Scale Bar -->
+        <div class="scale-bar" role="status" aria-label="画布状态与缩放控制">
+          <button id="btn-zoom-out" class="scale-btn" type="button" title="缩小" aria-label="缩小">−</button>
+          <button id="btn-zoom-reset" class="scale-readout" type="button" title="重置为 100%">100%</button>
+          <button id="btn-zoom-in" class="scale-btn" type="button" title="放大" aria-label="放大">+</button>
+          <button id="btn-fit-view" class="scale-btn" type="button" title="适应画布 (F)">适应</button>
+          <span class="scale-divider"></span>
+          <span id="canvas-stats" class="scale-stats">0 胶囊 · 0 连线 · 0 系统</span>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Inspector & Schema Config -->
+      <aside id="inspector-sidebar" class="sidebar sidebar-right" aria-label="属性与体系配置">
+        <div class="inspector-tabs" role="tablist">
+          <button id="tab-props" class="inspector-tab is-active" type="button" role="tab" aria-selected="true" data-tab="props">属性</button>
+          <button id="tab-groups" class="inspector-tab" type="button" role="tab" aria-selected="false" data-tab="groups">
+            <span>分组</span>
+            <span id="groups-count-tag" class="tab-badge">0</span>
+          </button>
+          <button id="tab-relations" class="inspector-tab" type="button" role="tab" aria-selected="false" data-tab="relations">
+            <span>关系</span>
+            <span id="rels-count-tag" class="tab-badge">0</span>
+          </button>
+          <button id="tab-systems" class="inspector-tab" type="button" role="tab" aria-selected="false" data-tab="systems">
+            <span>系统</span>
+            <span id="systems-count-tag" class="tab-badge">0</span>
+          </button>
+        </div>
+
+        <section id="pane-props" class="inspector-pane" role="tabpanel"></section>
+        <section id="pane-groups" class="inspector-pane" role="tabpanel" hidden></section>
+        <section id="pane-relations" class="inspector-pane" role="tabpanel" hidden></section>
+        <section id="pane-systems" class="inspector-pane" role="tabpanel" hidden></section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Batch Paste Dialog -->
+  <div id="batch-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
+      <div class="modal-header">
+        <h3 id="batch-modal-title" class="panel-title">批量新建胶囊到待处理池</h3>
+        <button id="btn-close-batch" class="mini-icon-btn" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="section-note">每行一条胶囊名称（支持粘贴清单或 Markdown 列表，自动去除行首符号）。</p>
+        <div class="field-group">
+          <label class="field-label" for="batch-group-select">默认归属分组</label>
+          <select id="batch-group-select" class="field-select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="batch-textarea">胶囊名称列表</label>
+          <textarea id="batch-textarea" class="field-textarea" style="min-height:160px;" placeholder="例如：&#10;氧气资源&#10;耐力冲刺&#10;电筒照明"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-batch" class="text-btn" type="button">取消</button>
+        <button id="btn-confirm-batch" class="primary-sm-btn" type="button" style="height:32px;padding:0 14px;">添加到待处理池</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Drag Ghost (Pool -> Canvas) -->
+  <div id="drag-ghost" class="drag-ghost" hidden></div>
+
+  <!-- Context Menu -->
+  <div id="context-menu" class="context-menu" role="menu" hidden></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Hidden File Input -->
+  <input id="file-input-json" type="file" accept=".json" hidden>
+
+  <script src="./defaults.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
