@@ -56,11 +56,72 @@ async function matrix(p) {
   console.log('PASS #17 three-platform matrix, highlight, scoped gaps, disable, unspecified scenes, excluded and other plan');
   return {a,b,combat};
 }
+async function checks(p,ids){
+  const {a,b}=ids,original=await p.inputValue(change('plan'));
+  dialog(p,'方案二');
+  await p.selectOption(change('planCommand'),'copy');
+  const second=await p.inputValue(change('plan'));
+  await p.click(row(b)+' [data-platform=keyboard]');
+  await p.click('dialog[open] [value=edit]');
+  await p.selectOption(field('key'),'Q');
+  await submit(p);
+  await view(p,'overview');
+  await p.selectOption(change('plan'),original);
+  await p.selectOption(change('compare'),second);
+  assert.match(await p.textContent(row(b)),/变更.*Q/);
+  assert.match(await p.textContent(row(a)),/相同/);
+  assert(await p.locator('.device .different').count());
+  await p.selectOption(change('compare'),'');
+  const graph=await download(p);
+  graph.items[0].placed=graph.items[1].placed=true;
+  graph.items[1].x=300;
+  graph.edges=[{id:'related',from:a,to:b,relationTypeId:graph.relationTypes[0].id}];
+  await require('./foundation.cjs').upload(p,graph);
+  await p.getByText(/已打开工程文件/).waitFor();
+  await view(p,'overview');
+  await p.click(row(a)+' '+action('highlight'));
+  dialog(p,false);
+  await p.click(action('suggestIndirect'));
+  assert(await p.isDisabled('#btn-undo'));
+  dialog(p);
+  await p.click(action('suggestIndirect'));
+  assert.match(await p.textContent(row(a)),/间接触发/);
+  await p.click('#btn-undo');
+  assert.equal((await download(p)).edges.length,1);
+  console.log('PASS #18 comparison, highlight, linked mechanisms, cancellation and undo');
+  await view(p,'keyboard');
+  await p.dragAndDrop(capsule(a),key('E'));
+  await p.click('button[value=append]');
+  await p.click('[data-value=checks]');
+  const first=p.locator('#checks article').filter({hasText:'重复绑定'}).first();
+  assert.equal(await first.getAttribute('data-level'),'错误');
+  dialog(p,'设计保留');
+  await first.locator(action('ignore')).click();
+  assert.match(await first.textContent(),/设计保留/);
+  await first.locator(action('resumeCheck')).click();
+  await first.locator(action('spot')).click();
+  await p.locator(action('edit')).first().click();
+  await p.selectOption(field('key'),'Q');
+  await submit(p);
+  assert.equal(await p.evaluate(()=>K.checks(K.ctx).filter(x=>x.reason.includes('重复绑定')).length),0);
+  await p.click('#btn-undo');
+  const levels=await p.evaluate(()=>{
+    const r=K.ctx.rows.find(r=>r.keys[0]==='E');
+    return [{},{trigger:'长按'},{condition:'附近'},{policy:'允许同时触发'},{policy:'条件互斥'}].map(d=>K.competition(r,{...r,...d})[0]);
+  });
+  assert.deepEqual(levels,['错误','警告','警告','提示','提示']);
+  await p.click('[data-value=checks]');
+  await first.locator(action('ack')).click();
+  await reload(p);
+  assert(Object.values((await download(p)).controls.reviews).some(r=>r.resolution==='已确认'));
+  console.log('PASS #19 duplicate, timing, uncertain text, declared policies, resolve, undo, ignore and confirm');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
     const page=await open(browser);
     const ids=await matrix(page);
+    await checks(page,ids);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }

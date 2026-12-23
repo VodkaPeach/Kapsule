@@ -232,6 +232,7 @@ const K = (() => {
   });
   function init(callbacks) {
     host = callbacks;
+    api.reveal=host.reveal;
     const area = $('#mapping-area');
     area.addEventListener('click', e => {
       if (e.target.closest('[data-screen]') && api.touchClick(e)) { e.stopPropagation();return; }
