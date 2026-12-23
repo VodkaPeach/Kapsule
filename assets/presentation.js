@@ -40,13 +40,13 @@
     const base=context(c.state,settings);
     return (opts.scene==='*'?['',...base.scheme.scenes.map(s=>s.id)]:[opts.scene]).map(scene=>context(c.state,{...settings,scene}));
   }
-  function fields(c,all=true){
+  function fields(c,all=true,visual=true){
     return choice('plan','控制方案',c.controls.plans.map(p=>[p.id,p.name]),c.scheme.id)+
       choice('scene','场景',[['*','全部场景'],['','通用'],...c.scheme.scenes.map(s=>[s.id,s.name])],all?'*':c.scene)+
       choice('platform','设备',[['*','三端并排'],...Object.entries(platforms)],'*')+
-      choice('density','标注密度',['精简','标准','详细'],ui.density||'标准')+
+      (visual ? choice('density','标注密度',['精简','标准','详细'],ui.density||'标准')+
       '<label><input type="checkbox" name="backdrop" checked> 包含底图</label>'+
-      '<label><input type="checkbox" name="helpers"> 包含当前开启的辅助层</label>';
+      '<label><input type="checkbox" name="helpers"> 包含当前开启的辅助层</label>' : '');
   }
   function watch(f){
     f.elements.plan.onchange=()=>{

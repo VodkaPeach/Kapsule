@@ -149,7 +149,11 @@
   document.body.append(file);
   file.onchange=async()=>{
     if(!file.files.length)return;
-    try{await save(validate({...JSON.parse(await file.files[0].text()),id:uid()}));}
+    try{
+      const template = validate({...JSON.parse(await file.files[0].text()),id:uid()});
+      await window.KapsuleProjects.validateMedia([{controls:template}]);
+      await save(template);
+    }
     catch(e){K.toast('模板导入失败 · '+e.message);}
   };
   Object.assign(K.actions,{

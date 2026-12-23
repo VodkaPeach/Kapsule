@@ -71,7 +71,7 @@
     file('md','# 操作说明\n\n'+md.join('\n'),'text/markdown');
   }
   K.actions.report=()=>{
-    const f=output.watch(K.form('映射表与检查报告',output.fields(K.ctx).split('<label>标注密度')[0]+
+    const f=output.watch(K.form('映射表与检查报告',output.fields(K.ctx,true,false)+
       K.choice('format','格式',['Markdown','CSV','XLSX','JSON'])+
       '<small>操作数据不含可恢复的工程与素材。预期频率为设计预设。CSV 建议按文本导入。</small><div class="form-grid">'+
       sections.map((name,i)=>'<label><input type="checkbox" checked name="section'+i+'">'+name+'</label>').join('')+'</div>',

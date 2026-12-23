@@ -84,9 +84,12 @@ const K = (() => {
     const next = state.groups.find(g => g.id === nextGroup)?.fixedRole;
     const removed = new Set(ids);
     const changed = new Set(state.items.filter(i => removed.has(i.id) && role(state,i) && role(state,i) !== next).map(i=>i.id));
-    const target = [], conditions = [], detach = new Set();
+    const target = [], conditions = [], combos = [], detach = new Set();
+    const lost = new Set(state.items.filter(i=>removed.has(i.id) && (deleting || !next)).map(i=>i.id));
+    const affected = group => group.ids.some(id=>lost.has(id));
     for (const p of state.controls?.plans || []) {
       const c = context(state,{plan:p.id});
+      for (const g of (p.combos||[]).filter(affected)) combos.push(p.name+' / '+g.name);
       for (const b of p.bindings) {
         for (const [scope,v] of [['',b.base],...Object.entries(b.changes)]) {
           if (!v) continue;
@@ -101,14 +104,18 @@ const K = (() => {
         }
       }
     }
-    if (detach.size && !confirm(['将整条移除以下映射及其覆盖，是否继续？','映射目标',...target,'条件引用',...conditions].join('\n'))) return false;
+    if ((detach.size || combos.length) && !confirm(['将整条移除以下映射及其覆盖和受影响的操作组合，是否继续？',
+      '映射目标',...target,'条件引用',...conditions,...(combos.length?['操作组合',...combos]:[])].join('\n'))) return false;
     history();
     for (const p of state.controls?.plans || []) {
       p.bindings = p.bindings.filter(b => !detach.has(b));
-      if (deleting) {
-        for (const id of ids) delete p.requirements?.[id];
-        p.combos = p.combos?.filter(g=>!g.ids.some(id=>removed.has(id)));
+      for (const id of lost) {
+        delete p.requirements?.[id];
+        delete p.frequency?.[id];
+        delete state.controls.colors?.[id];
       }
+      if (p.order) p.order = p.order.filter(id=>!lost.has(id));
+      if (p.combos) p.combos = p.combos.filter(g=>!affected(g));
     }
     return true;
   }
@@ -161,10 +168,27 @@ const K = (() => {
   function render({ state, view, selected, resource }) {
     Object.assign(ui, {view,selected,resource,editing:true});
     const c = api.ctx = context(state);
+    ui.plan = c.scheme.id;
+    ui.scene = c.scene;
+    if(view==='touch' && ui.key && !api.touch.owner(c,ui.key)) ui.key='';
+    if(view!=='touch')ui.multi=[];
     const list = $('#resource-list');
     const detail = $('#resource-detail');
     if (resource === 'capsules') {
       list.insertAdjacentHTML('afterbegin', '<div class="map-row">' + button('create','＋ 动作','action') + button('create','＋ 道具','item') + '</div>');
+      list.insertAdjacentHTML('afterbegin','<input id="mapping-search" class="field-input" type="search" placeholder="搜索名称或标签" aria-label="搜索映射胶囊">');
+      const search=$('#mapping-search');
+      search.value=ui.search||'';
+      const filter=()=>{
+        ui.search=search.value;
+        for(const b of list.querySelectorAll('[data-capsule]')){
+          const item=c.item(b.dataset.capsule);
+          b.hidden=!search.value.trim().toLowerCase().split(/\s+/).every(word=>
+            [item.title,...item.tags.map(tag=>'#'+tag)].join(' ').toLowerCase().includes(word));
+        }
+      };
+      search.oninput=filter;
+      filter();
       list.querySelectorAll('[data-capsule]').forEach(b => {
         b.draggable = true;
         const it = c.item(b.dataset.capsule);
@@ -200,16 +224,13 @@ const K = (() => {
   }
   api.devices = {};
   api.panels = [];
-  api.toolbar = c => '<strong>' + esc(c.scheme.name) + '</strong> · 通用　' + esc(ui.model);
-  api.card = (c,r) => `<section class="binding" data-row="${r.id}"><small>${platforms[r.platform]} · ${esc(r.source)}</small>
-    <h3>${esc(api.position(c,r))}　${esc(api.describe(c,r))}</h3>
-    ${button('jump','定位',r.id)} ${button('remove','解除',r.id,'danger')}</section>`;
   Object.assign(api.actions, {
     create(fixedRole) {
       const group = api.ctx.state.groups.find(g => g.fixedRole === fixedRole);
       const title = prompt('新建' + group.name)?.trim();
       if (!title) return;
       const id = uid();
+      ui.search = '';
       update(c => c.state.items.push({ id, title, groupId:group.id, placed:false, attrs:[], tags:[], x:0, y:0, summary:'', notes:'' }));
       show(ui.view,id,ui.key);
     },
@@ -244,7 +265,8 @@ const K = (() => {
       } else if (key) {
         e.stopPropagation();
         const view = key.closest('[data-layout]').dataset.layout;
-        show(view,ui.selected,key.dataset.key);
+        const bound=api.ctx.rows.find(r=>r.platform===view&&r.keys.some(k=>api.physical(view,k)===key.dataset.key));
+        show(view,ui.selected || bound?.targets[0],key.dataset.key);
         host.reveal('right');
       } else if (e.target.closest('[data-capsule],[data-layout]')) ui.key = '';
     },true);

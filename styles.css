@@ -2006,3 +2006,31 @@ dialog.viewer { padding:0; width:100vw; height:100dvh; max-width:none; max-heigh
 .viewer-body iframe { width:100%; flex:1; border:0; }
 #checks .map-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
 #checks .map-row button { flex-shrink:0; }
+
+/* Workspace density and compact controls */
+.matrix-tools > *, #matrix .matrix-tools button { flex-shrink:0; white-space:nowrap; }
+#mapping-search { margin-bottom:9px; }
+#resource-list [data-capsule] .color-dot { width:15px; height:9px; border-radius:10px; transform:rotate(-34deg); }
+.status-dots { display:flex; gap:4px; }
+.state-dot { height:6px; width:6px; border-radius:50%; background:var(--border-strong); }
+.state-dot[data-status="已映射"] { background:var(--success); }
+.state-dot[data-status="缺失"] { background:var(--danger); }
+.state-dot[data-status="不适用"] { opacity:.3; }
+#resource-list button[aria-pressed=true] { color:var(--accent); background:var(--accent-soft); }
+.device [data-key].highlight:not(.issue-mark) { fill:#2563eb; stroke:#2563eb; }
+.device [data-key].highlight:not(.issue-mark) text { fill:white; }
+.device [data-key].highlight path { stroke-width:2px; }
+.device [data-key].callout:not(.highlight) rect { fill:var(--bg-panel); }
+#device-drawing:not(.overview) .device { padding:0; }
+#device-drawing:not(.overview) .device > svg { height:min(54dvh,610px); }
+#map-bar { gap:4px; padding:6px; }
+#map-bar .text-btn { padding:0 7px; }
+#map-bar .field-input { max-width:120px; }
+@media(min-width:961px) {
+  #map-bar { flex-wrap:wrap; }
+  #map-bar .field-input[data-change$=Command] { max-width:68px; }
+}
+@media(max-height:680px) {
+  #device-drawing:not(.overview) .device > svg { height:42dvh; }
+  .device small, .device strong { display:none; }
+}

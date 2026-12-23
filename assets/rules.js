@@ -138,7 +138,8 @@
     menu('scene',[['new','新建场景'],['rename','改名'],['delete','删除']]);
   for (const type of ['plan','scene']) {
     K.changes[type] = id => {
-      if (type==='plan') ui.scene='';
+      // Copied plans share scene IDs. context() falls back to general for unrelated plans.
+      if (type==='plan') ui.compare=ui.compareScene=undefined;
       ui[type]=id; ui.key=''; redraw();
     };
     K.changes[type+'Command'] = (action,el) => { el.value=''; if (action) manage(type,action); };

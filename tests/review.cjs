@@ -176,6 +176,18 @@ async function burden(p,ids){
   assert.equal(scheme.frequency[a],4);
   assert.equal(scheme.frequency[b],undefined);
   assert.equal(scheme.combos[0].name,'移动射击');
+  await view(p,'gamepad');
+  await p.click(capsule(a));
+  await p.click(action('locate'));
+  let warning='';
+  p.once('dialog', d=>{warning=d.message();return d.accept();});
+  await p.click('[data-pick-group="grp-2"]');
+  assert.match(warning,/操作组合[\s\S]*移动射击/);
+  const after=await plan(p);
+  assert.deepEqual(after.combos,[]);
+  assert.equal(after.frequency[a],undefined);
+  await p.click('#btn-undo');
+  assert.deepEqual(await plan(p),scheme);
   console.log('PASS #21 preset load, unassigned frequency, simultaneous thumb conflict, reassignment and persistence');
 }
 async function main(){

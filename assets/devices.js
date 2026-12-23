@@ -65,7 +65,8 @@
   const diagram = (c,p,{width,height,slots,shell})=>{
     const {settings:s}=c;
     const detailed=s.density==='详细', compact=s.density==='精简';
-    const padding=compact?14:180;
+    const keyboard=p==='keyboard';
+    const padding=compact || (keyboard&&!detailed&&!s.layout?.includes('WASD'))?14:180;
     const notes=[[],[]];
     let body=shell;
     for (const slot of slots) {
@@ -76,9 +77,9 @@
       const ink=rows.length?color(c,rows[0].targets[0]):'';
       const suffix=rows.length>1?' +'+(rows.length-1):'';
       const short=Array.from(titles[0]||'').slice(0,slot.small?2:4).join('');
-      body+=`<g data-key="${esc(key)}" style="--binding:${esc(ink||'var(--accent)')}">${shape}${text(x,y-(rows.length?6:0),label,label.length>3?11:14)}
-        ${rows.length ? text(x,y+8,short+suffix,10):''}</g>`;
-      if (rows.length && !compact) notes[+(x>width/2)].push({x,y,key,ink,rows,short:titles[0]+suffix});
+      body+=`<g data-key="${esc(key)}" style="--binding:${esc(ink||'var(--accent)')}">${shape}${text(x,y-(rows.length?6:0),label,label.length>3?12:16)}
+        ${rows.length ? text(x,y+8,short+suffix,11):''}</g>`;
+      if (rows.length && !compact && (!keyboard||detailed||y>265)) notes[+(x>width/2)].push({x,y,key,ink,rows,short:titles[0]+suffix});
     }
     const step=detailed?54:36;
     const size=Math.max(height,...notes.map(side=>side.length*step));
@@ -89,12 +90,13 @@
         const pos=c.scheme.labels?.[p]?.[key]||{};
         const yy=last=Math.min(Math.max(last+step,y),size-(side.length-j-.5)*step);
         const ty=Math.min(size,Math.max(0,yy+(pos.y||0)));
-        const tx=(i?width+94:-94)+(i?1:-1)*Math.max(-15,Math.min(15,pos.x||0));
+        const inner=keyboard&&!detailed&&width>600;
+        const tx=(inner?(i?width-84:84):(i?width+94:-94))+Math.max(-15,Math.min(15,pos.x||0));
         const end=tx+(i?-69:69);
         const truncate=(v,n)=>Array.from(v).length>n?Array.from(v).slice(0,n-1).join('')+'…':v;
-        body+=`<g data-key="${esc(key)}" class="callout"><path d="M${x} ${y} L${i?width+10:-10} ${ty} H${end}" stroke="${ink}" fill="none"/>
-          ${rect(tx-68,ty-(detailed?22:14),136,detailed?44:28,6)}
-          ${text(tx,ty-(detailed?8:0),truncate(short,10),13)}
+        body+=`<g data-key="${esc(key)}" class="callout"><path d="M${x} ${y} L${inner?end:i?width+10:-10} ${ty} H${end}" stroke="${ink}" fill="none"/>
+          ${rect(tx-68,ty-(detailed?22:16),136,detailed?44:32,16)}
+          ${text(tx,ty-(detailed?8:0),truncate(short,9),15)}
           ${detailed?text(tx,ty+10,truncate(K.summary(c,rows[0]),12),11):''}</g>`;
       });
     });

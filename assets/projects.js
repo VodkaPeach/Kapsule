@@ -24,6 +24,46 @@
     return [...new Set(text.split(/[\s,，#]+/).filter(Boolean))];
   }
 
+  const listOfIds = value => Array.isArray(value) && value.every(id => typeof id === 'string');
+  const coordinates = (v, length) => Array.isArray(v) && v.length === length && v.every(Number.isFinite);
+  function validateScreen(d) {
+    requireValid([d.w,d.h,d.left,d.right,d.top,d.bottom,d.round].every(Number.isFinite) &&
+      d.w > d.left + d.right && d.h > d.top + d.bottom &&
+      Math.min(d.left,d.right,d.top,d.bottom,d.round) >= 0, '屏幕或安全区无效');
+  }
+
+  function validateTouch(n) {
+    const attributes = ['x','y','w','h','angle','alpha','hitW','hitH','font','radius','dx','dy'];
+    const valid = (k,v) => Number.isFinite(v) && (!['w','h','hitW','hitH','font'].includes(k) || v > 0);
+    requireValid(attributes.every(k => valid(k,n[k])) && typeof n.type === 'string', '触屏元素无效');
+    requireValid([n.color,n.line].every(v=>!v || /^#[0-9a-f]{6}$/i.test(v)), '触屏配色无效');
+    if (n.ref) validateScreen(n.ref);
+    for (const override of Object.values(n.overrides || {})) {
+      requireValid(Object.entries(override).every(([k,v])=>attributes.includes(k) && valid(k,v)), '设备覆盖无效');
+    }
+    if (n.trace) requireValid(Array.isArray(n.trace) && n.trace.length>=2 && n.trace.every(pt=>coordinates(pt,2)), '手势轨迹无效');
+    for (const key of ['start','end']) {
+      if (n[key] === '矩形' || n[key] === '圆形') requireValid(coordinates(n[key+'Rect'],4), '手势范围无效');
+      if (n[key] === '多边形') {
+        const points=String(n[key+'Points']).trim().split(/\s+/);
+        requireValid(points.length>=3 && points.every(s=>coordinates(s.split(',').map(Number),2)), '多边形范围无效');
+      }
+    }
+  }
+
+  async function validateMedia(versions) {
+    const seen = new Set();
+    for (const version of versions) {
+      for (const url of Object.values(version.controls?.media || {})) {
+        if (seen.has(url)) continue;
+        const image = new Image();
+        image.src = url;
+        try { await image.decode(); } catch { throw new Error('图片素材损坏，无法读取'); }
+        seen.add(url);
+      }
+    }
+  }
+
   // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
   function normalize(raw) {
     requireValid(raw && [2, 3].includes(raw.version), '工程版本无效或暂不支持');
@@ -93,13 +133,24 @@
       for (const plan of plans.values()) {
         const scenes = index(plan.scenes, '操作场景');
         const media = data.controls.media || {};
-        for (const bg of Object.values(plan.backgrounds || {})) requireValid(media[bg.id], '缺少底图素材');
+        for (const bg of Object.values(plan.backgrounds || {})) {
+          requireValid(Object.hasOwn(media,bg.id), '缺少底图素材');
+          requireValid([bg.x,bg.y,bg.left,bg.right,bg.top,bg.bottom,bg.scale,bg.alpha].every(Number.isFinite), '底图参数无效');
+        }
+        if (plan.screen) validateScreen(plan.screen);
+        if (plan.order) requireValid(listOfIds(plan.order), '矩阵顺序无效');
+        for (const r of Object.values(plan.requirements || {})) {
+          requireValid(listOfIds(r.scenes) && listOfIds(r.excluded), '映射要求无效');
+        }
+        if (plan.combos) {
+          index(plan.combos,'操作组合');
+          for (const group of plan.combos) requireValid(listOfIds(group.ids) && group.ids.length>=2, '操作组合无效');
+        }
         if (plan.nodes) {
           index(plan.nodes,'触屏元素');
           for (const n of plan.nodes) {
-            requireValid([n.x,n.y,n.w,n.h,n.angle,n.alpha,n.hitW,n.hitH,n.font,n.dx,n.dy].every(Number.isFinite)
-              && n.w>0 && n.h>0 && typeof n.type==='string','触屏元素无效');
-            requireValid(!n.icon||media[n.icon], '缺少图标素材');
+            validateTouch(n);
+            requireValid(!n.icon || Object.hasOwn(media,n.icon), '缺少图标素材');
             requireValid(!n.sectors||Number.isInteger(n.sectors)&&n.sectors>=2&&n.sectors<=16,'分区数量无效');
           }
         }
@@ -235,5 +286,5 @@
     };
   }
 
-  window.KapsuleProjects = { openStore, normalize, parseTags, fixedGroups };
+  window.KapsuleProjects = { openStore, normalize, validateMedia, parseTags, fixedGroups };
 })();

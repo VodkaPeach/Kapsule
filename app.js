@@ -716,10 +716,13 @@
     };
   }
 
-  function loadProjectJsonText(text, fileName, handle = null, bundle = null) {
+  async function loadProjectJsonText(text, fileName, handle = null, bundle = null) {
     try {
       const raw = typeof text==='string' ? JSON.parse(text) : text;
       const data = normalizeState(raw);
+      const owner = state;
+      await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
+      if (state !== owner) return;
       // Opening a legacy file never makes it the implicit save target.
       const target = raw.version === 3 ? handle : null;
       if (!store) {
@@ -2379,6 +2382,7 @@
       const copy = clone(src);
       copy.id = uid('cap');
       copy.placed = true;
+      if (!getGroup(copy.groupId)) copy.groupId = null;
       copy.x = snapVal(src.x + 40, ui.snapToGrid);
       copy.y = snapVal(src.y + 40, ui.snapToGrid);
       // Shift clipboard template so repeated Cmd+V cascades nicely
@@ -2397,6 +2401,7 @@
       eCopy.id = uid('edge');
       eCopy.from = nf;
       eCopy.to = nt;
+      eCopy.relationTypeId = getRelationType(e.relationTypeId).id;
       state.edges.push(eCopy);
     });
 

@@ -5,8 +5,6 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  const drawings = Object.fromEntries(Object.keys(names).map(id=>[id,'<svg></svg>']));
-
   window.createWorkspaces = function ({ getState, escapeHtml, onSwitch }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
@@ -134,8 +132,14 @@
       stage.classList.toggle('overview', view === 'overview');
       stage.innerHTML = (view === 'overview' ? Object.keys(names) : [view]).map(id =>
         '<button class="device" data-layout="' + id + '"><strong>' + names[id] + '</strong>' +
-        drawings[id] + '<small>' + layouts[id] + '</small></button>').join('');
+        '<svg></svg><small></small></button>').join('');
       K.render({state:getState(),view,selected,resource});
+      for(const card of stage.querySelectorAll('.device')) {
+        const id=card.dataset.layout;
+        const caption=K.output.caption(K.ctx,id);
+        card.querySelector('small').textContent=caption;
+        if(!chosen && view===id) $('#resource-detail > p').textContent=caption;
+      }
       poses[view] ??= { x: 0, y: 0, zoom: 1 };
       applyPose();
     }
@@ -184,6 +188,15 @@
       viewport.onlostpointercapture = () => { viewport.onpointermove = null; };
     };
     viewport.oncontextmenu = e => e.preventDefault();
+    viewport.addEventListener('wheel', e=>{
+      e.preventDefault();
+      const pose=poses[view],before=pose.zoom;
+      pose.zoom=Math.max(.4,Math.min(3,pose.zoom*Math.exp(-e.deltaY*.001)));
+      const rect=viewport.getBoundingClientRect();
+      pose.x+=(e.clientX-rect.left-rect.width/2-pose.x)*(1-pose.zoom/before);
+      pose.y+=(e.clientY-rect.top-rect.height/2-pose.y)*(1-pose.zoom/before);
+      applyPose();
+    },{passive:false});
 
     return {
       draw,

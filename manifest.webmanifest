@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Kapsule · 游戏系统设计工作台",
   "short_name": "Kapsule",
-  "description": "可离线使用的游戏系统设计工作台，支持胶囊关系画布和三端操作布局预览",
+  "description": "可离线使用的游戏系统设计工作台，支持胶囊关系画布与键鼠、手柄、触屏操作映射设计",
   "lang": "zh-Hans",
   "start_url": "./",
   "scope": "./",

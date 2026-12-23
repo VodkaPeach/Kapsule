@@ -23,8 +23,12 @@
   };
   K.pad=c=>{
     const slots=[];
-    const pad=(key,x,y,r=22,w,h)=>slots.push({key,x,y,label:K.label(c,'gamepad',key),
-      shape:w?rect(x-w/2,y-h/2,w,h,9):circle(x,y,r)});
+    const pad=(key,x,y,r=22,w,h)=>{
+      let shape=w?rect(x-w/2,y-h/2,w,h,9):circle(x,y,r);
+      if(key==='LS'||key==='RS')shape=circle(x,y,r,'shell')+circle(x,y,r-5)+circle(x,y,r-13);
+      if(key==='十字键')shape='<path transform="translate('+x+' '+y+')" d="M-14 -42h28v28h28v28h-28v28h-28v-28h-28v-28h28Z"/>';
+      slots.push({key,x,y,label:key==='十字键'?'':K.label(c,'gamepad',key),shape,small:key!=='LS'&&key!=='RS'});
+    };
     const ps=c.settings.model==='PlayStation';
     const shoulders=c.settings.shoulders!==false;
     for(const [x,side] of [[144,'L'],[416,'R']]){

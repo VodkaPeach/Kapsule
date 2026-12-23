@@ -81,18 +81,29 @@ async function share(p,id){
   const state=await download(p);
   await p.click(action('share'));
   await p.click('dialog[open] [value=present]');
+  // Chromium can deny fullscreen in an incognito context. The viewer must still cover the viewport.
+  assert(await p.locator('.viewer-body').evaluate(el=>el.clientWidth===innerWidth && el.clientHeight===innerHeight));
   const frame=p.frameLocator('.viewer iframe');
   await frame.locator('section:visible tr[data-id] button').first().click();
   assert(await frame.locator('.plate .active').count());
   await p.keyboard.press('Delete');
   await p.keyboard.press('Control+z');
   await p.click('dialog.viewer button');
+  await p.waitForFunction(()=>!document.fullscreenElement && !document.querySelector('dialog.viewer'));
   assert.deepEqual(await download(p),state);
   await p.click(action('share'));
   const content=await fileFrom(p,'dialog[open] [value=html]');
   const other=await p.context().browser().newContext({offline:true});
   const offline=await other.newPage();
-  await offline.setContent(content.toString());
+  const path=require('node:path');
+  const directory=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'kapsule-share-'));
+  const html=path.join(directory,'离线展示.html');
+  try {
+    await fs.writeFile(html,content);
+    await offline.goto(require('node:url').pathToFileURL(html).href);
+  } finally {
+    await fs.rm(directory,{recursive:true,force:true});
+  }
   await offline.selectOption('select',{label:'战斗'});
   await offline.click('button[data-view=gamepad]');
   assert.equal(await offline.locator('[data-device]:visible').count(),1);
@@ -162,7 +173,26 @@ async function reports(p,id){
   assert.match(md,/第二行/);assert.match(md,/继承通用/);
   console.log('PASS #25 JSON and Markdown, CSV and XLSX full cell parity with quotes, commas and newlines');
 }
+async function fullscreen(){
+  const profile=await chromium.launchPersistentContext('',{channel:'chrome',headless:true});
+  try {
+    const p=await profile.newPage();
+    p.setDefaultTimeout(5000);
+    p.on('pageerror',e=>errors.push(e));
+    await p.goto(require('node:url').pathToFileURL(require('node:path').join(__dirname,'..','index.html')).href);
+    await ready(p);
+    await view(p,'overview');
+    await p.click(action('share'));
+    await p.click('dialog[open] [value=present]');
+    await p.waitForFunction(()=>document.fullscreenElement?.classList.contains('viewer-body'));
+    await p.click('dialog.viewer button');
+    await p.waitForFunction(()=>!document.fullscreenElement && !document.querySelector('dialog.viewer'));
+    assert(await p.isVisible('#matrix'));
+    console.log('PASS #23 native fullscreen and return to editor in a temporary Chrome profile');
+  } finally { await profile.close(); }
+}
 async function main(){
+  await fullscreen();
   const browser=await chromium.launch({channel:'chrome'});
   try{
     const page=await open(browser);

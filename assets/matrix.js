@@ -103,6 +103,11 @@
         ports.map(p=>'<p>'+platforms[p]+'　'+cell(c,ui.selected,p).status+'</p>').join('')+'</section>');
     }
     for(const el of K.$('#resource-list').querySelectorAll('[data-capsule]')){
+      const dots=ports.map(p=>{
+        const status=cell(c,el.dataset.capsule,p).status;
+        return '<i class="state-dot" data-status="'+status+'"></i>';
+      }).join('');
+      el.insertAdjacentHTML('beforeend','<span class="status-dots">'+dots+'</span>');
       el.title=ports.map(p=>platforms[p]+' '+cell(c,el.dataset.capsule,p).status).join(' · ');
     }
   });
