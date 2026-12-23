@@ -520,6 +520,7 @@
     history.past = [];
     history.future = [];
     currentFileHandle = handle;
+    archive.reset();
     Object.assign(ui, createUi());
     document.querySelector('#copy-bindings').checked = false;
     clearClosureViolation();
@@ -715,20 +716,22 @@
     };
   }
 
-  function loadProjectJsonText(text, fileName, handle = null) {
+  function loadProjectJsonText(text, fileName, handle = null, bundle = null) {
     try {
-      const raw = JSON.parse(text);
+      const raw = typeof text==='string' ? JSON.parse(text) : text;
       const data = normalizeState(raw);
       // Opening a legacy file never makes it the implicit save target.
       const target = raw.version === 3 ? handle : null;
       if (!store) {
         if (revision !== committed && !confirm('当前临时工程未保存，仍要打开其他文件吗？')) return;
         restoreProject(newRecord(data), target);
+        archive.reset(bundle);
         report('临时会话，请另存', true);
         return;
       }
       projectCommand(async () => {
         await addProject(data, target);
+        archive.reset(bundle);
         showToast('已打开工程文件：' + fileName);
       });
     } catch (error) {
@@ -3540,6 +3543,9 @@
       hideIoMenu();
       const act = btn.dataset.action;
 
+      if (act === 'archive-open') return archive.open();
+      if (act === 'archive-save' || act === 'archive-as') return archive.save(act==='archive-as');
+      if (act === 'snapshots') return archive.history();
       if (act === 'batch-add') {
         openBatchModal();
       } else if (act === 'import-json') {
@@ -3556,7 +3562,8 @@
         if (!window.confirm('确认清空整个工作台？所有胶囊、连线和系统将被清除（可先保存 JSON 备份）。')) return;
         pushHistory();
         currentFileHandle = null;
-        state = createInitialState();
+        archive.reset();
+        state = {...createInitialState(),snapshots:state.snapshots};
         clearClosureViolation();
         sanitizeUiSelection();
         persistState();
@@ -3855,6 +3862,21 @@
     }
   });
 
+  const archive = K.archive.init({
+    get:()=>state,
+    load:(raw,name,handle)=>loadProjectJsonText(raw,name,null,handle),
+    snapshot(id,name){
+      const {snapshots=[],...data}=state;
+      const saved = snapshots.find(s=>s.id===id);
+      const entry={id:uid('snapshot'),name:saved?'恢复前 · '+state.meta.title:name,time:Date.now(),data:clone(data)};
+      if (saved) {
+        const next=normalizeState(saved.data);
+        restoreProject({...current,data:{...next,snapshots:[entry,...snapshots]}});
+      } else state.snapshots=[entry,...snapshots];
+      persistState();
+      showToast(saved?'已恢复，原版本可从快照找回':'已创建快照');
+    }
+  });
   K.init({
     ...workspace, toast:showToast,
     commit(change) {

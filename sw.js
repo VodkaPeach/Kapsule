@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   './assets/screens.js',
   './assets/gestures.js',
   './assets/media.js',
+  './assets/archive.js',
   './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',

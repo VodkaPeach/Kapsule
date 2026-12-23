@@ -124,6 +124,13 @@
       }
       for (const color of Object.values(data.controls.colors || {})) requireValid(/^#[\da-f]{6}$/i.test(color), '映射颜色无效');
     }
+    if(data.snapshots){
+      index(data.snapshots,'快照');
+      for(const entry of data.snapshots){
+        requireValid(entry.data && !entry.data.snapshots && typeof entry.name==='string','快照无效');
+        entry.data=normalize(entry.data);
+      }
+    }
     data.version = 3;
     return data;
   }

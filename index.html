@@ -61,6 +61,11 @@
             <span>导入 / 导出</span>
           </button>
           <div id="io-menu" class="dropdown-menu" role="menu" hidden>
+            <button class="menu-item" data-action="archive-open">打开 .kapsule…</button>
+            <button class="menu-item" data-action="archive-save">保存完整工程</button>
+            <button class="menu-item" data-action="archive-as">另存为 .kapsule…</button>
+            <button class="menu-item" data-action="snapshots">工程快照…</button>
+            <div class="menu-sep"></div>
             <button class="menu-item" type="button" data-action="batch-add">批量粘贴新建胶囊…</button>
             <button class="menu-item" type="button" data-action="import-json">打开工程 JSON…</button>
             <div class="menu-sep"></div>
@@ -387,6 +392,7 @@
   <script src="./assets/screens.js"></script>
   <script src="./assets/gestures.js"></script>
   <script src="./assets/media.js"></script>
+  <script src="./assets/archive.js"></script>
   <script src="./assets/workspace.js"></script>
   <script src="./app.js"></script>
 </body>

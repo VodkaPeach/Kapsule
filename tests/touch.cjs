@@ -177,6 +177,45 @@ async function media(p,ids){
   }
   console.log('PASS #15 background crop, HUD without mappings, image, reload, remove, undo, missing asset');
 }
+async function archive(p,ids){
+  const io=async(page,act)=>{await page.click('#btn-io-menu');await page.click('[data-action='+act+']');};
+  const title='#board-title-input';
+  const name=await p.inputValue(title);
+  await io(p,'snapshots');
+  await p.fill(field('name'),'初稿');
+  await p.click('dialog[open] [value=create]');
+  await p.fill(title,'后续修改');
+  await io(p,'snapshots');
+  await p.click('dialog[open] [value=restore]');
+  assert.equal(await p.inputValue(title),name);
+  await io(p,'snapshots');
+  await p.click('dialog[open] [value=restore]');
+  assert.equal(await p.inputValue(title),'后续修改');
+  const original=await download(p);
+  const pending=p.waitForEvent('download');
+  await io(p,'archive-as');
+  const result=await pending;
+  const file=await result.path();
+  require('node:child_process').execFileSync('unzip',['-t',file]);
+  const buffer=await require('node:fs/promises').readFile(file);
+  const clean=await open(p.context().browser());
+  const load=bytes=>clean.setInputFiles('#archive-file',{name:'demo.kapsule',mimeType:'application/zip',buffer:bytes});
+  await load(buffer);
+  await clean.getByText(/已打开工程文件/).waitFor();
+  await reload(clean);
+  assert.deepEqual(await download(clean),original);
+  const corrupt=Buffer.from(buffer);
+  corrupt[62]^=1;
+  await load(corrupt);
+  await clean.getByText(/工程未打开/).waitFor();
+  assert.deepEqual(await download(clean),original);
+  await clean.evaluate(()=>{window.showSaveFilePicker=async()=>{throw new DOMException('取消','AbortError');};});
+  await io(clean,'archive-as');
+  await clean.evaluate(()=>{window.showSaveFilePicker=undefined;});
+  assert.deepEqual(await download(clean),original);
+  await clean.context().close();
+  console.log('PASS #16 snapshot reversal, ZIP integrity, clean import, broken archive and cancelled save');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
@@ -185,6 +224,7 @@ async function main(){
     await screens(page,ids);
     await gestures(page,ids);
     await media(page,ids);
+    await archive(page,ids);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }
