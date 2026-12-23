@@ -159,7 +159,7 @@ const K = (() => {
   }
   Object.assign(api,{beforeChange,copyBindings,variants,form,allowErase:()=>true});
   function render({ state, view, selected, resource }) {
-    Object.assign(ui, {view,selected,resource});
+    Object.assign(ui, {view,selected,resource,editing:true});
     const c = api.ctx = context(state);
     const list = $('#resource-list');
     const detail = $('#resource-detail');
@@ -174,7 +174,7 @@ const K = (() => {
     }
     const related = c.rows.filter(r => ui.key ? r.platform === view && r.keys.some(k=>k===ui.key || api.physical(view,k)===ui.key) : r.targets.includes(selected));
     if (selected) detail.insertAdjacentHTML('beforeend', '<div class="map-row">' + button('locate','定位关系画布') + button('rename','改名') + '</div>');
-    if (ui.key) {
+    if (ui.key && !api.touch.owner(c,ui.key)?.hud) {
       detail.insertAdjacentHTML('beforeend', '<section><h3>' + esc(api.label(c,view,ui.key)) + '</h3>' +
         select('target', [['','选择动作或道具…'],...c.items.map(i=>[i.id,c.title(i.id)])], selected, '绑定目标') +
         select('partner', [['','无'],...c.items.map(i=>[i.id,c.title(i.id)])], '', '搭配动作或道具（可选）') +
@@ -234,6 +234,7 @@ const K = (() => {
     host = callbacks;
     const area = $('#mapping-area');
     area.addEventListener('click', e => {
+      if (e.target.closest('[data-screen]') && api.touchClick(e)) { e.stopPropagation();return; }
       const btn = e.target.closest('[data-do]');
       const key = e.target.closest('[data-key]');
       if (btn) {

@@ -1952,3 +1952,9 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 #resource-detail details { margin-bottom:10px; }
 #resource-detail select { max-width:100%; }
 .member-row { display:grid; align-items:end; grid-template-columns:1fr auto; gap:6px; margin:6px 0; }
+.device [data-screen] { touch-action:none; }
+.device [data-node] { cursor:move; }
+.device [data-resize] { cursor:nwse-resize; pointer-events:all; }
+.map-dialog label:has(input[type=checkbox]) { display:flex; align-items:center; }
+.map-dialog .modal-footer { flex-shrink:0; }
+.map-dialog form { display:flex; flex-direction:column; max-height:88dvh; }

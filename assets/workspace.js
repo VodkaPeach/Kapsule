@@ -5,15 +5,7 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  function touch() {
-    return '<svg viewBox="0 0 670 330"><rect class="shell" x="2" y="2" width="666" height="326" rx="46"/>' +
-      '<rect x="10" y="15" width="650" height="300" rx="38"/><rect x="42" y="34" width="586" height="259" rx="12" stroke-dasharray="5 5"/>' +
-      '<rect class="shell" x="14" y="138" width="9" height="54" rx="5"/><path d="M284 305h102" stroke-width="4"/>' +
-      '<circle class="shell" cx="130" cy="204" r="57"/><circle cx="130" cy="204" r="29"/>' +
-      '<circle class="shell" cx="550" cy="215" r="37"/><circle cx="461" cy="239" r="24"/><circle cx="482" cy="170" r="24"/><circle cx="563" cy="135" r="22"/></svg>';
-  }
-
-  const drawings = { keyboard: '<svg></svg>', gamepad: '<svg></svg>', touch: touch() };
+  const drawings = Object.fromEntries(Object.keys(names).map(id=>[id,'<svg></svg>']));
 
   window.createWorkspaces = function ({ getState, escapeHtml, onSwitch }) {
     const narrow = matchMedia('(max-width: 960px)');
