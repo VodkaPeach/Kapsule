@@ -68,175 +68,65 @@
   // ==================== State ====================
   function createInitialState() {
     return {
-      version: 2,
+      version: 4,
       meta: {
-        title: '胶囊关系脑图',
+        title: '未命名工程',
         updatedAt: new Date().toISOString()
       },
       groups: clone(DEFAULT_GROUPS),
       relationTypes: clone(DEFAULT_RELATION_TYPES),
       items: [],
+      instances: [],
       edges: [],
       systems: [],
       viewport: { x: 80, y: 80, zoom: 1 }
     };
   }
 
-  function normalizeState(raw) {
-    const base = createInitialState();
-    if (!raw || typeof raw !== 'object') return base;
+  const { normalize: normalizeState, parseTags } = window.KapsuleProjects;
 
-    const groups = Array.isArray(raw.groups) && raw.groups.length > 0
-      ? raw.groups.map(function (g, i) {
-          return {
-            id: String(g.id || ('grp-' + (i + 1))),
-            name: String(g.name || ('分组 ' + (i + 1))),
-            color: String(g.color || COLOR_CYCLE[i % COLOR_CYCLE.length])
-          };
-        })
-      : base.groups;
-
-    const groupIds = new Set(groups.map(function (g) { return g.id; }));
-
-    const relationTypes = Array.isArray(raw.relationTypes) && raw.relationTypes.length > 0
-      ? raw.relationTypes.map(function (r, i) {
-          return {
-            id: String(r.id || ('rel-' + (i + 1))),
-            name: String(r.name || ('关系 ' + (i + 1))),
-            color: String(r.color || COLOR_CYCLE[i % COLOR_CYCLE.length]),
-            dash: DASH_MAP.hasOwnProperty(r.dash) ? r.dash : 'solid',
-            direction: ['forward', 'backward', 'both', 'none'].indexOf(r.direction) >= 0 ? r.direction : 'forward'
-          };
-        })
-      : base.relationTypes;
-
-    const relIds = new Set(relationTypes.map(function (r) { return r.id; }));
-    const fallbackRelId = relationTypes[0].id;
-
-    const items = Array.isArray(raw.items)
-      ? raw.items.map(function (it, i) {
-          return {
-            id: String(it.id || ('cap-' + i)),
-            title: String(it.title || '未命名胶囊'),
-            groupId: it.groupId && groupIds.has(it.groupId) ? String(it.groupId) : null,
-            summary: String(it.summary || ''),
-            notes: String(it.notes || ''),
-            attrs: Array.isArray(it.attrs)
-              ? it.attrs.map(function (a) {
-                  return {
-                    key: String(a.key || ''),
-                    value: String(a.value || ''),
-                    pinned: Boolean(a.pinned)
-                  };
-                })
-              : [],
-            placed: Boolean(it.placed),
-            x: Number.isFinite(it.x) ? it.x : 0,
-            y: Number.isFinite(it.y) ? it.y : 0
-          };
-        })
-      : [];
-
-    const itemMap = new Map(items.map(function (it) { return [it.id, it]; }));
-
-    const edges = Array.isArray(raw.edges)
-      ? raw.edges.filter(function (e) {
-          return e && itemMap.has(e.from) && itemMap.has(e.to) && e.from !== e.to;
-        }).map(function (e, i) {
-          return {
-            id: String(e.id || ('edge-' + i)),
-            from: String(e.from),
-            to: String(e.to),
-            relationTypeId: relIds.has(e.relationTypeId) ? e.relationTypeId : fallbackRelId,
-            label: String(e.label || ''),
-            direction: ['forward', 'backward', 'both', 'none'].indexOf(e.direction) >= 0 ? e.direction : null,
-            notes: String(e.notes || '')
-          };
-        })
-      : [];
-
-    const usedSystemNodes = new Set();
-    const systems = Array.isArray(raw.systems)
-      ? raw.systems.map(function (s, i) {
-          const validNodes = Array.isArray(s.nodeIds)
-            ? s.nodeIds.filter(function (nid) {
-                const it = itemMap.get(nid);
-                if (!it || !it.placed || usedSystemNodes.has(nid)) return false;
-                usedSystemNodes.add(nid);
-                return true;
-              })
-            : [];
-          const nSet = new Set(validNodes);
-          const internalEdges = edges
-            .filter(function (e) { return nSet.has(e.from) && nSet.has(e.to); })
-            .map(function (e) { return e.id; });
-          return {
-            id: String(s.id || ('sys-' + (i + 1))),
-            name: String(s.name || ('系统 ' + (i + 1))),
-            color: String(s.color || COLOR_CYCLE[i % COLOR_CYCLE.length]),
-            notes: String(s.notes || ''),
-            nodeIds: validNodes,
-            edgeIds: internalEdges
-          };
-        }).filter(function (s) { return s.nodeIds.length > 0; })
-      : [];
-
-    const vp = raw.viewport && typeof raw.viewport === 'object' ? raw.viewport : base.viewport;
-
-    return {
-      version: 2,
-      meta: {
-        title: (raw.meta && raw.meta.title) ? String(raw.meta.title) : base.meta.title,
-        updatedAt: (raw.meta && raw.meta.updatedAt) ? String(raw.meta.updatedAt) : new Date().toISOString()
-      },
-      groups: groups,
-      relationTypes: relationTypes,
-      items: items,
-      edges: edges,
-      systems: systems,
-      viewport: {
-        x: Number.isFinite(vp.x) ? vp.x : 80,
-        y: Number.isFinite(vp.y) ? vp.y : 80,
-        zoom: Number.isFinite(vp.zoom) ? clamp(vp.zoom, 0.25, 2.2) : 1
-      }
-    };
+  function groupName(group) {
+    return group.name + (group.fixedRole ? ' · 固定' : '');
   }
 
-  function loadState() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return createInitialState();
-      return normalizeState(JSON.parse(saved));
-    } catch (e) {
-      return createInitialState();
-    }
+  function matchesSearch(item, query) {
+    if (!query) return true;
+    const haystack = [item.title, getGroup(item.groupId)?.name, item.summary, item.notes,
+      ...item.tags, ...item.attrs.flatMap(a => [a.key, a.value])].join(' ').toLowerCase();
+    return query.toLowerCase().trim().split(/\s+/).every(term =>
+      term.startsWith('#') ? item.tags.some(tag => tag.toLowerCase() === term.slice(1)) : haystack.includes(term)
+    );
   }
 
-  let state = loadState();
+  let state = createInitialState();
   const history = { past: [], future: [] };
 
-  // Ephemeral UI State
-  const ui = {
-    mode: 'select', // 'select' | 'connect'
-    snapToGrid: true,
-    activeRelationTypeId: state.relationTypes[0] ? state.relationTypes[0].id : '',
-    selectedNodeIds: new Set(),
-    selectedEdgeId: null,
-    selectedSystemId: null,
-    activeTab: 'props', // 'props' | 'groups' | 'relations' | 'systems'
-    poolFilter: 'unplaced', // 'unplaced' | 'all' | 'placed'
-    poolGroupFilter: 'all',
-    poolSearch: '',
-    canvasGroupFilter: null,
-    canvasRelationFilter: null,
-    connectSourceId: null,
-    spacePressed: false,
-    clipboard: null, // { nodes: [...], edges: [...] }
-    violationEdgeIds: new Set(),
-    violationNodeIds: new Set(),
-    violationExpandIds: null,
-    suppressNextContextMenu: false
-  };
+  const ui = createUi();
+  function createUi() {
+    return {
+      mode: 'select', // 'select' | 'connect'
+      snapToGrid: true,
+      activeRelationTypeId: state.relationTypes[0] ? state.relationTypes[0].id : '',
+      selectedNodeIds: new Set(),
+      selectedEdgeId: null,
+      selectedSystemId: null,
+      activeTab: 'props', // 'props' | 'groups' | 'relations' | 'systems'
+      collapsed: new Set(),
+      locations: new Map(),
+      dragPositions: new Map(),
+      poolGroupFilter: 'all',
+      poolSearch: '',
+      canvasGroupFilter: null,
+      canvasRelationFilter: null,
+      connectSourceId: null,
+      spacePressed: false,
+      clipboard: null,
+      violationEdgeIds: new Set(),
+      violationNodeIds: new Set(),
+      violationExpandIds: null,
+      suppressNextContextMenu: false
+    };
+  }
 
   // DOM References
   const dom = {
@@ -286,7 +176,7 @@
     closureBannerTitle: document.getElementById('closure-banner-title'),
     closureBannerDesc: document.getElementById('closure-banner-desc'),
     btnClosureExpand: document.getElementById('btn-closure-expand'),
-    btnClosureDismiss: document.getElementById('btn-closure-dismiss'),
+
     selectionBar: document.getElementById('selection-bar'),
     selectionBarCount: document.getElementById('selection-bar-count'),
     btnSelDefineSystem: document.getElementById('btn-sel-define-system'),
@@ -323,8 +213,38 @@
   };
 
   // ==================== Lookup Helpers ====================
+  // Library IDs and instance IDs are disjoint. Only instances are graph endpoints.
+  const getInstance = id => state.instances.find(n => n.id === id);
+  const ownerId = id => getInstance(id)?.capsuleId ?? id;
+  const ownerIds = ids => [...new Set(Array.from(ids, ownerId))];
+  const capsule = id => state.items.find(it => it.id === id);
+  const instancesOf = id => state.instances.filter(n => n.capsuleId === id);
+
+  // Read model for the canvas. Edits go to the capsule or the instance explicitly.
   function getItem(id) {
-    return state.items.find(function (it) { return it.id === id; }) || null;
+    const n = getInstance(id);
+    return n ? { ...capsule(n.capsuleId), ...n, placed: true } : capsule(id);
+  }
+
+  function canvasItems() {
+    const byId = new Map(state.items.map(it => [it.id, it]));
+    return state.instances.map(n => ({ ...byId.get(n.capsuleId), ...n, placed: true }));
+  }
+
+  function addInstance(capsuleId, x, y) {
+    const id = uid('inst');
+    state.instances.push({ id, capsuleId, x: snapVal(x, ui.snapToGrid), y: snapVal(y, ui.snapToGrid) });
+    return id;
+  }
+
+  function changeGroup(selection, groupId) {
+    const ids = ownerIds(selection).filter(id => capsule(id)?.groupId !== groupId);
+    if (!ids.length || !K.beforeChange(state, ids, groupId, pushHistory)) return;
+    for (const id of ids) capsule(id).groupId = groupId;
+    ui.collapsed.delete(groupId || '');
+    persistState();
+    renderAll();
+    showToast('已更新 ' + ids.length + ' 枚胶囊的分组');
   }
 
   function getEdge(id) {
@@ -368,7 +288,7 @@
    * System = set of placed capsules + sum of all edges strictly between them.
    */
   function syncSystemsIntegrity() {
-    const placedIds = new Set(state.items.filter(function (it) { return it.placed; }).map(function (it) { return it.id; }));
+    const placedIds = new Set(state.instances.map(n => n.id));
     state.systems.forEach(function (sys) {
       sys.nodeIds = sys.nodeIds.filter(function (nid) { return placedIds.has(nid); });
       const nSet = new Set(sys.nodeIds);
@@ -386,15 +306,10 @@
    * 3. No capsule OUTSIDE `candidateIds` has ANY edge connected to a capsule INSIDE `candidateIds`.
    */
   function validateSystemClosure(candidateIds) {
-    const placedSet = new Set(
-      candidateIds.filter(function (id) {
-        const it = getItem(id);
-        return it && it.placed;
-      })
-    );
+    const placedSet = new Set(candidateIds.filter(getInstance));
 
     if (placedSet.size === 0) {
-      return { ok: false, reason: 'empty', message: '请先框选至少 1 个画布上的胶囊。' };
+      return { ok: false, reason: 'empty', message: '请先框选至少 1 个画布实例。' };
     }
 
     // Check overlap with existing systems
@@ -414,7 +329,7 @@
         ok: false,
         reason: 'overlap',
         overlappingSystems: overlappingSystems,
-        message: '所选胶囊已归属于已有系统 ' + names + '。请先解散对应系统后再重新划分。'
+        message: '所选实例已属于系统 ' + names + '。请先解散对应系统后再重新划分。'
       };
     }
 
@@ -441,14 +356,12 @@
         const cur = queue.shift();
         state.edges.forEach(function (e) {
           if (e.from === cur && !closureSet.has(e.to)) {
-            const other = getItem(e.to);
-            if (other && other.placed) {
+            if (getInstance(e.to)) {
               closureSet.add(e.to);
               queue.push(e.to);
             }
           } else if (e.to === cur && !closureSet.has(e.from)) {
-            const other = getItem(e.from);
-            if (other && other.placed) {
+            if (getInstance(e.from)) {
               closureSet.add(e.from);
               queue.push(e.from);
             }
@@ -471,7 +384,7 @@
         boundaryEdges: boundaryEdges,
         externalNodeIds: Array.from(externalNodeIds),
         closureNodeIds: canAutoExpand ? Array.from(closureSet) : null,
-        message: '系统外部的胶囊 ' + extNames.join('、') + ' 仍与当前选区存在 ' + boundaryEdges.length + ' 条关系连线。系统要求内部胶囊不得与外部胶囊存在连线。'
+        message: '选区外的实例 ' + extNames.join('、') + ' 仍与当前选区存在 ' + boundaryEdges.length + ' 条关系连线。封闭系统内的实例只能互相连线。'
       };
     }
 
@@ -524,7 +437,7 @@
     selectSystem(sys.id, true);
     const nameIn = document.getElementById('sys-name-input');
     if (nameIn) { nameIn.focus(); nameIn.select(); }
-    showToast('已定义「' + sys.name + '」（' + sys.nodeIds.length + ' 胶囊，' + sys.edgeIds.length + ' 关系）');
+    showToast('已定义「' + sys.name + '」（' + sys.nodeIds.length + ' 实例，' + sys.edgeIds.length + ' 关系）');
     return sys;
   }
 
@@ -544,37 +457,7 @@
     const sys = getSystem(sysId);
     if (!sys) return;
     pushHistory();
-    const idMap = new Map();
-    const newNodeIds = [];
-
-    sys.nodeIds.forEach(function (oldId) {
-      const src = getItem(oldId);
-      if (!src) return;
-      const copy = clone(src);
-      copy.id = uid('cap');
-      copy.x = snapVal(src.x + 60, ui.snapToGrid);
-      copy.y = snapVal(src.y + 60, ui.snapToGrid);
-      copy.placed = true;
-      state.items.push(copy);
-      idMap.set(oldId, copy.id);
-      newNodeIds.push(copy.id);
-    });
-
-    const newEdgeIds = [];
-    sys.edgeIds.forEach(function (oldEdgeId) {
-      const e = getEdge(oldEdgeId);
-      if (!e) return;
-      const nf = idMap.get(e.from);
-      const nt = idMap.get(e.to);
-      if (!nf || !nt) return;
-      const eCopy = clone(e);
-      eCopy.id = uid('edge');
-      eCopy.from = nf;
-      eCopy.to = nt;
-      state.edges.push(eCopy);
-      newEdgeIds.push(eCopy.id);
-    });
-
+    const { nodeIds: newNodeIds, edgeIds: newEdgeIds } = copyGraph(selectionData(sys.nodeIds), 60, 60);
     const sysCopy = {
       id: uid('sys'),
       name: sys.name + ' (副本)',
@@ -590,23 +473,266 @@
   }
 
   // ==================== History & Persistence ====================
-  let saveTimer = null;
   let toastTimer = null;
+  let store;
+  let current;
   let currentFileHandle = null;
+  let revision = 0;
+  let committed = 0;
+  let writing;
+  let saveTimer;
+  const dialog = document.querySelector('#projects');
+  const projectSearch = document.querySelector('#project-search');
+  const projectList = document.querySelector('#project-list');
+  const projectStatus = document.querySelector('#project-status');
+  let records = [];
 
-  function loadProjectJsonText(text, fileName) {
+  function newRecord(data) {
+    return { id: uid('project'), revision: 0, lastOpenedAt: Date.now(), data };
+  }
+
+  function readLegacy() {
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    return newRecord(legacy === null ? createInitialState() : normalizeState(JSON.parse(legacy)));
+  }
+
+  function report(message, failed = false) {
+    dom.saveIndicator.textContent = message;
+    dom.saveIndicator.classList.toggle('save-error', failed);
+    dom.saveIndicator.title = message;
+  }
+
+  function saveFailure(error) {
+    const message = error.name === 'QuotaExceededError' ? '空间不足' : '本地保存失败';
+    report(message + '，请另存', true);
+    showToast(message + ' · ' + error.message + '。请另存 JSON');
+  }
+
+  function restoreProject(record, handle = null) {
+    current = record;
+    state = record.data;
+    revision = committed = 0;
+    history.past = [];
+    history.future = [];
+    currentFileHandle = handle;
+    archive.reset();
+    Object.assign(ui, createUi());
+    document.querySelector('#copy-bindings').checked = false;
+    clearClosureViolation();
+    dom.toast.hidden = true;
+    dom.poolSearch.value = '';
+    syncInspectorTabsVisual();
+    workspace.reset();
+    renderAll();
+    applyViewportTransform();
+    report('已自动保存');
+  }
+
+  async function bootstrap() {
+    let initial;
     try {
-      const parsed = JSON.parse(text);
-      pushHistory();
-      state = normalizeState(parsed);
-      clearClosureViolation();
-      sanitizeUiSelection();
-      persistState();
-      renderAll();
-      applyViewportTransform();
-      showToast(fileName ? ('已打开工程文件：' + fileName) : '已打开工程文件');
-    } catch (err) {
-      showToast('JSON 文件解析失败：' + err.message);
+      store = await window.KapsuleProjects.openStore(() => (initial = readLegacy()));
+      const saved = store.current;
+      const data = normalizeState(saved.data);
+      restoreProject({ ...saved, data });
+    } catch (error) {
+      // Do not overwrite an unreadable project or the legacy source.
+      store = null;
+      if (!initial) {
+        try { initial = readLegacy(); } catch (_) { /* start an unsaved session */ }
+      }
+      restoreProject(initial || newRecord(createInitialState()));
+      saveFailure(error);
+    } finally {
+      document.querySelector('#app').inert = false;
+    }
+  }
+
+  function persistState() {
+    syncSystemsIntegrity();
+    state.meta.updatedAt = new Date().toISOString();
+    revision++;
+    if (!store) return report('临时会话，请另存', true);
+    report('保存中…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flush, 120);
+  }
+
+  function flush() {
+    clearTimeout(saveTimer);
+    if (writing) return writing;
+    if (!store) return Promise.resolve(false);
+    if (revision === committed) return Promise.resolve(true);
+    writing = (async () => {
+      try {
+        while (revision !== committed) {
+          const saving = revision;
+          const result = await store.commit({ ...current, data: clone(state) });
+          current.revision = result.revision;
+          committed = saving;
+        }
+        report('已自动保存');
+        return true;
+      } catch (error) {
+        saveFailure(error);
+        return false;
+      } finally {
+        writing = null;
+      }
+    })();
+    return writing;
+  }
+
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  window.addEventListener('beforeunload', e => {
+    if (revision !== committed) { flush(); e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // Serialize switches with writes. No delayed edit can land on the new project.
+  async function projectCommand(work) {
+    const app = document.querySelector('#app');
+    if (app.inert) return;
+    app.inert = true;
+    dialog.inert = true;
+    projectStatus.textContent = '';
+    try {
+      if (!await flush()) throw new Error('本地保存不可用，请先另存 JSON 并检查存储空间');
+      await work();
+    } catch (error) {
+      projectStatus.textContent = error.message;
+      showToast(error.message);
+    } finally {
+      app.inert = false;
+      dialog.inert = false;
+    }
+  }
+
+  async function refreshProjects() {
+    records = await store.list();
+    records.sort((a, b) => b.lastOpenedAt - a.lastOpenedAt);
+    drawProjects();
+  }
+
+  function drawProjects() {
+    const term = projectSearch.value.trim().toLowerCase();
+    projectList.innerHTML = records.filter(r => r.data.meta.title.toLowerCase().includes(term)).map(record => {
+      const active = record.id === current.id;
+      const { meta, items } = record.data;
+      return '<div class="project-row" data-project="' + escapeHtml(record.id) + '">' +
+        '<button class="project-open" data-command="open"><strong>' + escapeHtml(meta.title) +
+        (active ? ' · 当前' : '') + '</strong><small>' + items.length + ' 个胶囊 · ' +
+        '修改于 ' + new Date(meta.updatedAt).toLocaleString('zh-CN') + '</small></button>' +
+        '<button class="text-btn" data-command="rename">改名</button>' +
+        '<button class="text-btn" data-command="copy">复制</button>' +
+        '<button class="text-btn danger" data-command="delete">删除</button></div>';
+    }).join('') || '<p class="section-note">没有匹配的工程</p>';
+  }
+
+  async function addProject(data, handle) {
+    const saved = await store.commit(newRecord(data), { activate: true });
+    restoreProject(saved, handle);
+    dialog.close();
+  }
+
+  function setupProjects() {
+    document.querySelector('#btn-projects').onclick = () => {
+      projectSearch.value = '';
+      projectList.replaceChildren();
+      dialog.showModal();
+      projectCommand(refreshProjects);
+    };
+    projectSearch.oninput = drawProjects;
+    document.querySelector('#new-project').onclick = () => {
+      const name = prompt('工程名称', '未命名工程')?.trim();
+      if (!name) return;
+      const data = createInitialState();
+      data.meta.title = name;
+      projectCommand(() => addProject(data));
+    };
+    projectList.onclick = e => {
+      const button = e.target.closest('[data-command]');
+      if (!button) return;
+      const record = records.find(r => r.id === button.closest('[data-project]').dataset.project);
+      const active = record.id === current.id;
+      const title = record.data.meta.title;
+      projectCommand(async () => {
+        if (active && record.revision !== current.revision) {
+          throw new Error('工程已在其他窗口更改，请另存后刷新');
+        }
+        switch (button.dataset.command) {
+          case 'open': {
+            if (!active) {
+              const data = normalizeState(record.data);
+              record.lastOpenedAt = Date.now();
+              await store.activate(record);
+              restoreProject({ ...record, data });
+            }
+            dialog.close();
+            break;
+          }
+          case 'copy': {
+            const copy = normalizeState(record.data);
+            copy.meta.title += ' · 副本';
+            copy.meta.updatedAt = new Date().toISOString();
+            await addProject(copy);
+            break;
+          }
+          case 'rename': {
+            const name = prompt('工程名称', title)?.trim();
+            if (!name || name === title) return;
+            const data = clone(record.data);
+            data.meta.title = name;
+            data.meta.updatedAt = new Date().toISOString();
+            const saved = await store.commit({ ...record, data });
+            if (active) {
+              pushHistory();
+              current.revision = saved.revision;
+              state.meta = data.meta;
+              renderTopbarControls();
+            }
+            await refreshProjects();
+            break;
+          }
+          case 'delete': {
+            if (!confirm('永久删除本地工程「' + title + '」？此操作无法撤销。')) return;
+            if (active) {
+              const next = records.find(r => r.id !== current.id) || newRecord(createInitialState());
+              const data = normalizeState(next.data);
+              restoreProject(await store.commit({ ...next, data, lastOpenedAt: Date.now() }, { activate: true, remove: record }));
+            } else {
+              await store.remove(record, current.id);
+            }
+            await refreshProjects();
+          }
+        }
+      });
+    };
+  }
+
+  async function loadProjectJsonText(text, fileName, handle = null, bundle = null) {
+    try {
+      const raw = typeof text==='string' ? JSON.parse(text) : text;
+      const data = normalizeState(raw);
+      const owner = state;
+      await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
+      if (state !== owner) return;
+      // Opening a legacy file never makes it the implicit save target.
+      const target = raw.version === 4 ? handle : null;
+      if (!store) {
+        if (revision !== committed && !confirm('当前临时工程未保存，仍要打开其他文件吗？')) return;
+        restoreProject(newRecord(data), target);
+        archive.reset(raw.version === 4 ? bundle : null);
+        report('临时会话，请另存', true);
+        return;
+      }
+      projectCommand(async () => {
+        await addProject(data, target);
+        archive.reset(raw.version === 4 ? bundle : null);
+        showToast('已打开工程文件：' + fileName);
+      });
+    } catch (error) {
+      showToast('工程未打开：' + error.message);
     }
   }
 
@@ -624,8 +750,7 @@
         if (!handle) return;
         const file = await handle.getFile();
         const text = await file.text();
-        currentFileHandle = handle;
-        loadProjectJsonText(text, file.name);
+        loadProjectJsonText(text, file.name, handle);
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -639,6 +764,7 @@
     syncSystemsIntegrity();
     const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
     const content = JSON.stringify(state, null, 2);
+    const owner = current;
 
     if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
       try {
@@ -651,39 +777,25 @@
               accept: { 'application/json': ['.json'] }
             }]
           });
-          currentFileHandle = handle;
         }
         const writable = await handle.createWritable();
         await writable.write(content);
         await writable.close();
-        dom.saveIndicator.textContent = '已保存到文件';
-        showToast('已保存工程文件：' + handle.name);
+        if (current === owner) {
+          currentFileHandle = handle;
+          showToast('已保存工程文件：' + handle.name);
+        }
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        if (!forceSaveAs && currentFileHandle) {
+        if (current === owner && !forceSaveAs && currentFileHandle) {
           currentFileHandle = null;
         }
       }
     }
 
     downloadFile(slug + '.json', content, 'application/json;charset=utf-8');
-    showToast('已保存工程 JSON');
-  }
-
-  function persistState() {
-    syncSystemsIntegrity();
-    state.meta.updatedAt = new Date().toISOString();
-    clearTimeout(saveTimer);
-    dom.saveIndicator.textContent = '保存中…';
-    saveTimer = setTimeout(function () {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        dom.saveIndicator.textContent = '已自动保存';
-      } catch (e) {
-        dom.saveIndicator.textContent = '本地存储空间不足';
-      }
-    }, 150);
+    if (current === owner) showToast('已请求下载工程 JSON');
   }
 
   function snapshotData() {
@@ -692,8 +804,9 @@
       groups: state.groups,
       relationTypes: state.relationTypes,
       items: state.items,
+      instances: state.instances,
       edges: state.edges,
-      systems: state.systems
+      systems: state.systems, controls: state.controls
     });
   }
 
@@ -709,8 +822,10 @@
     state.groups = snap.groups;
     state.relationTypes = snap.relationTypes;
     state.items = snap.items;
+    state.instances = snap.instances;
     state.edges = snap.edges;
     state.systems = snap.systems;
+    state.controls = snap.controls;
     clearClosureViolation();
     sanitizeUiSelection();
     persistState();
@@ -737,7 +852,8 @@
   }
 
   function sanitizeUiSelection() {
-    const validIds = new Set(state.items.map(function (it) { return it.id; }));
+    const validIds = new Set([...state.items, ...state.instances].map(it => it.id));
+    if (!getInstance(ui.connectSourceId)) ui.connectSourceId = null;
     ui.selectedNodeIds.forEach(function (id) {
       if (!validIds.has(id)) ui.selectedNodeIds.delete(id);
     });
@@ -838,7 +954,7 @@
       const muted = ui.canvasGroupFilter && !active;
       grpHtml += '<button type="button" class="legend-chip' + (active ? ' is-active' : '') + (muted ? ' is-muted' : '') + '" data-filter-group="' + escapeHtml(g.id) + '">'
         + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
-        + '<span>' + escapeHtml(g.name) + '</span>'
+        + '<span>' + escapeHtml(groupName(g)) + '</span>'
         + '</button>';
     });
     const unassignedActive = ui.canvasGroupFilter === 'unassigned';
@@ -859,115 +975,91 @@
     dom.relationLegendFilters.innerHTML = relHtml;
   }
 
+  function selectionLabel(ids) {
+    const count = ownerIds(ids).length;
+    return ids.some(getInstance)
+      ? '已选 ' + ids.length + ' 个实例，涉及 ' + count + ' 枚胶囊'
+      : '已选 ' + count + ' 枚胶囊';
+  }
+
   function renderSelectionBar() {
-    const placedSelected = Array.from(ui.selectedNodeIds).filter(function (id) {
-      const it = getItem(id);
-      return it && it.placed;
-    });
+    const placedSelected = Array.from(ui.selectedNodeIds).filter(getInstance);
     if (placedSelected.length === 0) {
       dom.selectionBar.hidden = true;
       return;
     }
     dom.selectionBar.hidden = false;
-    dom.selectionBarCount.textContent = '已选 ' + placedSelected.length + ' 个胶囊';
+    dom.selectionBarCount.textContent = selectionLabel(placedSelected);
   }
 
-  // ==================== Rendering: Left Pending Pool ====================
+  // ==================== Rendering: Capsule Library ====================
   function renderPool() {
+    if (!['all', 'unassigned'].includes(ui.poolGroupFilter) && !getGroup(ui.poolGroupFilter)) ui.poolGroupFilter = 'all';
     const prevFilter = ui.poolGroupFilter;
     let optHtml = '<option value="all">全部分组</option><option value="unassigned">未分组</option>';
     state.groups.forEach(function (g) {
-      optHtml += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.name) + '</option>';
+      optHtml += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(groupName(g)) + '</option>';
     });
     dom.poolGroupFilter.innerHTML = optHtml;
     dom.poolGroupFilter.value = prevFilter;
 
-    const unplacedCount = state.items.filter(function (it) { return !it.placed; }).length;
-    dom.poolCountBadge.textContent = unplacedCount + ' 待放 / ' + state.items.length;
-
+    dom.poolCountBadge.textContent = state.items.length + ' 枚';
     const q = ui.poolSearch.trim().toLowerCase();
-    const filtered = state.items.filter(function (it) {
-      if (ui.poolFilter === 'unplaced' && it.placed) return false;
-      if (ui.poolFilter === 'placed' && !it.placed) return false;
-      if (ui.poolGroupFilter === 'unassigned' && it.groupId) return false;
-      if (ui.poolGroupFilter !== 'all' && ui.poolGroupFilter !== 'unassigned' && it.groupId !== ui.poolGroupFilter) return false;
-
-      if (q) {
-        const grp = getGroup(it.groupId);
-        const hay = [
-          it.title, grp ? grp.name : '', it.summary, it.notes,
-          it.attrs.map(function (a) { return a.key + ' ' + a.value; }).join(' ')
-        ].join(' ').toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
-      }
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      dom.poolList.innerHTML = '<div class="pool-empty">' +
-        (state.items.length === 0
-          ? '待处理池为空。点击上方“新建胶囊”或在右上角“批量粘贴新建胶囊”开始。'
-          : (ui.poolFilter === 'unplaced' && unplacedCount === 0
-              ? '所有胶囊都已放到画布上，可点击上方“新建胶囊”继续添加。'
-              : '没有符合筛选条件的胶囊。')) +
-        '</div>';
-      return;
+    const selected = new Set(ownerIds(ui.selectedNodeIds));
+    const counts = usageCounts();
+    const groups = [...state.groups, { id: '', color: '#94a3b8', name: '未分组' }];
+    const buckets = new Map(groups.map(g => [g.id, []]));
+    for (const it of state.items) {
+      if (matchesSearch(it, q)) buckets.get(it.groupId || '')?.push(it);
     }
-
-    // Group in custom group order, then unassigned
-    const buckets = [];
-    state.groups.forEach(function (g) {
-      const members = filtered.filter(function (it) { return it.groupId === g.id; });
-      if (members.length > 0) buckets.push({ name: g.name, color: g.color, items: members });
-    });
-    const unassigned = filtered.filter(function (it) { return !it.groupId; });
-    if (unassigned.length > 0) buckets.push({ name: '未分组', color: '#94a3b8', items: unassigned });
-
     let html = '';
-    buckets.forEach(function (bucket) {
-      html += '<div class="pool-group">'
-        + '<div class="pool-group-header">'
-        + '<span class="pool-group-title"><span class="color-dot" style="background:' + escapeHtml(bucket.color) + '"></span><span>' + escapeHtml(bucket.name) + '</span></span>'
-        + '<span class="pool-group-count">' + bucket.items.length + '</span>'
-        + '</div>';
-
-      bucket.items.forEach(function (it) {
-        const grp = getGroup(it.groupId);
-        const isSelected = ui.selectedNodeIds.has(it.id);
-        const metaParts = [];
-        if (it.attrs.length > 0) metaParts.push(it.attrs.length + ' 属性');
-        const sys = getSystemOfNode(it.id);
-        if (sys) metaParts.push('系统：' + sys.name);
-        else if (it.placed) metaParts.push('已在画布');
-
-        const actionTitle = it.placed ? '在画布中定位该胶囊' : '投放到画布中央';
-        const actionIcon = it.placed
-          ? '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg>'
-          : '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="3.5" x2="8" y2="12.5"/><line x1="3.5" y1="8" x2="12.5" y2="8"/></svg>';
-
-        html += '<div class="pool-capsule' + (it.placed ? ' is-placed' : '') + (isSelected ? ' is-selected' : '') + '" data-item-id="' + escapeHtml(it.id) + '" role="listitem">'
-          + '<span class="pool-capsule-swatch" style="background:' + escapeHtml(grp ? grp.color : '#cbd5e1') + '"></span>'
-          + '<div class="pool-capsule-main">'
-          + '<div class="pool-capsule-title" title="' + escapeHtml(it.title) + '">' + escapeHtml(it.title) + '</div>'
-          + (metaParts.length ? '<div class="pool-capsule-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '')
-          + '</div>'
-          + '<button type="button" class="pool-capsule-action" data-pool-action="' + (it.placed ? 'locate' : 'place') + '" data-item-id="' + escapeHtml(it.id) + '" title="' + actionTitle + '" aria-label="' + actionTitle + '">' + actionIcon + '</button>'
-          + '</div>';
-      });
-
+    for (const g of groups) {
+      if (prevFilter !== 'all' && prevFilter !== (g.id || 'unassigned')) continue;
+      const items = buckets.get(g.id);
+      if (q && !items.length) continue;
+      const collapsed = ui.collapsed.has(g.id);
+      const name = escapeHtml(groupName(g));
+      html += `<div class="pool-group" data-library-group="${escapeHtml(g.id)}">
+        <div class="pool-group-header">
+          <button type="button" class="pool-group-title" data-toggle-group aria-expanded="${!collapsed}">
+            <span class="chevron" aria-hidden="true">›</span><span class="color-dot" style="background:${escapeHtml(g.color)}"></span>
+            <span class="group-name">${name}</span><span class="pool-group-count">${items.length}</span>
+          </button>
+          <button type="button" class="group-add" data-add-in-group title="在「${name}」下新增胶囊" aria-label="在「${name}」下新增胶囊">＋</button>
+        </div>`;
+      if (!collapsed) for (const it of items) {
+        const count = counts.get(it.id) || 0;
+        const meta = it.tags.map(t => '#' + t);
+        if (it.attrs.length) meta.push(it.attrs.length + ' 属性');
+        const title = count ? '依次定位 ' + count + ' 个画布实例' : '投放到画布中央';
+        html += `<div class="pool-capsule${selected.has(it.id) ? ' is-selected' : ''}" data-item-id="${escapeHtml(it.id)}" role="listitem">
+          <span class="pool-capsule-swatch" style="background:${escapeHtml(g.color)}"></span>
+          <div class="pool-capsule-main">
+            <div class="pool-capsule-title" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
+            ${meta.length ? '<div class="pool-capsule-meta">' + escapeHtml(meta.join(' · ')) + '</div>' : ''}
+          </div>
+          <button type="button" class="pool-capsule-action" data-pool-action="${count ? 'locate' : 'place'}" title="${title}" aria-label="${title}">${count ? '×' + count : '＋'}</button>
+        </div>`;
+      }
       html += '</div>';
-    });
+    }
+    dom.poolList.innerHTML = html || '<div class="pool-empty">没有符合筛选条件的胶囊。</div>';
+  }
 
-    dom.poolList.innerHTML = html;
+  function usageCounts() {
+    const counts = new Map();
+    for (const n of state.instances) counts.set(n.capsuleId, (counts.get(n.capsuleId) || 0) + 1);
+    return counts;
   }
 
   // ==================== Rendering: Canvas Nodes ====================
   const nodeElementCache = new Map();
 
   function renderCanvasNodes() {
-    const placedItems = state.items.filter(function (it) { return it.placed; });
+    const placedItems = canvasItems();
+    const counts = usageCounts();
     dom.canvasEmpty.hidden = placedItems.length > 0;
-    dom.canvasStats.textContent = placedItems.length + ' 胶囊 · ' + state.edges.length + ' 连线 · ' + state.systems.length + ' 系统';
+    dom.canvasStats.textContent = placedItems.length + ' 实例 · ' + state.edges.length + ' 连线 · ' + state.systems.length + ' 系统';
 
     let relConnectedIds = null;
     if (ui.canvasRelationFilter) {
@@ -990,6 +1082,9 @@
       const el = document.createElement('div');
       el.className = 'capsule-node';
       el.dataset.nodeId = it.id;
+      el.dataset.capsuleId = it.capsuleId;
+      const uses = counts.get(it.capsuleId);
+      if (ui.selectedNodeIds.has(it.capsuleId)) el.classList.add('is-related');
       el.style.left = it.x + 'px';
       el.style.top = it.y + 'px';
       el.style.setProperty('--group-color', grp ? grp.color : '#94a3b8');
@@ -1011,7 +1106,7 @@
       if (dimmed) el.classList.add('is-dimmed');
 
       const grpBadgeHtml = grp
-        ? '<span class="node-group-pill" title="分组：' + escapeHtml(grp.name) + '">' + escapeHtml(grp.name) + '</span>'
+        ? '<span class="node-group-pill" title="分组：' + escapeHtml(groupName(grp)) + '">' + escapeHtml(groupName(grp)) + '</span>'
         : '<span class="node-group-pill is-unassigned" title="未分组">未分组</span>';
 
       let pinnedHtml = '';
@@ -1023,6 +1118,7 @@
       }
 
       el.innerHTML = grpBadgeHtml
+        + (uses > 1 ? '<span class="instance-count" title="高亮同源实例"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14l4-4M8 11l-2 2a4 4 0 0 0 6 6l2-2M16 13l2-2a4 4 0 0 0-6-6l-2 2"/></svg>' + uses + '</span>' : '')
         + '<div class="node-body">'
         + '<div class="node-title-line"><span class="node-title">' + escapeHtml(it.title) + '</span></div>'
         + pinnedHtml
@@ -1043,7 +1139,7 @@
 
   // ==================== Rendering: System Boundary Frames ====================
   function getNodeRectWorld(nodeId) {
-    const it = getItem(nodeId);
+    const it = ui.dragPositions.get(nodeId) || getInstance(nodeId);
     const el = nodeElementCache.get(nodeId);
     if (!it || !el) return null;
     const w = el.offsetWidth || 160;
@@ -1101,7 +1197,7 @@
 
       frame.innerHTML = '<div class="system-header" data-system-header="' + escapeHtml(sys.id) + '" title="点击选中系统，拖动可整体移动系统">'
         + '<span>' + escapeHtml(sys.name) + '</span>'
-        + '<span class="system-header-meta">' + sys.nodeIds.length + ' 胶囊 · ' + sys.edgeIds.length + ' 关系</span>'
+        + '<span class="system-header-meta">' + sys.nodeIds.length + ' 实例 · ' + sys.edgeIds.length + ' 关系</span>'
         + '</div>';
       fragment.appendChild(frame);
     });
@@ -1183,11 +1279,7 @@
     renderSvgMarkers();
 
     const pairBuckets = new Map();
-    const visibleEdges = state.edges.filter(function (e) {
-      const a = getItem(e.from);
-      const b = getItem(e.to);
-      return a && b && a.placed && b.placed;
-    });
+    const visibleEdges = state.edges.filter(e => nodeElementCache.has(e.from) && nodeElementCache.has(e.to));
 
     visibleEdges.forEach(function (e) {
       const key = e.from < e.to ? (e.from + '::' + e.to) : (e.to + '::' + e.from);
@@ -1262,7 +1354,7 @@
   }
 
   function syncInspectorTabsVisual() {
-    document.querySelectorAll('.inspector-tab').forEach(function (btn) {
+    document.querySelectorAll('#inspector-sidebar .inspector-tab').forEach(function (btn) {
       const active = btn.dataset.tab === ui.activeTab;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
@@ -1334,7 +1426,7 @@
         + '<span class="color-dot" style="background:' + escapeHtml(grp ? grp.color : '#cbd5e1') + '"></span>'
         + '<span>' + escapeHtml(it.title) + '</span>'
         + '</span>'
-        + '<span class="section-note">' + escapeHtml(grp ? grp.name : '未分组') + '</span>'
+        + '<span class="section-note">' + escapeHtml(grp ? groupName(grp) : '未分组') + '</span>'
         + '</button>';
     }).join('');
 
@@ -1370,7 +1462,7 @@
       + '</div>'
       + '<div class="divider-line"></div>'
       + '<div class="field-group">'
-      + '<h4 class="section-heading">包含胶囊（' + sys.nodeIds.length + '）</h4>'
+      + '<h4 class="section-heading">包含实例（' + sys.nodeIds.length + '）</h4>'
       + '<div class="related-edges-list">' + memberHtml + '</div>'
       + '</div>'
       + '<div class="field-group">'
@@ -1481,6 +1573,10 @@
       + '</div>';
 
     document.getElementById('edge-rel-select').addEventListener('change', function (e) {
+      if (hasDuplicateEdge(edge.from, edge.to, e.target.value, edge)) {
+        e.target.value = edge.relationTypeId;
+        return;
+      }
       pushHistory();
       edge.relationTypeId = e.target.value;
       persistState();
@@ -1511,6 +1607,7 @@
     });
 
     document.getElementById('btn-reverse-edge').addEventListener('click', function () {
+      if (hasDuplicateEdge(edge.to, edge.from, edge.relationTypeId, edge)) return;
       pushHistory();
       const tmp = edge.from;
       edge.from = edge.to;
@@ -1528,60 +1625,50 @@
 
   function renderMultiSelectionInspector() {
     const ids = Array.from(ui.selectedNodeIds);
-    const placedIds = ids.filter(function (id) {
-      const it = getItem(id);
-      return it && it.placed;
-    });
+    const placedIds = ids.filter(getInstance);
     const closureCheck = validateSystemClosure(placedIds);
 
     const groupButtons = '<button type="button" class="group-pick-btn" data-batch-group="">未分组</button>'
       + state.groups.map(function (g) {
         return '<button type="button" class="group-pick-btn" data-batch-group="' + escapeHtml(g.id) + '">'
           + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
-          + '<span>' + escapeHtml(g.name) + '</span></button>';
+          + '<span>' + escapeHtml(groupName(g)) + '</span></button>';
       }).join('');
 
     const closureStatusHtml = closureCheck.ok
-      ? '<p class="section-note" style="color:#059669;">满足封闭性（内部关系 ' + closureCheck.edgeIds.length + ' 条，无外部跨界连线），可直接定义为系统。</p>'
-      : '<p class="section-note" style="color:#dc2626;">' + escapeHtml(closureCheck.message) + '</p>';
+      ? '<p class="section-note" style="color:var(--success);">满足封闭性（内部关系 ' + closureCheck.edgeIds.length + ' 条，无外部跨界连线），可直接定义为系统。</p>'
+      : '<p class="section-note" style="color:var(--danger);">' + escapeHtml(closureCheck.message) + '</p>';
 
     dom.paneProps.innerHTML = ''
-      + '<div class="section-header-row"><h3 class="section-heading">已选中 ' + ids.length + ' 个胶囊</h3></div>'
-      + '<div class="schema-card">'
+      + '<div class="section-header-row"><h3 class="section-heading">' + selectionLabel(ids) + '</h3></div>'
+      + (placedIds.length ? '<div class="schema-card">'
       + '<div class="section-header-row"><span class="section-heading">定义为系统</span></div>'
       + closureStatusHtml
       + '<button id="btn-multi-define-sys" class="primary-sm-btn" type="button" style="height:30px;">将所选定义为系统</button>'
-      + '</div>'
+      + '</div>' : '')
       + '<div class="field-group"><div class="field-label">批量设置分组（单选）</div><div class="group-picker-grid">' + groupButtons + '</div></div>'
       + '<div class="action-bar">'
       + '<button id="btn-batch-dup" class="btn-outline" type="button">复制所选</button>'
-      + '<button id="btn-batch-return" class="btn-outline" type="button">退回待处理池</button>'
-      + '<button id="btn-batch-delete" class="btn-danger-outline" type="button">彻底删除</button>'
+      + (placedIds.length ? '<button id="btn-batch-return" class="btn-outline" type="button">从画布移除</button>' : '')
+      + '<button id="btn-batch-delete" class="btn-danger-outline" type="button">彻底删除胶囊</button>'
       + '</div>';
 
-    document.getElementById('btn-multi-define-sys').addEventListener('click', function () {
+    document.getElementById('btn-multi-define-sys')?.addEventListener('click', function () {
       defineSystemFromIds(placedIds);
     });
 
     dom.paneProps.querySelectorAll('[data-batch-group]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const gid = btn.dataset.batchGroup || null;
-        pushHistory();
-        ids.forEach(function (id) {
-          const it = getItem(id);
-          if (it) it.groupId = gid;
-        });
-        persistState();
-        renderAll();
-        showToast('已更新 ' + ids.length + ' 个胶囊的分组');
+        changeGroup(ids, gid);
       });
     });
 
     document.getElementById('btn-batch-dup').addEventListener('click', function () {
       duplicateNodes(placedIds.length > 0 ? placedIds : ids);
     });
-    document.getElementById('btn-batch-return').addEventListener('click', function () {
-      returnItemsToPool(ids);
+    document.getElementById('btn-batch-return')?.addEventListener('click', function () {
+      removeInstances(ids);
     });
     document.getElementById('btn-batch-delete').addEventListener('click', function () {
       deleteItems(ids);
@@ -1590,11 +1677,15 @@
 
   function renderCapsuleInspector(item) {
     const sys = getSystemOfNode(item.id);
+    const uses = instancesOf(ownerId(item.id));
+    const instanceLabel = item.placed
+      ? '实例 ' + (uses.findIndex(n => n.id === item.id) + 1) + '/' + uses.length
+      : '胶囊库 · ' + uses.length + ' 个实例';
     const groupPickerHtml = '<button type="button" class="group-pick-btn' + (!item.groupId ? ' is-active' : '') + '" data-pick-group="">未分组</button>'
       + state.groups.map(function (g) {
         return '<button type="button" class="group-pick-btn' + (item.groupId === g.id ? ' is-active' : '') + '" data-pick-group="' + escapeHtml(g.id) + '">'
           + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
-          + '<span>' + escapeHtml(g.name) + '</span>'
+          + '<span>' + escapeHtml(groupName(g)) + '</span>'
           + '</button>';
       }).join('');
 
@@ -1632,7 +1723,7 @@
       ? '<div class="schema-card">'
         + '<div class="section-header-row">'
         + '<span class="section-note">所属系统</span>'
-        + '<button type="button" class="mini-icon-btn" id="btn-jump-own-sys" style="width:auto;padding:0 6px;font-size:11px;color:#2563eb;">查看系统</button>'
+        + '<button type="button" class="mini-icon-btn" id="btn-jump-own-sys" style="width:auto;padding:0 6px;font-size:11px;color:var(--accent);">查看系统</button>'
         + '</div>'
         + '<div style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;">'
         + '<span class="color-dot" style="background:' + escapeHtml(sys.color) + '"></span>'
@@ -1644,7 +1735,7 @@
     dom.paneProps.innerHTML = ''
       + '<div class="section-header-row">'
       + '<h3 class="section-heading">胶囊属性</h3>'
-      + '<span class="count-pill">' + (item.placed ? '画布中' : '待处理池') + '</span>'
+      + '<span class="count-pill">' + instanceLabel + '</span>'
       + '</div>'
       + sysCardHtml
       + '<div class="field-group">'
@@ -1656,6 +1747,9 @@
       + '<div class="group-picker-grid">' + groupPickerHtml + '</div>'
       + '</div>'
       + '<div class="field-group">'
+      + '<label class="field-label" for="cap-tags">标签 · 空格或逗号分隔</label>'
+      + '<input id="cap-tags" class="field-input" type="text" placeholder="战斗 移动" value="' + escapeHtml(item.tags.join(' ')) + '">'
+      + '</div><div class="field-group">'
       + '<label class="field-label" for="cap-summary">核心说明</label>'
       + '<textarea id="cap-summary" class="field-textarea">' + escapeHtml(item.summary) + '</textarea>'
       + '</div>'
@@ -1672,23 +1766,26 @@
       + '<div class="attrs-list">' + attrsHtml + '</div>'
       + '</div>'
       + '<div class="divider-line"></div>'
-      + '<div class="field-group">'
-      + '<div class="section-header-row"><h4 class="section-heading">关联连线 (' + relatedEdges.length + ')</h4></div>'
+      + (item.placed ? '<div class="field-group">'
+      + '<div class="section-header-row"><h4 class="section-heading">实例连线 (' + relatedEdges.length + ')</h4></div>'
       + relatedHtml
-      + '</div>'
+      + '</div>' : '')
       + '<div class="action-bar">'
       + (item.placed
-          ? '<button id="btn-cap-return" class="btn-outline" type="button">退回待处理池</button>'
+          ? '<button id="btn-cap-return" class="btn-outline" type="button">从画布移除</button>'
           : '<button id="btn-cap-place" class="btn-outline" type="button">投放到画布</button>')
+      + (K.role(state,item) ? '<button id="to-mapping" class="btn-outline">操作映射</button>' : '')
       + '<button id="btn-cap-duplicate" class="btn-outline" type="button">复制</button>'
-      + '<button id="btn-cap-delete" class="btn-danger-outline" type="button">删除</button>'
+      + '<button id="btn-cap-delete" class="btn-danger-outline" type="button">彻底删除胶囊</button>'
       + '</div>';
 
     bindCapsuleInspectorEvents(item.id);
+    const link = document.getElementById('to-mapping');
+    if (link) link.onclick = () => K.show('gamepad',ownerId(item.id));
   }
 
   function bindCapsuleInspectorEvents(itemId) {
-    const item = getItem(itemId);
+    const item = capsule(ownerId(itemId));
     if (!item) return;
 
     let historyCaptured = false;
@@ -1717,6 +1814,21 @@
       renderCanvasEdges();
     });
 
+    const tagInput = document.getElementById('cap-tags');
+    tagInput.addEventListener('focus', () => { historyCaptured = false; });
+    tagInput.addEventListener('input', () => {
+      const tags = parseTags(tagInput.value);
+      if (item.tags.join(' ') === tags.join(' ')) return;
+      ensureEditHistory();
+      item.tags = tags;
+      persistState();
+      renderPool();
+    });
+    tagInput.addEventListener('blur', () => {
+      tagInput.value = item.tags.join(' ');
+      historyCaptured = false;
+    });
+
     document.getElementById('cap-summary').addEventListener('input', function (e) {
       ensureEditHistory();
       item.summary = e.target.value;
@@ -1735,10 +1847,7 @@
 
     dom.paneProps.querySelectorAll('[data-pick-group]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        pushHistory();
-        item.groupId = btn.dataset.pickGroup || null;
-        persistState();
-        renderAll();
+        changeGroup([item.id], btn.dataset.pickGroup || null);
       });
     });
 
@@ -1746,7 +1855,8 @@
       pushHistory();
       item.attrs.push({ key: '', value: '', pinned: true });
       persistState();
-      renderCapsuleInspector(item);
+      renderPool();
+      renderCapsuleInspector(getItem(itemId));
       const rows = dom.paneProps.querySelectorAll('.attr-key-input');
       if (rows.length) rows[rows.length - 1].focus();
     });
@@ -1780,7 +1890,7 @@
         renderCanvasNodes();
         renderCanvasSystems();
         renderCanvasEdges();
-        renderCapsuleInspector(item);
+        renderCapsuleInspector(getItem(itemId));
       });
     });
 
@@ -1807,13 +1917,13 @@
     });
 
     const btnReturn = document.getElementById('btn-cap-return');
-    if (btnReturn) btnReturn.addEventListener('click', function () { returnItemsToPool([item.id]); });
+    if (btnReturn) btnReturn.addEventListener('click', function () { removeInstances([itemId]); });
 
     const btnPlace = document.getElementById('btn-cap-place');
     if (btnPlace) btnPlace.addEventListener('click', function () { placeItemAtCenter(item.id); });
 
     document.getElementById('btn-cap-duplicate').addEventListener('click', function () {
-      duplicateNodes([item.id]);
+      duplicateNodes([itemId]);
     });
 
     document.getElementById('btn-cap-delete').addEventListener('click', function () {
@@ -1829,14 +1939,14 @@
       listHtml += '<div class="schema-card" data-group-id="' + escapeHtml(grp.id) + '">'
         + '<div class="schema-card-top">'
         + '<input type="color" class="color-input-native grp-color-input" value="' + escapeHtml(grp.color) + '" title="分组颜色">'
-        + '<input type="text" class="field-input grp-name-input" value="' + escapeHtml(grp.name) + '" placeholder="分组名称" style="padding:5px 7px;">'
+        + '<input type="text" class="field-input grp-name-input" value="' + escapeHtml(grp.name) + '" ' + (grp.fixedRole ? 'readonly aria-label="固定分组"' : '') + ' placeholder="分组名称" style="padding:5px 7px;">'
         + '</div>'
         + '<div class="section-header-row">'
-        + '<span class="section-note">' + usageCount + ' 个胶囊</span>'
+        + '<span class="section-note">' + (grp.fixedRole ? '固定 · ' : '') + usageCount + ' 个胶囊</span>'
         + '<div style="display:flex;gap:4px;">'
         + '<button type="button" class="mini-icon-btn" data-grp-move="up" title="上移"' + (idx === 0 ? ' disabled' : '') + '>↑</button>'
         + '<button type="button" class="mini-icon-btn" data-grp-move="down" title="下移"' + (idx === state.groups.length - 1 ? ' disabled' : '') + '>↓</button>'
-        + '<button type="button" class="mini-icon-btn is-danger" data-grp-del="1" title="删除该分组">×</button>'
+        + '<button type="button" class="mini-icon-btn is-danger" data-grp-del="1" ' + (grp.fixedRole ? 'hidden' : '') + ' title="删除该分组">×</button>'
         + '</div>'
         + '</div>'
         + '</div>';
@@ -1883,6 +1993,7 @@
 
       let nameCap = false;
       card.querySelector('.grp-name-input').addEventListener('input', function (e) {
+        if (grp.fixedRole) return;
         if (!nameCap) { pushHistory(); nameCap = true; }
         grp.name = e.target.value || '未命名分组';
         persistState();
@@ -1906,6 +2017,7 @@
       });
 
       card.querySelector('[data-grp-del]').addEventListener('click', function () {
+        if (grp.fixedRole) return;
         pushHistory();
         state.groups = state.groups.filter(function (g) { return g.id !== gid; });
         state.items.forEach(function (it) {
@@ -2057,7 +2169,7 @@
         + '<span class="color-dot" style="background:' + escapeHtml(sys.color) + '"></span>'
         + '<span>' + escapeHtml(sys.name) + '</span>'
         + '</div>'
-        + '<span class="count-pill">' + sys.nodeIds.length + ' 胶囊 · ' + sys.edgeIds.length + ' 关系</span>'
+        + '<span class="count-pill">' + sys.nodeIds.length + ' 实例 · ' + sys.edgeIds.length + ' 关系</span>'
         + '</div>'
         + '<p class="section-note">' + escapeHtml(names) + '</p>'
         + '<div class="action-bar">'
@@ -2143,166 +2255,118 @@
     renderInspector();
   }
 
-  function createNewCapsule(placeOnCanvas, worldPos) {
-    pushHistory();
-    const defaultGroupId = state.groups[0] ? state.groups[0].id : null;
-    const item = {
-      id: uid('cap'),
-      title: '新胶囊',
-      groupId: defaultGroupId,
-      summary: '',
-      notes: '',
-      attrs: [],
-      placed: Boolean(placeOnCanvas),
-      x: worldPos ? snapVal(worldPos.x, ui.snapToGrid) : 0,
-      y: worldPos ? snapVal(worldPos.y, ui.snapToGrid) : 0
-    };
-    state.items.unshift(item);
-    if (!placeOnCanvas) {
-      ui.poolFilter = 'unplaced';
-      syncPoolFilterTabs();
-    }
-    persistState();
-    selectSingleNode(item.id, true);
-    const titleEl = document.getElementById('cap-title');
-    if (titleEl) { titleEl.focus(); titleEl.select(); }
-    showToast(placeOnCanvas ? '已在画布创建新胶囊' : '已在待处理池创建新胶囊');
+  function newGroupId() {
+    return getGroup(ui.poolGroupFilter)?.id || null;
   }
 
-  /**
-   * Duplicate one or multiple capsules.
-   * When duplicating placed capsules, preserves all internal edges among them and places copies offset on canvas.
-   * Note: copies are NOT inserted into an existing System so existing System closure remains intact.
-   */
-  function duplicateNodes(ids, offsetX, offsetY) {
-    const validSrcs = ids.map(getItem).filter(Boolean);
-    if (validSrcs.length === 0) return [];
-
-    const dx = typeof offsetX === 'number' ? offsetX : 40;
-    const dy = typeof offsetY === 'number' ? offsetY : 40;
-
+  function createNewCapsule(placeOnCanvas, worldPos, groupId = newGroupId()) {
     pushHistory();
-    const idMap = new Map();
-    const newIds = [];
+    const id = uid('cap');
+    state.items.unshift({ id, title: '新胶囊', groupId, summary: '', notes: '', tags: [], attrs: [] });
+    const selection = placeOnCanvas ? addInstance(id, worldPos.x, worldPos.y) : id;
+    ui.collapsed.delete(groupId || '');
+    workspace.reveal('right');
+    ui.poolSearch = dom.poolSearch.value = '';
+    persistState();
+    selectSingleNode(selection, true);
+    dom.poolList.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
+    const title = document.getElementById('cap-title');
+    if (title) { title.focus(); title.select(); }
+    showToast(placeOnCanvas ? '已在画布创建新胶囊' : '已在胶囊库创建新胶囊');
+  }
 
-    validSrcs.forEach(function (src) {
-      const copy = clone(src);
-      copy.id = uid('cap');
-      copy.title = src.title;
-      if (copy.placed) {
-        copy.x = snapVal(src.x + dx, ui.snapToGrid);
-        copy.y = snapVal(src.y + dy, ui.snapToGrid);
-      }
-      state.items.push(copy);
-      idMap.set(src.id, copy.id);
-      newIds.push(copy.id);
+  function selectionData(ids) {
+    const selected = new Set(ids);
+    return clone({
+      items: ownerIds(ids).map(capsule).filter(Boolean),
+      instances: ids.map(getInstance).filter(Boolean),
+      edges: state.edges.filter(e => selected.has(e.from) && selected.has(e.to))
     });
+  }
 
-    // Preserve internal edges among duplicated placed capsules
-    if (validSrcs.length > 1) {
-      const srcSet = new Set(validSrcs.map(function (s) { return s.id; }));
-      const internalEdges = state.edges.filter(function (e) {
-        return srcSet.has(e.from) && srcSet.has(e.to);
-      });
-      internalEdges.forEach(function (e) {
-        const eCopy = clone(e);
-        eCopy.id = uid('edge');
-        eCopy.from = idMap.get(e.from);
-        eCopy.to = idMap.get(e.to);
-        state.edges.push(eCopy);
-      });
+  // Copy each source concept once, then rebuild the selected subgraph independently.
+  function copyGraph(data, dx, dy) {
+    const owners = new Map(), nodes = new Map(), edgeIds = [];
+    for (const src of data.items) {
+      const id = uid('cap');
+      owners.set(src.id, id);
+      state.items.push({ ...clone(src), id, groupId: getGroup(src.groupId)?.id || null });
     }
+    for (const n of data.instances) {
+      nodes.set(n.id, addInstance(owners.get(n.capsuleId), n.x + dx, n.y + dy));
+    }
+    for (const e of data.edges) {
+      const id = uid('edge');
+      state.edges.push({ ...clone(e), id, from: nodes.get(e.from), to: nodes.get(e.to),
+        relationTypeId: getRelationType(e.relationTypeId).id });
+      edgeIds.push(id);
+    }
+    K.copyBindings(state, owners);
+    return { nodeIds: [...nodes.values()], capsuleIds: [...owners.values()], edgeIds };
+  }
 
-    ui.selectedEdgeId = null;
-    ui.selectedSystemId = null;
-    ui.selectedNodeIds = new Set(newIds);
+  function insertCopies(data, dx, dy) {
+    if (!data.items.length) return [];
+    pushHistory();
+    const { nodeIds, capsuleIds } = copyGraph(data, dx, dy);
+    const selection = nodeIds.length ? nodeIds : capsuleIds;
+    ui.selectedEdgeId = ui.selectedSystemId = null;
+    ui.selectedNodeIds = new Set(selection);
+    clearClosureViolation();
     persistState();
     renderAll();
-    showToast('已复制 ' + newIds.length + ' 个胶囊');
-    return newIds;
+    showToast('已复制 ' + capsuleIds.length + ' 枚胶囊');
+    return selection;
+  }
+
+  function duplicateNodes(ids, dx = 40, dy = 40) {
+    return insertCopies(selectionData(ids), dx, dy);
   }
 
   function copySelectedToClipboard() {
-    const ids = Array.from(ui.selectedNodeIds).filter(function (id) {
-      const it = getItem(id);
-      return it && it.placed;
-    });
-    if (ids.length === 0) return;
-    const idSet = new Set(ids);
-    ui.clipboard = {
-      nodes: ids.map(function (id) { return clone(getItem(id)); }),
-      edges: state.edges.filter(function (e) { return idSet.has(e.from) && idSet.has(e.to); }).map(clone)
-    };
-    showToast('已复制 ' + ids.length + ' 个画布胶囊，按 Ctrl/Cmd+V 粘贴');
+    const ids = [...ui.selectedNodeIds].filter(getInstance);
+    if (!ids.length) return;
+    ui.clipboard = { data: selectionData(ids), offset: 40 };
+    showToast('已复制 ' + ids.length + ' 个实例，按 Ctrl/Cmd+V 粘贴');
   }
 
   function pasteFromClipboard() {
-    if (!ui.clipboard || !ui.clipboard.nodes.length) return;
-    pushHistory();
-    const idMap = new Map();
-    const newIds = [];
-
-    ui.clipboard.nodes.forEach(function (src) {
-      const copy = clone(src);
-      copy.id = uid('cap');
-      copy.placed = true;
-      copy.x = snapVal(src.x + 40, ui.snapToGrid);
-      copy.y = snapVal(src.y + 40, ui.snapToGrid);
-      // Shift clipboard template so repeated Cmd+V cascades nicely
-      src.x = copy.x;
-      src.y = copy.y;
-      state.items.push(copy);
-      idMap.set(src.id, copy.id);
-      newIds.push(copy.id);
-    });
-
-    ui.clipboard.edges.forEach(function (e) {
-      const nf = idMap.get(e.from);
-      const nt = idMap.get(e.to);
-      if (!nf || !nt) return;
-      const eCopy = clone(e);
-      eCopy.id = uid('edge');
-      eCopy.from = nf;
-      eCopy.to = nt;
-      state.edges.push(eCopy);
-    });
-
-    ui.selectedEdgeId = null;
-    ui.selectedSystemId = null;
-    ui.selectedNodeIds = new Set(newIds);
-    persistState();
-    renderAll();
-    showToast('已粘贴 ' + newIds.length + ' 个胶囊');
+    if (!ui.clipboard) return;
+    const { data, offset } = ui.clipboard;
+    insertCopies(data, offset, offset);
+    ui.clipboard.offset += 40;
   }
 
   function placeItemAt(id, worldX, worldY) {
-    const item = getItem(id);
-    if (!item) return;
+    if (!capsule(id)) return;
     pushHistory();
-    item.placed = true;
-    item.x = snapVal(worldX, ui.snapToGrid);
-    item.y = snapVal(worldY, ui.snapToGrid);
+    const instance = addInstance(id, worldX, worldY);
     persistState();
-    selectSingleNode(item.id, true);
+    selectSingleNode(instance, true);
   }
 
   function placeItemAtCenter(id) {
     const center = getViewportCenterWorld();
-    const placedCount = state.items.filter(function (it) { return it.placed; }).length;
+    const placedCount = state.instances.length;
     const jitterX = ((placedCount % 5) - 2) * 36;
     const jitterY = ((Math.floor(placedCount / 5) % 4) - 1.5) * 32;
     placeItemAt(id, center.x - 80 + jitterX, center.y - 22 + jitterY);
   }
 
   function locateNodeOnCanvas(id) {
-    const item = getItem(id);
-    if (!item || !item.placed) return;
+    const nodes = instancesOf(id);
+    if (!nodes.length) return;
+    const index = (nodes.findIndex(n => n.id === ui.locations.get(id)) + 1) % nodes.length;
+    const item = nodes[index];
+    ui.locations.set(id, item.id);
     const rect = dom.canvasViewport.getBoundingClientRect();
     state.viewport.x = rect.width / 2 - (item.x + 80) * state.viewport.zoom;
     state.viewport.y = rect.height / 2 - (item.y + 22) * state.viewport.zoom;
     applyViewportTransform();
     persistState();
-    selectSingleNode(id, true);
+    selectSingleNode(item.id, true);
+    const sys = getSystemOfNode(item.id);
+    showToast(capsule(id).title + ' · ' + (index + 1) + '/' + nodes.length + (sys ? ' · ' + sys.name : ''));
   }
 
   function locateSystemOnCanvas(sysId) {
@@ -2319,35 +2383,41 @@
     selectSystem(sysId, true);
   }
 
-  function returnItemsToPool(ids) {
-    const idSet = new Set(ids);
-    const affected = state.items.filter(function (it) { return idSet.has(it.id) && it.placed; });
-    if (affected.length === 0) return;
+  function removeInstances(ids) {
+    const removed = new Set(ids.filter(getInstance));
+    if (!removed.size) return;
     pushHistory();
-    affected.forEach(function (it) { it.placed = false; });
-    state.edges = state.edges.filter(function (e) { return !idSet.has(e.from) && !idSet.has(e.to); });
+    discardInstances(removed);
+    showToast('已从画布移除 ' + removed.size + ' 个实例');
+  }
+
+  function discardInstances(removed) {
+    state.instances = state.instances.filter(n => !removed.has(n.id));
+    state.edges = state.edges.filter(e => !removed.has(e.from) && !removed.has(e.to));
     syncSystemsIntegrity();
+    clearClosureViolation();
     sanitizeUiSelection();
     persistState();
     renderAll();
-    showToast('已将 ' + affected.length + ' 个胶囊退回待处理池');
   }
 
   function deleteItems(ids) {
-    const idSet = new Set(ids);
-    if (idSet.size === 0) return;
-    pushHistory();
-    state.items = state.items.filter(function (it) { return !idSet.has(it.id); });
-    state.edges = state.edges.filter(function (e) { return !idSet.has(e.from) && !idSet.has(e.to); });
-    syncSystemsIntegrity();
-    sanitizeUiSelection();
-    persistState();
-    renderAll();
-    showToast('已删除 ' + idSet.size + ' 个胶囊');
+    const owners = new Set(ownerIds(ids));
+    if (!owners.size || !K.beforeChange(state, [...owners], undefined, pushHistory)) return;
+    state.items = state.items.filter(it => !owners.has(it.id));
+    const nodes = state.instances.filter(n => owners.has(n.capsuleId));
+    discardInstances(new Set(nodes.map(n => n.id)));
+    showToast('已彻底删除 ' + owners.size + ' 枚胶囊');
+  }
+
+  function hasDuplicateEdge(from, to, type, current) {
+    const exists = state.edges.some(e => e !== current && e.from === from && e.to === to && e.relationTypeId === type);
+    if (exists) showToast('这两个实例间已存在同类型的连线');
+    return exists;
   }
 
   function createEdge(fromId, toId) {
-    if (!fromId || !toId || fromId === toId) return null;
+    if (!getInstance(fromId) || !getInstance(toId) || fromId === toId) return null;
     const relId = ui.activeRelationTypeId || (state.relationTypes[0] && state.relationTypes[0].id);
     if (!relId) return null;
 
@@ -2364,13 +2434,7 @@
       return null;
     }
 
-    const exists = state.edges.some(function (e) {
-      return e.from === fromId && e.to === toId && e.relationTypeId === relId;
-    });
-    if (exists) {
-      showToast('这两个胶囊间已存在同类型的连线');
-      return null;
-    }
+    if (hasDuplicateEdge(fromId, toId, relId)) return null;
 
     pushHistory();
     const edge = {
@@ -2404,7 +2468,7 @@
   }
 
   function autoLayoutByGroup() {
-    const placed = state.items.filter(function (it) { return it.placed; });
+    const placed = canvasItems();
     if (placed.length === 0) {
       showToast('画布上还没有胶囊可整理');
       return;
@@ -2431,8 +2495,9 @@
       bucket.items.forEach(function (it, i) {
         const col = i % maxCols;
         const row = Math.floor(i / maxCols);
-        it.x = snapVal(80 + col * colStep, ui.snapToGrid);
-        it.y = snapVal(curY + row * rowStep, ui.snapToGrid);
+        const n = getInstance(it.id);
+        n.x = snapVal(80 + col * colStep, ui.snapToGrid);
+        n.y = snapVal(curY + row * rowStep, ui.snapToGrid);
       });
       const rowsUsed = Math.ceil(bucket.items.length / maxCols);
       curY += rowsUsed * rowStep + 56;
@@ -2445,7 +2510,7 @@
   }
 
   function fitView() {
-    const placed = state.items.filter(function (it) { return it.placed; });
+    const placed = canvasItems();
     const rect = dom.canvasViewport.getBoundingClientRect();
     if (placed.length === 0 || rect.width === 0 || rect.height === 0) {
       state.viewport = { x: 80, y: 80, zoom: 1 };
@@ -2485,91 +2550,131 @@
     renderCanvasNodes();
   }
 
-  function syncPoolFilterTabs() {
-    document.querySelectorAll('[data-pool-filter]').forEach(function (btn) {
-      btn.classList.toggle('is-active', btn.dataset.poolFilter === ui.poolFilter);
-    });
-  }
-
-  // ==================== Interactions: Pool Drag -> Canvas ====================
   function setupPoolInteractions() {
-    let pointerState = null;
-
-    dom.poolList.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
-      if (e.target.closest('[data-pool-action]')) return;
-
-      const card = e.target.closest('.pool-capsule');
-      if (!card) return;
-      const itemId = card.dataset.itemId;
-      if (!getItem(itemId)) return;
-
-      pointerState = {
-        itemId: itemId,
-        startX: e.clientX,
-        startY: e.clientY,
-        dragging: false
-      };
-    });
-
-    window.addEventListener('pointermove', function (e) {
-      if (!pointerState) return;
-      const dist = Math.hypot(e.clientX - pointerState.startX, e.clientY - pointerState.startY);
-      if (!pointerState.dragging && dist > 6) {
-        pointerState.dragging = true;
-        const item = getItem(pointerState.itemId);
-        const grp = item ? getGroup(item.groupId) : null;
-        dom.dragGhost.textContent = item ? item.title : '';
-        dom.dragGhost.style.borderColor = grp ? grp.color : '#2563eb';
-        dom.dragGhost.hidden = false;
-      }
-      if (pointerState.dragging) {
-        dom.dragGhost.style.left = e.clientX + 'px';
-        dom.dragGhost.style.top = e.clientY + 'px';
-      }
-    });
-
-    window.addEventListener('pointerup', function (e) {
-      if (!pointerState) return;
-      const ps = pointerState;
-      pointerState = null;
+    let pointer = null, over = null, lastClick = null;
+    const groupAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-library-group]');
+    function reset() {
+      over?.classList.remove('is-drop-target');
+      over = pointer = null;
       dom.dragGhost.hidden = true;
-
-      if (ps.dragging) {
-        const vpRect = dom.canvasViewport.getBoundingClientRect();
-        const insideCanvas = e.clientX >= vpRect.left && e.clientX <= vpRect.right
-          && e.clientY >= vpRect.top && e.clientY <= vpRect.bottom;
-        if (insideCanvas) {
-          const wPos = screenToWorld(e.clientX, e.clientY);
-          placeItemAt(ps.itemId, wPos.x - 80, wPos.y - 20);
-        }
-      } else {
-        selectSingleNode(ps.itemId, true);
-      }
-    });
-
-    dom.poolList.addEventListener('click', function (e) {
-      const btn = e.target.closest('[data-pool-action]');
-      if (!btn) return;
-      e.stopPropagation();
-      const id = btn.dataset.itemId;
-      if (btn.dataset.poolAction === 'place') placeItemAtCenter(id);
-      else if (btn.dataset.poolAction === 'locate') locateNodeOnCanvas(id);
-    });
-
-    dom.poolList.addEventListener('dblclick', function (e) {
+    }
+    window.addEventListener('pointercancel', reset);
+    window.addEventListener('blur', reset);
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') reset(); });
+    dom.poolList.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button')) return;
       const card = e.target.closest('.pool-capsule');
       if (!card) return;
-      const item = getItem(card.dataset.itemId);
-      if (!item) return;
-      if (item.placed) locateNodeOnCanvas(item.id);
-      else placeItemAtCenter(item.id);
+      const id = card.dataset.itemId;
+      const ids = ui.selectedNodeIds.has(id) ? [...ui.selectedNodeIds] : [id];
+      pointer = { id, ids, x: e.clientX, y: e.clientY, dragging: false };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!pointer) return;
+      const { id, ids, x, y } = pointer;
+      if (!pointer.dragging && Math.hypot(e.clientX - x, e.clientY - y) <= 6) return;
+      pointer.dragging = true;
+      over?.classList.remove('is-drop-target');
+      over = groupAt(e);
+      over?.classList.add('is-drop-target');
+      const it = capsule(id);
+      if (!it) return reset();
+      dom.dragGhost.textContent = over && ids.length > 1 ? ids.length + ' 枚胶囊' : it.title;
+      dom.dragGhost.style.borderColor = getGroup(it.groupId)?.color || '#2563eb';
+      dom.dragGhost.hidden = false;
+      dom.dragGhost.style.left = e.clientX + 'px';
+      dom.dragGhost.style.top = e.clientY + 'px';
+      const bounds = dom.poolList.getBoundingClientRect();
+      if (e.clientX >= bounds.left && e.clientX <= bounds.right) {
+        if (e.clientY < bounds.top + 30) dom.poolList.scrollTop -= 12;
+        if (e.clientY > bounds.bottom - 30) dom.poolList.scrollTop += 12;
+      }
+    });
+    window.addEventListener('pointerup', e => {
+      if (!pointer) return;
+      const { id, ids, dragging } = pointer;
+      reset();
+      if (dragging) {
+        lastClick = null;
+        const target = groupAt(e);
+        if (target) return changeGroup(ids, target.dataset.libraryGroup || null);
+        const vp = dom.canvasViewport.getBoundingClientRect();
+        if (e.clientX >= vp.left && e.clientX <= vp.right && e.clientY >= vp.top && e.clientY <= vp.bottom) {
+          const pos = screenToWorld(e.clientX, e.clientY);
+          placeItemAt(id, pos.x - 80, pos.y - 20);
+        }
+      } else if (e.shiftKey || e.metaKey || e.ctrlKey) {
+        lastClick = null;
+        clearClosureViolation();
+        ui.selectedEdgeId = ui.selectedSystemId = null;
+        if ([...ui.selectedNodeIds].some(getInstance)) ui.selectedNodeIds.clear();
+        if (ui.selectedNodeIds.has(id)) ui.selectedNodeIds.delete(id);
+        else ui.selectedNodeIds.add(id);
+        switchInspectorTab('props');
+        renderAll();
+      } else if (lastClick?.id === id && e.timeStamp - lastClick.time < 400) {
+        lastClick = null;
+        if (instancesOf(id).length) locateNodeOnCanvas(id);
+        else placeItemAtCenter(id);
+      } else {
+        lastClick = { id, time: e.timeStamp };
+        selectSingleNode(id, true);
+      }
+    });
+    dom.poolList.addEventListener('click', e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      lastClick = null;
+      const group = button.closest('[data-library-group]').dataset.libraryGroup;
+      if (button.hasAttribute('data-add-in-group')) createNewCapsule(false, null, group || null);
+      else if (button.hasAttribute('data-toggle-group')) {
+        if (ui.collapsed.has(group)) ui.collapsed.delete(group);
+        else ui.collapsed.add(group);
+        renderPool();
+      } else {
+        const id = button.closest('.pool-capsule').dataset.itemId;
+        if (button.dataset.poolAction === 'place') placeItemAtCenter(id);
+        else locateNodeOnCanvas(id);
+      }
     });
   }
 
   // ==================== Interactions: Canvas (Right-drag Pan, Left-drag Marquee, Drag, Connect) ====================
   function setupCanvasInteractions() {
     let interaction = null;
+    const zone = document.getElementById('remove-zone');
+    const hitsZone = e => {
+      const box = zone.getBoundingClientRect();
+      return !zone.hidden && e.clientX >= box.left && e.clientX <= box.right &&
+        e.clientY >= box.top && e.clientY <= box.bottom;
+    };
+    for (const event of ['pointerover', 'pointerout']) {
+      dom.nodesLayer.addEventListener(event, e => {
+        const badge = e.target.closest('.instance-count');
+        if (!badge || (e.relatedTarget instanceof Node && badge.contains(e.relatedTarget))) return;
+        const id = badge.closest('.capsule-node').dataset.capsuleId;
+        for (const el of nodeElementCache.values()) {
+          if (el.dataset.capsuleId === id) el.classList.toggle('is-peer', event === 'pointerover');
+        }
+      });
+    }
+    function cancelMove() {
+      if (interaction?.type !== 'drag-nodes') return;
+      ui.dragPositions.clear();
+      interaction = null;
+      zone.hidden = true;
+      renderAll();
+    }
+    window.addEventListener('pointercancel', cancelMove);
+    window.addEventListener('blur', cancelMove);
+    window.addEventListener('keydown', e => {
+      if (interaction?.type !== 'drag-nodes') return;
+      if (e.key === 'Escape') cancelMove();
+      else if (['Delete', 'Backspace'].includes(e.key) || e.metaKey || e.ctrlKey) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
 
     dom.canvasViewport.addEventListener('pointerdown', function (e) {
       hideContextMenu();
@@ -2645,10 +2750,10 @@
         // Alt/Option + Drag duplicates selected or hovered node and drags copies immediately
         if (e.altKey) {
           const toDup = ui.selectedNodeIds.has(nodeId)
-            ? Array.from(ui.selectedNodeIds).filter(function (id) { const it = getItem(id); return it && it.placed; })
+            ? Array.from(ui.selectedNodeIds).filter(getInstance)
             : [nodeId];
           const newIds = duplicateNodes(toDup, 0, 0);
-          const origins = {};
+          const origins = Object.create(null);
           newIds.forEach(function (id) {
             const it = getItem(id);
             origins[id] = { x: it.x, y: it.y };
@@ -2665,6 +2770,8 @@
         }
 
         if (e.shiftKey) {
+          clearClosureViolation();
+          if ([...ui.selectedNodeIds].some(id => !getInstance(id))) ui.selectedNodeIds.clear();
           ui.selectedEdgeId = null;
           ui.selectedSystemId = null;
           if (ui.selectedNodeIds.has(nodeId)) ui.selectedNodeIds.delete(nodeId);
@@ -2678,11 +2785,8 @@
           selectSingleNode(nodeId, true);
         }
 
-        const dragIds = Array.from(ui.selectedNodeIds).filter(function (id) {
-          const it = getItem(id);
-          return it && it.placed;
-        });
-        const origins = {};
+        const dragIds = Array.from(ui.selectedNodeIds).filter(getInstance);
+        const origins = Object.create(null);
         dragIds.forEach(function (id) {
           const it = getItem(id);
           origins[id] = { x: it.x, y: it.y };
@@ -2691,7 +2795,8 @@
         interaction = {
           type: 'drag-nodes',
           startWorld: screenToWorld(e.clientX, e.clientY),
-          dragIds: dragIds,
+          dragIds,
+          removable: dragIds.length > 0,
           origins: origins,
           moved: false,
           historyAlreadyPushed: false
@@ -2715,7 +2820,7 @@
         const sys = getSystem(sysId);
         if (!sys) return;
         selectSystem(sysId, true);
-        const origins = {};
+        const origins = Object.create(null);
         sys.nodeIds.forEach(function (nid) {
           const it = getItem(nid);
           if (it) origins[nid] = { x: it.x, y: it.y };
@@ -2772,16 +2877,18 @@
         const dx = curWorld.x - interaction.startWorld.x;
         const dy = curWorld.y - interaction.startWorld.y;
         if (!interaction.moved && Math.hypot(dx, dy) > 2) {
-          if (!interaction.historyAlreadyPushed) pushHistory();
+          if (interaction.removable) zone.hidden = false;
           interaction.moved = true;
         }
         if (interaction.moved) {
+          if (interaction.removable) zone.classList.toggle('is-hot', hitsZone(e));
           interaction.dragIds.forEach(function (id) {
-            const it = getItem(id);
             const orig = interaction.origins[id];
-            if (!it || !orig) return;
-            it.x = snapVal(orig.x + dx, ui.snapToGrid);
-            it.y = snapVal(orig.y + dy, ui.snapToGrid);
+            const it = {
+              x: snapVal(orig.x + dx, ui.snapToGrid),
+              y: snapVal(orig.y + dy, ui.snapToGrid)
+            };
+            ui.dragPositions.set(id, it);
             const el = nodeElementCache.get(id);
             if (el) {
               el.style.left = it.x + 'px';
@@ -2827,7 +2934,7 @@
       }
     });
 
-    window.addEventListener('pointerup', function () {
+    window.addEventListener('pointerup', function (e) {
       if (!interaction) return;
       const act = interaction;
       interaction = null;
@@ -2842,7 +2949,19 @@
           }
         }
       } else if (act.type === 'drag-nodes') {
-        if (act.moved) persistState();
+        const remove = act.removable && hitsZone(e);
+        zone.hidden = true;
+        if (!act.moved) return;
+        // Only commit on release. Pending autosaves must never include a drag preview.
+        const positions = ui.dragPositions;
+        ui.dragPositions = new Map();
+        if (remove) return removeInstances(act.dragIds);
+        if (!act.historyAlreadyPushed) pushHistory();
+        for (const [id, pos] of positions) {
+          const n = getInstance(id);
+          if (n) Object.assign(n, pos);
+        }
+        persistState();
       } else if (act.type === 'drag-edge') {
         dom.canvasViewport.classList.remove('is-dragging-edge');
         dom.draftEdge.hidden = true;
@@ -2861,7 +2980,7 @@
         clearClosureViolation();
         ui.selectedEdgeId = null;
         ui.selectedSystemId = null;
-        if (!act.additive) ui.selectedNodeIds.clear();
+        if (!act.additive || [...ui.selectedNodeIds].some(id => !getInstance(id))) ui.selectedNodeIds.clear();
         nodeElementCache.forEach(function (el, id) {
           const r = el.getBoundingClientRect();
           const overlap = !(r.right < boxRect.left || r.left > boxRect.right || r.bottom < boxRect.top || r.top > boxRect.bottom);
@@ -2949,7 +3068,7 @@
     const wPos = screenToWorld(x, y);
     dom.contextMenu.innerHTML = ''
       + '<button class="menu-item" type="button" data-ctx="new-here">在此处新建胶囊</button>'
-      + (ui.clipboard && ui.clipboard.nodes.length ? '<button class="menu-item" type="button" data-ctx="paste">粘贴胶囊</button>' : '')
+      + (ui.clipboard ? '<button class="menu-item" type="button" data-ctx="paste">粘贴胶囊</button>' : '')
       + '<button class="menu-item" type="button" data-ctx="fit">适应全部视图 (F)</button>';
     positionContextMenu(x, y);
 
@@ -2967,21 +3086,22 @@
     const targets = ui.selectedNodeIds.size > 1 ? Array.from(ui.selectedNodeIds) : [nodeId];
     const groupItems = state.groups.map(function (g) {
       return '<button class="menu-item" type="button" data-ctx-group="' + escapeHtml(g.id) + '">'
-        + '<span>归入「' + escapeHtml(g.name) + '」</span>'
+        + '<span>归入「' + escapeHtml(groupName(g)) + '」</span>'
         + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
         + '</button>';
     }).join('');
 
     dom.contextMenu.innerHTML = ''
       + '<button class="menu-item" type="button" data-ctx="connect">从此胶囊开始连线</button>'
-      + '<button class="menu-item" type="button" data-ctx="duplicate">复制胶囊（' + targets.length + '）</button>'
+      + '<button class="menu-item" type="button" data-ctx="instance">新增实例</button>'
+      + '<button class="menu-item" type="button" data-ctx="duplicate">复制胶囊（' + ownerIds(targets).length + '）</button>'
       + '<button class="menu-item" type="button" data-ctx="define-sys">将所选定义为系统</button>'
       + '<div class="menu-sep"></div>'
       + groupItems
       + '<button class="menu-item" type="button" data-ctx-group="">设为未分组</button>'
       + '<div class="menu-sep"></div>'
-      + '<button class="menu-item" type="button" data-ctx="return">退回待处理池</button>'
-      + '<button class="menu-item is-danger" type="button" data-ctx="delete">彻底删除</button>';
+      + '<button class="menu-item" type="button" data-ctx="return">从画布移除</button>'
+      + '<button class="menu-item is-danger" type="button" data-ctx="delete">彻底删除胶囊</button>';
 
     positionContextMenu(x, y);
 
@@ -2995,23 +3115,20 @@
         ui.connectSourceId = nodeId;
         renderTopbarControls();
         renderCanvasNodes();
+      } else if (btn.dataset.ctx === 'instance') {
+        const source = getInstance(nodeId);
+        placeItemAt(source.capsuleId, source.x + 40, source.y + 80);
       } else if (btn.dataset.ctx === 'duplicate') {
         duplicateNodes(targets);
       } else if (btn.dataset.ctx === 'define-sys') {
         defineSystemFromIds(targets);
       } else if (btn.dataset.ctx === 'return') {
-        returnItemsToPool(targets);
+        removeInstances(targets);
       } else if (btn.dataset.ctx === 'delete') {
         deleteItems(targets);
       } else if (btn.hasAttribute('data-ctx-group')) {
         const gid = btn.dataset.ctxGroup || null;
-        pushHistory();
-        targets.forEach(function (id) {
-          const it = getItem(id);
-          if (it) it.groupId = gid;
-        });
-        persistState();
-        renderAll();
+        changeGroup(targets, gid);
       }
     };
   }
@@ -3029,6 +3146,7 @@
       if (!btn) return;
       hideContextMenu();
       if (btn.dataset.ctx === 'reverse') {
+        if (hasDuplicateEdge(edge.to, edge.from, edge.relationTypeId, edge)) return;
         pushHistory();
         const tmp = edge.from;
         edge.from = edge.to;
@@ -3045,7 +3163,7 @@
     const sys = getSystem(sysId);
     if (!sys) return;
     dom.contextMenu.innerHTML = ''
-      + '<button class="menu-item" type="button" data-ctx="sys-select">选中系统内全部胶囊</button>'
+      + '<button class="menu-item" type="button" data-ctx="sys-select">选中系统内全部实例</button>'
       + '<button class="menu-item" type="button" data-ctx="sys-dup">复制整个系统</button>'
       + '<div class="menu-sep"></div>'
       + '<button class="menu-item is-danger" type="button" data-ctx="sys-dissolve">解散系统</button>';
@@ -3087,10 +3205,10 @@
   function openBatchModal() {
     let opts = '<option value="">未分组</option>';
     state.groups.forEach(function (g) {
-      opts += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.name) + '</option>';
+      opts += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(groupName(g)) + '</option>';
     });
     dom.batchGroupSelect.innerHTML = opts;
-    if (state.groups[0]) dom.batchGroupSelect.value = state.groups[0].id;
+    dom.batchGroupSelect.value = newGroupId() || '';
     dom.batchTextarea.value = '';
     dom.batchModal.hidden = false;
     dom.batchTextarea.focus();
@@ -3115,18 +3233,14 @@
         groupId: groupId,
         summary: '',
         notes: '',
-        attrs: [],
-        placed: false,
-        x: 0,
-        y: 0
+        tags: [], attrs: []
       });
     });
-    ui.poolFilter = 'unplaced';
-    syncPoolFilterTabs();
+    ui.collapsed.delete(groupId || '');
     closeBatchModal();
     persistState();
     renderAll();
-    showToast('已批量添加 ' + titles.length + ' 个胶囊到待处理池');
+    showToast('已批量添加 ' + titles.length + ' 个胶囊到胶囊库');
   }
 
   // ==================== Export Markdown & SVG ====================
@@ -3134,12 +3248,20 @@
     syncSystemsIntegrity();
     const lines = [];
     const now = new Date().toLocaleString('zh-CN');
-    const placed = state.items.filter(function (it) { return it.placed; });
-    const unplaced = state.items.filter(function (it) { return !it.placed; });
+    const placed = canvasItems();
+    const counts = usageCounts();
+    const unplaced = state.items.filter(it => !counts.has(it.id));
+    const serial = new Map();
+    const names = new Map();
+    for (const n of placed) {
+      const i = (serial.get(n.capsuleId) || 0) + 1;
+      serial.set(n.capsuleId, i);
+      names.set(n.id, counts.get(n.capsuleId) > 1 ? n.title + '（实例 ' + i + '）' : n.title);
+    }
 
     lines.push('# ' + state.meta.title);
     lines.push('');
-    lines.push('> 导出时间：' + now + ' · 胶囊总数：' + state.items.length + '（已上板 ' + placed.length + ' / 待处理 ' + unplaced.length + '）· 连线：' + state.edges.length + ' · 系统：' + state.systems.length);
+    lines.push('> 导出时间：' + now + ' · 胶囊总数：' + state.items.length + '（画布实例 ' + placed.length + ' / 未放置胶囊 ' + unplaced.length + '）· 连线：' + state.edges.length + ' · 系统：' + state.systems.length);
     lines.push('');
 
     lines.push('## 1. 已定义系统（' + state.systems.length + '）');
@@ -3148,25 +3270,22 @@
       lines.push('_当前尚未定义系统。_');
     } else {
       state.systems.forEach(function (sys, idx) {
-        lines.push('### ' + (idx + 1) + '. ' + sys.name + '（' + sys.nodeIds.length + ' 胶囊 · ' + sys.edgeIds.length + ' 关系）');
+        lines.push('### ' + (idx + 1) + '. ' + sys.name + '（' + sys.nodeIds.length + ' 实例 · ' + sys.edgeIds.length + ' 关系）');
         if (sys.notes) lines.push('> ' + sys.notes);
         const capNames = sys.nodeIds.map(function (nid) {
-          const it = getItem(nid);
-          return it ? it.title : '?';
+          return names.get(nid);
         }).join('、');
-        lines.push('- **包含胶囊**：' + capNames);
+        lines.push('- **包含实例**：' + capNames);
         if (sys.edgeIds.length > 0) {
           lines.push('- **内部关系**：');
           sys.edgeIds.forEach(function (eid) {
             const e = getEdge(eid);
             if (!e) return;
-            const a = getItem(e.from);
-            const b = getItem(e.to);
             const rel = getRelationType(e.relationTypeId);
             const dir = getEffectiveDirection(e, rel);
             const sym = dir === 'forward' ? '→' : (dir === 'backward' ? '←' : (dir === 'both' ? '↔' : '—'));
             const extra = [e.label, e.notes].filter(Boolean).join(' — ');
-            lines.push('  - ' + (a ? a.title : '?') + ' ' + sym + ' ' + (b ? b.title : '?') + '（' + (rel ? rel.name : '') + (extra ? '：' + extra : '') + '）');
+            lines.push('  - ' + names.get(e.from) + ' ' + sym + ' ' + names.get(e.to) + '（' + (rel ? rel.name : '') + (extra ? '：' + extra : '') + '）');
           });
         }
         lines.push('');
@@ -3196,14 +3315,12 @@
       lines.push('| 起点 | 关系 | 方向 | 终点 | 所属系统 | 说明 |');
       lines.push('| --- | --- | --- | --- | --- | --- |');
       state.edges.forEach(function (e) {
-        const a = getItem(e.from);
-        const b = getItem(e.to);
         const rel = getRelationType(e.relationTypeId);
         const dir = getEffectiveDirection(e, rel);
         const sym = dir === 'forward' ? '→' : (dir === 'backward' ? '←' : (dir === 'both' ? '↔' : '—'));
         const sys = getSystemOfNode(e.from);
         const extra = [e.label, e.notes].filter(Boolean).join('：') || '—';
-        lines.push('| ' + (a ? a.title : '?') + ' | ' + (rel ? rel.name : '') + ' | ' + sym + ' | ' + (b ? b.title : '?') + ' | ' + (sys ? sys.name : '—') + ' | ' + extra.replace(/\|/g, '/') + ' |');
+        lines.push('| ' + names.get(e.from) + ' | ' + (rel ? rel.name : '') + ' | ' + sym + ' | ' + names.get(e.to) + ' | ' + (sys ? sys.name : '—') + ' | ' + extra.replace(/\|/g, '/') + ' |');
       });
     }
     lines.push('');
@@ -3212,8 +3329,10 @@
     lines.push('');
     state.items.forEach(function (it) {
       const grp = getGroup(it.groupId);
-      const sys = getSystemOfNode(it.id);
-      lines.push('- **' + it.title + '**（' + (grp ? grp.name : '未分组') + (sys ? ' · 系统：' + sys.name : '') + ' · ' + (it.placed ? '已上板' : '待处理池') + '）');
+      const uses = instancesOf(it.id);
+      const systems = new Set(uses.map(n => getSystemOfNode(n.id)?.name).filter(Boolean));
+      lines.push('- **' + it.title + '**（' + (grp ? groupName(grp) : '未分组') + ' · ' + uses.length + ' 个实例' +
+        (systems.size ? ' · 系统：' + [...systems].join('、') : '') + '）');
       if (it.summary) lines.push('  - 说明：' + it.summary);
       if (it.notes) lines.push('  - 备注：' + it.notes);
       it.attrs.forEach(function (a) {
@@ -3227,7 +3346,7 @@
   }
 
   function exportCanvasSvg() {
-    const placed = state.items.filter(function (it) { return it.placed; });
+    const placed = canvasItems();
     if (placed.length === 0) {
       showToast('画布为空，无法导出 SVG');
       return;
@@ -3318,17 +3437,16 @@
 
   // ==================== Global Bindings ====================
   function setupGlobalBindings() {
-    dom.titleInput.addEventListener('change', function () {
-      pushHistory();
-      state.meta.title = dom.titleInput.value.trim() || '胶囊关系脑图';
+    let editingTitle = false;
+    dom.titleInput.addEventListener('input', () => {
+      if (!editingTitle) pushHistory();
+      editingTitle = true;
+      state.meta.title = dom.titleInput.value.trim() || '未命名工程';
       persistState();
     });
-
-    dom.btnTogglePool.addEventListener('click', function () {
-      dom.poolSidebar.classList.toggle('is-collapsed');
-    });
-    dom.btnToggleInspector.addEventListener('click', function () {
-      dom.inspectorSidebar.classList.toggle('is-collapsed');
+    dom.titleInput.addEventListener('blur', () => {
+      editingTitle = false;
+      dom.titleInput.value = state.meta.title;
     });
 
     dom.modeSelect.addEventListener('click', function () { setMode('select'); });
@@ -3353,12 +3471,7 @@
     });
     dom.btnAutoLayout.addEventListener('click', autoLayoutByGroup);
 
-    // Closure violation banner buttons
-    dom.btnClosureDismiss.addEventListener('click', function () {
-      clearClosureViolation();
-      renderCanvasNodes();
-      renderCanvasEdges();
-    });
+    // Include the whole component only after an explicit request.
     dom.btnClosureExpand.addEventListener('click', function () {
       if (!ui.violationExpandIds || ui.violationExpandIds.length === 0) return;
       const expanded = ui.violationExpandIds.slice();
@@ -3371,14 +3484,11 @@
       defineSystemFromIds(Array.from(ui.selectedNodeIds));
     });
     dom.btnSelDuplicate.addEventListener('click', function () {
-      const placedIds = Array.from(ui.selectedNodeIds).filter(function (id) {
-        const it = getItem(id);
-        return it && it.placed;
-      });
+      const placedIds = Array.from(ui.selectedNodeIds).filter(getInstance);
       duplicateNodes(placedIds);
     });
     dom.btnSelReturn.addEventListener('click', function () {
-      returnItemsToPool(Array.from(ui.selectedNodeIds));
+      removeInstances(Array.from(ui.selectedNodeIds));
     });
 
     // Empty state quick buttons
@@ -3402,6 +3512,9 @@
       hideIoMenu();
       const act = btn.dataset.action;
 
+      if (act === 'archive-open') return archive.open();
+      if (act === 'archive-save' || act === 'archive-as') return archive.save(act==='archive-as');
+      if (act === 'snapshots') return archive.history();
       if (act === 'batch-add') {
         openBatchModal();
       } else if (act === 'import-json') {
@@ -3415,23 +3528,15 @@
       } else if (act === 'export-svg') {
         exportCanvasSvg();
       } else if (act === 'clear-board') {
-        if (!window.confirm('确认清空整个工作台？所有胶囊、连线和系统将被清除（可先保存 JSON 备份）。')) return;
-        pushHistory();
-        currentFileHandle = null;
-        state = createInitialState();
-        clearClosureViolation();
-        sanitizeUiSelection();
-        persistState();
-        renderAll();
-        applyViewportTransform();
-        showToast('已清空工作台');
+        if (!state.instances.length) return showToast('画布已为空');
+        if (!window.confirm('从画布移除全部实例、连线和封闭系统？胶囊库及操作映射将保留。')) return;
+        removeInstances(state.instances.map(n => n.id));
       }
     });
 
     dom.fileInputJson.addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
-      currentFileHandle = null;
       const reader = new FileReader();
       reader.onload = function () {
         loadProjectJsonText(reader.result, file.name);
@@ -3451,14 +3556,8 @@
     dom.btnNewCapsule.addEventListener('click', function () { createNewCapsule(false); });
     dom.poolSearch.addEventListener('input', function () {
       ui.poolSearch = dom.poolSearch.value;
+      if (ui.poolSearch) ui.collapsed.clear();
       renderPool();
-    });
-    document.querySelectorAll('[data-pool-filter]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        ui.poolFilter = btn.dataset.poolFilter;
-        syncPoolFilterTabs();
-        renderPool();
-      });
     });
     dom.poolGroupFilter.addEventListener('change', function () {
       ui.poolGroupFilter = dom.poolGroupFilter.value;
@@ -3497,7 +3596,7 @@
     dom.btnFitView.addEventListener('click', fitView);
 
     // Inspector tabs
-    document.querySelectorAll('.inspector-tab').forEach(function (btn) {
+    document.querySelectorAll('#inspector-sidebar .inspector-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
         switchInspectorTab(btn.dataset.tab);
       });
@@ -3511,6 +3610,7 @@
 
     // Keyboard Shortcuts
     window.addEventListener('keydown', function (e) {
+      if (document.querySelector('dialog[open]') || document.querySelector('#app').inert) return;
       // Escape ALWAYS works regardless of focused control
       if (e.key === 'Escape') {
         if (!dom.batchModal.hidden) {
@@ -3520,17 +3620,12 @@
         }
         hideContextMenu();
         hideIoMenu();
+        if (!workspace.isGraph()) return;
         if (ui.mode === 'connect') {
           e.preventDefault();
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           setMode('select');
           showToast('已退出连线模式');
-          return;
-        }
-        if (!dom.closureBanner.hidden) {
-          clearClosureViolation();
-          renderCanvasNodes();
-          renderCanvasEdges();
           return;
         }
         clearSelection();
@@ -3561,11 +3656,9 @@
         redo();
         return;
       }
+      if (!workspace.isGraph()) return;
       if (mod && key === 'd') {
-        const placedIds = Array.from(ui.selectedNodeIds).filter(function (id) {
-          const it = getItem(id);
-          return it && it.placed;
-        });
+        const placedIds = Array.from(ui.selectedNodeIds).filter(getInstance);
         if (placedIds.length > 0) {
           e.preventDefault();
           duplicateNodes(placedIds);
@@ -3580,7 +3673,7 @@
         return;
       }
       if (mod && key === 'v') {
-        if (ui.clipboard && ui.clipboard.nodes.length > 0) {
+        if (ui.clipboard) {
           e.preventDefault();
           pasteFromClipboard();
         }
@@ -3606,7 +3699,7 @@
           dissolveSystem(ui.selectedSystemId);
         } else if (ui.selectedNodeIds.size > 0) {
           e.preventDefault();
-          returnItemsToPool(Array.from(ui.selectedNodeIds));
+          removeInstances(Array.from(ui.selectedNodeIds));
         }
       }
     });
@@ -3688,6 +3781,7 @@
 
   // ==================== Full Render & Bootstrap ====================
   function renderAll() {
+    workspace.draw();
     syncSystemsIntegrity();
     renderTopbarControls();
     renderCanvasFilterBar();
@@ -3698,10 +3792,60 @@
     renderInspector();
   }
 
+  const workspace = window.createWorkspaces({
+    getState: () => state, escapeHtml,
+    onSwitch() {
+      ui.spacePressed = false;
+      dom.canvasViewport.classList.remove('is-panning');
+      hideContextMenu();
+      hideIoMenu();
+      if (workspace.isGraph()) {
+        applyViewportTransform();
+        renderCanvasNodes();
+        renderCanvasSystems();
+        renderCanvasEdges();
+      }
+    }
+  });
+
+  const archive = K.archive.init({
+    get:()=>state,
+    load:(raw,name,handle)=>loadProjectJsonText(raw,name,null,handle),
+    snapshot(id,name){
+      const {snapshots=[],...data}=state;
+      const saved = snapshots.find(s=>s.id===id);
+      const entry={id:uid('snapshot'),name:saved?'恢复前 · '+state.meta.title:name,time:Date.now(),data:clone(data)};
+      if (saved) {
+        const next=normalizeState(saved.data);
+        restoreProject({...current,data:{...next,snapshots:[entry,...snapshots]}});
+      } else state.snapshots=[entry,...snapshots];
+      persistState();
+      showToast(saved?'已恢复，原版本可从快照找回':'已创建快照');
+    }
+  });
+  K.init({
+    ...workspace, toast:showToast,
+    commit(change) {
+      pushHistory();
+      change(state);
+      persistState();
+      renderAll();
+    },
+    locate(id) {
+      workspace.graph();
+      ui.poolGroupFilter = 'all';
+      ui.poolSearch = dom.poolSearch.value = '';
+      if (instancesOf(id).length) return locateNodeOnCanvas(id);
+      ui.collapsed.delete(capsule(id)?.groupId || '');
+      workspace.reveal('left');
+      selectSingleNode(id,true);
+      dom.poolList.querySelector('.is-selected')?.scrollIntoView({block:'nearest'});
+    }
+  });
   setupPoolInteractions();
   setupCanvasInteractions();
   setupGlobalBindings();
   setupPwa();
-  applyViewportTransform();
-  renderAll();
+  setupProjects();
+  bootstrap();
 })();

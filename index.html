@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="零依赖、可离线运行的胶囊关系脑图与封闭系统工作台">
+  <meta name="description" content="可离线使用的游戏系统设计工作台，支持胶囊关系画布与键鼠、手柄、触屏操作映射设计">
   <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="胶囊脑图">
-  <title>胶囊关系脑图工作台</title>
+  <meta name="apple-mobile-web-app-title" content="Kapsule">
+  <title>Kapsule · 游戏系统设计工作台</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
@@ -17,23 +17,87 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="app" class="app-shell">
+  <div id="app" class="app-shell" inert>
     <!-- Top Workspace Toolbar -->
     <header class="topbar" role="banner">
       <div class="topbar-left">
-        <button id="btn-toggle-pool" class="icon-btn" type="button" title="折叠/展开待处理池" aria-label="折叠或展开待处理池">
+        <span class="brand"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#2563eb"/><g transform="rotate(-42 14 14)"><rect x="4" y="9" width="20" height="10" rx="5" fill="none" stroke="white" stroke-width="2"/><path d="M14 9v10H9a5 5 0 0 1 0-10z" fill="white"/></g></svg><span>Kapsule</span></span>
+        <div class="brand-block">
+          <input id="board-title-input" class="board-title-input" type="text" aria-label="工程名称">
+          <span id="save-indicator" class="save-indicator" aria-live="polite">正在打开…</span>
+        </div>
+      </div>
+      <nav aria-label="工作区" class="workspace-nav">
+        <button class="seg-btn" data-area="graph">关系画布</button>
+        <button class="seg-btn" data-area="mapping">操作映射</button>
+        <button class="seg-btn" id="btn-guide" type="button" aria-controls="guide" aria-expanded="false" aria-keyshortcuts="Shift+/" title="操作指南与快捷键 (?)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3.5Q5 1.8 1.5 2.7V13Q5 12.1 8 13.8Q11 12.1 14.5 13V2.7Q11 1.8 8 3.5V13.8"/>
+          </svg>
+          Guide <kbd>?</kbd>
+        </button>
+      </nav>
+      <div class="history-tools"><button id="btn-undo" class="icon-btn" type="button" title="撤销 (Ctrl/Cmd+Z)" aria-label="撤销" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 5.5H10C12.2 5.5 13.5 7 13.5 9C13.5 11 12.2 12.5 10 12.5H6"/>
+            <path d="M6.5 3L4 5.5L6.5 8"/>
+          </svg>
+        </button><button id="btn-redo" class="icon-btn" type="button" title="重做 (Ctrl/Cmd+Shift+Z)" aria-label="重做" disabled>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11.5 5.5H6C3.8 5.5 2.5 7 2.5 9C2.5 11 3.8 12.5 6 12.5H10"/>
+            <path d="M9.5 3L12 5.5L9.5 8"/>
+          </svg>
+        </button></div>
+      <div class="topbar-right">
+        <button class="text-btn" id="btn-projects">工程库</button>
+        <button id="btn-install-pwa" class="text-btn" type="button" title="安装为离线独立桌面应用" hidden>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2.5V9.5M5.2 6.8L8 9.5L10.8 6.8"/>
+            <path d="M2.5 11V12.5C2.5 13 3 13.5 3.5 13.5H12.5C13 13.5 13.5 13 13.5 12.5V11"/>
+          </svg>
+          <span>安装应用</span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button id="btn-io-menu" class="text-btn" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2.5V10M5.2 5.2L8 2.5L10.8 5.2"/>
+              <path d="M2.5 10.5V12.5C2.5 13 3 13.5 3.5 13.5H12.5C13 13.5 13.5 13 13.5 12.5V10.5"/>
+            </svg>
+            <span>导入 / 导出</span>
+          </button>
+          <div id="io-menu" class="dropdown-menu" role="menu" hidden>
+            <button class="menu-item" data-action="archive-open">打开 .kapsule…</button>
+            <button class="menu-item" data-action="archive-save">保存完整工程</button>
+            <button class="menu-item" data-action="archive-as">另存为 .kapsule…</button>
+            <button class="menu-item" data-action="snapshots">工程快照…</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" type="button" data-action="batch-add">批量粘贴新建胶囊…</button>
+            <button class="menu-item" type="button" data-action="import-json">打开工程 JSON…</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" type="button" data-action="export-json">保存工程 JSON</button>
+            <button class="menu-item" type="button" data-action="export-json-as">另存为工程 JSON…</button>
+            <button class="menu-item" type="button" data-action="export-md">导出结构 Markdown</button>
+            <button class="menu-item" type="button" data-action="export-svg">导出画布 SVG 矢量图</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item is-danger" type="button" data-action="clear-board">清空画布</button>
+          </div>
+        </div>
+
+
+      </div>
+        <button id="btn-settings" class="icon-btn" aria-label="设置" title="设置">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h8m4 0h6M3 17h4m4 0h10"/><circle cx="13" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></svg>
+        </button>
+    </header>
+    <div class="subbar">
+      <button id="btn-toggle-pool" class="icon-btn" type="button" title="折叠/展开胶囊库" aria-label="折叠或展开胶囊库">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
             <line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/>
           </svg>
         </button>
-        <div class="brand-block">
-          <input id="board-title-input" class="board-title-input" type="text" value="胶囊关系脑图" aria-label="工作台标题">
-          <span id="save-indicator" class="save-indicator" aria-live="polite">已自动保存</span>
-        </div>
-      </div>
-
-      <div class="topbar-center" role="toolbar" aria-label="画布模式与连线工具">
+      <div class="topbar-center" id="graph-tools" role="toolbar" aria-label="画布模式与连线工具">
         <div class="segmented-group">
           <button id="mode-select" class="seg-btn is-active" type="button" title="选择与框选模式：左键框选，右键拖动画布 (V)">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -61,18 +125,8 @@
 
         <div class="toolbar-divider"></div>
 
-        <button id="btn-undo" class="icon-btn" type="button" title="撤销 (Ctrl/Cmd+Z)" aria-label="撤销" disabled>
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4.5 5.5H10C12.2 5.5 13.5 7 13.5 9C13.5 11 12.2 12.5 10 12.5H6"/>
-            <path d="M6.5 3L4 5.5L6.5 8"/>
-          </svg>
-        </button>
-        <button id="btn-redo" class="icon-btn" type="button" title="重做 (Ctrl/Cmd+Shift+Z)" aria-label="重做" disabled>
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11.5 5.5H6C3.8 5.5 2.5 7 2.5 9C2.5 11 3.8 12.5 6 12.5H10"/>
-            <path d="M9.5 3L12 5.5L9.5 8"/>
-          </svg>
-        </button>
+
+
 
         <button id="btn-snap-grid" class="text-btn" type="button" title="切换 20px 网格吸附" aria-pressed="true">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -90,54 +144,30 @@
           </svg>
           <span>按分组整理</span>
         </button>
+        <label class="inline-label"><input type="checkbox" id="copy-bindings"> 复制时携带映射</label>
       </div>
-
-      <div class="topbar-right">
-        <button id="btn-install-pwa" class="text-btn" type="button" title="安装为离线独立桌面应用" hidden>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 2.5V9.5M5.2 6.8L8 9.5L10.8 6.8"/>
-            <path d="M2.5 11V12.5C2.5 13 3 13.5 3.5 13.5H12.5C13 13.5 13.5 13 13.5 12.5V11"/>
-          </svg>
-          <span>安装应用</span>
-        </button>
-
-        <div class="dropdown-wrap">
-          <button id="btn-io-menu" class="text-btn" type="button" aria-haspopup="true" aria-expanded="false">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 2.5V10M5.2 5.2L8 2.5L10.8 5.2"/>
-              <path d="M2.5 10.5V12.5C2.5 13 3 13.5 3.5 13.5H12.5C13 13.5 13.5 13 13.5 12.5V10.5"/>
-            </svg>
-            <span>导入 / 导出</span>
-          </button>
-          <div id="io-menu" class="dropdown-menu" role="menu" hidden>
-            <button class="menu-item" type="button" data-action="batch-add">批量粘贴新建胶囊…</button>
-            <button class="menu-item" type="button" data-action="import-json">打开工程 JSON…</button>
-            <div class="menu-sep"></div>
-            <button class="menu-item" type="button" data-action="export-json">保存工程 JSON</button>
-            <button class="menu-item" type="button" data-action="export-json-as">另存为工程 JSON…</button>
-            <button class="menu-item" type="button" data-action="export-md">导出结构 Markdown</button>
-            <button class="menu-item" type="button" data-action="export-svg">导出画布 SVG 矢量图</button>
-            <div class="menu-sep"></div>
-            <button class="menu-item is-danger" type="button" data-action="clear-board">清空整个工作台</button>
-          </div>
-        </div>
-
-        <button id="btn-toggle-inspector" class="icon-btn" type="button" title="折叠/展开右侧配置面板" aria-label="折叠或展开右侧配置面板">
+      <nav id="mapping-tools" aria-label="设备视图" hidden>
+        <button class="seg-btn" data-view="overview">总览</button>
+        <button class="seg-btn" data-view="keyboard">键鼠</button>
+        <button class="seg-btn" data-view="gamepad">手柄</button>
+        <button class="seg-btn" data-view="touch">触屏</button>
+      </nav>
+      <button class="text-btn" id="focus-mode">专注</button>
+      <button id="btn-toggle-inspector" class="icon-btn" type="button" title="折叠/展开右侧配置面板" aria-label="折叠或展开右侧配置面板">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
             <line x1="10.5" y1="2.5" x2="10.5" y2="13.5"/>
           </svg>
         </button>
-      </div>
-    </header>
+    </div>
 
     <!-- Main 3-Pane Workspace -->
-    <div class="workspace-body">
+    <div class="workspace-body" id="graph-area">
       <!-- Left Sidebar: Pending Capsule Pool -->
-      <aside id="pool-sidebar" class="sidebar sidebar-left" aria-label="待处理胶囊池">
+      <aside id="pool-sidebar" class="sidebar sidebar-left" aria-label="胶囊库">
         <div class="panel-header">
           <div class="panel-title-row">
-            <h2 class="panel-title">待处理池</h2>
+            <h2 class="panel-title">胶囊库</h2>
             <span id="pool-count-badge" class="count-pill">0 / 0</span>
           </div>
           <button id="btn-new-capsule" class="primary-sm-btn" type="button">
@@ -155,26 +185,21 @@
               <circle cx="7" cy="7" r="4.5"/>
               <line x1="10.5" y1="10.5" x2="13.8" y2="13.8"/>
             </svg>
-            <input id="pool-search" type="search" placeholder="搜索胶囊、分组或属性" aria-label="搜索胶囊">
+            <input id="pool-search" type="search" placeholder="搜索或联合筛选 #战斗 #移动" aria-label="搜索胶囊">
           </div>
 
           <div class="filter-row">
-            <div class="filter-tabs" role="tablist" aria-label="放置状态筛选">
-              <button class="filter-tab is-active" type="button" data-pool-filter="unplaced">待处理</button>
-              <button class="filter-tab" type="button" data-pool-filter="all">全部</button>
-              <button class="filter-tab" type="button" data-pool-filter="placed">已上板</button>
-            </div>
             <select id="pool-group-filter" class="compact-select" aria-label="按分组筛选"></select>
           </div>
         </div>
 
-        <div class="pool-hint">拖出到画布或双击投放；左键框选画布，右键拖动平移</div>
+        <div class="pool-hint">拖至画布新增实例 · 拖到分组改组 · Shift 多选</div>
 
         <div id="pool-list" class="pool-list" role="list"></div>
       </aside>
 
       <!-- Center: Infinite Graph Canvas -->
-      <main id="canvas-stage" class="canvas-stage" aria-label="脑图操作画布">
+      <main id="canvas-stage" class="canvas-stage" aria-label="关系画布">
         <!-- Compact Canvas Filter Strip -->
         <div id="canvas-filter-bar" class="canvas-filter-bar" aria-label="画布显隐过滤">
           <div id="group-legend-filters" class="legend-group"></div>
@@ -190,12 +215,11 @@
         <!-- System Closure Violation Diagnostic Banner -->
         <div id="closure-banner" class="closure-banner" hidden role="alert">
           <div class="closure-banner-body">
-            <div class="closure-banner-title" id="closure-banner-title">无法定义系统：存在跨边界关系</div>
+            <div class="closure-banner-title" id="closure-banner-title"></div>
             <div class="closure-banner-desc" id="closure-banner-desc"></div>
           </div>
           <div class="closure-banner-actions">
             <button id="btn-closure-expand" class="primary-sm-btn" type="button" hidden>自动纳入关联外部胶囊</button>
-            <button id="btn-closure-dismiss" class="text-btn" type="button">知道了</button>
           </div>
         </div>
 
@@ -236,11 +260,18 @@
 
         <!-- Selection Floating Action Bar -->
         <div id="selection-bar" class="selection-bar" hidden>
-          <span id="selection-bar-count" class="selection-bar-count">已选 0 个胶囊</span>
+          <span id="selection-bar-count" class="selection-bar-count">已选 0 个实例</span>
           <span class="scale-divider"></span>
           <button id="btn-sel-define-system" class="primary-sm-btn" type="button">定义为系统</button>
           <button id="btn-sel-duplicate" class="text-btn" type="button" title="复制所选胶囊 (Ctrl/Cmd+D)">复制</button>
-          <button id="btn-sel-return" class="text-btn" type="button">退回池中</button>
+          <button id="btn-sel-return" class="text-btn" type="button">从画布移除</button>
+        </div>
+
+        <div id="remove-zone" hidden>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+          </svg>
+          <span>从画布移除</span>
         </div>
 
         <!-- Bottom-left Drafting Scale Bar -->
@@ -278,13 +309,69 @@
         <section id="pane-systems" class="inspector-pane" role="tabpanel" hidden></section>
       </aside>
     </div>
+    <div class="workspace-body" id="mapping-area" hidden>
+      <aside class="sidebar sidebar-left">
+        <nav class="inspector-tabs" aria-label="资源">
+          <button class="inspector-tab" data-resource="capsules">胶囊</button>
+          <button class="inspector-tab" data-resource="templates">模板</button>
+        </nav>
+        <div id="resource-list"></div>
+      </aside>
+      <main class="mapping-stage">
+        <div id="map-bar"></div>
+        <div id="device-viewport"><div id="device-drawing"></div></div>
+        <div class="scale-bar">
+          <button class="scale-btn" data-scale="out" aria-label="缩小设备">−</button>
+          <button class="scale-readout" data-scale="reset">100%</button>
+          <button class="scale-btn" data-scale="in" aria-label="放大设备">+</button>
+        </div>
+        <section id="matrix" hidden></section>
+        <section id="checks"></section>
+      </main>
+      <aside class="sidebar sidebar-right">
+        <div class="panel-header"><h2 class="panel-title">属性</h2></div>
+        <div id="resource-detail"></div>
+      </aside>
+    </div>
   </div>
+
+  <aside id="guide" class="sidebar" aria-labelledby="guide-title" hidden>
+    <div class="panel-header">
+      <h2 id="guide-title" class="panel-title">操作指南</h2>
+      <button class="text-btn" id="guide-side" type="button">移到左侧</button>
+      <button class="icon-btn" id="guide-close" type="button" aria-label="关闭操作指南" title="关闭操作指南">×</button>
+    </div>
+    <div class="guide-tools">
+      <input id="guide-search" type="search" class="field-input" aria-label="搜索全部操作" placeholder="搜索全部操作，如 Shift、组合键">
+      <nav aria-label="指南分类" id="guide-sections"></nav>
+    </div>
+    <div id="guide-results" tabindex="0" aria-label="操作说明" role="region"></div>
+  </aside>
+
+  <dialog id="projects">
+    <div class="modal-header"><h2 class="panel-title">本地工程库</h2><form method="dialog"><button class="icon-btn" aria-label="关闭工程库">×</button></form></div>
+    <div class="modal-body">
+      <div class="project-toolbar">
+        <input type="search" id="project-search" class="field-input" placeholder="搜索工程" aria-label="搜索工程">
+        <button id="new-project" class="primary-sm-btn">＋ 新建工程</button>
+      </div>
+      <div id="project-status" role="alert"></div>
+      <div id="project-list"></div>
+    </div>
+  </dialog>
+  <dialog id="settings">
+    <div class="modal-header"><h2 class="panel-title">工作台设置</h2><form method="dialog"><button class="icon-btn" aria-label="关闭设置">×</button></form></div>
+    <div class="modal-body">
+      <label>外观 <select id="theme" class="field-input"><option value="light">浅色</option><option value="dark">深色</option></select></label>
+      <button class="text-btn" id="reset-panels">恢复当前工作区的默认面板</button>
+    </div>
+  </dialog>
 
   <!-- Batch Paste Dialog -->
   <div id="batch-modal" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
       <div class="modal-header">
-        <h3 id="batch-modal-title" class="panel-title">批量新建胶囊到待处理池</h3>
+        <h3 id="batch-modal-title" class="panel-title">批量新建胶囊到胶囊库</h3>
         <button id="btn-close-batch" class="mini-icon-btn" type="button" aria-label="关闭">×</button>
       </div>
       <div class="modal-body">
@@ -300,7 +387,7 @@
       </div>
       <div class="modal-footer">
         <button id="btn-cancel-batch" class="text-btn" type="button">取消</button>
-        <button id="btn-confirm-batch" class="primary-sm-btn" type="button" style="height:32px;padding:0 14px;">添加到待处理池</button>
+        <button id="btn-confirm-batch" class="primary-sm-btn" type="button" style="height:32px;padding:0 14px;">添加到胶囊库</button>
       </div>
     </div>
   </div>
@@ -317,7 +404,28 @@
   <!-- Hidden File Input -->
   <input id="file-input-json" type="file" accept=".json" hidden>
 
+  <script src="./assets/projects.js"></script>
   <script src="./defaults.js"></script>
+  <script src="./assets/mapping.js"></script>
+  <script src="./assets/rules.js"></script>
+  <script src="./assets/devices.js"></script>
+  <script src="./assets/controller.js"></script>
+  <script src="./assets/touch.js"></script>
+  <script src="./assets/screens.js"></script>
+  <script src="./assets/touch-edit.js"></script>
+  <script src="./assets/gestures.js"></script>
+  <script src="./assets/media.js"></script>
+  <script src="./assets/archive.js"></script>
+  <script src="./assets/matrix.js"></script>
+  <script src="./assets/checks.js"></script>
+  <script src="./assets/reach.js"></script>
+  <script src="./assets/load.js"></script>
+  <script src="./assets/templates.js"></script>
+  <script src="./assets/presentation.js"></script>
+  <script src="./assets/graphics.js"></script>
+  <script src="./assets/reports.js"></script>
+  <script src="./assets/guide.js"></script>
+  <script src="./assets/workspace.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

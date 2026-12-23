@@ -1,11 +1,32 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v1';
+const CACHE_NAME = 'capsule-board-static-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './defaults.js',
+  './assets/projects.js',
+  './assets/mapping.js',
+  './assets/rules.js',
+  './assets/devices.js',
+  './assets/controller.js',
+  './assets/touch.js',
+  './assets/screens.js',
+  './assets/touch-edit.js',
+  './assets/gestures.js',
+  './assets/media.js',
+  './assets/archive.js',
+  './assets/matrix.js',
+  './assets/checks.js',
+  './assets/reach.js',
+  './assets/load.js',
+  './assets/templates.js',
+  './assets/presentation.js',
+  './assets/graphics.js',
+  './assets/reports.js',
+  './assets/guide.js',
+  './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',
   './assets/icon.svg',
@@ -61,7 +82,7 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
 
   // Icons/images: cache-first with network fallback
-  if (url.pathname.indexOf('/assets/') >= 0) {
+  if (req.destination === 'image') {
     event.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;
