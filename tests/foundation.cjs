@@ -403,6 +403,45 @@ async function storage(browser) {
   console.log('PASS file URL, quota, write failure, recovery, multi-window conflict, unavailable storage');
 }
 
+// Opt in only. Chrome installs and removes the app in an isolated temporary profile.
+async function installed(manifestId) {
+  const context = await chromium.launchPersistentContext('', { channel:'chrome', headless:true });
+  context.setDefaultTimeout(8000);
+  let cdp, installed = false;
+  try {
+    const page = context.pages()[0];
+    await page.goto(manifestId);
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    cdp = await context.newCDPSession(page);
+    const {manifest} = await cdp.send('Page.getAppManifest');
+    manifestId = manifest.id;
+    await cdp.send('PWA.install',{manifestId,installUrlOrBundleUrl:manifest.startUrl});
+    installed = true;
+    await cdp.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'});
+    const launch = async () => {
+      const [app] = await Promise.all([context.waitForEvent('page'),cdp.send('PWA.launch',{manifestId})]);
+      await ready(app);
+      assert(await app.evaluate(()=>matchMedia('(display-mode: standalone)').matches));
+      return app;
+    };
+    const app = await launch();
+    await edit(app,title,'独立窗口');
+    await saved(app);
+    await app.close();
+    await context.setOffline(true);
+    const reopened = await launch();
+    assert.equal(await reopened.inputValue(title),'独立窗口');
+    await reopened.evaluate(()=>{ window.showSaveFilePicker = undefined; });
+    await writeFailures(reopened);
+    console.log('PASS installed standalone PWA offline launch, edits, error states and recovery');
+  } finally {
+    try {
+      await context.setOffline(false);
+      if (installed) await cdp.send('PWA.uninstall',{manifestId});
+    } finally { await context.close(); }
+  }
+}
+
 async function offline(browser) {
   const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
     '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -418,7 +457,9 @@ async function offline(browser) {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
-    const page = await open(browser, 'http://127.0.0.1:' + server.address().port + '/Kapsule/');
+    const url = 'http://127.0.0.1:' + server.address().port + '/Kapsule/';
+    if (process.env.KAPSULE_PWA_TEST) await installed(url);
+    const page = await open(browser,url);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await edit(page, title, '离线前');
     await saved(page);
