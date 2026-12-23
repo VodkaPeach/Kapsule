@@ -48,11 +48,76 @@ async function layout(p) {
   console.log('PASS #11 typed drop, movement, independent hitbox, resize, lock, hide, align, undo and reopen');
   return {a,b};
 }
+async function screens(p,ids){
+  await view(p,'touch');
+  const n=(await plan(p)).nodes[1];
+  await p.selectOption(change('node'),n.id);
+  const current=()=>p.evaluate(()=>K.touch.project(K.ctx.scheme.nodes[1],K.touch.screen(K.ctx)));
+  await p.click(action('pin'));
+  await p.selectOption(field('anchor'),'右下');
+  await submit(p);
+  assert.equal((await current()).x,n.x);
+  await p.selectOption(change('screen'),'4:3');
+  assert.equal((await current()).x,n.x+800-975);
+  assert.equal((await current()).y,n.y+150);
+  await p.click('[data-value=deviceOverride]');
+  await p.click(action('style'));
+  await p.fill(field('x'),'370');
+  await submit(p);
+  assert.equal((await current()).x,370);
+  await p.selectOption(change('screen'),'19.5:9');
+  assert.equal((await current()).x,n.x);
+  await p.selectOption(change('screen'),'4:3');
+  await p.click(action('restoreNode'));
+  assert.equal((await current()).x,n.x+800-975);
+  await p.click(action('turn'));
+  await p.click(action('configure'));
+  await p.fill(field('left'),'45');
+  await p.selectOption(field('cut'),'灵动岛');
+  await submit(p);
+  await p.click(action('compareScreen'));
+  assert.equal(await p.locator('.screen-pair svg').count(),2);
+  await submit(p);
+  await reload(p);
+  assert.equal((await plan(p)).screen.cut,'灵动岛');
+  console.log('PASS #12 safe-area pins, screen switch, local override, restore and comparison');
+}
+async function gestures(p,ids){
+  await view(p,'touch');
+  await p.selectOption(change('addNode'),'技能轮盘');
+  const wheel=(await plan(p)).nodes.at(-1);
+  await p.selectOption(change('sector'),wheel.id+'/2');
+  await p.selectOption(change('target'),ids.a);
+  await p.click(action('bind'));
+  await p.selectOption(change('phase'),'瞄准');
+  assert.match(await p.textContent('[data-screen]'),/瞄准/);
+  await p.selectOption(change('addNode'),'多指手势');
+  await p.click(action('gesture'));
+  await p.selectOption(field('start'),'排除其他控件');
+  await p.selectOption(field('end'),'右半屏');
+  await p.selectOption(field('kind'),'双指旋转');
+  await p.fill(field('fingers'),'2');
+  await p.fill(field('trace'),'20,10 100,150 200,170');
+  await submit(p);
+  assert(await p.locator('[data-screen] mask').count());
+  await p.click(action('scatter'));
+  await p.selectOption(field('pattern'),'扇形');
+  await p.selectOption(field('items'),[ids.a,ids.b]);
+  await submit(p);
+  await reload(p);
+  const data=await plan(p);
+  assert.equal(data.nodes.at(-1).group,data.nodes.at(-2).group);
+  assert(data.bindings.some(r=>r.base.keys[0]===wheel.id+'/2'));
+  assert.deepEqual(data.nodes.at(-3).trace,[[20,10],[100,150],[200,170]]);
+  console.log('PASS #13 sector binding, aiming, gesture exclusions, custom trace and grouped fan');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
     const page=await open(browser);
     const ids=await layout(page);
+    await screens(page,ids);
+    await gestures(page,ids);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }

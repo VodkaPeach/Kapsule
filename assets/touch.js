@@ -17,8 +17,17 @@
     const c=K.ctx;
     const {w,h}=T.screen(c);
     const n=create(type,Math.round(pt?.x??(w/2+nodes(c).length*16)%w),Math.round(pt?.y??h/2));
+    if(T.wheel(n)){
+      n.w=n.hitW=type.endsWith('栏')?360:180;
+      n.h=n.hitH=type.endsWith('栏')?70:180;n.noText=true;
+    }
+    n.ref={...T.screen(c)};
     update(()=>{
       (c.scheme.nodes??=[]).push(n);
+      if (type==='双摇杆') {
+        n.x=w*.2;n.group=uid();
+        c.scheme.nodes.push({...n,id:uid(),x:w*.8});
+      }
       if (id) c.scheme.bindings.push({id:uid(),scene:c.scene,platform:'touch',base:{keys:[n.id],targets:[id],trigger:'单击'},changes:{}});
     });
     ui.multi=[n.id];
@@ -116,6 +125,7 @@
       <label><input type="checkbox" name="ratio" ${n.ratio?'checked':''}> 保持宽高比</label>`+
       field('points','自定义形状顶点（相对中心，以 80 为基准）',n.points)+(T.extraFields?.(c,n)||''),d=>{
         if(d.type==='自定义形状'&&!/^(?:-?[\d.]+,-?[\d.]+\s*){3,}$/.test(d.points)) return '请至少填写三个坐标点';
+        if (T.wheel(n) && !T.wheel({type:d.type}) && c.scheme.bindings.some(b=>K.variants(b).some(v=>v.keys.some(k=>k.startsWith(n.id+'/')))))return '请先解除轮盘分区绑定';
         if(d.type!==n.type && !T.allowType?.(c,n,d.type) && !confirm('切换类型将保留兼容绑定，继续吗？')) return '未修改';
         const attrs=Object.fromEntries(fields.map(([k])=>[k,+d[k]]));
         if(d.ratio) attrs.h=attrs.w*a.h/a.w;
