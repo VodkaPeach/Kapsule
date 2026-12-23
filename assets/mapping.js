@@ -1,7 +1,7 @@
 'use strict';
 const K = (() => {
   const $ = s => document.querySelector(s);
-  const uid = () => crypto.randomUUID();
+  const uid = () => crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const button = (key, label, value = '', cls = '') =>
     `<button class="text-btn ${cls}" data-do="${key}" data-value="${esc(value)}">${esc(label)}</button>`;
@@ -26,7 +26,7 @@ const K = (() => {
     return state.groups.find(g => g.id === item?.groupId)?.fixedRole;
   }
   function context(state, settings = ui) {
-    const controls = state.controls || initial();
+    const controls = state.controls || (settings.draft ??= initial());
     const scheme = controls.plans.find(p => p.id === settings.plan) || controls.plans[0];
     const scene = scheme.scenes.find(s => s.id === settings.scene)?.id || '';
     const items = state.items.filter(i => role(state, i));
@@ -41,13 +41,14 @@ const K = (() => {
     ctx.rows = api.resolve(ctx);
     return ctx;
   }
-  api.resolve = c => c.scheme.bindings.map(b => ({ ...b.base, id:b.id, platform:b.platform, source:'通用' }));
+
   api.label = (c, platform, key) => key;
   api.describe = (c, r) => r.targets.map(c.title).join('＋');
   api.position = (c, r) => r.keys.map(k => api.label(c, r.platform, k)).join(' + ');
   function update(fn) {
     host.commit(state => {
       state.controls ||= api.ctx.controls;
+      delete ui.draft;
       fn(api.ctx);
     });
   }

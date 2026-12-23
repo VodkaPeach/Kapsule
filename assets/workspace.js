@@ -5,38 +5,6 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  // Device silhouettes are layout previews. They don't introduce bindings into the project.
-  function keyboard() {
-    const rows = [
-      'Esc:1.8 F1 F2 F3 F4:1.4 F5 F6 F7 F8:1.4 F9 F10 F11 F12:1.4',
-      '~ 1 2 3 4 5 6 7 8 9 0 - = ⌫:2',
-      'Tab:1.5 Q W E R T Y U I O P [ ] ∖:1.5',
-      'Caps:1.8 A S D F G H J K L ; ’ Enter:2.2',
-      'Shift:2.3 Z X C V B N M , . / Shift:2.7',
-      'Ctrl:1.25 ◇:1.25 Alt:1.25 Space:6.25 Alt:1.25 ◇:1.25 ☰:1.25 Ctrl:1.25'
-    ];
-    const navigation = ['Prt Scr Pau', 'Ins Hm Pg↑', 'Del End Pg↓', '', '_ ↑', '← ↓ →'];
-    const numpad = ['', 'Num / × −', '7 8 9 +:1:2', '4 5 6', '1 2 3 ↵:1:2', '0:2 .'];
-    function bank(lines, start) {
-      return lines.map((line, row) => {
-        let x = start;
-        const y = row * 39 + 16;
-        return line.split(' ').map(token => {
-          const [name, units = 1, height = 1] = token.split(':');
-          const w = units * 36;
-          x += w;
-          if (!name || name === '_') return '';
-          return '<rect x="' + (x - w) + '" y="' + y + '" width="' + (w - 4) + '" height="' + (height * 39 - 5) +
-            '" rx="5"/><text x="' + (x - w / 2 - 2) + '" y="' + (y + 17) + '">' + name + '</text>';
-        }).join('');
-      }).join('');
-    }
-    return '<svg viewBox="0 0 846 424"><rect class="shell" x="2" y="2" width="842" height="260" rx="16"/>' +
-      bank(rows, 16) + bank(navigation, 567) + bank(numpad, 688) +
-      '<rect x="377" y="284" width="92" height="136" rx="44"/><path d="M423 284v62m-46 0h92"/>' +
-      '<rect class="shell" x="416" y="298" width="14" height="32" rx="6"/><rect x="373" y="340" width="7" height="20" rx="3"/><rect x="373" y="365" width="7" height="20" rx="3"/></svg>';
-  }
-
   function gamepad() {
     const shoulders = [115, 335].map((x, i) => '<rect x="'+x+'" y="6" width="70" height="28" rx="9"/><text x="'+(x+35)+'" y="20">'+(i?'RT':'LT')+'</text><rect x="'+x+'" y="40" width="70" height="22" rx="8"/><text x="'+(x+35)+'" y="51">'+(i?'RB':'LB')+'</text>').join('');
     return '<svg viewBox="0 0 520 378">' + shoulders +
@@ -57,7 +25,7 @@
       '<circle class="shell" cx="550" cy="215" r="37"/><circle cx="461" cy="239" r="24"/><circle cx="482" cy="170" r="24"/><circle cx="563" cy="135" r="22"/></svg>';
   }
 
-  const drawings = { keyboard: keyboard(), gamepad: gamepad(), touch: touch() };
+  const drawings = { keyboard: '<svg></svg>', gamepad: gamepad(), touch: touch() };
 
   window.createWorkspaces = function ({ getState, escapeHtml, onSwitch }) {
     const narrow = matchMedia('(max-width: 960px)');

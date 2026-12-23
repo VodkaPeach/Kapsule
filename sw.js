@@ -8,6 +8,8 @@ const CORE_ASSETS = [
   './defaults.js',
   './assets/projects.js',
   './assets/mapping.js',
+  './assets/rules.js',
+  './assets/devices.js',
   './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',

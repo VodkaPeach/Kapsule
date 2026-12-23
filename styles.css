@@ -1941,3 +1941,13 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 }
 .map-dialog { width:min(510px,94vw); }
 .map-dialog .modal-footer { flex-wrap:wrap; }
+#map-bar label { display:flex; gap:5px; align-items:center; }
+#map-bar .field-input { padding:4px; width:auto; max-width:145px; }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.binding p { color:var(--ink-secondary); font-size:12px; margin:3px 0 8px; }
+.device [data-key].bound { stroke:var(--binding,var(--accent)); fill:color-mix(in srgb,var(--binding,var(--accent)) 17%,var(--bg-panel)); }
+.device [data-key].highlight { stroke-width:3px; stroke:var(--accent); fill:var(--accent-soft); }
+.device .callout path { opacity:.66; pointer-events:none; }
+#resource-detail summary { cursor:pointer; font-weight:600; margin:6px 0; }
+#resource-detail details { margin-bottom:10px; }
+#resource-detail select { max-width:100%; }

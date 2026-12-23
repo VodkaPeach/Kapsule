@@ -87,6 +87,29 @@
       requireValid(sys === members.get(edge.to), '存在跨系统连线');
       if (sys) sys.edgeIds.push(edge.id);
     }
+    if (data.controls) {
+      const plans = index(data.controls.plans, '控制方案');
+      requireValid(plans.size, '工程至少需要一个控制方案');
+      for (const plan of plans.values()) {
+        const scenes = index(plan.scenes, '操作场景');
+        index(plan.bindings, '映射');
+        requireValid(typeof plan.name === 'string' && plan.scenes.every(s=>typeof s.name === 'string'), '方案或场景名称无效');
+        for (const b of plan.bindings) {
+          requireValid(['keyboard','gamepad','touch'].includes(b.platform) && (!b.scene || scenes.has(b.scene)), '映射范围无效');
+          requireValid(b.base && b.changes && typeof b.changes === 'object' && !Array.isArray(b.changes), '映射不完整');
+          for (const v of [b.base, ...Object.values(b.changes)]) {
+            if (v === null) continue;
+            requireValid(Array.isArray(v.keys) && v.keys.length && v.keys.every(k=>typeof k === 'string' && k), '输入位无效');
+            requireValid(Array.isArray(v.targets) && [1,2].includes(v.targets.length) && v.targets.every(id=>typeof id === 'string'), '映射目标无效');
+            requireValid(!v.refs || Array.isArray(v.refs) && v.refs.every(id=>typeof id === 'string'), '条件引用无效');
+            for (const k of ['duration','interval','priority']) {
+              requireValid(v[k] == null || Number.isFinite(v[k]) && v[k] > 0, '触发时间或优先级无效');
+            }
+          }
+        }
+      }
+      for (const color of Object.values(data.controls.colors || {})) requireValid(/^#[\da-f]{6}$/i.test(color), '映射颜色无效');
+    }
     data.version = 3;
     return data;
   }
