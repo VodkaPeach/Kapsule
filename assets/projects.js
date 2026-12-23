@@ -92,6 +92,17 @@
       requireValid(plans.size, '工程至少需要一个控制方案');
       for (const plan of plans.values()) {
         const scenes = index(plan.scenes, '操作场景');
+        const media = data.controls.media || {};
+        for (const bg of Object.values(plan.backgrounds || {})) requireValid(media[bg.id], '缺少底图素材');
+        if (plan.nodes) {
+          index(plan.nodes,'触屏元素');
+          for (const n of plan.nodes) {
+            requireValid([n.x,n.y,n.w,n.h,n.angle,n.alpha,n.hitW,n.hitH,n.font,n.dx,n.dy].every(Number.isFinite)
+              && n.w>0 && n.h>0 && typeof n.type==='string','触屏元素无效');
+            requireValid(!n.icon||media[n.icon], '缺少图标素材');
+            requireValid(!n.sectors||Number.isInteger(n.sectors)&&n.sectors>=2&&n.sectors<=16,'分区数量无效');
+          }
+        }
         index(plan.bindings, '映射');
         requireValid(typeof plan.name === 'string' && plan.scenes.every(s=>typeof s.name === 'string'), '方案或场景名称无效');
         for (const b of plan.bindings) {
@@ -107,6 +118,9 @@
             }
           }
         }
+      }
+      for (const url of Object.values(data.controls.media || {})) {
+        requireValid(typeof url==='string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(url),'图片格式无效');
       }
       for (const color of Object.values(data.controls.colors || {})) requireValid(/^#[\da-f]{6}$/i.test(color), '映射颜色无效');
     }

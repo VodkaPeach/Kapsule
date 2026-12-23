@@ -1866,12 +1866,12 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 }
 .device strong { font-size: 15px; }
 .device small { color: var(--ink-muted); font-size: 12px; }
-.device svg { width: 100%; height: min(50dvh,540px); fill: var(--bg-panel); stroke: var(--border-strong); stroke-width: 1.5; }
+.device > svg { width: 100%; height: min(50dvh,540px); fill: var(--bg-panel); stroke: var(--border-strong); stroke-width: 1.5; }
 .device text { fill: var(--ink-primary); stroke: none; text-anchor: middle; dominant-baseline: central; font-weight: 550; font-size: 13px; }
 .device .shell { fill: var(--bg-active); }
 .overview .device { background: var(--bg-panel); border: 1px solid var(--border-default); cursor: pointer; box-shadow: var(--shadow-sm); }
 .overview .device:hover { border-color: var(--accent); }
-.overview .device svg { height: clamp(60px, calc(42dvh - 161px), 240px); }
+.overview .device > svg { height: clamp(60px, calc(42dvh - 161px), 240px); }
 @media (max-width: 1120px) {
   .topbar { gap: 5px; }
   .topbar-left { gap: 6px; }
@@ -1905,7 +1905,7 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
   .topbar-right .dropdown-menu { right: 0; }
   #btn-install-pwa { max-width: 44px; overflow: hidden; }
   .overview .device { padding: 8px 4px; min-width: 0; gap: 5px; }
-  .overview .device svg { height: min(19dvh,180px); }
+  .overview .device > svg { height: min(19dvh,180px); }
   #device-drawing { gap: 9px; }
   .device small { font-size: 10px; }
   .project-row { flex-wrap: wrap; }
@@ -1960,5 +1960,5 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 .map-dialog form { display:flex; flex-direction:column; max-height:88dvh; }
 .map-dialog.screen-pair { width:94vw; max-width:1300px; }
 .screen-pair .modal-body { grid-template-columns:1fr 1fr; align-items:center; }
-.screen-pair svg { width:100%; fill:var(--bg-panel); stroke:var(--border-strong); }
+.screen-pair div > svg { width:100%; fill:var(--bg-panel); stroke:var(--border-strong); }
 .screen-pair svg text { text-anchor:middle; dominant-baseline:central; stroke:none; }

@@ -1,6 +1,6 @@
 const {chromium} = require('playwright');
 const assert=require('node:assert/strict');
-const {open,download,reload,upload,errors}=require('./foundation.cjs');
+const {open,download,reload,upload,errors,library,command}=require('./foundation.cjs');
 const {action,change,view,capsule,create,dialog}=require('./mapping.cjs');
 const field=k=>'dialog[open] [name="'+k+'"]';
 const submit=p=>p.click('dialog[open] [value=ok]');
@@ -111,6 +111,72 @@ async function gestures(p,ids){
   assert.deepEqual(data.nodes.at(-3).trace,[[20,10],[100,150],[200,170]]);
   console.log('PASS #13 sector binding, aiming, gesture exclusions, custom trace and grouped fan');
 }
+async function media(p,ids){
+  await view(p,'touch');
+  const original=await plan(p);
+  const image=await p.evaluate(()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=16;canvas.height=8;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#ffa200';ctx.fillRect(0,0,16,8);
+    return canvas.toDataURL();
+  });
+  const pick=async value=>{
+    const pending=p.waitForEvent('filechooser');
+    await p.click(action('picture')+'[data-value="'+value+'"]');
+    await (await pending).setFiles({name:'image.png',mimeType:'image/png',buffer:Buffer.from(image.split(',')[1],'base64')});
+  };
+  await pick('background');
+  await p.click(action('background'));
+  await p.fill(field('left'),'10');
+  await p.fill(field('x'),'25');
+  await submit(p);
+  await p.selectOption(change('hud'),'血条');
+  await p.click(action('style'));
+  await p.fill(field('sample'),'42');
+  await submit(p);
+  await pick('icon');
+  await p.waitForSelector('[data-node] image');
+  const data=await download(p);
+  const fresh=data.controls.plans[0];
+  assert.equal(fresh.nodes.at(-1).sample,'42');
+  assert.equal(fresh.bindings.length,original.bindings.length);
+  assert.equal(fresh.backgrounds[''].left,10);
+  assert.equal(Object.keys(data.controls.media).length,2);
+  await reload(p);
+  assert.deepEqual(await plan(p),fresh);
+  await view(p,'touch');
+  assert.equal(await p.locator('[data-screen] image').count(),2);
+  await p.click(action('mediaToggle')+'[data-value=delete]');
+  assert.equal(await p.locator('[data-screen] image').count(),1);
+  await p.click('#btn-undo');
+  const damaged=structuredClone(data);
+  damaged.controls.media={};
+  await upload(p,damaged);
+  await p.getByText(/缺少底图/).waitFor();
+  assert.deepEqual(await plan(p),fresh);
+  await library(p);
+  await command(p,'当前','copy');
+  await library(p);
+  await p.locator('.project-row').last().locator('[data-command=open]').click();
+  await view(p,'touch');
+  await p.click(action('mediaToggle')+'[data-value=delete]');
+  await library(p);
+  await command(p,'副本','open');
+  await view(p,'touch');
+  assert.equal(await p.locator('[data-screen] image').count(),2);
+  for(const type of ['paste','drop']) {
+    await p.evaluate(async type=>{
+      const dt=new DataTransfer();
+      const canvas=document.createElement('canvas');
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,type==='drop'?'image/jpeg':'image/webp'));
+      dt.items.add(new File([blob],'bg',{type:blob.type}));
+      const event=type==='paste'?new ClipboardEvent(type,{clipboardData:dt,bubbles:true}):new DragEvent(type,{dataTransfer:dt,bubbles:true});
+      document.querySelector('#mapping-area').dispatchEvent(event);
+    },type);
+    await p.waitForFunction(type=>document.querySelector('[data-screen] image').getAttribute('href').startsWith('data:image/'+(type==='drop'?'jpeg':'webp')),type);
+  }
+  console.log('PASS #15 background crop, HUD without mappings, image, reload, remove, undo, missing asset');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
@@ -118,6 +184,7 @@ async function main(){
     const ids=await layout(page);
     await screens(page,ids);
     await gestures(page,ids);
+    await media(page,ids);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }
