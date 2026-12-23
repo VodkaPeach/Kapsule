@@ -150,6 +150,34 @@ async function reach(p,ids){
   assert.equal((await plan(p)).grip.mode,'右手单手');
   console.log('PASS #20 invisible overlap, moving apart, full-screen exclusion, reach and grip persistence');
 }
+async function burden(p,ids){
+  const {a,b}=ids;
+  await view(p,'gamepad');
+  await p.selectOption(change('slot')+':visible','RS');
+  await p.selectOption(change('target'),b);
+  await p.click(action('bind'));
+  await p.click(capsule(a));
+  await p.selectOption(change('frequency'),'高频');
+  await p.click('[data-value=heat]');
+  await p.click(action('combo'));
+  await p.fill(field('name'),'移动射击');
+  await p.selectOption(field('items'),[a,b]);
+  await submit(p);
+  await p.click(action('analysis'));
+  assert.match(await p.textContent('dialog[open]'),/右拇指 同时占用/);
+  await submit(p);
+  await p.click(action('assign'));
+  await p.selectOption(field('digit'),'右食指');
+  await p.selectOption(field('slots'),'B');
+  await submit(p);
+  assert.equal(await p.evaluate(()=>K.combinations(K.ctx).find(v=>v.platform==='gamepad').risks.length),0);
+  await reload(p);
+  const scheme=await plan(p);
+  assert.equal(scheme.frequency[a],4);
+  assert.equal(scheme.frequency[b],undefined);
+  assert.equal(scheme.combos[0].name,'移动射击');
+  console.log('PASS #21 preset load, unassigned frequency, simultaneous thumb conflict, reassignment and persistence');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
@@ -157,6 +185,7 @@ async function main(){
     const ids=await matrix(page);
     await checks(page,ids);
     await reach(page,ids);
+    await burden(page,ids);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }

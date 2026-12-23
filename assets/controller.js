@@ -21,7 +21,7 @@
     const labels=models[c.settings.model]||models.Xbox;
     return (Object.hasOwn(labels,base)?labels[base]:base)+k.slice(base.length);
   };
-  K.devices.gamepad=c=>{
+  K.pad=c=>{
     const slots=[];
     const pad=(key,x,y,r=22,w,h)=>slots.push({key,x,y,label:K.label(c,'gamepad',key),
       shape:w?rect(x-w/2,y-h/2,w,h,9):circle(x,y,r)});
@@ -38,8 +38,9 @@
     const back=K.extras(c,'gamepad');
     back.forEach((key,i)=>pad(key,i%2?365:195,445+44*Math.floor(i/2),0,148,38));
     const shell='<path class="shell" d="M154 95 Q58 75 36 234 L12 360 Q7 424 58 412 Q80 409 161 301 Q280 333 399 301 Q480 409 502 412 Q553 424 548 360 L524 234 Q502 75 406 95 Q280 117 154 95Z"/>';
-    return K.diagram(c,'gamepad',{width:560,height:419+Math.ceil(back.length/2)*44,slots,shell});
+    return {width:560,height:419+Math.ceil(back.length/2)*44,slots,shell};
   };
+  K.devices.gamepad=c=>K.diagram(c,'gamepad',K.pad(c));
   K.panels.push(c=>{
     if(ui.view!=='gamepad') return;
     const bar=K.$('#map-bar');
