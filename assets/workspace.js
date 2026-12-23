@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const $ = selector => document.querySelector(selector);
+  const $ = (selector) => document.querySelector(selector);
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
@@ -55,24 +55,26 @@
         grip.setAttribute('aria-label', side === 'left' ? '调整左栏宽度' : '调整右栏宽度');
         grip.tabIndex = 0;
         panel.append(grip);
-        const resize = width => {
+        const resize = (width) => {
           const min = side === 'left' ? 245 : 285;
-          panes[name][side] = Math.max(min, Math.min(480, width, innerWidth * .34));
+          panes[name][side] = Math.max(min, Math.min(480, width, innerWidth * 0.34));
           applyPanels();
         };
         const sign = side === 'left' ? 1 : -1;
-        grip.onkeydown = e => {
+        grip.onkeydown = (e) => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             e.preventDefault();
             resize(panel.offsetWidth + sign * (e.key === 'ArrowLeft' ? -12 : 12));
           }
         };
-        grip.onpointerdown = e => {
+        grip.onpointerdown = (e) => {
           e.preventDefault();
           grip.setPointerCapture(e.pointerId);
           const width = panel.offsetWidth;
-          grip.onpointermove = move => resize(width + sign * (move.clientX - e.clientX));
-          grip.onlostpointercapture = () => { grip.onpointermove = null; };
+          grip.onpointermove = (move) => resize(width + sign * (move.clientX - e.clientX));
+          grip.onlostpointercapture = () => {
+            grip.onpointermove = null;
+          };
         };
       }
     }
@@ -87,11 +89,15 @@
       $('#settings').close();
     };
     $('#btn-settings').onclick = () => $('#settings').showModal();
-    try { theme.value = localStorage.getItem('kapsule.theme') === 'dark' ? 'dark' : 'light'; } catch {}
+    try {
+      theme.value = localStorage.getItem('kapsule.theme') === 'dark' ? 'dark' : 'light';
+    } catch {}
     document.documentElement.dataset.theme = theme.value;
     theme.onchange = () => {
       document.documentElement.dataset.theme = theme.value;
-      try { localStorage.setItem('kapsule.theme', theme.value); } catch {}
+      try {
+        localStorage.setItem('kapsule.theme', theme.value);
+      } catch {}
     };
 
     function applyPose() {
@@ -103,9 +109,9 @@
     function draw() {
       if (active !== 'mapping') return;
       const { groups, items } = getState();
-      const fixed = groups.filter(g => g.fixedRole);
-      const available = items.filter(it => fixed.some(g => g.id === it.groupId));
-      const chosen = available.find(it => it.id === selected);
+      const fixed = groups.filter((g) => g.fixedRole);
+      const available = items.filter((it) => fixed.some((g) => g.id === it.groupId));
+      const chosen = available.find((it) => it.id === selected);
       if (!chosen) selected = null;
       for (const btn of document.querySelectorAll('[data-resource]')) {
         btn.classList.toggle('is-active', btn.dataset.resource === resource);
@@ -114,31 +120,83 @@
       for (const btn of document.querySelectorAll('[data-view]')) {
         btn.setAttribute('aria-pressed', String(btn.dataset.view === view));
       }
-      const capsules = fixed.map(g => {
-        const list = available.filter(it => it.groupId === g.id);
-        return '<h3>' + g.name + ' · ' + list.length + '</h3>' +
-          list.map(it => '<button data-capsule="' + escapeHtml(it.id) + '" aria-pressed="' + (selected === it.id) +
-            '"><span class="color-dot" style="background:' + g.color + '"></span>' + escapeHtml(it.title) + '</button>').join('');
-      }).join('');
-      $('#resource-list').innerHTML = resource === 'capsules'
-        ? capsules + (available.length ? '' : '<p class="section-note">在关系画布中将胶囊归入固定分组「动作」或「道具」，即可在此查看。</p>')
-        : '<h3>设备布局模板</h3>' + Object.keys(names).map(id =>
-          '<button data-layout="' + id + '" aria-pressed="' + (view === id) + '">' + layouts[id] + '</button>').join('');
+      const capsules = fixed
+        .map((g) => {
+          const list = available.filter((it) => it.groupId === g.id);
+          return (
+            '<h3>' +
+            g.name +
+            ' · ' +
+            list.length +
+            '</h3>' +
+            list
+              .map(
+                (it) =>
+                  '<button data-capsule="' +
+                  escapeHtml(it.id) +
+                  '" aria-pressed="' +
+                  (selected === it.id) +
+                  '"><span class="color-dot" style="background:' +
+                  g.color +
+                  '"></span>' +
+                  escapeHtml(it.title) +
+                  '</button>'
+              )
+              .join('')
+          );
+        })
+        .join('');
+      $('#resource-list').innerHTML =
+        resource === 'capsules'
+          ? capsules +
+            (available.length
+              ? ''
+              : '<p class="section-note">在关系画布中将胶囊归入固定分组「动作」或「道具」，即可在此查看。</p>')
+          : '<h3>设备布局模板</h3>' +
+            Object.keys(names)
+              .map(
+                (id) =>
+                  '<button data-layout="' +
+                  id +
+                  '" aria-pressed="' +
+                  (view === id) +
+                  '">' +
+                  layouts[id] +
+                  '</button>'
+              )
+              .join('');
       $('#resource-detail').innerHTML = chosen
-        ? '<h3>' + escapeHtml(chosen.title) + '</h3><p>' + escapeHtml(chosen.summary || '暂无核心说明') + '</p><p>' +
-          escapeHtml(chosen.tags.map(tag => '#' + tag).join(' ')) + '</p>'
-        : '<h3>' + (names[view] || '三端总览') + '</h3><p>' + (layouts[view] || '选择一种设备查看布局。') + '</p>';
+        ? '<h3>' +
+          escapeHtml(chosen.title) +
+          '</h3><p>' +
+          escapeHtml(chosen.summary || '暂无核心说明') +
+          '</p><p>' +
+          escapeHtml(chosen.tags.map((tag) => '#' + tag).join(' ')) +
+          '</p>'
+        : '<h3>' +
+          (names[view] || '三端总览') +
+          '</h3><p>' +
+          (layouts[view] || '选择一种设备查看布局。') +
+          '</p>';
 
       stage.classList.toggle('overview', view === 'overview');
-      stage.innerHTML = (view === 'overview' ? Object.keys(names) : [view]).map(id =>
-        '<button class="device" data-layout="' + id + '"><strong>' + names[id] + '</strong>' +
-        '<svg></svg><small></small></button>').join('');
-      K.render({state:getState(),view,selected,resource});
-      for(const card of stage.querySelectorAll('.device')) {
-        const id=card.dataset.layout;
-        const caption=K.output.caption(K.ctx,id);
-        card.querySelector('small').textContent=caption;
-        if(!chosen && view===id) $('#resource-detail > p').textContent=caption;
+      stage.innerHTML = (view === 'overview' ? Object.keys(names) : [view])
+        .map(
+          (id) =>
+            '<button class="device" data-layout="' +
+            id +
+            '"><strong>' +
+            names[id] +
+            '</strong>' +
+            '<svg></svg><small></small></button>'
+        )
+        .join('');
+      K.render({ state: getState(), view, selected, resource });
+      for (const card of stage.querySelectorAll('.device')) {
+        const id = card.dataset.layout;
+        const caption = K.output.caption(K.ctx, id);
+        card.querySelector('small').textContent = caption;
+        if (!chosen && view === id) $('#resource-detail > p').textContent = caption;
       }
       poses[view] ??= { x: 0, y: 0, zoom: 1 };
       applyPose();
@@ -155,11 +213,17 @@
       draw();
       onSwitch();
     }
-    document.querySelectorAll('[data-area]').forEach(btn => btn.onclick = () => switchTo(btn.dataset.area));
-    $('#mapping-tools').onclick = e => {
-      if (e.target.dataset.view) { K.ui.key = ''; view = e.target.dataset.view; draw(); }
+    document
+      .querySelectorAll('[data-area]')
+      .forEach((btn) => (btn.onclick = () => switchTo(btn.dataset.area)));
+    $('#mapping-tools').onclick = (e) => {
+      if (e.target.dataset.view) {
+        K.ui.key = '';
+        view = e.target.dataset.view;
+        draw();
+      }
     };
-    areas.mapping.onclick = e => {
+    areas.mapping.onclick = (e) => {
       const btn = e.target.closest('button');
       if (!btn || !btn.matches('[data-capsule],[data-resource],[data-layout],[data-scale]')) return;
       if (btn.dataset.capsule) selected = btn.dataset.capsule;
@@ -168,35 +232,42 @@
       if (btn.dataset.scale) {
         const pose = poses[view];
         if (btn.dataset.scale === 'reset') poses[view] = { x: 0, y: 0, zoom: 1 };
-        else pose.zoom = Math.max(.4, Math.min(3, pose.zoom * (btn.dataset.scale === 'in' ? 1.2 : 1 / 1.2)));
+        else pose.zoom = Math.max(0.4, Math.min(3, pose.zoom * (btn.dataset.scale === 'in' ? 1.2 : 1 / 1.2)));
         applyPose();
         return;
       }
       draw();
     };
-    viewport.onpointerdown = e => {
+    viewport.onpointerdown = (e) => {
       if (e.button !== 2 && e.button !== 1) return;
       e.preventDefault();
       viewport.setPointerCapture(e.pointerId);
       const pose = poses[view];
       const start = { ...pose };
-      viewport.onpointermove = move => {
+      viewport.onpointermove = (move) => {
         pose.x = start.x + move.clientX - e.clientX;
         pose.y = start.y + move.clientY - e.clientY;
         applyPose();
       };
-      viewport.onlostpointercapture = () => { viewport.onpointermove = null; };
+      viewport.onlostpointercapture = () => {
+        viewport.onpointermove = null;
+      };
     };
-    viewport.oncontextmenu = e => e.preventDefault();
-    viewport.addEventListener('wheel', e=>{
-      e.preventDefault();
-      const pose=poses[view],before=pose.zoom;
-      pose.zoom=Math.max(.4,Math.min(3,pose.zoom*Math.exp(-e.deltaY*.001)));
-      const rect=viewport.getBoundingClientRect();
-      pose.x+=(e.clientX-rect.left-rect.width/2-pose.x)*(1-pose.zoom/before);
-      pose.y+=(e.clientY-rect.top-rect.height/2-pose.y)*(1-pose.zoom/before);
-      applyPose();
-    },{passive:false});
+    viewport.oncontextmenu = (e) => e.preventDefault();
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const pose = poses[view],
+          before = pose.zoom;
+        pose.zoom = Math.max(0.4, Math.min(3, pose.zoom * Math.exp(-e.deltaY * 0.001)));
+        const rect = viewport.getBoundingClientRect();
+        pose.x += (e.clientX - rect.left - rect.width / 2 - pose.x) * (1 - pose.zoom / before);
+        pose.y += (e.clientY - rect.top - rect.height / 2 - pose.y) * (1 - pose.zoom / before);
+        applyPose();
+      },
+      { passive: false }
+    );
 
     return {
       draw,
@@ -207,8 +278,10 @@
         if (narrow.matches) panes[active].drawer = side;
         applyPanels();
       },
-      graph() { switchTo('graph'); },
-      show(platform,id) {
+      graph() {
+        switchTo('graph');
+      },
+      show(platform, id) {
         resource = 'capsules';
         selected = id;
         view = platform;

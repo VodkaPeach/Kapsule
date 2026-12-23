@@ -9,20 +9,31 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const file = pathToFileURL(path.join(root, 'index.html')).href;
 const capsule = (id, title, groupId, x = 0, y = 0) => ({
-  id, title, groupId, x, y, placed: x !== 0, notes: '', summary: '',
+  id,
+  title,
+  groupId,
+  x,
+  y,
+  placed: x !== 0,
+  notes: '',
+  summary: '',
   attrs: [{ key: '消耗', value: '10', pinned: true }]
 });
 const legacy = {
-  version: 2, meta: { title: '旧工程', updatedAt: '2026-01-01T00:00:00.000Z' },
+  version: 2,
+  meta: { title: '旧工程', updatedAt: '2026-01-01T00:00:00.000Z' },
   groups: [
     { id: 'verbs', name: '核心动词', color: '#1144ff' },
     { id: 'objects', name: '道具与能力', color: '#bb7700' },
     { id: 'fixed-action', name: '动作', color: '#cc1111' }
   ],
   items: [
-    capsule('a', '跑', 'verbs', 70, 130), capsule('b', '跳', 'objects', 310, 130),
-    capsule('c', '飞', null, 175, 360), capsule('p', '对话', 'fixed-action'),
-    capsule('q', '拾取', 'objects'), capsule('r', '投掷', 'fixed-action')
+    capsule('a', '跑', 'verbs', 70, 130),
+    capsule('b', '跳', 'objects', 310, 130),
+    capsule('c', '飞', null, 175, 360),
+    capsule('p', '对话', 'fixed-action'),
+    capsule('q', '拾取', 'objects'),
+    capsule('r', '投掷', 'fixed-action')
   ],
   relationTypes: [{ id: 'dep', name: '依赖', color: '#2277ff', dash: 'solid', direction: 'forward' }],
   edges: [{ id: 'ab', from: 'a', to: 'b', relationTypeId: 'dep', label: '', notes: '' }],
@@ -35,15 +46,21 @@ async function open(browser, url = file, init) {
   const context = await browser.newContext({ viewport: { width: 1400, height: 850 } });
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
-  page.on('pageerror', e => { errors.push(e); console.error(e); });
-  await page.addInitScript(() => { window.showSaveFilePicker = window.showOpenFilePicker = undefined; });
+  page.on('pageerror', (e) => {
+    errors.push(e);
+    console.error(e);
+  });
+  await page.addInitScript(() => {
+    window.showSaveFilePicker = window.showOpenFilePicker = undefined;
+  });
   if (init) await page.addInitScript(init, legacy);
   await page.goto(url);
   await ready(page);
   return page;
 }
-const ready = page => page.waitForSelector('#app:not([inert])');
-const saved = page => page.waitForFunction(() => document.querySelector('#save-indicator').textContent === '已自动保存');
+const ready = (page) => page.waitForSelector('#app:not([inert])');
+const saved = (page) =>
+  page.waitForFunction(() => document.querySelector('#save-indicator').textContent === '已自动保存');
 async function reload(page) {
   await saved(page);
   await page.reload();
@@ -62,11 +79,13 @@ async function download(page) {
 }
 async function upload(page, data) {
   await page.setInputFiles('#file-input-json', {
-    name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))
+    name: 'fixture.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data))
   });
 }
-const pool = id => '.pool-capsule[data-item-id="' + id + '"]';
-const node = id => '.capsule-node[data-node-id="' + id + '"]';
+const pool = (id) => '.pool-capsule[data-item-id="' + id + '"]';
+const node = (id) => '.capsule-node[data-node-id="' + id + '"]';
 const title = '#board-title-input';
 async function library(page) {
   await page.click('#btn-projects');
@@ -74,7 +93,9 @@ async function library(page) {
 }
 const row = (page, name) => page.locator('.project-row').filter({ hasText: name });
 async function command(page, name, cmd) {
-  await row(page, name).locator('[data-command=' + cmd + ']').click();
+  await row(page, name)
+    .locator('[data-command=' + cmd + ']')
+    .click();
   await ready(page);
 }
 
@@ -82,10 +103,14 @@ async function migration(page) {
   const original = await download(page);
   assert.equal(original.version, 3);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
-  assert.deepEqual(original.items, legacy.items.map(item => ({ ...item, tags: [] })));
-  for (const key of ['viewport', 'relationTypes', 'edges', 'systems']) assert.deepEqual(original[key], legacy[key]);
+  assert.deepEqual(
+    original.items,
+    legacy.items.map((item) => ({ ...item, tags: [] }))
+  );
+  for (const key of ['viewport', 'relationTypes', 'edges', 'systems'])
+    assert.deepEqual(original[key], legacy[key]);
   assert.equal(original.groups.length, 5);
-  const fixed = original.groups.find(g => g.fixedRole === 'action').id;
+  const fixed = original.groups.find((g) => g.fixedRole === 'action').id;
   assert.notEqual(fixed, 'fixed-action');
   await reload(page);
   assert.equal(await page.evaluate(() => localStorage.getItem('capsuleBoard.v2')), JSON.stringify(legacy));
@@ -96,7 +121,7 @@ async function migration(page) {
   const group = page.locator('[data-group-id="' + fixed + '"]');
   assert.equal(await group.locator('.grp-name-input').getAttribute('readonly'), '');
   assert.equal(await group.locator('[data-grp-del]').isVisible(), false);
-  await group.locator('input[type=color]').evaluate(input => {
+  await group.locator('input[type=color]').evaluate((input) => {
     input.value = '#112233';
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
@@ -112,7 +137,7 @@ async function migration(page) {
   await page.click(pool('p'));
   await page.click(pool('q'), { modifiers: ['Shift'] });
   await page.click('[data-batch-group="' + fixed + '"]');
-  const membership = async () => (await download(page)).items.slice(3).map(i => i.groupId);
+  const membership = async () => (await download(page)).items.slice(3).map((i) => i.groupId);
   assert.deepEqual(await membership(), [fixed, fixed, 'fixed-action']);
   await page.click('#btn-undo');
   assert.deepEqual(await membership(), ['fixed-action', 'objects', 'fixed-action']);
@@ -178,17 +203,17 @@ async function workspaces(page) {
   assert(await page.isVisible(node('c') + '.is-selected'));
   assert(await page.isVisible('#mode-select.is-active'));
   assert(await page.isVisible('#tab-props.is-active'));
-  assert(!await page.isVisible(left));
+  assert(!(await page.isVisible(left)));
   assert.equal(await page.textContent('#btn-zoom-reset'), zoom);
   assert(await page.isDisabled('#btn-undo'));
   await page.click('#btn-toggle-pool');
   assert.equal(await width(), before + 12);
   await page.click('[data-area=mapping]');
   assert(await page.isVisible('[data-capsule=p][aria-pressed=true]'));
-  assert(!await page.isVisible('#mapping-area .sidebar-right'));
+  assert(!(await page.isVisible('#mapping-area .sidebar-right')));
   assert.equal(await page.textContent('[data-scale=reset]'), '120%');
   await page.click('#focus-mode');
-  assert(!await page.isVisible('#mapping-area .sidebar-left'));
+  assert(!(await page.isVisible('#mapping-area .sidebar-left')));
   await page.click('#focus-mode');
   await page.click('#btn-settings');
   await page.selectOption('#theme', 'dark');
@@ -199,7 +224,7 @@ async function workspaces(page) {
     await page.click('#btn-toggle-pool');
     assert(await page.isVisible('#' + area + '-area .sidebar-left'));
     await page.click('#btn-toggle-inspector');
-    assert(!await page.isVisible('#' + area + '-area .sidebar-left'));
+    assert(!(await page.isVisible('#' + area + '-area .sidebar-left')));
     assert(await page.isVisible('#' + area + '-area .sidebar-right'));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
@@ -222,14 +247,20 @@ async function graph(page) {
   await page.keyboard.press('Control+d');
   const copy = await download(page);
   assert.equal(copy.items.length, 8);
-  assert.deepEqual([copy.edges[1].from, copy.edges[1].to], copy.items.slice(-2).map(it => it.id));
+  assert.deepEqual(
+    [copy.edges[1].from, copy.edges[1].to],
+    copy.items.slice(-2).map((it) => it.id)
+  );
   await page.keyboard.press('Control+z');
   await page.click('[data-system-header=sys]');
   await page.click('#btn-sys-duplicate');
   const systems = await download(page);
   assert.equal(systems.systems.length, 2);
   assert.deepEqual(systems.systems[1].edgeIds, [systems.edges[1].id]);
-  assert.deepEqual(systems.systems[1].nodeIds, systems.items.slice(-2).map(it => it.id));
+  assert.deepEqual(
+    systems.systems[1].nodeIds,
+    systems.items.slice(-2).map((it) => it.id)
+  );
   await page.click('#btn-undo');
   await page.keyboard.press('c');
   await page.click(node('a'));
@@ -256,15 +287,18 @@ async function graph(page) {
 
 async function projects(page) {
   await library(page);
-  page.once('dialog', d => d.accept('新设计'));
+  page.once('dialog', (d) => d.accept('新设计'));
   await page.click('#new-project');
   await ready(page);
   const fresh = await download(page);
-  assert.deepEqual(fresh.groups.map(g => g.name), ['动作', '道具', '资源与消耗', '场景与规则']);
+  assert.deepEqual(
+    fresh.groups.map((g) => g.name),
+    ['动作', '道具', '资源与消耗', '场景与规则']
+  );
   assert.equal(fresh.meta.title, '新设计');
   assert(await page.isDisabled('#btn-undo'));
   await library(page);
-  page.once('dialog', d => d.accept('改名测试'));
+  page.once('dialog', (d) => d.accept('改名测试'));
   await command(page, '新设计', 'rename');
   await page.fill('#project-search', '改名');
   assert.equal(await page.locator('.project-row').count(), 1);
@@ -282,14 +316,14 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row strong').first().textContent(), '旧工程 · 当前');
   assert.equal(await row(page, '仅副本').count(), 1);
-  page.once('dialog', d => d.accept());
+  page.once('dialog', (d) => d.accept());
   await command(page, '仅副本', 'delete');
   assert.equal(await row(page, '仅副本').count(), 0);
   await command(page, '改名测试', 'open');
   assert.equal(await page.inputValue(title), '改名测试');
   assert.equal(await page.locator('.pool-capsule').count(), 0);
   await library(page);
-  page.once('dialog', d => d.accept());
+  page.once('dialog', (d) => d.accept());
   await command(page, '改名测试', 'delete');
   await page.keyboard.press('Escape');
   assert.equal(await page.inputValue(title), '旧工程');
@@ -312,14 +346,15 @@ async function projects(page) {
 
 async function fileTargets(page) {
   // Use memory-backed file handles. Native OS picker dialogs are outside the test.
-  await page.evaluate(data => {
+  await page.evaluate((data) => {
     window.targets = [];
     let number = 0;
     function handle(name) {
       return {
-        name, getFile: async () => new File([JSON.stringify(data)], name),
+        name,
+        getFile: async () => new File([JSON.stringify(data)], name),
         createWritable: async () => ({
-          write: async text => window.targets.push([name, JSON.parse(text).version]),
+          write: async (text) => window.targets.push([name, JSON.parse(text).version]),
           close: async () => {}
         })
       };
@@ -335,7 +370,11 @@ async function fileTargets(page) {
   await library(page);
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
-  assert.deepEqual(await page.evaluate(() => window.targets), [['save-1', 3], ['save-1', 3], ['save-2', 3]]);
+  assert.deepEqual(await page.evaluate(() => window.targets), [
+    ['save-1', 3],
+    ['save-1', 3],
+    ['save-2', 3]
+  ]);
   console.log('PASS legacy file protection and per-project target isolation (mock handles)');
 }
 
@@ -347,14 +386,22 @@ async function writeFailures(page) {
       return transaction.apply(this, args);
     };
   });
-  for (const [failure, message] of [['UnknownError', /本地保存失败/], ['QuotaExceededError', /空间不足/]]) {
-    await page.evaluate(name => { window.failure = name; }, failure);
+  for (const [failure, message] of [
+    ['UnknownError', /本地保存失败/],
+    ['QuotaExceededError', /空间不足/]
+  ]) {
+    await page.evaluate((name) => {
+      window.failure = name;
+    }, failure);
     await edit(page, title, failure);
     await page.waitForSelector('#save-indicator.save-error');
     assert.match(await page.textContent('#save-indicator'), message);
     assert.equal((await download(page)).meta.title, failure);
     await page.click('#btn-projects');
-    await page.locator('#project-status').getByText(/请先另存/).waitFor();
+    await page
+      .locator('#project-status')
+      .getByText(/请先另存/)
+      .waitFor();
     await page.keyboard.press('Escape');
     assert.equal(await page.inputValue(title), failure);
   }
@@ -393,7 +440,11 @@ async function storage(browser) {
   assert.equal(await other.inputValue(title), '另一窗口');
   await page.context().close();
   const temporary = await open(browser, file, () => {
-    Object.defineProperty(window, 'indexedDB', { get() { throw new Error('不可用'); } });
+    Object.defineProperty(window, 'indexedDB', {
+      get() {
+        throw new Error('不可用');
+      }
+    });
   });
   assert(await temporary.isVisible('#save-indicator.save-error'));
   await edit(temporary, title, '临时会话');
@@ -405,46 +456,57 @@ async function storage(browser) {
 
 // Opt in only. Chrome installs and removes the app in an isolated temporary profile.
 async function installed(manifestId) {
-  const context = await chromium.launchPersistentContext('', { channel:'chrome', headless:true });
+  const context = await chromium.launchPersistentContext('', { channel: 'chrome', headless: true });
   context.setDefaultTimeout(8000);
-  let cdp, installed = false;
+  let cdp,
+    installed = false;
   try {
     const page = context.pages()[0];
     await page.goto(manifestId);
-    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     cdp = await context.newCDPSession(page);
-    const {manifest} = await cdp.send('Page.getAppManifest');
+    const { manifest } = await cdp.send('Page.getAppManifest');
     manifestId = manifest.id;
-    await cdp.send('PWA.install',{manifestId,installUrlOrBundleUrl:manifest.startUrl});
+    await cdp.send('PWA.install', { manifestId, installUrlOrBundleUrl: manifest.startUrl });
     installed = true;
-    await cdp.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'});
+    await cdp.send('PWA.changeAppUserSettings', { manifestId, displayMode: 'standalone' });
     const launch = async () => {
-      const [app] = await Promise.all([context.waitForEvent('page'),cdp.send('PWA.launch',{manifestId})]);
+      const [app] = await Promise.all([context.waitForEvent('page'), cdp.send('PWA.launch', { manifestId })]);
       await ready(app);
-      assert(await app.evaluate(()=>matchMedia('(display-mode: standalone)').matches));
+      assert(await app.evaluate(() => matchMedia('(display-mode: standalone)').matches));
       return app;
     };
     const app = await launch();
-    await edit(app,title,'独立窗口');
+    await edit(app, title, '独立窗口');
     await saved(app);
     await app.close();
     await context.setOffline(true);
     const reopened = await launch();
-    assert.equal(await reopened.inputValue(title),'独立窗口');
-    await reopened.evaluate(()=>{ window.showSaveFilePicker = undefined; });
+    assert.equal(await reopened.inputValue(title), '独立窗口');
+    await reopened.evaluate(() => {
+      window.showSaveFilePicker = undefined;
+    });
     await writeFailures(reopened);
     console.log('PASS installed standalone PWA offline launch, edits, error states and recovery');
   } finally {
     try {
       await context.setOffline(false);
-      if (installed) await cdp.send('PWA.uninstall',{manifestId});
-    } finally { await context.close(); }
+      if (installed) await cdp.send('PWA.uninstall', { manifestId });
+    } finally {
+      await context.close();
+    }
   }
 }
 
 async function offline(browser) {
-  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-    '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const mime = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.webmanifest': 'application/manifest+json',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml'
+  };
   const server = http.createServer(async (req, res) => {
     const asset = req.url === '/Kapsule/' ? 'index.html' : req.url.replace(/^\/Kapsule\//, '');
     try {
@@ -455,11 +517,11 @@ async function offline(browser) {
       res.writeHead(404).end();
     }
   });
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const url = 'http://127.0.0.1:' + server.address().port + '/Kapsule/';
     if (process.env.KAPSULE_PWA_TEST) await installed(url);
-    const page = await open(browser,url);
+    const page = await open(browser, url);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await edit(page, title, '离线前');
     await saved(page);
@@ -484,8 +546,9 @@ async function offline(browser) {
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    const page = await open(browser, file, data => {
-      if (!localStorage.getItem('capsuleBoard.v2')) localStorage.setItem('capsuleBoard.v2', JSON.stringify(data));
+    const page = await open(browser, file, (data) => {
+      if (!localStorage.getItem('capsuleBoard.v2'))
+        localStorage.setItem('capsuleBoard.v2', JSON.stringify(data));
     });
     await migration(page);
     await workspaces(page);
@@ -500,5 +563,9 @@ async function main() {
     await browser.close();
   }
 }
-if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
+if (require.main === module)
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 module.exports = { open, ready, saved, reload, download, upload, library, command, errors, edit, pool, node };

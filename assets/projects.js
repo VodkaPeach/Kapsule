@@ -24,29 +24,49 @@
     return [...new Set(text.split(/[\s,，#]+/).filter(Boolean))];
   }
 
-  const listOfIds = value => Array.isArray(value) && value.every(id => typeof id === 'string');
+  const listOfIds = (value) => Array.isArray(value) && value.every((id) => typeof id === 'string');
   const coordinates = (v, length) => Array.isArray(v) && v.length === length && v.every(Number.isFinite);
   function validateScreen(d) {
-    requireValid([d.w,d.h,d.left,d.right,d.top,d.bottom,d.round].every(Number.isFinite) &&
-      d.w > d.left + d.right && d.h > d.top + d.bottom &&
-      Math.min(d.left,d.right,d.top,d.bottom,d.round) >= 0, '屏幕或安全区无效');
+    requireValid(
+      [d.w, d.h, d.left, d.right, d.top, d.bottom, d.round].every(Number.isFinite) &&
+        d.w > d.left + d.right &&
+        d.h > d.top + d.bottom &&
+        Math.min(d.left, d.right, d.top, d.bottom, d.round) >= 0,
+      '屏幕或安全区无效'
+    );
   }
 
   function validateTouch(n) {
-    const attributes = ['x','y','w','h','angle','alpha','hitW','hitH','font','radius','dx','dy'];
-    const valid = (k,v) => Number.isFinite(v) && (!['w','h','hitW','hitH','font'].includes(k) || v > 0);
-    requireValid(attributes.every(k => valid(k,n[k])) && typeof n.type === 'string', '触屏元素无效');
-    requireValid([n.color,n.line].every(v=>!v || /^#[0-9a-f]{6}$/i.test(v)), '触屏配色无效');
+    const attributes = ['x', 'y', 'w', 'h', 'angle', 'alpha', 'hitW', 'hitH', 'font', 'radius', 'dx', 'dy'];
+    const valid = (k, v) => Number.isFinite(v) && (!['w', 'h', 'hitW', 'hitH', 'font'].includes(k) || v > 0);
+    requireValid(attributes.every((k) => valid(k, n[k])) && typeof n.type === 'string', '触屏元素无效');
+    requireValid(
+      [n.color, n.line].every((v) => !v || /^#[0-9a-f]{6}$/i.test(v)),
+      '触屏配色无效'
+    );
     if (n.ref) validateScreen(n.ref);
     for (const override of Object.values(n.overrides || {})) {
-      requireValid(Object.entries(override).every(([k,v])=>attributes.includes(k) && valid(k,v)), '设备覆盖无效');
+      requireValid(
+        Object.entries(override).every(([k, v]) => attributes.includes(k) && valid(k, v)),
+        '设备覆盖无效'
+      );
     }
-    if (n.trace) requireValid(Array.isArray(n.trace) && n.trace.length>=2 && n.trace.every(pt=>coordinates(pt,2)), '手势轨迹无效');
-    for (const key of ['start','end']) {
-      if (n[key] === '矩形' || n[key] === '圆形') requireValid(coordinates(n[key+'Rect'],4), '手势范围无效');
+    if (n.trace)
+      requireValid(
+        Array.isArray(n.trace) && n.trace.length >= 2 && n.trace.every((pt) => coordinates(pt, 2)),
+        '手势轨迹无效'
+      );
+    for (const key of ['start', 'end']) {
+      if (n[key] === '矩形' || n[key] === '圆形')
+        requireValid(coordinates(n[key + 'Rect'], 4), '手势范围无效');
       if (n[key] === '多边形') {
-        const points=String(n[key+'Points']).trim().split(/\s+/);
-        requireValid(points.length>=3 && points.every(s=>coordinates(s.split(',').map(Number),2)), '多边形范围无效');
+        const points = String(n[key + 'Points'])
+          .trim()
+          .split(/\s+/);
+        requireValid(
+          points.length >= 3 && points.every((s) => coordinates(s.split(',').map(Number), 2)),
+          '多边形范围无效'
+        );
       }
     }
   }
@@ -58,7 +78,11 @@
         if (seen.has(url)) continue;
         const image = new Image();
         image.src = url;
-        try { await image.decode(); } catch { throw new Error('图片素材损坏，无法读取'); }
+        try {
+          await image.decode();
+        } catch {
+          throw new Error('图片素材损坏，无法读取');
+        }
         seen.add(url);
       }
     }
@@ -83,10 +107,13 @@
     }
     for (const g of data.groups) {
       if (data.version === 2) delete g.fixedRole;
-      requireValid(g.fixedRole == null || fixedGroups.some(f => f.fixedRole === g.fixedRole), '固定分组身份无效');
+      requireValid(
+        g.fixedRole == null || fixedGroups.some((f) => f.fixedRole === g.fixedRole),
+        '固定分组身份无效'
+      );
     }
     for (const def of fixedGroups) {
-      const matches = data.groups.filter(g => g.fixedRole === def.fixedRole);
+      const matches = data.groups.filter((g) => g.fixedRole === def.fixedRole);
       requireValid(matches.length <= 1, '固定分组重复');
       if (matches.length) {
         matches[0].name = def.name;
@@ -107,8 +134,12 @@
       requireValid(typeof item.summary === 'string' && typeof item.notes === 'string', '胶囊说明无效');
       item.attrs ??= [];
       item.tags ??= [];
-      requireValid(Array.isArray(item.attrs) && item.attrs.every(a => a && typeof a.key === 'string' && typeof a.value === 'string'), '属性无效');
-      requireValid(Array.isArray(item.tags) && item.tags.every(t => typeof t === 'string'), '标签无效');
+      requireValid(
+        Array.isArray(item.attrs) &&
+          item.attrs.every((a) => a && typeof a.key === 'string' && typeof a.value === 'string'),
+        '属性无效'
+      );
+      requireValid(Array.isArray(item.tags) && item.tags.every((t) => typeof t === 'string'), '标签无效');
       item.tags = parseTags(item.tags.join(' '));
     }
     const members = new Map();
@@ -121,8 +152,13 @@
       }
     }
     for (const edge of data.edges) {
-      requireValid(edge.from !== edge.to && items.get(edge.from)?.placed && items.get(edge.to)?.placed
-        && types.has(edge.relationTypeId), '关系引用无效');
+      requireValid(
+        edge.from !== edge.to &&
+          items.get(edge.from)?.placed &&
+          items.get(edge.to)?.placed &&
+          types.has(edge.relationTypeId),
+        '关系引用无效'
+      );
       const sys = members.get(edge.from);
       requireValid(sys === members.get(edge.to), '存在跨系统连线');
       if (sys) sys.edgeIds.push(edge.id);
@@ -134,8 +170,11 @@
         const scenes = index(plan.scenes, '操作场景');
         const media = data.controls.media || {};
         for (const bg of Object.values(plan.backgrounds || {})) {
-          requireValid(Object.hasOwn(media,bg.id), '缺少底图素材');
-          requireValid([bg.x,bg.y,bg.left,bg.right,bg.top,bg.bottom,bg.scale,bg.alpha].every(Number.isFinite), '底图参数无效');
+          requireValid(Object.hasOwn(media, bg.id), '缺少底图素材');
+          requireValid(
+            [bg.x, bg.y, bg.left, bg.right, bg.top, bg.bottom, bg.scale, bg.alpha].every(Number.isFinite),
+            '底图参数无效'
+          );
         }
         if (plan.screen) validateScreen(plan.screen);
         if (plan.order) requireValid(listOfIds(plan.order), '矩阵顺序无效');
@@ -143,43 +182,71 @@
           requireValid(listOfIds(r.scenes) && listOfIds(r.excluded), '映射要求无效');
         }
         if (plan.combos) {
-          index(plan.combos,'操作组合');
-          for (const group of plan.combos) requireValid(listOfIds(group.ids) && group.ids.length>=2, '操作组合无效');
+          index(plan.combos, '操作组合');
+          for (const group of plan.combos)
+            requireValid(listOfIds(group.ids) && group.ids.length >= 2, '操作组合无效');
         }
         if (plan.nodes) {
-          index(plan.nodes,'触屏元素');
+          index(plan.nodes, '触屏元素');
           for (const n of plan.nodes) {
             validateTouch(n);
-            requireValid(!n.icon || Object.hasOwn(media,n.icon), '缺少图标素材');
-            requireValid(!n.sectors||Number.isInteger(n.sectors)&&n.sectors>=2&&n.sectors<=16,'分区数量无效');
+            requireValid(!n.icon || Object.hasOwn(media, n.icon), '缺少图标素材');
+            requireValid(
+              !n.sectors || (Number.isInteger(n.sectors) && n.sectors >= 2 && n.sectors <= 16),
+              '分区数量无效'
+            );
           }
         }
         index(plan.bindings, '映射');
-        requireValid(typeof plan.name === 'string' && plan.scenes.every(s=>typeof s.name === 'string'), '方案或场景名称无效');
+        requireValid(
+          typeof plan.name === 'string' && plan.scenes.every((s) => typeof s.name === 'string'),
+          '方案或场景名称无效'
+        );
         for (const b of plan.bindings) {
-          requireValid(['keyboard','gamepad','touch'].includes(b.platform) && (!b.scene || scenes.has(b.scene)), '映射范围无效');
-          requireValid(b.base && b.changes && typeof b.changes === 'object' && !Array.isArray(b.changes), '映射不完整');
+          requireValid(
+            ['keyboard', 'gamepad', 'touch'].includes(b.platform) && (!b.scene || scenes.has(b.scene)),
+            '映射范围无效'
+          );
+          requireValid(
+            b.base && b.changes && typeof b.changes === 'object' && !Array.isArray(b.changes),
+            '映射不完整'
+          );
           for (const v of [b.base, ...Object.values(b.changes)]) {
             if (v === null) continue;
-            requireValid(Array.isArray(v.keys) && v.keys.length && v.keys.every(k=>typeof k === 'string' && k), '输入位无效');
-            requireValid(Array.isArray(v.targets) && [1,2].includes(v.targets.length) && v.targets.every(id=>typeof id === 'string'), '映射目标无效');
-            requireValid(!v.refs || Array.isArray(v.refs) && v.refs.every(id=>typeof id === 'string'), '条件引用无效');
-            for (const k of ['duration','interval','priority']) {
-              requireValid(v[k] == null || Number.isFinite(v[k]) && v[k] > 0, '触发时间或优先级无效');
+            requireValid(
+              Array.isArray(v.keys) && v.keys.length && v.keys.every((k) => typeof k === 'string' && k),
+              '输入位无效'
+            );
+            requireValid(
+              Array.isArray(v.targets) &&
+                [1, 2].includes(v.targets.length) &&
+                v.targets.every((id) => typeof id === 'string'),
+              '映射目标无效'
+            );
+            requireValid(
+              !v.refs || (Array.isArray(v.refs) && v.refs.every((id) => typeof id === 'string')),
+              '条件引用无效'
+            );
+            for (const k of ['duration', 'interval', 'priority']) {
+              requireValid(v[k] == null || (Number.isFinite(v[k]) && v[k] > 0), '触发时间或优先级无效');
             }
           }
         }
       }
       for (const url of Object.values(data.controls.media || {})) {
-        requireValid(typeof url==='string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(url),'图片格式无效');
+        requireValid(
+          typeof url === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(url),
+          '图片格式无效'
+        );
       }
-      for (const color of Object.values(data.controls.colors || {})) requireValid(/^#[\da-f]{6}$/i.test(color), '映射颜色无效');
+      for (const color of Object.values(data.controls.colors || {}))
+        requireValid(/^#[\da-f]{6}$/i.test(color), '映射颜色无效');
     }
-    if(data.snapshots){
-      index(data.snapshots,'快照');
-      for(const entry of data.snapshots){
-        requireValid(entry.data && !entry.data.snapshots && typeof entry.name==='string','快照无效');
-        entry.data=normalize(entry.data);
+    if (data.snapshots) {
+      index(data.snapshots, '快照');
+      for (const entry of data.snapshots) {
+        requireValid(entry.data && !entry.data.snapshots && typeof entry.name === 'string', '快照无效');
+        entry.data = normalize(entry.data);
       }
     }
     data.version = 3;
@@ -191,13 +258,20 @@
     return new Promise((resolve, reject) => {
       const tx = db.transaction(['projects', 'settings'], write ? 'readwrite' : 'readonly');
       let result, error;
-      const fail = reason => {
+      const fail = (reason) => {
         error = reason;
         tx.abort();
       };
       tx.oncomplete = () => resolve(result);
       tx.onabort = () => reject(error || tx.error || new Error('本地存储未能提交'));
-      work(tx.objectStore('projects'), tx.objectStore('settings'), value => { result = value; }, fail);
+      work(
+        tx.objectStore('projects'),
+        tx.objectStore('settings'),
+        (value) => {
+          result = value;
+        },
+        fail
+      );
     });
   }
 
@@ -214,10 +288,10 @@
     db.onversionchange = () => db.close();
     // Both the import marker (active id) and the first project are committed together.
     const current = await transaction(db, true, (projects, settings, done, fail) => {
-      settings.get('active').onsuccess = e => {
+      settings.get('active').onsuccess = (e) => {
         const id = e.target.result;
         if (id) {
-          projects.get(id).onsuccess = event => done(event.target.result);
+          projects.get(id).onsuccess = (event) => done(event.target.result);
           return;
         }
         try {
@@ -226,7 +300,9 @@
           projects.add(first);
           settings.put(first.id, 'active');
           done(first);
-        } catch (error) { fail(error); }
+        } catch (error) {
+          fail(error);
+        }
       };
     });
 
@@ -235,13 +311,17 @@
       return transaction(db, true, (projects, settings, done, fail) => {
         let openedAt;
         function check(expected, next) {
-          projects.get(expected.id).onsuccess = e => {
+          projects.get(expected.id).onsuccess = (e) => {
             if (expected === record) openedAt = e.target.result?.lastOpenedAt;
             if ((e.target.result?.revision ?? 0) !== expected.revision) {
               fail(new Error('工程已在其他窗口更改，请另存后刷新'));
               return;
             }
-            try { next(); } catch (error) { fail(error); }
+            try {
+              next();
+            } catch (error) {
+              fail(error);
+            }
           };
         }
         function write() {
@@ -252,14 +332,15 @@
           if (activate) settings.put(saved.id, 'active');
           done(saved);
         }
-        check(record, () => remove ? check(remove, write) : write());
+        check(record, () => (remove ? check(remove, write) : write()));
       });
     }
 
     function activate(record) {
       return transaction(db, true, (projects, settings, done, fail) => {
-        projects.get(record.id).onsuccess = e => {
-          if (record.revision !== e.target.result?.revision) return fail(new Error('工程已变化，请重新打开工程库'));
+        projects.get(record.id).onsuccess = (e) => {
+          if (record.revision !== e.target.result?.revision)
+            return fail(new Error('工程已变化，请重新打开工程库'));
           projects.put({ ...e.target.result, lastOpenedAt: record.lastOpenedAt });
           settings.put(record.id, 'active');
         };
@@ -268,10 +349,11 @@
 
     function remove(record, currentId) {
       return transaction(db, true, (projects, settings, done, fail) => {
-        projects.get(record.id).onsuccess = e => {
-          if (record.revision !== e.target.result?.revision) return fail(new Error('工程已变化，请重新打开工程库'));
+        projects.get(record.id).onsuccess = (e) => {
+          if (record.revision !== e.target.result?.revision)
+            return fail(new Error('工程已变化，请重新打开工程库'));
           projects.delete(record.id);
-          settings.get('active').onsuccess = event => {
+          settings.get('active').onsuccess = (event) => {
             if (event.target.result === record.id) settings.put(currentId, 'active');
           };
         };
@@ -279,10 +361,14 @@
     }
 
     return {
-      current, commit, activate, remove,
-      list: () => transaction(db, false, (projects, settings, done) => {
-        projects.getAll().onsuccess = e => done(e.target.result);
-      })
+      current,
+      commit,
+      activate,
+      remove,
+      list: () =>
+        transaction(db, false, (projects, settings, done) => {
+          projects.getAll().onsuccess = (e) => done(e.target.result);
+        })
     };
   }
 
