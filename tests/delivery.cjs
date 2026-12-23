@@ -102,12 +102,39 @@ async function share(p,id){
   await other.close();
   console.log('PASS #23 isolated viewer, keyboard read-only, offline HTML scene switching and highlighting');
 }
+async function graphics(p,id){
+  const graphic=async(format,platform,background,all=false)=>{
+    await p.click(action('graphics'));
+    await p.selectOption(field('format'),format);
+    await p.selectOption(field('platform'),platform);
+    await p.selectOption(field('background'),background);
+    if(all)await p.selectOption(field('scene'),'*');
+    return fileFrom(p,'dialog[open] button[value=export]');
+  };
+  const png=await graphic('PNG','touch','透明');
+  const pixels=await p.evaluate(async base64=>{
+    const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+    return [image.width,image.height,ctx.getImageData(0,0,1,1).data[3]];
+  },png.toString('base64'));
+  assert.deepEqual(pixels,[1800,1200,0]);
+  const vector=(await graphic('SVG','*','深色',true)).toString();
+  assert.match(vector,/战斗/);assert.match(vector,/<path/);assert.match(vector,/<text/);
+  assert(!vector.includes('data-resize'));
+  const doc=await graphic('PDF','*','浅色',true);
+  if(process.env.KAPSULE_ARTIFACTS)await fs.writeFile(process.env.KAPSULE_ARTIFACTS+'/devices.pdf',doc);
+  const info=require('node:child_process').execFileSync('pdfinfo',['-'],{input:doc}).toString();
+  assert.match(info,/Pages:\s+2/);
+  console.log('PASS #24 transparent PNG, SVG vectors and effective scene titles, two PDF pages');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
     const page=await open(browser);
     const id=await templates(page);
     await share(page,id);
+    await graphics(page,id);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }
