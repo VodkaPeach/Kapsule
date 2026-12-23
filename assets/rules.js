@@ -223,7 +223,8 @@
       ui.key = '';
     });
   }
-  const menu = (type, items) => select(type + 'Command', [['', '管理…'], ...items], '', '');
+  const menu = (type, items) =>
+    `<label><select class="field-input" data-change="${type}Command" aria-label="管理${type === 'plan' ? '方案' : '场景'}">${options([['', '管理'], ...items], '')}</select></label>`;
   K.toolbar = (c) =>
     select(
       'plan',
@@ -260,8 +261,11 @@
     const b = record(c, r.id),
       layer = scope(c, b);
     const restore = Object.hasOwn(b.changes, layer);
-    return `<section class="binding" data-row="${esc(r.id)}"><small>${K.platforms[r.platform]} · ${esc(r.source)} · 优先级 ${r.priority}</small>
-      <h3>${esc(K.position(c, r))}　${esc(K.describe(c, r))}</h3><p>${esc(summary(c, r))}</p>
+    const position = K.position(c, r);
+    const name = K.describe(c, r);
+    return `<section class="binding" data-row="${esc(r.id)}">
+      <h3><span>${K.platforms[r.platform]}</span> ${esc(position)}${position === name ? '' : '　' + esc(name)}</h3>
+      <p>${esc(summary(c, r))} <small>${esc(r.source)} · 优先级 ${r.priority}</small></p>
       ${r.disabled ? '' : button('edit', layer ? '覆盖' : '编辑', r.id) + button('jump', '定位', r.id) + button('remove', layer ? '停用' : '解除', r.id, 'danger')}
       ${restore ? button('restore', '恢复继承', r.id) : ''}</section>`;
   };

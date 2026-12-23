@@ -40,6 +40,13 @@
     n.ref = { ...d };
     Object.assign(n, data);
   }
+  const localLayout = (c, n) => n?.overrides?.[identity(screen(c))];
+  function blocked(c, nodes, keys) {
+    if (c.settings.deviceOverride) return false;
+    const masked = nodes.some((n) => keys.some((key) => localLayout(c, n)?.[key] != null));
+    if (masked) K.toast('选中控件有设备覆盖，请切换到「仅此设备」或恢复设备继承');
+    return masked;
+  }
   function configure() {
     const c = K.ctx,
       d = screen(c);
@@ -145,7 +152,7 @@
       '</g></g>'
     );
   }
-  Object.assign(T, { project, store, screen, guides, base, identity, presets });
+  Object.assign(T, { project, store, blocked, localLayout, screen, guides, base, identity, presets });
   Object.assign(K.actions, {
     configure,
     pin,
@@ -207,6 +214,8 @@
   K.panels.push((c) => {
     if (ui.view !== 'touch') return;
     const d = screen(c);
+    const current = T.owner(c, ui.key);
+    const local = localLayout(c, current);
     K.$('.device small').textContent = d.id + ' · ' + d.w + ' × ' + d.h;
     K.$('#resource-detail').insertAdjacentHTML(
       'afterbegin',
@@ -216,8 +225,20 @@
         button('configure', '安全区与开孔') +
         button('toggleGuide', '网格与中心线', 'guides') +
         button('compareScreen', '并排预览') +
-        button('toggleGuide', ui.deviceOverride ? '仅此设备' : '通用布局', 'deviceOverride') +
-        (T.owner(c, ui.key) ? button('pin', '锚点适配') + button('restoreNode', '恢复设备继承') : '') +
+        '<div class="touch-scope" role="group" aria-label="编辑范围">' +
+        ['通用布局', '仅此设备']
+          .map((label, i) => {
+            const active = Boolean(ui.deviceOverride) === Boolean(i);
+            const attrs = active ? 'disabled' : 'data-do="toggleGuide" data-value="deviceOverride"';
+            return `<button class="text-btn" aria-pressed="${active}" ${attrs}>${label}</button>`;
+          })
+          .join('') +
+        '</div>' +
+        (current && !ui.deviceOverride ? button('pin', '锚点适配') : '') +
+        (local ? button('restoreNode', '恢复设备继承') : '') +
+        (local && !ui.deviceOverride
+          ? '<p class="section-note">此控件有设备覆盖。切到「仅此设备」可调整当前显示的布局。</p>'
+          : '') +
         '</section>'
     );
   });

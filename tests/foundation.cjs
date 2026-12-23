@@ -530,6 +530,10 @@ async function offline(browser) {
     assert(response.fromServiceWorker());
     await ready(page);
     assert.equal(await page.inputValue(title), '离线前');
+    await page.click('#btn-guide');
+    await page.fill('#guide-search', '等比例');
+    assert.match(await page.textContent('#guide-results'), /拖角/);
+    await page.click('#guide-close');
     await page.click('[data-area=mapping]');
     assert.equal(await page.locator('.device svg').count(), 3);
     await edit(page, title, '断网修改');

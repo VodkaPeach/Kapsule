@@ -36,17 +36,25 @@
     const fan = n.type === '扇形组';
     const angle = (fan ? Math.PI : 2 * Math.PI) / count;
     const a = i * angle - (fan ? Math.PI : Math.PI / 2);
-    const r = Math.min(n.w, n.h) / 2;
-    const [x, y] = point(a + angle / 2, r * 0.68);
-    return { x, y, shape: `<path d="M0 0 L${point(a, r)} A${r} ${r} 0 0 1 ${point(a + angle, r)}Z"/>` };
+    const rx = n.w / 2,
+      ry = n.h / 2;
+    const edge = (t) => [Math.cos(t) * rx, Math.sin(t) * ry];
+    const [x, y] = edge(a + angle / 2);
+    return {
+      x: x * 0.68,
+      y: y * 0.68,
+      shape: `<path d="M0 0 L${edge(a)} A${rx} ${ry} 0 0 1 ${edge(a + angle)}Z"/>`
+    };
   }
   T.customShape = (n, hit) => {
     if (hit) return;
-    if (wheel(n)) return '<g fill="transparent">' + rect(-n.w / 2, -n.h / 2, n.w, n.h) + '</g>';
+    if (wheel(n)) return '<g fill="transparent" stroke="none">' + rect(-n.w / 2, -n.h / 2, n.w, n.h) + '</g>';
     if (gesture(n))
       return '<g fill-opacity=".12" stroke-dasharray="4 4">' + rect(-n.w / 2, -n.h / 2, n.w, n.h) + '</g>';
-    if (n.type === '方向键') return '<path d="M-12 -40h24v28h28v24h-28v28h-24v-28h-28v-24h28Z"/>';
-    if (sticks.includes(n.type)) return circle(0, 0, n.w / 2) + circle(0, 0, n.w * 0.22, 'shell');
+    if (n.type === '方向键')
+      return `<path transform="scale(${n.w / 80} ${n.h / 80})" d="M-12 -40h24v28h28v24h-28v28h-24v-28h-28v-24h28Z"/>`;
+    if (sticks.includes(n.type))
+      return `<ellipse rx="${n.w / 2}" ry="${n.h / 2}"/><ellipse fill="#142a55" fill-opacity=".45" rx="${n.w * 0.27}" ry="${n.h * 0.27}"/>`;
   };
   T.parts = (c, n) => {
     if (!wheel(n)) return '';

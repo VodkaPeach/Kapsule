@@ -16,6 +16,16 @@ async function exercise(browser) {
   assert.equal(await p.locator(capsule('p')).count(), 0);
   const dodge = await create(p, '闪避');
   await p.dragAndDrop(capsule(dodge), key('左Shift'));
+  assert.deepEqual(
+    await p
+      .locator(capsule(dodge) + ' [data-status]')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label'))),
+    ['键鼠 已映射', '手柄 未配', '触屏 未配']
+  );
+  await p.fill('#mapping-search', '不存在的动作');
+  assert(await p.getByText(/没有匹配的胶囊/).isVisible());
+  await p.fill('#mapping-search', '');
+  assert.equal(await p.locator(action('locate')).textContent(), '定位到待处理池');
   await view(p, 'gamepad');
   await p.dragAndDrop(capsule(dodge), key('B'));
   await p.selectOption(change('model'), 'PlayStation');
@@ -157,6 +167,9 @@ async function exercise(browser) {
       assert.equal(await clean.locator('.device > svg').count(), device === 'overview' ? 3 : 1);
       assert(await clean.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.equal(await clean.isVisible('#mapping-area .sidebar-left'), width === 1440);
+      if (device === 'overview') {
+        assert(await clean.locator('#matrix').evaluate((el) => el.scrollWidth <= el.clientWidth));
+      }
       if (process.env.KAPSULE_ARTIFACTS) {
         const file = width + '-' + theme + '-' + device + '.png';
         await clean.screenshot({

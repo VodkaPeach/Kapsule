@@ -30,6 +30,12 @@
       <nav aria-label="工作区" class="workspace-nav">
         <button class="seg-btn" data-area="graph">关系画布</button>
         <button class="seg-btn" data-area="mapping">操作映射</button>
+        <button class="seg-btn" id="btn-guide" type="button" aria-controls="guide" aria-expanded="false" aria-keyshortcuts="Shift+/" title="操作指南与快捷键 (?)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3.5Q5 1.8 1.5 2.7V13Q5 12.1 8 13.8Q11 12.1 14.5 13V2.7Q11 1.8 8 3.5V13.8"/>
+          </svg>
+          Guide <kbd>?</kbd>
+        </button>
       </nav>
       <div class="history-tools"><button id="btn-undo" class="icon-btn" type="button" title="撤销 (Ctrl/Cmd+Z)" aria-label="撤销" disabled>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -328,6 +334,19 @@
     </div>
   </div>
 
+  <aside id="guide" class="sidebar" aria-labelledby="guide-title" hidden>
+    <div class="panel-header">
+      <h2 id="guide-title" class="panel-title">操作指南</h2>
+      <button class="text-btn" id="guide-side" type="button">移到左侧</button>
+      <button class="icon-btn" id="guide-close" type="button" aria-label="关闭操作指南" title="关闭操作指南">×</button>
+    </div>
+    <div class="guide-tools">
+      <input id="guide-search" type="search" class="field-input" aria-label="搜索全部操作" placeholder="搜索全部操作，如 Shift、组合键">
+      <nav aria-label="指南分类" id="guide-sections"></nav>
+    </div>
+    <div id="guide-results" tabindex="0" aria-label="操作说明" role="region"></div>
+  </aside>
+
   <dialog id="projects">
     <div class="modal-header"><h2 class="panel-title">本地工程库</h2><form method="dialog"><button class="icon-btn" aria-label="关闭工程库">×</button></form></div>
     <div class="modal-body">
@@ -392,6 +411,7 @@
   <script src="./assets/controller.js"></script>
   <script src="./assets/touch.js"></script>
   <script src="./assets/screens.js"></script>
+  <script src="./assets/touch-edit.js"></script>
   <script src="./assets/gestures.js"></script>
   <script src="./assets/media.js"></script>
   <script src="./assets/archive.js"></script>
@@ -403,6 +423,7 @@
   <script src="./assets/presentation.js"></script>
   <script src="./assets/graphics.js"></script>
   <script src="./assets/reports.js"></script>
+  <script src="./assets/guide.js"></script>
   <script src="./assets/workspace.js"></script>
   <script src="./app.js"></script>
 </body>

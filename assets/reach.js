@@ -91,16 +91,15 @@
     );
   }
   const label = (c, n) => K.label(c, 'touch', n.id);
-  function metrics(c) {
+  function metrics(c, projected = T.nodes(c).map((n) => T.project(n, T.screen(c)))) {
     const d = T.screen(c),
       g = grip(c),
       refs = hands(c);
     const protect = box((g.px * d.w) / 100, (g.py * d.h) / 100, (g.pw * d.w) / 100, (g.ph * d.h) / 100);
-    const list = T.nodes(c)
+    const list = projected
       .filter((n) => !n.hud && !n.hidden)
-      .map((n) => {
-        const v = T.project(n, d),
-          points = polygon(v, d);
+      .map((v) => {
+        const points = polygon(v, d);
         const closest = refs
           .map((h) => ({ ...h, distance: Math.round(Math.hypot(v.x - h.x, v.y - h.y)) }))
           .sort((a, b) => a.distance - b.distance)[0];
@@ -134,7 +133,7 @@
     if (!s.reach && !s.occlusion && !s.protect && !s.overlap) return out;
     const ctx = { ...c, scheme: { ...c.scheme, screen: d } },
       g = grip(ctx),
-      m = metrics(ctx);
+      m = metrics(ctx, all);
     if (s.reach)
       for (const h of hands(ctx)) {
         out +=

@@ -220,8 +220,8 @@
       })
       .join('');
     K.form(
-      '预期负担 · 设计参考',
-      '<p>已设频率 / 总输入次数。距离以键鼠 D 或鼠标左键、手柄摇杆、触屏握持中心为参照。无实测数据或综合评分。</p>' +
+      '预期操作负担',
+      '<p>左右手分别显示已设频率的输入数和总输入数。距离从 D 键、鼠标左键、手柄摇杆或触屏握持中心算起。数据来自设计预设，不含实测或综合评分。</p>' +
         burden +
         '<h3>操作组合 · 按优先级取第一条生效映射</h3>' +
         combinations(c)
@@ -281,9 +281,13 @@
         button('combo', '＋ 操作组合') +
         button('analysis', '查看负担') +
         button('toggleMatrix', ui.heat ? '关闭热力' : '预期热力', 'heat') +
-        button('toggleMatrix', ui.fingerLayer ? '关闭手指' : '手指分布', 'fingerLayer') +
+        button('toggleMatrix', ui.fingerLayer ? '隐藏手指分布' : '手指分布', 'fingerLayer') +
         (['keyboard', 'gamepad'].includes(ui.view) ? button('assign', '分配手指') : '') +
-        '<p>设计预设，未设频率不参与热力。悬停输入位查看手指。</p>' +
+        (ui.heat || ui.fingerLayer
+          ? '<p class="section-note">悬停在输入位上可查看负责的手指。' +
+            (ui.heat ? '热力只显示已设预期频率的输入位。' : '') +
+            '</p>'
+          : '') +
         (ui.heat
           ? frequencies
               .slice(1)

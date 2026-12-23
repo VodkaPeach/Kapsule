@@ -103,10 +103,12 @@
   function node(c, n) {
     if (n.hidden) return '';
     const mapped = c.rows.filter((r) => r.platform === 'touch' && r.keys.includes(n.id));
-    const active = c.settings.editing && (n.id === c.settings.key || c.settings.multi?.includes(n.id));
     const ink = n.color || (mapped.length ? K.color(c, mapped[0].targets[0]) : '#64748b');
     const title = n.label || (mapped.length ? K.describe(c, mapped[0]) : n.type);
     const limit = Math.max(1, Math.floor(n.w / n.font));
+    const caption = T.wheel(n)
+      ? `y="${n.h / 2 + n.font * 0.85}" style="fill:#24344c;stroke:white;stroke-width:3;paint-order:stroke;font-size:${n.font}px"`
+      : `y="0" style="fill:white;font-size:${n.font}px"`;
     const key = n.hud ? '' : ' data-key="' + esc(n.id) + '"';
     const mark =
       n.type === '开关'
@@ -114,19 +116,13 @@
         : n.type === '滑条'
           ? rect(-n.w * 0.4, 7, n.w * 0.6, 5)
           : '';
-    return `<g data-node="${esc(n.id)}" transform="translate(${n.x} ${n.y}) rotate(${n.angle})">
+    return `<g data-node="${esc(n.id)}" ${n.locked ? 'data-locked="true"' : ''} transform="translate(${n.x} ${n.y}) rotate(${n.angle})">
       <g${key} opacity="${n.alpha / 100}" style="--binding:${ink}">
         <g fill="${ink}" stroke="${n.line}" stroke-width="2">${shape(n)}${mark}</g>
         ${T.parts(c, n)}
-        ${n.noText ? '' : `<text style="fill:white;font-size:${n.font}px" y="0">${esc(title.length > limit ? title.slice(0, limit) + '…' : title)}</text>`}
+        ${n.noText ? '' : `<text ${caption}>${esc(title.length > limit ? title.slice(0, limit) + '…' : title)}</text>`}
       </g>
       ${c.settings.hit && !n.hud ? `<g pointer-events="none" transform="translate(${n.dx} ${n.dy})" fill="#22c55e22" stroke="#16a34a" stroke-dasharray="6 3">${shape(n, true)}</g>` : ''}
-      ${
-        active
-          ? `<g class="selection" fill="none" stroke="#2563eb">${rect(-n.w / 2, -n.h / 2, n.w, n.h, 0)}
-        ${n.locked ? '' : [-1, 1].flatMap((x) => [-1, 1].map((y) => `<rect data-resize="1" fill="white" width="12" height="12" x="${(x * n.w) / 2 - 6}" y="${(y * n.h) / 2 - 6}"/>`)).join('')}</g>`
-          : ''
-      }
     </g>`;
   }
   function draw(c, device = T.screen(c)) {
@@ -134,22 +130,30 @@
     const all = nodes(c).map((n) => T.project(n, device));
     return `<svg xmlns="http://www.w3.org/2000/svg" data-screen="1" viewBox="-6 -6 ${w + 12} ${h + 12}">
       ${rect(0, 0, w, h, device.round ?? 34, 'shell')}${T.background(c, device)}
-      ${T.guides(c, device)}${all.map((n) => node(c, n)).join('')}${T.overlay(c, all, device)}
+      ${T.guides(c, device)}${all.map((n) => node(c, n)).join('')}
+      <g data-overlay="1">${T.overlay(c, all, device)}</g>
+      ${c.settings.editing && c.settings.view === 'touch' ? T.frames(c, all) : ''}
       ${!all.length && c.settings.editing ? text(w / 2, h / 2, '拖入动作或道具，或添加控件', 20) : ''}
       </svg>`;
   }
   K.devices.touch = draw;
-  function selected(c) {
-    const n = owner(c, ui.key);
+  function selected(c, n = owner(c, ui.key)) {
     const ids = ui.multi?.includes(n?.id) ? ui.multi : [n?.id];
-    return nodes(c).filter((x) => ids.includes(x.id) || (n?.group && x.group === n.group));
+    const groups = new Set(
+      nodes(c)
+        .filter((x) => ids.includes(x.id) && x.group)
+        .map((x) => x.group)
+    );
+    return nodes(c).filter((x) => ids.includes(x.id) || groups.has(x.group));
   }
   function align(mode) {
     const c = K.ctx,
       device = T.screen(c);
-    const list = selected(c).filter((n) => !n.locked);
+    const list = selected(c).filter((n) => !n.locked && !n.hidden);
     if (list.length < 2) return K.toast('请按 Shift 多选未锁定控件');
+    if (mode.startsWith('space') && list.length < 3) return K.toast('等距排列需要至少三个未锁定的控件');
     const axis = mode.endsWith('X') ? 'x' : 'y';
+    if (T.blocked(c, list, [axis])) return;
     const sorted = list.map((n) => [n, T.project(n, device)[axis]]).sort((a, b) => a[1] - b[1]);
     const start = sorted[0][1],
       end = sorted.at(-1)[1];
@@ -171,28 +175,42 @@
   const controls = (c) =>
     select('addNode', [['', '＋ 添加控件'], ...types], '', '') +
     button('hits', ui.hit ? '关闭触控范围' : '触控范围') +
-    button('snap', ui.snap ? '吸附开' : '吸附关');
+    button('snap', ui.snap ? '关闭吸附' : '开启吸附');
   function toolbar(c) {
     if (ui.view !== 'touch') return;
     K.$('#map-bar').insertAdjacentHTML('beforeend', controls(c));
     const n = owner(c, ui.key);
     const d = K.$('#resource-detail');
-    const choices = nodes(c).map((x, i) => [x.id, (x.hidden ? '隐藏 · ' : '') + name(x, i)]);
+    const choices = nodes(c).map((x, i) => [
+      x.id,
+      (x.locked ? '锁定 · ' : '') + (x.hidden ? '隐藏 · ' : '') + name(x, i)
+    ]);
     d.insertAdjacentHTML('afterbegin', select('node', [['', '选择控件…'], ...choices], n?.id, '图层'));
     if (!n) return;
     const group = selected(c);
+    const a = T.project(n, T.screen(c));
+    const size = [a.w, a.h].map((v) => Number(v.toFixed(2))).join(' × ');
     d.insertAdjacentHTML(
       'afterbegin',
-      '<section class="node-tools"><h3>' +
+      '<section class="node-tools"><h3>控件 · ' +
         esc(name(n, nodes(c).indexOf(n))) +
-        ' · 选中 ' +
-        group.length +
-        '</h3>' +
+        (group.length > 1 ? '（已选 ' + group.length + '）' : '') +
+        '</h3><div class="touch-size"><output>' +
+        size +
+        '</output>' +
+        '<button class="text-btn" data-do="ratio" aria-pressed="' +
+        !!n.ratio +
+        '" ' +
+        (n.locked ? 'disabled' : '') +
+        '>锁定比例</button></div>' +
+        (n.locked
+          ? '<p class="section-note">已锁定。解锁后可移动或调整大小。</p>'
+          : '<p class="section-note">Shift 拖角等比例，Alt / ⌥ 从中心缩放。<br>Shift 拖动沿单轴移动，Esc 取消拖动。</p>') +
         button('style', '位置与样式') +
         button('toggleNode', n.locked ? '解锁' : '锁定', 'locked') +
         button('toggleNode', n.hidden ? '显示' : '隐藏', 'hidden') +
-        button('order', '上移', '1') +
-        button('order', '下移', '-1') +
+        button('order', '上移一层', '1') +
+        button('order', '下移一层', '-1') +
         button('deleteNode', '删除控件', '', 'danger') +
         '<details><summary>Shift 多选与对齐</summary>' +
         button('group', '组合', '1') +
@@ -221,13 +239,13 @@
     const c = K.ctx,
       n = owner(c, ui.key),
       device = T.screen(c),
-      a = T.project(n, device);
+      a = T.project(n, device, !ui.deviceOverride);
     if (n.locked) return K.toast('请先解锁');
     const fields = Object.entries(labels).filter(
       ([k]) => !n.hud || !['hitW', 'hitH', 'dx', 'dy'].includes(k)
     );
     const f = K.form(
-      '位置、样式与触控范围',
+      '位置、样式与触控范围 · ' + (ui.deviceOverride ? '仅此设备' : '通用布局'),
       choice('type', '类型', n.hud ? T.hudTypes : types, n.type) +
         field('label', '显示名称', n.label) +
         '<div class="form-grid">' +
@@ -261,7 +279,10 @@
         if (d.type !== n.type && !T.allowType?.(c, n, d.type) && !confirm('切换类型将保留兼容绑定，继续吗？'))
           return '未修改';
         const attrs = Object.fromEntries(fields.map(([k]) => [k, +d[k]]));
-        if (d.ratio) attrs.h = (attrs.w * a.h) / a.w;
+        if (d.ratio) {
+          if (sizeDriver === 'h') attrs.w = (attrs.h * a.w) / a.h;
+          else attrs.h = (attrs.w * a.h) / a.w;
+        }
         update(() => {
           Object.assign(n, {
             type: d.type,
@@ -277,6 +298,21 @@
         });
       }
     );
+    let sizeDriver = 'w';
+    const syncSize = () => {
+      if (!f.elements.ratio.checked) return;
+      const value = f.elements[sizeDriver].valueAsNumber;
+      if (!(value > 0)) return;
+      const other = sizeDriver === 'w' ? 'h' : 'w';
+      f.elements[other].value = Number(((value * a[other]) / a[sizeDriver]).toFixed(4));
+    };
+    for (const key of ['w', 'h']) {
+      f.elements[key].oninput = () => {
+        sizeDriver = key;
+        syncSize();
+      };
+    }
+    f.elements.ratio.onchange = syncSize;
     for (const [k] of fields) f.elements[k].required = true;
     f.elements.alpha.max = 100;
     f.elements.color.oninput = () => {
@@ -318,6 +354,13 @@
       ui.snap = !ui.snap;
       redraw();
     },
+    ratio() {
+      const n = owner(K.ctx, ui.key);
+      if (n && !n.locked)
+        update(() => {
+          n.ratio = !n.ratio;
+        });
+    },
     toggleNode(k) {
       const n = owner(K.ctx, ui.key);
       update(() => {
@@ -346,109 +389,6 @@
     e.stopPropagation();
     add(role === 'action' ? '圆形' : '方形', coords(svg, e), id);
   });
-  let dragged = false;
-  K.touchClick = (e) => {
-    const el = e.target.closest('[data-node]');
-    if (dragged) {
-      dragged = false;
-      return true;
-    }
-    if (!el) return false;
-    const id = el.dataset.node;
-    if (e.shiftKey) {
-      const list = new Set(ui.multi || []);
-      if (list.has(id)) list.delete(id);
-      else list.add(id);
-      ui.multi = [...list];
-      ui.key = ui.multi.at(-1) || '';
-      redraw();
-      return true;
-    }
-    ui.multi = [id];
-    if (!e.target.closest('[data-key]')) {
-      K.show('touch', null, id);
-      return true;
-    }
-    return false;
-  };
-  stage.addEventListener('pointerdown', (e) => {
-    dragged = false;
-    const el = e.target.closest('[data-node]');
-    if (e.button !== 0 || !el || ui.view !== 'touch' || e.shiftKey) return;
-    const c = K.ctx,
-      device = T.screen(c),
-      n = owner(c, el.dataset.node);
-    if (n.locked) {
-      el.setPointerCapture(e.pointerId);
-      return;
-    }
-    const svg = el.ownerSVGElement,
-      start = coords(svg, e),
-      a = T.project(n, device);
-    const resize = e.target.dataset.resize;
-    const moving = nodes(c).filter(
-      (v) =>
-        !v.locked &&
-        (n === v || (n.group && v.group === n.group) || (ui.multi?.includes(n.id) && ui.multi.includes(v.id)))
-    );
-    const entries = moving.map((v) => [
-      v,
-      T.project(v, device),
-      Array.from(svg.querySelectorAll('[data-node]')).find((g) => g.dataset.node === v.id)
-    ]);
-    const snap = (x, k, max) => {
-      if (!ui.snap) return Math.round(x);
-      const stops = [
-        max / 2,
-        ...nodes(c)
-          .filter((v) => !moving.includes(v))
-          .map((v) => T.project(v, device)[k])
-      ];
-      return stops.find((v) => Math.abs(v - x) < 6) ?? Math.round(x / 10) * 10;
-    };
-    let dx, dy, w, h;
-    el.setPointerCapture(e.pointerId);
-    el.onpointermove = (ev) => {
-      const pt = coords(svg, ev);
-      if (Math.hypot(pt.x - start.x, pt.y - start.y) < 2 && !dragged) return;
-      dragged = true;
-      dx = snap(a.x + pt.x - start.x, 'x', device.w) - a.x;
-      dy = snap(a.y + pt.y - start.y, 'y', device.h) - a.y;
-      const theta = (a.angle * Math.PI) / 180;
-      w = Math.max(
-        8,
-        Math.round(Math.abs((pt.x - a.x) * Math.cos(theta) + (pt.y - a.y) * Math.sin(theta)) * 2)
-      );
-      h = a.ratio
-        ? (w * a.h) / a.w
-        : Math.max(
-            8,
-            Math.round(Math.abs((pt.y - a.y) * Math.cos(theta) - (pt.x - a.x) * Math.sin(theta)) * 2)
-          );
-      for (const [v, b, g] of entries)
-        if (g) {
-          if (!resize) g.setAttribute('transform', `translate(${b.x + dx} ${b.y + dy}) rotate(${b.angle})`);
-          else if (v === n)
-            g.setAttribute(
-              'transform',
-              `translate(${b.x} ${b.y}) rotate(${b.angle}) scale(${w / b.w} ${h / b.h})`
-            );
-        }
-    };
-    el.onpointercancel = () => {
-      dragged = false;
-      redraw();
-    };
-    el.onpointerup = () => {
-      el.onpointermove = null;
-      if (!dragged) return;
-      ui.key = n.id;
-      update(() => {
-        if (resize) T.store(n, { w, h }, device, c);
-        else for (const [v, b] of entries) T.store(v, { x: b.x + dx, y: b.y + dy }, device, c);
-      });
-    };
-  });
   K.panels.push(toolbar);
-  Object.assign(T, { coords, owner, name, create, add, draw, shape, selected });
+  Object.assign(T, { coords, owner, name, create, add, draw, node, shape, selected });
 })();

@@ -21,6 +21,8 @@
     let selected = null;
     let poses = {};
 
+    const guide = K.createGuide(applyPanels);
+
     function applyPanels() {
       const config = panes[active];
       const area = areas[active];
@@ -28,7 +30,10 @@
       toggles.left.title = '折叠或展开' + label;
       toggles.left.setAttribute('aria-label', toggles.left.title);
       for (const side of ['left', 'right']) {
-        const shown = !config.focus && (narrow.matches ? config.drawer === side : !config.hidden.has(side));
+        const shown =
+          !(guide.side && (guide.side === side || narrow.matches)) &&
+          !config.focus &&
+          (narrow.matches ? config.drawer === side : !config.hidden.has(side));
         area.querySelector('.sidebar-' + side).classList.toggle('is-collapsed', !shown);
         area.style.setProperty('--' + side + '-w', config[side] + 'px');
         toggles[side].setAttribute('aria-expanded', String(shown));
@@ -40,6 +45,14 @@
     for (const [side, button] of Object.entries(toggles)) {
       button.onclick = () => {
         const config = panes[active];
+        if (guide.side === side || (guide.side && narrow.matches)) {
+          guide.close();
+          config.focus = false;
+          config.hidden.delete(side);
+          if (narrow.matches) config.drawer = side;
+          applyPanels();
+          return;
+        }
         config.focus = false;
         if (narrow.matches) config.drawer = config.drawer === side ? null : side;
         else if (config.hidden.has(side)) config.hidden.delete(side);
@@ -80,10 +93,12 @@
     }
     narrow.onchange = applyPanels;
     focusButton.onclick = () => {
+      guide.close();
       panes[active].focus = !panes[active].focus;
       applyPanels();
     };
     $('#reset-panels').onclick = () => {
+      guide.close();
       panes[active] = defaults();
       applyPanels();
       $('#settings').close();
@@ -107,6 +122,7 @@
     }
 
     function draw() {
+      guide.sync(areas[active], active === 'graph' ? 'graph' : view === 'touch' ? 'touch' : 'mapping');
       if (active !== 'mapping') return;
       const { groups, items } = getState();
       const fixed = groups.filter((g) => g.fixedRole);
@@ -124,10 +140,18 @@
         .map((g) => {
           const list = available.filter((it) => it.groupId === g.id);
           return (
-            '<h3>' +
-            g.name +
-            ' · ' +
+            '<h3 class="group-heading"><span>' +
+            escapeHtml(g.name) +
+            ' <small>' +
             list.length +
+            '</small></span>' +
+            (list.length
+              ? '<span class="platforms">' +
+                Object.values(names)
+                  .map((name) => '<span>' + name + '</span>')
+                  .join('') +
+                '</span>'
+              : '') +
             '</h3>' +
             list
               .map(
@@ -138,9 +162,7 @@
                   (selected === it.id) +
                   '"><span class="color-dot" style="background:' +
                   g.color +
-                  '"></span>' +
-                  escapeHtml(it.title) +
-                  '</button>'
+                  '"></span><span class="capsule-name"></span></button>'
               )
               .join('')
           );
@@ -151,7 +173,7 @@
           ? capsules +
             (available.length
               ? ''
-              : '<p class="section-note">在关系画布中将胶囊归入固定分组「动作」或「道具」，即可在此查看。</p>')
+              : '<p class="section-note">在上方新建动作或道具，也可以在关系画布中把已有胶囊移入这两个固定分组。</p>')
           : '<h3>设备布局模板</h3>' +
             Object.keys(names)
               .map(
@@ -166,18 +188,16 @@
               )
               .join('');
       $('#resource-detail').innerHTML = chosen
-        ? '<h3>' +
+        ? '<h3 class="capsule-title">' +
           escapeHtml(chosen.title) +
-          '</h3><p>' +
-          escapeHtml(chosen.summary || '暂无核心说明') +
-          '</p><p>' +
-          escapeHtml(chosen.tags.map((tag) => '#' + tag).join(' ')) +
-          '</p>'
-        : '<h3>' +
-          (names[view] || '三端总览') +
-          '</h3><p>' +
-          (layouts[view] || '选择一种设备查看布局。') +
-          '</p>';
+          '</h3>' +
+          (chosen.summary ? '<p>' + escapeHtml(chosen.summary) + '</p>' : '') +
+          (chosen.tags.length
+            ? '<p class="section-note">' + escapeHtml(chosen.tags.map((tag) => '#' + tag).join(' ')) + '</p>'
+            : '')
+        : view === 'overview'
+          ? '<p class="section-note">点选胶囊可查看三端映射。点击矩阵中的输入位可编辑映射。</p>'
+          : '';
 
       stage.classList.toggle('overview', view === 'overview');
       stage.innerHTML = (view === 'overview' ? Object.keys(names) : [view])
@@ -185,18 +205,24 @@
           (id) =>
             '<button class="device" data-layout="' +
             id +
-            '"><strong>' +
+            '"><span class="device-heading"><strong>' +
             names[id] +
-            '</strong>' +
-            '<svg></svg><small></small></button>'
+            '</strong><small></small></span><svg></svg></button>'
         )
         .join('');
       K.render({ state: getState(), view, selected, resource });
       for (const card of stage.querySelectorAll('.device')) {
         const id = card.dataset.layout;
-        const caption = K.output.caption(K.ctx, id);
-        card.querySelector('small').textContent = caption;
-        if (!chosen && view === id) $('#resource-detail > p').textContent = caption;
+        const meta = card.querySelector('small');
+        if (!meta.textContent) {
+          meta.textContent =
+            id === 'keyboard'
+              ? K.ui.layout || '104 键'
+              : id === 'gamepad'
+                ? K.ui.model
+                : K.touch.screen(K.ctx).id;
+        }
+        card.setAttribute('aria-label', names[id] + ' ' + meta.textContent);
       }
       poses[view] ??= { x: 0, y: 0, zoom: 1 };
       applyPose();

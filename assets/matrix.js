@@ -116,20 +116,22 @@
           r = requirement(c, id);
         return (
           `<tr data-item="${esc(id)}" class="${id === ui.selected ? 'chosen' : ''}">
-        <td>${button('highlight', c.title(id), id)} ${button('up', '↑', id)}${button('down', '↓', id)}
-        <div>${button('require', r.status, id)} ${K.extraRow?.(c, it) || ''}</div></td>` +
+        <td><div class="matrix-name">${button('highlight', c.title(id), id)}
+        <span class="reorder">${button('up', '↑', id)}${button('down', '↓', id)}</span></div>
+        ${button('require', r.status, id)} ${K.extraRow?.(c, it) || ''}</td>` +
           shown
             .map((p) => {
               const { rows, status, gap } = cell(c, id, p);
               const info = rows
                 .map(
                   (r) =>
-                    esc(
-                      K.position(c, r) +
-                        ' · ' +
-                        r.source +
-                        (r.targets.length === 2 ? ' · ' + K.describe(c, r) : '')
-                    ) +
+                    '<span class="input-name">' +
+                    esc(K.position(c, r)) +
+                    '</span> ' +
+                    '<span class="input-source">' +
+                    esc(r.source) +
+                    '</span>' +
+                    (r.targets.length === 2 ? '<small>' + esc(K.describe(c, r)) + '</small>' : '') +
                     (ui.expanded
                       ? '<small>' + esc(K.summary(c, r) + ' · 优先级 ' + r.priority) + '</small>'
                       : '')
@@ -162,7 +164,11 @@
       '</tr></thead><tbody>' +
       body +
       '</tbody></table>' +
-      (body ? '' : '<p class="section-note">没有符合条件的动作或道具</p>')
+      (body
+        ? ''
+        : '<p class="section-note">' +
+          (c.items.length ? '没有符合当前筛选条件的胶囊。' : '新建动作或道具后，在这里为它分配三端输入。') +
+          '</p>')
     );
   }
   Object.assign(K.actions, {
@@ -187,6 +193,12 @@
     const top = box.scrollTop;
     box.innerHTML = box.hidden ? '' : matrix(c);
     box.scrollTop = top;
+    for (const control of box.querySelectorAll('.reorder button')) {
+      control.setAttribute(
+        'aria-label',
+        (control.dataset.do === 'up' ? '上移' : '下移') + c.title(control.dataset.value)
+      );
+    }
     if (ui.selected) {
       K.$('#resource-detail').insertAdjacentHTML(
         'beforeend',
@@ -197,14 +209,17 @@
       );
     }
     for (const el of K.$('#resource-list').querySelectorAll('[data-capsule]')) {
-      const dots = ports
+      const labels = [];
+      const indicators = ports
         .map((p) => {
-          const status = cell(c, el.dataset.capsule, p).status;
-          return '<i class="state-dot" data-status="' + status + '"></i>';
+          const { status } = cell(c, el.dataset.capsule, p);
+          const label = platforms[p] + ' ' + status;
+          labels.push(label);
+          return '<span role="img" aria-label="' + label + '" data-status="' + status + '"></span>';
         })
         .join('');
-      el.insertAdjacentHTML('beforeend', '<span class="status-dots">' + dots + '</span>');
-      el.title = ports.map((p) => platforms[p] + ' ' + cell(c, el.dataset.capsule, p).status).join(' · ');
+      el.insertAdjacentHTML('beforeend', '<span class="platforms">' + indicators + '</span>');
+      el.title = labels.join(' · ');
     }
   });
   Object.assign(K, { ports, states, requirement, applicable, missing, cell, ordered });

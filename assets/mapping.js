@@ -163,11 +163,9 @@ const K = (() => {
       (detach.size || combos.length) &&
       !confirm(
         [
-          '将整条移除以下映射及其覆盖和受影响的操作组合，是否继续？',
-          '映射目标',
-          ...target,
-          '条件引用',
-          ...conditions,
+          '将移除以下项目。映射会连同覆盖一起移除。继续吗？',
+          ...(target.length ? ['映射目标', ...target] : []),
+          ...(conditions.length ? ['条件引用', ...conditions] : []),
           ...(combos.length ? ['操作组合', ...combos] : [])
         ].join('\n')
       )
@@ -235,12 +233,12 @@ const K = (() => {
     };
     if (existing.length) {
       form(
-        '输入位已占用',
-        '<p>' +
-          esc(existing.map((r) => api.describe(c, r)).join('、')) +
-          '</p><p>新映射 · ' +
+        api.label(c, platform, key) + ' 已有映射',
+        '<p>已绑定「' +
+          esc(existing.map((r) => api.describe(c, r)).join('」「')) +
+          '」。追加会保留原映射，替换会移除上述映射。</p><p>新增「' +
           esc(targets.map(c.title).join('＋')) +
-          '</p>',
+          '」</p>',
         commit,
         [
           ['append', '追加'],
@@ -273,6 +271,10 @@ const K = (() => {
       );
       const search = $('#mapping-search');
       search.value = ui.search || '';
+      const noMatches = document.createElement('p');
+      noMatches.className = 'section-note';
+      noMatches.textContent = '没有匹配的胶囊。试试其他名称或标签。';
+      list.append(noMatches);
       const filter = () => {
         ui.search = search.value;
         for (const b of list.querySelectorAll('[data-capsule]')) {
@@ -285,13 +287,14 @@ const K = (() => {
               [item.title, ...item.tags.map((tag) => '#' + tag)].join(' ').toLowerCase().includes(word)
             );
         }
+        noMatches.hidden = !c.items.length || !!list.querySelector('[data-capsule]:not([hidden])');
       };
       search.oninput = filter;
       filter();
       list.querySelectorAll('[data-capsule]').forEach((b) => {
         b.draggable = true;
         const it = c.item(b.dataset.capsule);
-        b.lastChild.textContent = c.title(it.id);
+        b.querySelector('.capsule-name').textContent = c.title(it.id);
         b.insertAdjacentHTML('beforeend', '<small>' + (it.placed ? '画布' : '池内') + '</small>');
       });
     }
@@ -303,12 +306,17 @@ const K = (() => {
     if (selected)
       detail.insertAdjacentHTML(
         'beforeend',
-        '<div class="map-row">' + button('locate', '定位关系画布') + button('rename', '改名') + '</div>'
+        '<div class="map-row">' +
+          button('locate', c.item(selected).placed ? '定位到画布' : '定位到待处理池') +
+          button('rename', '改名') +
+          '</div>'
       );
+    detail.insertAdjacentHTML('beforeend', related.map((r) => api.card(c, r)).join(''));
     if (ui.key && !api.touch.owner(c, ui.key)?.hud) {
       detail.insertAdjacentHTML(
         'beforeend',
         '<section><h3>' +
+          '绑定到 ' +
           esc(api.label(c, view, ui.key)) +
           '</h3>' +
           select(
@@ -317,18 +325,12 @@ const K = (() => {
             selected,
             '绑定目标'
           ) +
-          select(
-            'partner',
-            [['', '无'], ...c.items.map((i) => [i.id, c.title(i.id)])],
-            '',
-            '搭配动作或道具（可选）'
-          ) +
-          button('bind', '绑定到此处', '', 'primary-sm-btn') +
+          select('partner', [['', '无'], ...c.items.map((i) => [i.id, c.title(i.id)])], '', '搭配（可选）') +
+          button('bind', '绑定', '', 'primary-sm-btn') +
           button('clearKey', '取消选择') +
           '</section>'
       );
     }
-    detail.insertAdjacentHTML('beforeend', related.map((r) => api.card(c, r)).join(''));
     $('#map-bar').innerHTML = api.toolbar(c);
     for (const device of document.querySelectorAll('#device-drawing .device')) {
       const platform = device.dataset.layout;

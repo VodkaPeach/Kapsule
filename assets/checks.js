@@ -241,9 +241,12 @@
         )
       : own;
     const levels = ['错误', '警告', '提示'];
-    const count = levels
-      .map((l) => l + ' ' + entries.filter((x) => x.level === l && isActive(x)).length)
-      .join(' · ');
+    const count =
+      levels
+        .map((level) => [level, entries.filter((x) => x.level === level && isActive(x)).length])
+        .filter(([, n]) => n)
+        .map(([level, n]) => n + ' 项' + level)
+        .join('，') || '无待处理项';
     const panel = K.$('#checks');
     panel.innerHTML =
       '<div class="map-row">' +
@@ -253,6 +256,7 @@
       '</div>' +
       (ui.checks
         ? '<div class="issues">' +
+          (entries.length ? '' : '<p class="section-note">当前检查范围内没有发现问题。</p>') +
           entries
             .map((r, i) => {
               const p = c.controls.plans.find((p) => p.id === r.plan);

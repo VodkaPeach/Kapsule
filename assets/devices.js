@@ -130,7 +130,9 @@
     const keyboard = p === 'keyboard';
     const padding = compact || (keyboard && !detailed && !s.layout?.includes('WASD')) ? 14 : 180;
     const notes = [[], []];
-    let body = shell;
+    // Route leaders beneath the keys so a line never crosses a key label.
+    let body = '',
+      leaders = '';
     for (const slot of slots) {
       const { x, y, key, shape, label } = slot;
       const rows = c.rows.filter((r) => r.platform === p && r.keys.some((k) => K.physical(p, k) === key));
@@ -165,13 +167,14 @@
                 .slice(0, n - 1)
                 .join('') + '…'
             : v;
-        body += `<g data-key="${esc(key)}" class="callout"><path d="M${x} ${y} L${inner ? end : i ? width + 10 : -10} ${ty} H${end}" stroke="${ink}" fill="none"/>
+        leaders += `<path d="M${x} ${y} L${inner ? end : i ? width + 10 : -10} ${ty} H${end}" stroke="${esc(ink)}"/>`;
+        body += `<g data-key="${esc(key)}" class="callout">
           ${rect(tx - 68, ty - (detailed ? 22 : 16), 136, detailed ? 44 : 32, 16)}
           ${text(tx, ty - (detailed ? 8 : 0), truncate(short, 9), 15)}
           ${detailed ? text(tx, ty + 10, truncate(K.summary(c, rows[0]), 12), 11) : ''}</g>`;
       });
     });
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-padding} -25 ${width + padding * 2} ${size + 50}">${body}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-padding} -25 ${width + padding * 2} ${size + 50}">${shell}<g fill="none" opacity=".7" stroke-width="1.5" pointer-events="none">${leaders}</g>${body}</svg>`;
   };
   K.physical = (p, k) => k;
   K.devices.keyboard = (c) => diagram(c, 'keyboard', keyboard(c));
