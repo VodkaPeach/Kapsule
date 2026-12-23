@@ -5,18 +5,6 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  function gamepad() {
-    const shoulders = [115, 335].map((x, i) => '<rect x="'+x+'" y="6" width="70" height="28" rx="9"/><text x="'+(x+35)+'" y="20">'+(i?'RT':'LT')+'</text><rect x="'+x+'" y="40" width="70" height="22" rx="8"/><text x="'+(x+35)+'" y="51">'+(i?'RB':'LB')+'</text>').join('');
-    return '<svg viewBox="0 0 520 378">' + shoulders +
-      '<path class="shell" d="M145 68Q73 54 49 187L24 312Q22 369 63 366Q86 364 151 266Q260 276 369 266Q434 364 457 366Q498 369 496 312L471 187Q447 54 375 68Q260 82 145 68Z"/>' +
-      '<circle cx="135" cy="145" r="43"/><circle class="shell" cx="135" cy="145" r="32"/><text x="135" y="145">L</text>' +
-      '<circle cx="321" cy="226" r="41"/><circle class="shell" cx="321" cy="226" r="30"/><text x="321" y="226">R</text>' +
-      '<path d="M185 190h25v23h23v25h-23v23h-25v-23h-23v-25h23Z"/><circle cx="260" cy="116" r="18"/>' +
-      '<rect x="203" y="157" width="23" height="11" rx="5"/><rect x="294" y="157" width="23" height="11" rx="5"/>' +
-      [[386,104,'Y'], [428,146,'B'], [386,188,'A'], [344,146,'X']].map(([x,y,k]) =>
-        '<g data-key="'+k+'"><circle cx="'+x+'" cy="'+y+'" r="19"/><text x="'+x+'" y="'+y+'">'+k+'</text></g>').join('') + '</svg>';
-  }
-
   function touch() {
     return '<svg viewBox="0 0 670 330"><rect class="shell" x="2" y="2" width="666" height="326" rx="46"/>' +
       '<rect x="10" y="15" width="650" height="300" rx="38"/><rect x="42" y="34" width="586" height="259" rx="12" stroke-dasharray="5 5"/>' +
@@ -25,7 +13,7 @@
       '<circle class="shell" cx="550" cy="215" r="37"/><circle cx="461" cy="239" r="24"/><circle cx="482" cy="170" r="24"/><circle cx="563" cy="135" r="22"/></svg>';
   }
 
-  const drawings = { keyboard: '<svg></svg>', gamepad: gamepad(), touch: touch() };
+  const drawings = { keyboard: '<svg></svg>', gamepad: '<svg></svg>', touch: touch() };
 
   window.createWorkspaces = function ({ getState, escapeHtml, onSwitch }) {
     const narrow = matchMedia('(max-width: 960px)');

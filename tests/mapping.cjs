@@ -214,6 +214,71 @@ async function scenarios(p,ids) {
   assert.equal((await rows(p)).length,11);
   console.log('PASS #8 distinct modifiers, keypad, mouse, labels, layouts and persistence');
 }
+async function compound(p,ids) {
+  const field = n=>'dialog[open] [name='+n+']';
+  const submit = ()=>p.click('dialog[open] button[value=ok]');
+  const slot = k=>p.locator(change('slot')+':visible').last().selectOption(k);
+  const set = async (first,mode,rest)=>{
+    await p.locator(action('edit')).first().click();
+    await p.selectOption(field('mode'),mode);
+    await p.selectOption(field('key'),first);
+    await p.click('[data-clear]');
+    for(const k of rest) {
+      await p.click('[data-add]');
+      await p.locator(field('member')).last().selectOption(k);
+    }
+    await p.fill(field('interval'),'0.25');
+    await submit();
+  };
+  await view(p,'keyboard');
+  await slot('左Shift');
+  await set('鼠标左键','组合输入',['左Shift']);
+  let record=(await rows(p)).find(b=>b.base.mode==='组合输入');
+  assert.deepEqual(record.base.keys,['左Shift','鼠标左键']);
+  await slot('右Shift');
+  await set('↓','顺序输入',['→','→','鼠标左键']);
+  await p.click(action('edit'));
+  await p.click('[data-clear]');
+  await submit();
+  assert(await p.isVisible('dialog[open] [role=alert]'));
+  await p.click('[data-cancel]');
+  await reload(p);
+  record=(await rows(p)).find(b=>b.base.mode==='顺序输入');
+  assert.deepEqual(record.base.keys,['↓','→','→','鼠标左键']);
+  assert.equal(record.base.interval,0.25);
+  console.log('PASS #9 explicit order, repeated steps, canonical chord, cancellation and reopen');
+  await view(p,'gamepad');
+  await p.dragAndDrop(capsule(ids.dodge),key('A'));
+  const label=()=>p.locator('.device [data-key=A]:not(.callout) text').first().textContent();
+  await p.selectOption(change('model'),'Switch Pro');
+  assert.equal(await label(),'B');
+  await p.selectOption(change('model'),'PlayStation');
+  assert.equal(await label(),'×');
+  await p.selectOption(change('scene'),{label:'战斗'});
+  await slot('A');
+  await p.click(action('edit'));
+  await p.selectOption(field('key'),'Y');
+  await submit();
+  await p.selectOption(change('layer'),'model');
+  await p.click(action('edit'));
+  await p.selectOption(field('key'),'RT·阈值');
+  await p.click('dialog[open] summary');
+  await p.fill(field('threshold'),'65');
+  await submit();
+  assert.match(await p.textContent('.binding'),/R2·阈值 ≥ 65%/);
+  await p.selectOption(change('model'),'Xbox');
+  await slot('Y');
+  assert.match(await p.textContent('.binding'),/战斗覆盖/);
+  await p.selectOption(change('model'),'PlayStation');
+  await slot('RT·阈值');
+  await p.click(action('restore'));
+  await slot('Y');
+  assert.match(await p.textContent('.binding'),/战斗覆盖/);
+  await set('LS·快拨','顺序输入',['十字键·右上','RT·半按']);
+  await reload(p);
+  assert((await rows(p)).some(b=>Object.values(b.changes).some(v=>v?.keys.join('/')==='LS·快拨/十字键·右上/RT·半按')));
+  console.log('PASS #10 physical labels, scene then model, advanced controls and restore');
+}
 async function main() {
   const browser = await chromium.launch({channel:'chrome'});
   try {
@@ -221,6 +286,7 @@ async function main() {
     const ids = await first(page);
     await lifecycle(page,ids);
     await scenarios(page,ids);
+    await compound(page,ids);
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

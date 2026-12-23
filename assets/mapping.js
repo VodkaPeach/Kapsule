@@ -146,7 +146,8 @@ const K = (() => {
       if (mode === 'replace' && !api.allowErase(c,existing)) return '已保留原记录';
       update(() => {
         if (mode === 'replace') api.erase(c,existing);
-        c.scheme.bindings.push({id:uid(), platform, scene:c.scene, base:{keys:[key], targets, trigger:'单击'}, changes:{}});
+        const model = platform==='gamepad' && ui.layer==='model' ? ui.model : '';
+        c.scheme.bindings.push({id:uid(), platform, scene:c.scene, model, base:{keys:[key], targets, trigger:'单击'}, changes:{}});
         ui.key = key;
       });
       show(platform,id,key);
@@ -171,7 +172,7 @@ const K = (() => {
         b.insertAdjacentHTML('beforeend','<small>' + (it.placed ? '画布' : '池内') + '</small>');
       });
     }
-    const related = c.rows.filter(r => ui.key ? r.platform === view && r.keys.includes(ui.key) : r.targets.includes(selected));
+    const related = c.rows.filter(r => ui.key ? r.platform === view && r.keys.some(k=>k===ui.key || api.physical(view,k)===ui.key) : r.targets.includes(selected));
     if (selected) detail.insertAdjacentHTML('beforeend', '<div class="map-row">' + button('locate','定位关系画布') + button('rename','改名') + '</div>');
     if (ui.key) {
       detail.insertAdjacentHTML('beforeend', '<section><h3>' + esc(api.label(c,view,ui.key)) + '</h3>' +
@@ -187,9 +188,9 @@ const K = (() => {
       if (api.devices[platform]) svg.outerHTML = api.devices[platform](c);
       device.querySelectorAll('[data-key]').forEach(el => {
         const k = el.dataset.key;
-        const rows = c.rows.filter(r => r.platform === platform && r.keys.includes(k));
+        const rows = c.rows.filter(r => r.platform === platform && r.keys.some(part=>api.physical(platform,part)===k));
         el.classList.toggle('bound', !!rows.length);
-        el.classList.toggle('highlight', (ui.key === k && view === platform) || rows.some(r=>r.targets.includes(selected)));
+        el.classList.toggle('highlight', (api.physical(view,ui.key) === k && view === platform) || rows.some(r=>r.targets.includes(selected)));
         const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
         tip.textContent = [api.label(c,platform,k), ...rows.map(r => api.describe(c,r))].join('\n');
         el.append(tip);

@@ -1951,3 +1951,4 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 #resource-detail summary { cursor:pointer; font-weight:600; margin:6px 0; }
 #resource-detail details { margin-bottom:10px; }
 #resource-detail select { max-width:100%; }
+.member-row { display:grid; align-items:end; grid-template-columns:1fr auto; gap:6px; margin:6px 0; }

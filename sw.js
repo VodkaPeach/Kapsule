@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './assets/mapping.js',
   './assets/rules.js',
   './assets/devices.js',
+  './assets/controller.js',
   './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',

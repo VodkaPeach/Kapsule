@@ -45,6 +45,10 @@
       ...Object.keys(b.changes).map(k=>sceneName(p,k.split('|')[0]) + ' ' + (k.split('|')[1]||'') + (b.changes[k]?'覆盖':'停用'))].join(' · ')).join('\n');
   }
   K.allowErase = (c,rows) => {
+    if (ui.layer!=='model' && rows.some(r=>r.source===ui.model+'覆盖')) {
+      K.toast('请先切换到「仅此型号」处理型号覆盖');
+      return false;
+    }
     const defs = rows.map(r=>record(c,r.id)).filter(b=>!scope(c,b) && Object.keys(b.changes).length);
     return !defs.length || confirm('将同时删除以下覆盖与停用记录\n' + affected(c.scheme,defs));
   };
@@ -70,6 +74,7 @@
     const r = c.rows.find(x=>x.id===id);
     const b = record(c,id);
     const key = scope(c,b);
+    if (r.source===ui.model+'覆盖' && ui.layer!=='model') return K.toast('切换到「仅此型号」编辑或恢复型号覆盖');
     const dialog = form((key?'设置覆盖':'编辑映射')+' · '+K.describe(c,r),
       K.editFields(c,r) + choice('trigger','触发方式',triggers,r.trigger) + field('custom','方向、次数或自定义说明',r.custom) +
       '<div class="form-grid">' + number('duration','时长（秒）',r.duration) + number('interval','间隔（秒）',r.interval) + '</div>' +
