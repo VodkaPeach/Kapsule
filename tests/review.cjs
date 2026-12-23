@@ -116,12 +116,47 @@ async function checks(p,ids){
   assert(Object.values((await download(p)).controls.reviews).some(r=>r.resolution==='已确认'));
   console.log('PASS #19 duplicate, timing, uncertain text, declared policies, resolve, undo, ignore and confirm');
 }
+async function reach(p,ids){
+  await view(p,'touch');
+  const first=(await plan(p)).nodes[0];
+  const position=async x=>{
+    await p.click(action('style'));
+    await p.fill(field('x'),String(x));
+    await p.fill(field('hitW'),'110');
+    await p.fill(field('hitH'),'110');
+    await submit(p);
+  };
+  await p.selectOption(change('node'),first.id);
+  await position(300);
+  await p.selectOption(change('addNode'),'圆形');
+  await position(400);
+  const overlap=()=>p.evaluate(()=>K.checks(K.ctx).filter(x=>x.reason.includes('触控范围重叠')).length);
+  assert.equal(await overlap(),1);
+  await p.click('[data-value=overlap]');
+  await p.click('[data-value=reach]');
+  await p.click(action('grip'));
+  await p.selectOption(field('mode'),'右手单手');
+  await p.fill(field('radius'),'145');
+  await submit(p);
+  await position(450);
+  assert.equal(await overlap(),0);
+  await p.selectOption(change('addNode'),'全屏手势');
+  assert.equal(await overlap(),2);
+  await p.click(action('gesture'));
+  await p.selectOption(field('start'),'排除其他控件');
+  await submit(p);
+  assert.equal(await overlap(),0);
+  await reload(p);
+  assert.equal((await plan(p)).grip.mode,'右手单手');
+  console.log('PASS #20 invisible overlap, moving apart, full-screen exclusion, reach and grip persistence');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
     const page=await open(browser);
     const ids=await matrix(page);
     await checks(page,ids);
+    await reach(page,ids);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }
