@@ -1997,3 +1997,6 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 .device [data-key].issue-mark { stroke:var(--danger); }
 td.different { box-shadow:inset 3px 0 #f59e0b; }
 .mapping-stage:not(:has(.overview)) .scale-bar {bottom:56px}
+#resource-list .template-row { display:flex; align-items:center; }
+#resource-list .template-row button { padding:6px; width:auto; height:auto; font-size:11px; }
+#resource-list .template-row button:first-child { flex:1; font-size:13px; }
