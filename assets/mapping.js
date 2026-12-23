@@ -55,16 +55,107 @@ const K = (() => {
     ui.key = key;
     host.show(view, id);
   }
-  function bind(platform, key, id) {
-    const c = api.ctx;
-    if (!role(c.state,c.item(id)) || !key) return;
-    if (c.rows.some(r => r.platform === platform && r.keys.includes(key))) return host.toast('该输入位已绑定');
-    update(() => {
-      c.scheme.bindings.push({id:uid(), platform, scene:c.scene, base:{keys:[key], targets:[id], trigger:'单击'}, changes:{}});
-      ui.key = key;
-    });
-    show(platform,id,key);
+  // Keep a pending form outside the document model until the user accepts it.
+  function form(title, body, accept, choices = [['ok','确定']]) {
+    const d = document.createElement('dialog');
+    d.className = 'map-dialog';
+    d.innerHTML = `<form><header class="modal-header"><h2 class="panel-title">${esc(title)}</h2></header>
+      <div class="modal-body">${body}</div><footer class="modal-footer"><span role="alert"></span>
+      <button class="text-btn" type="button" data-cancel>取消</button>
+      ${choices.map(([v,t]) => `<button type="submit" class="primary-sm-btn" value="${esc(v)}">${esc(t)}</button>`).join('')}</footer></form>`;
+    document.body.append(d);
+    const f = d.querySelector('form');
+    d.querySelector('[data-cancel]').onclick = () => d.close();
+    f.onsubmit = e => {
+      e.preventDefault();
+      const data = new FormData(f);
+      const error = accept(Object.fromEntries(data), e.submitter?.value || choices[0][0], data);
+      if (typeof error === 'string') d.querySelector('[role=alert]').textContent = error;
+      else d.close();
+    };
+    d.onclose = () => d.remove();
+    d.showModal();
+    return f;
   }
+  const variants = b => [b.base,...Object.values(b.changes).filter(Boolean)];
+  function beforeChange(state, ids, nextGroup, history) {
+    const deleting = nextGroup === undefined;
+    const next = state.groups.find(g => g.id === nextGroup)?.fixedRole;
+    const removed = new Set(ids);
+    const changed = new Set(state.items.filter(i => removed.has(i.id) && role(state,i) && role(state,i) !== next).map(i=>i.id));
+    const target = [], conditions = [], detach = new Set();
+    for (const p of state.controls?.plans || []) {
+      const c = context(state,{plan:p.id});
+      for (const b of p.bindings) {
+        for (const [scope,v] of [['',b.base],...Object.entries(b.changes)]) {
+          if (!v) continue;
+          const [scene,model] = scope.split('|');
+          const name = p.scenes.find(s=>s.id===(scene || b.scene))?.name || '通用';
+          const line = [p.name,name,model,platforms[b.platform],v.keys.join(' + '),v.targets.map(c.title).join('＋')].filter(Boolean).join(' / ');
+          if (v.targets.some(id=>changed.has(id))) { target.push(line); detach.add(b); }
+          if (deleting && v.refs?.some(id=>removed.has(id))) {
+            conditions.push(line + ' ← ' + v.refs.filter(id=>removed.has(id)).map(c.title).join('、'));
+            detach.add(b);
+          }
+        }
+      }
+    }
+    if (detach.size && !confirm(['将整条移除以下映射及其覆盖，是否继续？','映射目标',...target,'条件引用',...conditions].join('\n'))) return false;
+    history();
+    for (const p of state.controls?.plans || []) {
+      p.bindings = p.bindings.filter(b => !detach.has(b));
+      if (deleting) {
+        for (const id of ids) delete p.requirements?.[id];
+        p.combos = p.combos?.filter(g=>!g.ids.some(id=>removed.has(id)));
+      }
+    }
+    return true;
+  }
+  function copyBindings(state, ids) {
+    if (!$('#copy-bindings').checked) return;
+    const swap = id => ids.get(id) || id;
+    for (const p of state.controls?.plans || []) {
+      for (const b of p.bindings.slice()) {
+        if (!variants(b).some(v=>v.targets.some(id=>ids.has(id)))) continue;
+        const copy = structuredClone(b);
+        copy.id = uid();
+        for (const v of variants(copy)) {
+          v.targets = v.targets.map(swap);
+          if (v.refs) v.refs = v.refs.map(swap);
+        }
+        p.bindings.push(copy);
+      }
+    }
+  }
+  api.erase = (c,rows) => {
+    c.scheme.bindings = c.scheme.bindings.filter(b=>!rows.some(r=>r.id===b.id));
+  };
+  function bind(platform, key, id, second) {
+    const c = api.ctx;
+    const primary = role(c.state,c.item(id));
+    if (!primary || !key) return host.toast('请先选择绑定目标');
+    const targets = [id];
+    if (second) {
+      const other = role(c.state,c.item(second));
+      if (!other || other === primary) return host.toast('搭配需要一枚动作和一枚道具');
+      primary === 'action' ? targets.push(second) : targets.unshift(second);
+    }
+    const existing = c.rows.filter(r=>r.platform===platform && r.keys.includes(key));
+    const commit = (_,mode) => {
+      if (mode === 'replace' && !api.allowErase(c,existing)) return '已保留原记录';
+      update(() => {
+        if (mode === 'replace') api.erase(c,existing);
+        c.scheme.bindings.push({id:uid(), platform, scene:c.scene, base:{keys:[key], targets, trigger:'单击'}, changes:{}});
+        ui.key = key;
+      });
+      show(platform,id,key);
+    };
+    if (existing.length) {
+      form('输入位已占用', '<p>' + esc(existing.map(r=>api.describe(c,r)).join('、')) + '</p><p>新映射 · ' +
+        esc(targets.map(c.title).join('＋')) + '</p>',commit,[['append','追加'],['replace','替换全部']]);
+    } else commit();
+  }
+  Object.assign(api,{beforeChange,copyBindings,variants,form,allowErase:()=>true});
   function render({ state, view, selected, resource }) {
     Object.assign(ui, {view,selected,resource});
     const c = api.ctx = context(state);
@@ -84,6 +175,7 @@ const K = (() => {
     if (ui.key) {
       detail.insertAdjacentHTML('beforeend', '<section><h3>' + esc(api.label(c,view,ui.key)) + '</h3>' +
         select('target', [['','选择动作或道具…'],...c.items.map(i=>[i.id,c.title(i.id)])], selected, '绑定目标') +
+        select('partner', [['','无'],...c.items.map(i=>[i.id,c.title(i.id)])], '', '搭配动作或道具（可选）') +
         button('bind','绑定到此处','','primary-sm-btn') + button('clearKey','取消选择') + '</section>');
     }
     detail.insertAdjacentHTML('beforeend', related.map(r => api.card(c,r)).join(''));
@@ -130,8 +222,11 @@ const K = (() => {
       const r = api.ctx.rows.find(row => row.id === id);
       show(r.platform,r.targets[0],r.keys[0]);
     },
-    bind() { api.bind(ui.view,ui.key,$('[data-change=target]').value); },
-    remove(id) { update(c => { c.scheme.bindings = c.scheme.bindings.filter(r=>r.id!==id); }); }
+    bind() { api.bind(ui.view,ui.key,$('[data-change=target]').value,$('[data-change=partner]').value); },
+    remove(id) {
+      const rows = api.ctx.rows.filter(r=>r.id===id);
+      if (api.allowErase(api.ctx,rows)) update(c=>api.erase(c,rows));
+    }
   });
   function init(callbacks) {
     host = callbacks;

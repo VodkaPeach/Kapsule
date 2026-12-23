@@ -59,11 +59,67 @@ async function first(p) {
   console.log('PASS #4 drag, click, duplicate names, locate, return, history, storage and JSON');
   return {dodge,other};
 }
+async function lifecycle(p,ids) {
+  const {dodge,other} = ids;
+  const grenade = ids.grenade = await create(p,'手雷','item');
+  await p.click(key('B'));
+  await p.selectOption(change('target'),other);
+  await p.selectOption(change('partner'),grenade);
+  const start = await rows(p);
+  await p.click(action('bind'));
+  await p.click('[data-cancel]');
+  assert.deepEqual(await rows(p),start);
+  await p.click(action('bind'));
+  await p.click('button[value=append]');
+  const pair = await rows(p);
+  assert.deepEqual(pair.map(b=>b.base.targets),[[dodge],[other,grenade]]);
+  await p.dragAndDrop(capsule(grenade),key('B'));
+  await p.click('button[value=replace]');
+  assert.deepEqual((await rows(p)).map(b=>b.base.targets),[[grenade]]);
+  await p.click('#btn-undo');
+  assert.deepEqual(await rows(p),pair);
+  await p.click(capsule(grenade));
+  await p.click(action('locate'));
+  dialog(p,false);
+  await p.click('[data-pick-group="grp-2"]');
+  assert.deepEqual(await rows(p),pair);
+  dialog(p);
+  await p.click('#btn-cap-delete');
+  assert.deepEqual(await rows(p),start);
+  await p.click('#btn-undo');
+  assert.deepEqual(await rows(p),pair);
+  await p.click(pool(grenade));
+  await p.click('#btn-cap-duplicate');
+  assert.deepEqual(await rows(p),pair);
+  await p.click('#btn-undo');
+  await p.click(pool(grenade));
+  await p.check('#copy-bindings');
+  await p.click('#btn-cap-duplicate');
+  const copy = await download(p);
+  assert.deepEqual(copy.controls.plans[0].bindings[2].base.targets,[other,copy.items.at(-1).id]);
+  await p.click('#btn-undo');
+  await reload(p);
+  assert.deepEqual(await rows(p),pair);
+  await p.click(pool(grenade));
+  await p.click('#btn-cap-place');
+  await p.click('#btn-sel-define-system');
+  await p.check('#copy-bindings');
+  await p.click('#btn-sys-duplicate');
+  const systems = await download(p);
+  assert.deepEqual(systems.controls.plans[0].bindings[2].base.targets,[other,systems.systems[1].nodeIds[0]]);
+  await p.click('#btn-undo');
+  await p.click('#btn-undo');
+  await p.click('#btn-undo');
+  await reload(p);
+  assert.deepEqual(await rows(p),pair);
+  console.log('PASS #5 append, replace, cancel, paired targets, impact, undo and optional copy');
+}
 async function main() {
   const browser = await chromium.launch({channel:'chrome'});
   try {
     const page = await open(browser);
     const ids = await first(page);
+    await lifecycle(page,ids);
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

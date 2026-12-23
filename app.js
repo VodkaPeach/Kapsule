@@ -471,6 +471,7 @@
       edgeIds: newEdgeIds
     };
     state.systems.push(sysCopy);
+    K.copyBindings(state,idMap);
     persistState();
     selectSystem(sysCopy.id, true);
     showToast('已复制整个系统「' + sys.name + '」');
@@ -520,6 +521,7 @@
     history.future = [];
     currentFileHandle = handle;
     Object.assign(ui, createUi());
+    document.querySelector('#copy-bindings').checked = false;
     clearClosureViolation();
     dom.toast.hidden = true;
     dom.poolSearch.value = '';
@@ -1670,7 +1672,7 @@
     dom.paneProps.querySelectorAll('[data-batch-group]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const gid = btn.dataset.batchGroup || null;
-        pushHistory();
+        if (!K.beforeChange(state, ids, gid, pushHistory)) return;
         ids.forEach(function (id) {
           const it = getItem(id);
           if (it) it.groupId = gid;
@@ -1860,7 +1862,7 @@
 
     dom.paneProps.querySelectorAll('[data-pick-group]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        pushHistory();
+        if (!K.beforeChange(state, [item.id], btn.dataset.pickGroup || null, pushHistory)) return;
         item.groupId = btn.dataset.pickGroup || null;
         persistState();
         renderAll();
@@ -2342,6 +2344,7 @@
 
     ui.selectedEdgeId = null;
     ui.selectedSystemId = null;
+    K.copyBindings(state,idMap);
     ui.selectedNodeIds = new Set(newIds);
     persistState();
     renderAll();
@@ -2396,6 +2399,7 @@
 
     ui.selectedEdgeId = null;
     ui.selectedSystemId = null;
+    K.copyBindings(state,idMap);
     ui.selectedNodeIds = new Set(newIds);
     persistState();
     renderAll();
@@ -2463,7 +2467,7 @@
   function deleteItems(ids) {
     const idSet = new Set(ids);
     if (idSet.size === 0) return;
-    pushHistory();
+    if (!K.beforeChange(state, ids, undefined, pushHistory)) return;
     state.items = state.items.filter(function (it) { return !idSet.has(it.id); });
     state.edges = state.edges.filter(function (e) { return !idSet.has(e.from) && !idSet.has(e.to); });
     syncSystemsIntegrity();
@@ -3140,7 +3144,7 @@
         deleteItems(targets);
       } else if (btn.hasAttribute('data-ctx-group')) {
         const gid = btn.dataset.ctxGroup || null;
-        pushHistory();
+        if (!K.beforeChange(state, targets, gid, pushHistory)) return;
         targets.forEach(function (id) {
           const it = getItem(id);
           if (it) it.groupId = gid;

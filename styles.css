@@ -1932,3 +1932,12 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 .device [data-key] text { pointer-events:none; }
 .device [data-key].bound { fill:var(--accent-soft); stroke:var(--accent); }
 .device [data-key]:hover, .device [data-key].highlight { stroke:var(--accent); stroke-width:3px; fill:var(--bg-active); }
+.map-dialog .modal-body { overflow:auto; max-height:65dvh; display:grid; gap:10px; font-size:13px; }
+.map-dialog [role=alert] { color:var(--danger); margin-right:auto; font-size:12px; }
+.map-dialog label { display:grid; gap:4px; }
+.map-dialog input:not([type=checkbox]), .map-dialog select, .map-dialog textarea {
+  min-width:0; width:100%; border:1px solid var(--border-default); border-radius:6px;
+  color:var(--ink-primary); background:var(--bg-panel); padding:7px;
+}
+.map-dialog { width:min(510px,94vw); }
+.map-dialog .modal-footer { flex-wrap:wrap; }
