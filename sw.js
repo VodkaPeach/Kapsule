@@ -21,6 +21,7 @@ const CORE_ASSETS = [
   './assets/reach.js',
   './assets/load.js',
   './assets/templates.js',
+  './assets/presentation.js',
   './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',

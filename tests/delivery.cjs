@@ -74,11 +74,40 @@ async function templates(p){
   console.log('PASS #22 eight starter templates, cross-project reuse, source deletion, refs, media, cancel and layout only');
   return applied.id;
 }
+async function share(p,id){
+  await p.selectOption(change('plan'),id);
+  dialog(p,'战斗');
+  await p.selectOption(change('sceneCommand'),'new');
+  const state=await download(p);
+  await p.click(action('share'));
+  await p.click('dialog[open] [value=present]');
+  const frame=p.frameLocator('.viewer iframe');
+  await frame.locator('section:visible tr[data-id] button').first().click();
+  assert(await frame.locator('.plate .active').count());
+  await p.keyboard.press('Delete');
+  await p.keyboard.press('Control+z');
+  await p.click('dialog.viewer button');
+  assert.deepEqual(await download(p),state);
+  await p.click(action('share'));
+  const content=await fileFrom(p,'dialog[open] [value=html]');
+  const other=await p.context().browser().newContext({offline:true});
+  const offline=await other.newPage();
+  await offline.setContent(content.toString());
+  await offline.selectOption('select',{label:'战斗'});
+  await offline.click('button[data-view=gamepad]');
+  assert.equal(await offline.locator('[data-device]:visible').count(),1);
+  await offline.locator('section:visible [data-key=LS]').first().click();
+  assert(await offline.locator('tr.active').count());
+  assert.equal(await offline.locator('input,textarea,[contenteditable]').count(),0);
+  await other.close();
+  console.log('PASS #23 isolated viewer, keyboard read-only, offline HTML scene switching and highlighting');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
     const page=await open(browser);
     const id=await templates(page);
+    await share(page,id);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }
