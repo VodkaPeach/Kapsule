@@ -1963,3 +1963,25 @@ dialog::backdrop { background: rgba(14,25,46,.4); }
 .screen-pair div > svg { width:100%; fill:var(--bg-panel); stroke:var(--border-strong); }
 .screen-pair svg text { text-anchor:middle; dominant-baseline:central; stroke:none; }
 .dropdown-menu { max-height:calc(100dvh - 130px); overflow:auto; }
+#matrix { height:43%; overflow:auto; background:var(--bg-panel); border-top:1px solid var(--border-default); font-size:12px; }
+.matrix-tools { display:flex; gap:6px; align-items:center; white-space:nowrap; padding:6px 10px; overflow:auto; position:sticky; top:0; background:var(--bg-panel); z-index:1; }
+.matrix-tools .field-input { width:auto; padding:4px; max-width:112px; }
+#matrix table { width:100%; text-align:left; border-collapse:collapse; table-layout:fixed; min-width:540px; }
+#matrix td,#matrix th { border-bottom:1px solid var(--border-subtle); padding:5px 8px; }
+#matrix th { color:var(--ink-muted); background:var(--bg-subtle); }
+#matrix td:first-child { width:26%; }
+#matrix .text-btn { border:0; white-space:normal; height:auto; padding:4px; font-size:12px; }
+#matrix button[data-do=cell] { border:none; text-align:left; padding:6px; line-height:1.6; border-radius:6px; width:100%; background:transparent; color:inherit; overflow-wrap:anywhere; }
+#matrix button[data-do=cell]:hover { background:var(--bg-hover); }
+#matrix tr.chosen td { background:var(--accent-soft); }
+#matrix small { display:block; color:var(--ink-muted); }
+.mapping-stage:has(.overview) .scale-bar { bottom:calc(43% + 6px); }
+#device-drawing.overview { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.overview .device:first-child { grid-column:auto; }
+.overview .device { min-width:0; padding:6px; gap:6px; }
+.overview .device > svg { height:clamp(56px,19dvh,225px); }
+@media(max-width:650px) {
+  .overview .device small { display:none; }
+  .overview .device > svg { height:14dvh; }
+  #device-drawing.overview { width:98%; }
+}
