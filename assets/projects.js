@@ -1,0 +1,195 @@
+(function () {
+  'use strict';
+
+  const fixedGroups = [
+    { fixedRole: 'action', name: '动作', color: '#2563eb', id: 'fixed-action' },
+    { fixedRole: 'item', name: '道具', color: '#b45309', id: 'fixed-item' }
+  ];
+
+  function requireValid(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  function index(rows, name) {
+    requireValid(Array.isArray(rows), '缺少' + name + '列表');
+    const ids = new Map();
+    for (const row of rows) {
+      requireValid(row && typeof row.id === 'string' && row.id && !ids.has(row.id), name + '标识无效或重复');
+      ids.set(row.id, row);
+    }
+    return ids;
+  }
+
+  function parseTags(text) {
+    return [...new Set(text.split(/[\s,，#]+/).filter(Boolean))];
+  }
+
+  // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
+  function normalize(raw) {
+    requireValid(raw && [2, 3].includes(raw.version), '工程版本无效或暂不支持');
+    const data = JSON.parse(JSON.stringify(raw));
+    if (data.version === 2 && data.systems === undefined) data.systems = [];
+    const groups = index(data.groups, '分组');
+    const items = index(data.items, '胶囊');
+    const types = index(data.relationTypes, '关系种类');
+    index(data.edges, '关系');
+    index(data.systems, '系统');
+    requireValid(types.size && typeof data.meta?.title === 'string', '工程信息不完整');
+    if (!Number.isFinite(Date.parse(data.meta.updatedAt))) data.meta.updatedAt = new Date().toISOString();
+    const vp = data.viewport;
+    requireValid(vp && [vp.x, vp.y, vp.zoom].every(Number.isFinite) && vp.zoom > 0, '视口无效');
+    for (const row of [...data.groups, ...data.relationTypes, ...data.systems]) {
+      requireValid(typeof row.name === 'string' && /^#[\da-f]{6}$/i.test(row.color), '名称或颜色无效');
+    }
+    for (const g of data.groups) {
+      if (data.version === 2) delete g.fixedRole;
+      requireValid(g.fixedRole == null || fixedGroups.some(f => f.fixedRole === g.fixedRole), '固定分组身份无效');
+    }
+    for (const def of fixedGroups) {
+      const matches = data.groups.filter(g => g.fixedRole === def.fixedRole);
+      requireValid(matches.length <= 1, '固定分组重复');
+      if (matches.length) {
+        matches[0].name = def.name;
+      } else {
+        let id = def.id;
+        while (groups.has(id)) id += '-new';
+        data.groups.push({ ...def, id });
+      }
+    }
+    for (const item of data.items) {
+      requireValid(item.groupId == null || groups.has(item.groupId), '胶囊引用了不存在的分组');
+      requireValid(typeof item.title === 'string' && typeof item.placed === 'boolean', '胶囊内容无效');
+      requireValid(!item.placed || [item.x, item.y].every(Number.isFinite), '胶囊坐标无效');
+      item.x ??= 0;
+      item.y ??= 0;
+      item.summary ??= '';
+      item.notes ??= '';
+      requireValid(typeof item.summary === 'string' && typeof item.notes === 'string', '胶囊说明无效');
+      item.attrs ??= [];
+      item.tags ??= [];
+      requireValid(Array.isArray(item.attrs) && item.attrs.every(a => a && typeof a.key === 'string' && typeof a.value === 'string'), '属性无效');
+      requireValid(Array.isArray(item.tags) && item.tags.every(t => typeof t === 'string'), '标签无效');
+      item.tags = parseTags(item.tags.join(' '));
+    }
+    const members = new Map();
+    for (const sys of data.systems) {
+      requireValid(Array.isArray(sys.nodeIds) && sys.nodeIds.length, '系统缺少成员');
+      sys.edgeIds = [];
+      for (const id of sys.nodeIds) {
+        requireValid(items.get(id)?.placed && !members.has(id), '系统成员无效或重复');
+        members.set(id, sys);
+      }
+    }
+    for (const edge of data.edges) {
+      requireValid(edge.from !== edge.to && items.get(edge.from)?.placed && items.get(edge.to)?.placed
+        && types.has(edge.relationTypeId), '关系引用无效');
+      const sys = members.get(edge.from);
+      requireValid(sys === members.get(edge.to), '存在跨系统连线');
+      if (sys) sys.edgeIds.push(edge.id);
+    }
+    data.version = 3;
+    return data;
+  }
+
+  // IDB transactions complete after the last request succeeds. Only then report a save.
+  function transaction(db, write, work) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['projects', 'settings'], write ? 'readwrite' : 'readonly');
+      let result, error;
+      const fail = reason => {
+        error = reason;
+        tx.abort();
+      };
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(error || tx.error || new Error('本地存储未能提交'));
+      work(tx.objectStore('projects'), tx.objectStore('settings'), value => { result = value; }, fail);
+    });
+  }
+
+  async function openStore(initial) {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('Kapsule', 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('projects', { keyPath: 'id' });
+        request.result.createObjectStore('settings');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.onversionchange = () => db.close();
+    // Both the import marker (active id) and the first project are committed together.
+    const current = await transaction(db, true, (projects, settings, done, fail) => {
+      settings.get('active').onsuccess = e => {
+        const id = e.target.result;
+        if (id) {
+          projects.get(id).onsuccess = event => done(event.target.result);
+          return;
+        }
+        try {
+          const first = initial();
+          first.revision = 1;
+          projects.add(first);
+          settings.put(first.id, 'active');
+          done(first);
+        } catch (error) { fail(error); }
+      };
+    });
+
+    // Reject stale revisions, including a write from another tab after deletion.
+    function commit(record, { activate = false, remove = null } = {}) {
+      return transaction(db, true, (projects, settings, done, fail) => {
+        let openedAt;
+        function check(expected, next) {
+          projects.get(expected.id).onsuccess = e => {
+            if (expected === record) openedAt = e.target.result?.lastOpenedAt;
+            if ((e.target.result?.revision ?? 0) !== expected.revision) {
+              fail(new Error('工程已在其他窗口更改，请另存后刷新'));
+              return;
+            }
+            try { next(); } catch (error) { fail(error); }
+          };
+        }
+        function write() {
+          if (remove) projects.delete(remove.id);
+          const saved = { ...record, revision: record.revision + 1 };
+          if (!activate && record.revision) saved.lastOpenedAt = openedAt;
+          projects.put(saved);
+          if (activate) settings.put(saved.id, 'active');
+          done(saved);
+        }
+        check(record, () => remove ? check(remove, write) : write());
+      });
+    }
+
+    function activate(record) {
+      return transaction(db, true, (projects, settings, done, fail) => {
+        projects.get(record.id).onsuccess = e => {
+          if (record.revision !== e.target.result?.revision) return fail(new Error('工程已变化，请重新打开工程库'));
+          projects.put({ ...e.target.result, lastOpenedAt: record.lastOpenedAt });
+          settings.put(record.id, 'active');
+        };
+      });
+    }
+
+    function remove(record, currentId) {
+      return transaction(db, true, (projects, settings, done, fail) => {
+        projects.get(record.id).onsuccess = e => {
+          if (record.revision !== e.target.result?.revision) return fail(new Error('工程已变化，请重新打开工程库'));
+          projects.delete(record.id);
+          settings.get('active').onsuccess = event => {
+            if (event.target.result === record.id) settings.put(currentId, 'active');
+          };
+        };
+      });
+    }
+
+    return {
+      current, commit, activate, remove,
+      list: () => transaction(db, false, (projects, settings, done) => {
+        projects.getAll().onsuccess = e => done(e.target.result);
+      })
+    };
+  }
+
+  window.KapsuleProjects = { openStore, normalize, parseTags, fixedGroups };
+})();

@@ -1,11 +1,13 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v1';
+const CACHE_NAME = 'capsule-board-static-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './defaults.js',
+  './assets/projects.js',
+  './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',
   './assets/icon.svg',
@@ -61,7 +63,7 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
 
   // Icons/images: cache-first with network fallback
-  if (url.pathname.indexOf('/assets/') >= 0) {
+  if (req.destination === 'image') {
     event.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;

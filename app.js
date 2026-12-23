@@ -68,9 +68,9 @@
   // ==================== State ====================
   function createInitialState() {
     return {
-      version: 2,
+      version: 3,
       meta: {
-        title: '胶囊关系脑图',
+        title: '未命名工程',
         updatedAt: new Date().toISOString()
       },
       groups: clone(DEFAULT_GROUPS),
@@ -82,161 +82,48 @@
     };
   }
 
-  function normalizeState(raw) {
-    const base = createInitialState();
-    if (!raw || typeof raw !== 'object') return base;
+  const { normalize: normalizeState, parseTags } = window.KapsuleProjects;
 
-    const groups = Array.isArray(raw.groups) && raw.groups.length > 0
-      ? raw.groups.map(function (g, i) {
-          return {
-            id: String(g.id || ('grp-' + (i + 1))),
-            name: String(g.name || ('分组 ' + (i + 1))),
-            color: String(g.color || COLOR_CYCLE[i % COLOR_CYCLE.length])
-          };
-        })
-      : base.groups;
-
-    const groupIds = new Set(groups.map(function (g) { return g.id; }));
-
-    const relationTypes = Array.isArray(raw.relationTypes) && raw.relationTypes.length > 0
-      ? raw.relationTypes.map(function (r, i) {
-          return {
-            id: String(r.id || ('rel-' + (i + 1))),
-            name: String(r.name || ('关系 ' + (i + 1))),
-            color: String(r.color || COLOR_CYCLE[i % COLOR_CYCLE.length]),
-            dash: DASH_MAP.hasOwnProperty(r.dash) ? r.dash : 'solid',
-            direction: ['forward', 'backward', 'both', 'none'].indexOf(r.direction) >= 0 ? r.direction : 'forward'
-          };
-        })
-      : base.relationTypes;
-
-    const relIds = new Set(relationTypes.map(function (r) { return r.id; }));
-    const fallbackRelId = relationTypes[0].id;
-
-    const items = Array.isArray(raw.items)
-      ? raw.items.map(function (it, i) {
-          return {
-            id: String(it.id || ('cap-' + i)),
-            title: String(it.title || '未命名胶囊'),
-            groupId: it.groupId && groupIds.has(it.groupId) ? String(it.groupId) : null,
-            summary: String(it.summary || ''),
-            notes: String(it.notes || ''),
-            attrs: Array.isArray(it.attrs)
-              ? it.attrs.map(function (a) {
-                  return {
-                    key: String(a.key || ''),
-                    value: String(a.value || ''),
-                    pinned: Boolean(a.pinned)
-                  };
-                })
-              : [],
-            placed: Boolean(it.placed),
-            x: Number.isFinite(it.x) ? it.x : 0,
-            y: Number.isFinite(it.y) ? it.y : 0
-          };
-        })
-      : [];
-
-    const itemMap = new Map(items.map(function (it) { return [it.id, it]; }));
-
-    const edges = Array.isArray(raw.edges)
-      ? raw.edges.filter(function (e) {
-          return e && itemMap.has(e.from) && itemMap.has(e.to) && e.from !== e.to;
-        }).map(function (e, i) {
-          return {
-            id: String(e.id || ('edge-' + i)),
-            from: String(e.from),
-            to: String(e.to),
-            relationTypeId: relIds.has(e.relationTypeId) ? e.relationTypeId : fallbackRelId,
-            label: String(e.label || ''),
-            direction: ['forward', 'backward', 'both', 'none'].indexOf(e.direction) >= 0 ? e.direction : null,
-            notes: String(e.notes || '')
-          };
-        })
-      : [];
-
-    const usedSystemNodes = new Set();
-    const systems = Array.isArray(raw.systems)
-      ? raw.systems.map(function (s, i) {
-          const validNodes = Array.isArray(s.nodeIds)
-            ? s.nodeIds.filter(function (nid) {
-                const it = itemMap.get(nid);
-                if (!it || !it.placed || usedSystemNodes.has(nid)) return false;
-                usedSystemNodes.add(nid);
-                return true;
-              })
-            : [];
-          const nSet = new Set(validNodes);
-          const internalEdges = edges
-            .filter(function (e) { return nSet.has(e.from) && nSet.has(e.to); })
-            .map(function (e) { return e.id; });
-          return {
-            id: String(s.id || ('sys-' + (i + 1))),
-            name: String(s.name || ('系统 ' + (i + 1))),
-            color: String(s.color || COLOR_CYCLE[i % COLOR_CYCLE.length]),
-            notes: String(s.notes || ''),
-            nodeIds: validNodes,
-            edgeIds: internalEdges
-          };
-        }).filter(function (s) { return s.nodeIds.length > 0; })
-      : [];
-
-    const vp = raw.viewport && typeof raw.viewport === 'object' ? raw.viewport : base.viewport;
-
-    return {
-      version: 2,
-      meta: {
-        title: (raw.meta && raw.meta.title) ? String(raw.meta.title) : base.meta.title,
-        updatedAt: (raw.meta && raw.meta.updatedAt) ? String(raw.meta.updatedAt) : new Date().toISOString()
-      },
-      groups: groups,
-      relationTypes: relationTypes,
-      items: items,
-      edges: edges,
-      systems: systems,
-      viewport: {
-        x: Number.isFinite(vp.x) ? vp.x : 80,
-        y: Number.isFinite(vp.y) ? vp.y : 80,
-        zoom: Number.isFinite(vp.zoom) ? clamp(vp.zoom, 0.25, 2.2) : 1
-      }
-    };
+  function groupName(group) {
+    return group.name + (group.fixedRole ? ' · 固定' : '');
   }
 
-  function loadState() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return createInitialState();
-      return normalizeState(JSON.parse(saved));
-    } catch (e) {
-      return createInitialState();
-    }
+  function matchesSearch(item, query) {
+    if (!query) return true;
+    const haystack = [item.title, getGroup(item.groupId)?.name, item.summary, item.notes,
+      ...item.tags, ...item.attrs.flatMap(a => [a.key, a.value])].join(' ').toLowerCase();
+    return query.toLowerCase().trim().split(/\s+/).every(term =>
+      term.startsWith('#') ? item.tags.some(tag => tag.toLowerCase() === term.slice(1)) : haystack.includes(term)
+    );
   }
 
-  let state = loadState();
+  let state = createInitialState();
   const history = { past: [], future: [] };
 
-  // Ephemeral UI State
-  const ui = {
-    mode: 'select', // 'select' | 'connect'
-    snapToGrid: true,
-    activeRelationTypeId: state.relationTypes[0] ? state.relationTypes[0].id : '',
-    selectedNodeIds: new Set(),
-    selectedEdgeId: null,
-    selectedSystemId: null,
-    activeTab: 'props', // 'props' | 'groups' | 'relations' | 'systems'
-    poolFilter: 'unplaced', // 'unplaced' | 'all' | 'placed'
-    poolGroupFilter: 'all',
-    poolSearch: '',
-    canvasGroupFilter: null,
-    canvasRelationFilter: null,
-    connectSourceId: null,
-    spacePressed: false,
-    clipboard: null, // { nodes: [...], edges: [...] }
-    violationEdgeIds: new Set(),
-    violationNodeIds: new Set(),
-    violationExpandIds: null,
-    suppressNextContextMenu: false
-  };
+  const ui = createUi();
+  function createUi() {
+    return {
+      mode: 'select', // 'select' | 'connect'
+      snapToGrid: true,
+      activeRelationTypeId: state.relationTypes[0] ? state.relationTypes[0].id : '',
+      selectedNodeIds: new Set(),
+      selectedEdgeId: null,
+      selectedSystemId: null,
+      activeTab: 'props', // 'props' | 'groups' | 'relations' | 'systems'
+      poolFilter: 'unplaced', // 'unplaced' | 'all' | 'placed'
+      poolGroupFilter: 'all',
+      poolSearch: '',
+      canvasGroupFilter: null,
+      canvasRelationFilter: null,
+      connectSourceId: null,
+      spacePressed: false,
+      clipboard: null, // { nodes: [...], edges: [...] }
+      violationEdgeIds: new Set(),
+      violationNodeIds: new Set(),
+      violationExpandIds: null,
+      suppressNextContextMenu: false
+    };
+  }
 
   // DOM References
   const dom = {
@@ -590,23 +477,260 @@
   }
 
   // ==================== History & Persistence ====================
-  let saveTimer = null;
   let toastTimer = null;
+  let store;
+  let current;
   let currentFileHandle = null;
+  let revision = 0;
+  let committed = 0;
+  let writing;
+  let saveTimer;
+  const dialog = document.querySelector('#projects');
+  const projectSearch = document.querySelector('#project-search');
+  const projectList = document.querySelector('#project-list');
+  const projectStatus = document.querySelector('#project-status');
+  let records = [];
 
-  function loadProjectJsonText(text, fileName) {
+  function newRecord(data) {
+    return { id: uid('project'), revision: 0, lastOpenedAt: Date.now(), data };
+  }
+
+  function readLegacy() {
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    return newRecord(legacy === null ? createInitialState() : normalizeState(JSON.parse(legacy)));
+  }
+
+  function report(message, failed = false) {
+    dom.saveIndicator.textContent = message;
+    dom.saveIndicator.classList.toggle('save-error', failed);
+    dom.saveIndicator.title = message;
+  }
+
+  function saveFailure(error) {
+    const message = error.name === 'QuotaExceededError' ? '空间不足' : '本地保存失败';
+    report(message + '，请另存', true);
+    showToast(message + ' · ' + error.message + '。请另存 JSON');
+  }
+
+  function restoreProject(record, handle = null) {
+    current = record;
+    state = record.data;
+    revision = committed = 0;
+    history.past = [];
+    history.future = [];
+    currentFileHandle = handle;
+    Object.assign(ui, createUi());
+    clearClosureViolation();
+    dom.toast.hidden = true;
+    dom.poolSearch.value = '';
+    syncPoolFilterTabs();
+    syncInspectorTabsVisual();
+    workspace.reset();
+    renderAll();
+    applyViewportTransform();
+    report('已自动保存');
+  }
+
+  async function bootstrap() {
+    let initial;
     try {
-      const parsed = JSON.parse(text);
-      pushHistory();
-      state = normalizeState(parsed);
-      clearClosureViolation();
-      sanitizeUiSelection();
-      persistState();
-      renderAll();
-      applyViewportTransform();
-      showToast(fileName ? ('已打开工程文件：' + fileName) : '已打开工程文件');
-    } catch (err) {
-      showToast('JSON 文件解析失败：' + err.message);
+      store = await window.KapsuleProjects.openStore(() => (initial = readLegacy()));
+      const saved = store.current;
+      const data = normalizeState(saved.data);
+      restoreProject({ ...saved, data });
+    } catch (error) {
+      // Do not overwrite an unreadable project or the legacy source.
+      store = null;
+      if (!initial) {
+        try { initial = readLegacy(); } catch (_) { /* start an unsaved session */ }
+      }
+      restoreProject(initial || newRecord(createInitialState()));
+      saveFailure(error);
+    } finally {
+      document.querySelector('#app').inert = false;
+    }
+  }
+
+  function persistState() {
+    syncSystemsIntegrity();
+    state.meta.updatedAt = new Date().toISOString();
+    revision++;
+    if (!store) return report('临时会话，请另存', true);
+    report('保存中…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flush, 120);
+  }
+
+  function flush() {
+    clearTimeout(saveTimer);
+    if (writing) return writing;
+    if (!store) return Promise.resolve(false);
+    if (revision === committed) return Promise.resolve(true);
+    writing = (async () => {
+      try {
+        while (revision !== committed) {
+          const saving = revision;
+          const result = await store.commit({ ...current, data: clone(state) });
+          current.revision = result.revision;
+          committed = saving;
+        }
+        report('已自动保存');
+        return true;
+      } catch (error) {
+        saveFailure(error);
+        return false;
+      } finally {
+        writing = null;
+      }
+    })();
+    return writing;
+  }
+
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  window.addEventListener('beforeunload', e => {
+    if (revision !== committed) { flush(); e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // Serialize switches with writes. No delayed edit can land on the new project.
+  async function projectCommand(work) {
+    const app = document.querySelector('#app');
+    if (app.inert) return;
+    app.inert = true;
+    dialog.inert = true;
+    projectStatus.textContent = '';
+    try {
+      if (!await flush()) throw new Error('本地保存不可用，请先另存 JSON 并检查存储空间');
+      await work();
+    } catch (error) {
+      projectStatus.textContent = error.message;
+      showToast(error.message);
+    } finally {
+      app.inert = false;
+      dialog.inert = false;
+    }
+  }
+
+  async function refreshProjects() {
+    records = await store.list();
+    records.sort((a, b) => b.lastOpenedAt - a.lastOpenedAt);
+    drawProjects();
+  }
+
+  function drawProjects() {
+    const term = projectSearch.value.trim().toLowerCase();
+    projectList.innerHTML = records.filter(r => r.data.meta.title.toLowerCase().includes(term)).map(record => {
+      const active = record.id === current.id;
+      const { meta, items } = record.data;
+      return '<div class="project-row" data-project="' + escapeHtml(record.id) + '">' +
+        '<button class="project-open" data-command="open"><strong>' + escapeHtml(meta.title) +
+        (active ? ' · 当前' : '') + '</strong><small>' + items.length + ' 个胶囊 · ' +
+        '修改于 ' + new Date(meta.updatedAt).toLocaleString('zh-CN') + '</small></button>' +
+        '<button class="text-btn" data-command="rename">改名</button>' +
+        '<button class="text-btn" data-command="copy">复制</button>' +
+        '<button class="text-btn danger" data-command="delete">删除</button></div>';
+    }).join('') || '<p class="section-note">没有匹配的工程</p>';
+  }
+
+  async function addProject(data, handle) {
+    const saved = await store.commit(newRecord(data), { activate: true });
+    restoreProject(saved, handle);
+    dialog.close();
+  }
+
+  function setupProjects() {
+    document.querySelector('#btn-projects').onclick = () => {
+      projectSearch.value = '';
+      projectList.replaceChildren();
+      dialog.showModal();
+      projectCommand(refreshProjects);
+    };
+    projectSearch.oninput = drawProjects;
+    document.querySelector('#new-project').onclick = () => {
+      const name = prompt('工程名称', '未命名工程')?.trim();
+      if (!name) return;
+      const data = createInitialState();
+      data.meta.title = name;
+      projectCommand(() => addProject(data));
+    };
+    projectList.onclick = e => {
+      const button = e.target.closest('[data-command]');
+      if (!button) return;
+      const record = records.find(r => r.id === button.closest('[data-project]').dataset.project);
+      const active = record.id === current.id;
+      const title = record.data.meta.title;
+      projectCommand(async () => {
+        if (active && record.revision !== current.revision) {
+          throw new Error('工程已在其他窗口更改，请另存后刷新');
+        }
+        switch (button.dataset.command) {
+          case 'open': {
+            if (!active) {
+              const data = normalizeState(record.data);
+              record.lastOpenedAt = Date.now();
+              await store.activate(record);
+              restoreProject({ ...record, data });
+            }
+            dialog.close();
+            break;
+          }
+          case 'copy': {
+            const copy = normalizeState(record.data);
+            copy.meta.title += ' · 副本';
+            copy.meta.updatedAt = new Date().toISOString();
+            await addProject(copy);
+            break;
+          }
+          case 'rename': {
+            const name = prompt('工程名称', title)?.trim();
+            if (!name || name === title) return;
+            const data = clone(record.data);
+            data.meta.title = name;
+            data.meta.updatedAt = new Date().toISOString();
+            const saved = await store.commit({ ...record, data });
+            if (active) {
+              pushHistory();
+              current.revision = saved.revision;
+              state.meta = data.meta;
+              renderTopbarControls();
+            }
+            await refreshProjects();
+            break;
+          }
+          case 'delete': {
+            if (!confirm('永久删除本地工程「' + title + '」？此操作无法撤销。')) return;
+            if (active) {
+              const next = records.find(r => r.id !== current.id) || newRecord(createInitialState());
+              const data = normalizeState(next.data);
+              restoreProject(await store.commit({ ...next, data, lastOpenedAt: Date.now() }, { activate: true, remove: record }));
+            } else {
+              await store.remove(record, current.id);
+            }
+            await refreshProjects();
+          }
+        }
+      });
+    };
+  }
+
+  function loadProjectJsonText(text, fileName, handle = null) {
+    try {
+      const raw = JSON.parse(text);
+      const data = normalizeState(raw);
+      // Opening a legacy file never makes it the implicit save target.
+      const target = raw.version === 3 ? handle : null;
+      if (!store) {
+        if (revision !== committed && !confirm('当前临时工程未保存，仍要打开其他文件吗？')) return;
+        restoreProject(newRecord(data), target);
+        report('临时会话，请另存', true);
+        return;
+      }
+      projectCommand(async () => {
+        await addProject(data, target);
+        showToast('已打开工程文件：' + fileName);
+      });
+    } catch (error) {
+      showToast('工程未打开：' + error.message);
     }
   }
 
@@ -624,8 +748,7 @@
         if (!handle) return;
         const file = await handle.getFile();
         const text = await file.text();
-        currentFileHandle = handle;
-        loadProjectJsonText(text, file.name);
+        loadProjectJsonText(text, file.name, handle);
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -639,6 +762,7 @@
     syncSystemsIntegrity();
     const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
     const content = JSON.stringify(state, null, 2);
+    const owner = current;
 
     if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
       try {
@@ -651,39 +775,25 @@
               accept: { 'application/json': ['.json'] }
             }]
           });
-          currentFileHandle = handle;
         }
         const writable = await handle.createWritable();
         await writable.write(content);
         await writable.close();
-        dom.saveIndicator.textContent = '已保存到文件';
-        showToast('已保存工程文件：' + handle.name);
+        if (current === owner) {
+          currentFileHandle = handle;
+          showToast('已保存工程文件：' + handle.name);
+        }
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        if (!forceSaveAs && currentFileHandle) {
+        if (current === owner && !forceSaveAs && currentFileHandle) {
           currentFileHandle = null;
         }
       }
     }
 
     downloadFile(slug + '.json', content, 'application/json;charset=utf-8');
-    showToast('已保存工程 JSON');
-  }
-
-  function persistState() {
-    syncSystemsIntegrity();
-    state.meta.updatedAt = new Date().toISOString();
-    clearTimeout(saveTimer);
-    dom.saveIndicator.textContent = '保存中…';
-    saveTimer = setTimeout(function () {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        dom.saveIndicator.textContent = '已自动保存';
-      } catch (e) {
-        dom.saveIndicator.textContent = '本地存储空间不足';
-      }
-    }, 150);
+    if (current === owner) showToast('已请求下载工程 JSON');
   }
 
   function snapshotData() {
@@ -838,7 +948,7 @@
       const muted = ui.canvasGroupFilter && !active;
       grpHtml += '<button type="button" class="legend-chip' + (active ? ' is-active' : '') + (muted ? ' is-muted' : '') + '" data-filter-group="' + escapeHtml(g.id) + '">'
         + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
-        + '<span>' + escapeHtml(g.name) + '</span>'
+        + '<span>' + escapeHtml(groupName(g)) + '</span>'
         + '</button>';
     });
     const unassignedActive = ui.canvasGroupFilter === 'unassigned';
@@ -874,10 +984,11 @@
 
   // ==================== Rendering: Left Pending Pool ====================
   function renderPool() {
+    if (!['all', 'unassigned'].includes(ui.poolGroupFilter) && !getGroup(ui.poolGroupFilter)) ui.poolGroupFilter = 'all';
     const prevFilter = ui.poolGroupFilter;
     let optHtml = '<option value="all">全部分组</option><option value="unassigned">未分组</option>';
     state.groups.forEach(function (g) {
-      optHtml += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.name) + '</option>';
+      optHtml += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(groupName(g)) + '</option>';
     });
     dom.poolGroupFilter.innerHTML = optHtml;
     dom.poolGroupFilter.value = prevFilter;
@@ -892,15 +1003,7 @@
       if (ui.poolGroupFilter === 'unassigned' && it.groupId) return false;
       if (ui.poolGroupFilter !== 'all' && ui.poolGroupFilter !== 'unassigned' && it.groupId !== ui.poolGroupFilter) return false;
 
-      if (q) {
-        const grp = getGroup(it.groupId);
-        const hay = [
-          it.title, grp ? grp.name : '', it.summary, it.notes,
-          it.attrs.map(function (a) { return a.key + ' ' + a.value; }).join(' ')
-        ].join(' ').toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
-      }
-      return true;
+      return matchesSearch(it, q);
     });
 
     if (filtered.length === 0) {
@@ -918,7 +1021,7 @@
     const buckets = [];
     state.groups.forEach(function (g) {
       const members = filtered.filter(function (it) { return it.groupId === g.id; });
-      if (members.length > 0) buckets.push({ name: g.name, color: g.color, items: members });
+      if (members.length > 0) buckets.push({ name: groupName(g), color: g.color, items: members });
     });
     const unassigned = filtered.filter(function (it) { return !it.groupId; });
     if (unassigned.length > 0) buckets.push({ name: '未分组', color: '#94a3b8', items: unassigned });
@@ -934,7 +1037,7 @@
       bucket.items.forEach(function (it) {
         const grp = getGroup(it.groupId);
         const isSelected = ui.selectedNodeIds.has(it.id);
-        const metaParts = [];
+        const metaParts = it.tags.map(t => '#' + t);
         if (it.attrs.length > 0) metaParts.push(it.attrs.length + ' 属性');
         const sys = getSystemOfNode(it.id);
         if (sys) metaParts.push('系统：' + sys.name);
@@ -1011,7 +1114,7 @@
       if (dimmed) el.classList.add('is-dimmed');
 
       const grpBadgeHtml = grp
-        ? '<span class="node-group-pill" title="分组：' + escapeHtml(grp.name) + '">' + escapeHtml(grp.name) + '</span>'
+        ? '<span class="node-group-pill" title="分组：' + escapeHtml(groupName(grp)) + '">' + escapeHtml(groupName(grp)) + '</span>'
         : '<span class="node-group-pill is-unassigned" title="未分组">未分组</span>';
 
       let pinnedHtml = '';
@@ -1262,7 +1365,7 @@
   }
 
   function syncInspectorTabsVisual() {
-    document.querySelectorAll('.inspector-tab').forEach(function (btn) {
+    document.querySelectorAll('#inspector-sidebar .inspector-tab').forEach(function (btn) {
       const active = btn.dataset.tab === ui.activeTab;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
@@ -1334,7 +1437,7 @@
         + '<span class="color-dot" style="background:' + escapeHtml(grp ? grp.color : '#cbd5e1') + '"></span>'
         + '<span>' + escapeHtml(it.title) + '</span>'
         + '</span>'
-        + '<span class="section-note">' + escapeHtml(grp ? grp.name : '未分组') + '</span>'
+        + '<span class="section-note">' + escapeHtml(grp ? groupName(grp) : '未分组') + '</span>'
         + '</button>';
     }).join('');
 
@@ -1538,12 +1641,12 @@
       + state.groups.map(function (g) {
         return '<button type="button" class="group-pick-btn" data-batch-group="' + escapeHtml(g.id) + '">'
           + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
-          + '<span>' + escapeHtml(g.name) + '</span></button>';
+          + '<span>' + escapeHtml(groupName(g)) + '</span></button>';
       }).join('');
 
     const closureStatusHtml = closureCheck.ok
-      ? '<p class="section-note" style="color:#059669;">满足封闭性（内部关系 ' + closureCheck.edgeIds.length + ' 条，无外部跨界连线），可直接定义为系统。</p>'
-      : '<p class="section-note" style="color:#dc2626;">' + escapeHtml(closureCheck.message) + '</p>';
+      ? '<p class="section-note" style="color:var(--success);">满足封闭性（内部关系 ' + closureCheck.edgeIds.length + ' 条，无外部跨界连线），可直接定义为系统。</p>'
+      : '<p class="section-note" style="color:var(--danger);">' + escapeHtml(closureCheck.message) + '</p>';
 
     dom.paneProps.innerHTML = ''
       + '<div class="section-header-row"><h3 class="section-heading">已选中 ' + ids.length + ' 个胶囊</h3></div>'
@@ -1594,7 +1697,7 @@
       + state.groups.map(function (g) {
         return '<button type="button" class="group-pick-btn' + (item.groupId === g.id ? ' is-active' : '') + '" data-pick-group="' + escapeHtml(g.id) + '">'
           + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
-          + '<span>' + escapeHtml(g.name) + '</span>'
+          + '<span>' + escapeHtml(groupName(g)) + '</span>'
           + '</button>';
       }).join('');
 
@@ -1632,7 +1735,7 @@
       ? '<div class="schema-card">'
         + '<div class="section-header-row">'
         + '<span class="section-note">所属系统</span>'
-        + '<button type="button" class="mini-icon-btn" id="btn-jump-own-sys" style="width:auto;padding:0 6px;font-size:11px;color:#2563eb;">查看系统</button>'
+        + '<button type="button" class="mini-icon-btn" id="btn-jump-own-sys" style="width:auto;padding:0 6px;font-size:11px;color:var(--accent);">查看系统</button>'
         + '</div>'
         + '<div style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;">'
         + '<span class="color-dot" style="background:' + escapeHtml(sys.color) + '"></span>'
@@ -1656,6 +1759,9 @@
       + '<div class="group-picker-grid">' + groupPickerHtml + '</div>'
       + '</div>'
       + '<div class="field-group">'
+      + '<label class="field-label" for="cap-tags">标签 · 空格或逗号分隔</label>'
+      + '<input id="cap-tags" class="field-input" type="text" placeholder="战斗 移动" value="' + escapeHtml(item.tags.join(' ')) + '">'
+      + '</div><div class="field-group">'
       + '<label class="field-label" for="cap-summary">核心说明</label>'
       + '<textarea id="cap-summary" class="field-textarea">' + escapeHtml(item.summary) + '</textarea>'
       + '</div>'
@@ -1715,6 +1821,21 @@
       renderCanvasNodes();
       renderCanvasSystems();
       renderCanvasEdges();
+    });
+
+    const tagInput = document.getElementById('cap-tags');
+    tagInput.addEventListener('focus', () => { historyCaptured = false; });
+    tagInput.addEventListener('input', () => {
+      const tags = parseTags(tagInput.value);
+      if (item.tags.join(' ') === tags.join(' ')) return;
+      ensureEditHistory();
+      item.tags = tags;
+      persistState();
+      renderPool();
+    });
+    tagInput.addEventListener('blur', () => {
+      tagInput.value = item.tags.join(' ');
+      historyCaptured = false;
     });
 
     document.getElementById('cap-summary').addEventListener('input', function (e) {
@@ -1829,14 +1950,14 @@
       listHtml += '<div class="schema-card" data-group-id="' + escapeHtml(grp.id) + '">'
         + '<div class="schema-card-top">'
         + '<input type="color" class="color-input-native grp-color-input" value="' + escapeHtml(grp.color) + '" title="分组颜色">'
-        + '<input type="text" class="field-input grp-name-input" value="' + escapeHtml(grp.name) + '" placeholder="分组名称" style="padding:5px 7px;">'
+        + '<input type="text" class="field-input grp-name-input" value="' + escapeHtml(grp.name) + '" ' + (grp.fixedRole ? 'readonly aria-label="固定分组"' : '') + ' placeholder="分组名称" style="padding:5px 7px;">'
         + '</div>'
         + '<div class="section-header-row">'
-        + '<span class="section-note">' + usageCount + ' 个胶囊</span>'
+        + '<span class="section-note">' + (grp.fixedRole ? '固定 · ' : '') + usageCount + ' 个胶囊</span>'
         + '<div style="display:flex;gap:4px;">'
         + '<button type="button" class="mini-icon-btn" data-grp-move="up" title="上移"' + (idx === 0 ? ' disabled' : '') + '>↑</button>'
         + '<button type="button" class="mini-icon-btn" data-grp-move="down" title="下移"' + (idx === state.groups.length - 1 ? ' disabled' : '') + '>↓</button>'
-        + '<button type="button" class="mini-icon-btn is-danger" data-grp-del="1" title="删除该分组">×</button>'
+        + '<button type="button" class="mini-icon-btn is-danger" data-grp-del="1" ' + (grp.fixedRole ? 'hidden' : '') + ' title="删除该分组">×</button>'
         + '</div>'
         + '</div>'
         + '</div>';
@@ -1883,6 +2004,7 @@
 
       let nameCap = false;
       card.querySelector('.grp-name-input').addEventListener('input', function (e) {
+        if (grp.fixedRole) return;
         if (!nameCap) { pushHistory(); nameCap = true; }
         grp.name = e.target.value || '未命名分组';
         persistState();
@@ -1906,6 +2028,7 @@
       });
 
       card.querySelector('[data-grp-del]').addEventListener('click', function () {
+        if (grp.fixedRole) return;
         pushHistory();
         state.groups = state.groups.filter(function (g) { return g.id !== gid; });
         state.items.forEach(function (it) {
@@ -2152,7 +2275,7 @@
       groupId: defaultGroupId,
       summary: '',
       notes: '',
-      attrs: [],
+      tags: [], attrs: [],
       placed: Boolean(placeOnCanvas),
       x: worldPos ? snapVal(worldPos.x, ui.snapToGrid) : 0,
       y: worldPos ? snapVal(worldPos.y, ui.snapToGrid) : 0
@@ -2544,7 +2667,15 @@
           placeItemAt(ps.itemId, wPos.x - 80, wPos.y - 20);
         }
       } else {
-        selectSingleNode(ps.itemId, true);
+        if (e.shiftKey || e.metaKey || e.ctrlKey) {
+          ui.selectedEdgeId = ui.selectedSystemId = null;
+          if (ui.selectedNodeIds.has(ps.itemId)) ui.selectedNodeIds.delete(ps.itemId);
+          else ui.selectedNodeIds.add(ps.itemId);
+          switchInspectorTab('props');
+          renderAll();
+        } else {
+          selectSingleNode(ps.itemId, true);
+        }
       }
     });
 
@@ -2967,7 +3098,7 @@
     const targets = ui.selectedNodeIds.size > 1 ? Array.from(ui.selectedNodeIds) : [nodeId];
     const groupItems = state.groups.map(function (g) {
       return '<button class="menu-item" type="button" data-ctx-group="' + escapeHtml(g.id) + '">'
-        + '<span>归入「' + escapeHtml(g.name) + '」</span>'
+        + '<span>归入「' + escapeHtml(groupName(g)) + '」</span>'
         + '<span class="color-dot" style="background:' + escapeHtml(g.color) + '"></span>'
         + '</button>';
     }).join('');
@@ -3087,7 +3218,7 @@
   function openBatchModal() {
     let opts = '<option value="">未分组</option>';
     state.groups.forEach(function (g) {
-      opts += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.name) + '</option>';
+      opts += '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(groupName(g)) + '</option>';
     });
     dom.batchGroupSelect.innerHTML = opts;
     if (state.groups[0]) dom.batchGroupSelect.value = state.groups[0].id;
@@ -3115,7 +3246,7 @@
         groupId: groupId,
         summary: '',
         notes: '',
-        attrs: [],
+        tags: [], attrs: [],
         placed: false,
         x: 0,
         y: 0
@@ -3213,7 +3344,7 @@
     state.items.forEach(function (it) {
       const grp = getGroup(it.groupId);
       const sys = getSystemOfNode(it.id);
-      lines.push('- **' + it.title + '**（' + (grp ? grp.name : '未分组') + (sys ? ' · 系统：' + sys.name : '') + ' · ' + (it.placed ? '已上板' : '待处理池') + '）');
+      lines.push('- **' + it.title + '**（' + (grp ? groupName(grp) : '未分组') + (sys ? ' · 系统：' + sys.name : '') + ' · ' + (it.placed ? '已上板' : '待处理池') + '）');
       if (it.summary) lines.push('  - 说明：' + it.summary);
       if (it.notes) lines.push('  - 备注：' + it.notes);
       it.attrs.forEach(function (a) {
@@ -3318,17 +3449,16 @@
 
   // ==================== Global Bindings ====================
   function setupGlobalBindings() {
-    dom.titleInput.addEventListener('change', function () {
-      pushHistory();
-      state.meta.title = dom.titleInput.value.trim() || '胶囊关系脑图';
+    let editingTitle = false;
+    dom.titleInput.addEventListener('input', () => {
+      if (!editingTitle) pushHistory();
+      editingTitle = true;
+      state.meta.title = dom.titleInput.value.trim() || '未命名工程';
       persistState();
     });
-
-    dom.btnTogglePool.addEventListener('click', function () {
-      dom.poolSidebar.classList.toggle('is-collapsed');
-    });
-    dom.btnToggleInspector.addEventListener('click', function () {
-      dom.inspectorSidebar.classList.toggle('is-collapsed');
+    dom.titleInput.addEventListener('blur', () => {
+      editingTitle = false;
+      dom.titleInput.value = state.meta.title;
     });
 
     dom.modeSelect.addEventListener('click', function () { setMode('select'); });
@@ -3431,7 +3561,6 @@
     dom.fileInputJson.addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
-      currentFileHandle = null;
       const reader = new FileReader();
       reader.onload = function () {
         loadProjectJsonText(reader.result, file.name);
@@ -3497,7 +3626,7 @@
     dom.btnFitView.addEventListener('click', fitView);
 
     // Inspector tabs
-    document.querySelectorAll('.inspector-tab').forEach(function (btn) {
+    document.querySelectorAll('#inspector-sidebar .inspector-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
         switchInspectorTab(btn.dataset.tab);
       });
@@ -3511,6 +3640,7 @@
 
     // Keyboard Shortcuts
     window.addEventListener('keydown', function (e) {
+      if (document.querySelector('dialog[open]') || document.querySelector('#app').inert) return;
       // Escape ALWAYS works regardless of focused control
       if (e.key === 'Escape') {
         if (!dom.batchModal.hidden) {
@@ -3520,6 +3650,7 @@
         }
         hideContextMenu();
         hideIoMenu();
+        if (!workspace.isGraph()) return;
         if (ui.mode === 'connect') {
           e.preventDefault();
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -3561,6 +3692,7 @@
         redo();
         return;
       }
+      if (!workspace.isGraph()) return;
       if (mod && key === 'd') {
         const placedIds = Array.from(ui.selectedNodeIds).filter(function (id) {
           const it = getItem(id);
@@ -3688,6 +3820,7 @@
 
   // ==================== Full Render & Bootstrap ====================
   function renderAll() {
+    workspace.draw();
     syncSystemsIntegrity();
     renderTopbarControls();
     renderCanvasFilterBar();
@@ -3698,10 +3831,26 @@
     renderInspector();
   }
 
+  const workspace = window.createWorkspaces({
+    getState: () => state, escapeHtml,
+    onSwitch() {
+      ui.spacePressed = false;
+      dom.canvasViewport.classList.remove('is-panning');
+      hideContextMenu();
+      hideIoMenu();
+      if (workspace.isGraph()) {
+        applyViewportTransform();
+        renderCanvasNodes();
+        renderCanvasSystems();
+        renderCanvasEdges();
+      }
+    }
+  });
+
   setupPoolInteractions();
   setupCanvasInteractions();
   setupGlobalBindings();
   setupPwa();
-  applyViewportTransform();
-  renderAll();
+  setupProjects();
+  bootstrap();
 })();

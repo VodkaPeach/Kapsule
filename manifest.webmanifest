@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "胶囊关系脑图工作台",
-  "short_name": "胶囊脑图",
-  "description": "零依赖、可离线运行的胶囊关系脑图与封闭系统工作台",
+  "name": "Kapsule · 游戏系统设计工作台",
+  "short_name": "Kapsule",
+  "description": "可离线使用的游戏系统设计工作台，支持胶囊关系画布和三端操作布局预览",
   "lang": "zh-Hans",
   "start_url": "./",
   "scope": "./",

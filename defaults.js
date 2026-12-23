@@ -6,9 +6,8 @@
   'use strict';
 
   const DEFAULT_GROUPS = [
-    { id: 'grp-1', name: '核心动词', color: '#2563eb' },
+    ...global.KapsuleProjects.fixedGroups,
     { id: 'grp-2', name: '资源与消耗', color: '#0f766e' },
-    { id: 'grp-3', name: '道具与能力', color: '#b45309' },
     { id: 'grp-4', name: '场景与规则', color: '#6d28d9' }
   ];
 

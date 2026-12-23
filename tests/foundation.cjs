@@ -1,0 +1,462 @@
+// Run with Playwright and Chrome. Every scenario uses a disposable browser profile.
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const http = require('node:http');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const file = pathToFileURL(path.join(root, 'index.html')).href;
+const capsule = (id, title, groupId, x = 0, y = 0) => ({
+  id, title, groupId, x, y, placed: x !== 0, notes: '', summary: '',
+  attrs: [{ key: '消耗', value: '10', pinned: true }]
+});
+const legacy = {
+  version: 2, meta: { title: '旧工程', updatedAt: '2026-01-01T00:00:00.000Z' },
+  groups: [
+    { id: 'verbs', name: '核心动词', color: '#1144ff' },
+    { id: 'objects', name: '道具与能力', color: '#bb7700' },
+    { id: 'fixed-action', name: '动作', color: '#cc1111' }
+  ],
+  items: [
+    capsule('a', '跑', 'verbs', 70, 130), capsule('b', '跳', 'objects', 310, 130),
+    capsule('c', '飞', null, 175, 360), capsule('p', '对话', 'fixed-action'),
+    capsule('q', '拾取', 'objects'), capsule('r', '投掷', 'fixed-action')
+  ],
+  relationTypes: [{ id: 'dep', name: '依赖', color: '#2277ff', dash: 'solid', direction: 'forward' }],
+  edges: [{ id: 'ab', from: 'a', to: 'b', relationTypeId: 'dep', label: '', notes: '' }],
+  systems: [{ id: 'sys', name: '移动', nodeIds: ['a', 'b'], edgeIds: ['ab'], notes: '', color: '#2255ee' }],
+  viewport: { x: 60, y: 55, zoom: 1 }
+};
+
+const errors = [];
+async function open(browser, url = file, init) {
+  const context = await browser.newContext({ viewport: { width: 1400, height: 850 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', e => { errors.push(e); console.error(e); });
+  await page.addInitScript(() => { window.showSaveFilePicker = window.showOpenFilePicker = undefined; });
+  if (init) await page.addInitScript(init, legacy);
+  await page.goto(url);
+  await ready(page);
+  return page;
+}
+const ready = page => page.waitForSelector('#app:not([inert])');
+const saved = page => page.waitForFunction(() => document.querySelector('#save-indicator').textContent === '已自动保存');
+async function reload(page) {
+  await saved(page);
+  await page.reload();
+  await ready(page);
+  await saved(page);
+}
+async function edit(page, selector, value) {
+  await page.fill(selector, value);
+  await page.press(selector, 'Tab');
+}
+async function download(page) {
+  const result = page.waitForEvent('download');
+  await page.click('#btn-io-menu');
+  await page.click('[data-action=export-json]');
+  return JSON.parse(await fs.readFile(await (await result).path(), 'utf8'));
+}
+async function upload(page, data) {
+  await page.setInputFiles('#file-input-json', {
+    name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))
+  });
+}
+const pool = id => '.pool-capsule[data-item-id="' + id + '"]';
+const node = id => '.capsule-node[data-node-id="' + id + '"]';
+const title = '#board-title-input';
+async function library(page) {
+  await page.click('#btn-projects');
+  await page.waitForSelector('#projects[open]:not([inert]) .project-row');
+}
+const row = (page, name) => page.locator('.project-row').filter({ hasText: name });
+async function command(page, name, cmd) {
+  await row(page, name).locator('[data-command=' + cmd + ']').click();
+  await ready(page);
+}
+
+async function migration(page) {
+  const original = await download(page);
+  assert.equal(original.version, 3);
+  assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
+  assert.deepEqual(original.items, legacy.items.map(item => ({ ...item, tags: [] })));
+  for (const key of ['viewport', 'relationTypes', 'edges', 'systems']) assert.deepEqual(original[key], legacy[key]);
+  assert.equal(original.groups.length, 5);
+  const fixed = original.groups.find(g => g.fixedRole === 'action').id;
+  assert.notEqual(fixed, 'fixed-action');
+  await reload(page);
+  assert.equal(await page.evaluate(() => localStorage.getItem('capsuleBoard.v2')), JSON.stringify(legacy));
+  await library(page);
+  assert.equal(await page.locator('.project-row').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.click('#tab-groups');
+  const group = page.locator('[data-group-id="' + fixed + '"]');
+  assert.equal(await group.locator('.grp-name-input').getAttribute('readonly'), '');
+  assert.equal(await group.locator('[data-grp-del]').isVisible(), false);
+  await group.locator('input[type=color]').evaluate(input => {
+    input.value = '#112233';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await group.locator('[data-grp-move=up]').click();
+  await page.click('[data-group-id="verbs"] [data-grp-del]');
+  const changed = await download(page);
+  assert.equal(changed.groups[1].color, '#112233');
+  assert.equal(changed.groups[1].id, fixed);
+  assert.equal(changed.items[0].groupId, null);
+  assert.equal(changed.items.length, 6);
+  await page.click('#btn-undo');
+  await page.click('#tab-props');
+  await page.click(pool('p'));
+  await page.click(pool('q'), { modifiers: ['Shift'] });
+  await page.click('[data-batch-group="' + fixed + '"]');
+  const membership = async () => (await download(page)).items.slice(3).map(i => i.groupId);
+  assert.deepEqual(await membership(), [fixed, fixed, 'fixed-action']);
+  await page.click('#btn-undo');
+  assert.deepEqual(await membership(), ['fixed-action', 'objects', 'fixed-action']);
+  await page.click('#btn-redo');
+  await page.click(pool('p'));
+  await edit(page, '#cap-tags', '战斗，移动 战斗,远程');
+  await page.fill('#cap-tags', '#战斗 #移动');
+  const shortcut = page.waitForEvent('download');
+  await page.keyboard.press('Control+s');
+  const draft = JSON.parse(await fs.readFile(await (await shortcut).path(), 'utf8'));
+  assert.deepEqual(draft.items[3].tags, ['战斗', '移动']);
+  await page.click(pool('q'));
+  await edit(page, '#cap-tags', '战斗');
+  await page.fill('#pool-search', '#战斗 #移动');
+  assert.equal(await page.locator('.pool-capsule').count(), 1);
+  assert(await page.isVisible(pool('p')));
+  await reload(page);
+  const upgraded = await download(page);
+  assert.deepEqual(upgraded.items[3].tags, ['战斗', '移动']);
+  assert.equal(upgraded.groups.length, 5);
+  assert.equal(upgraded.groups[2].color, '#112233');
+  assert.deepEqual(await membership(), [fixed, fixed, 'fixed-action']);
+  await upload(page, { ...legacy, items: [] });
+  await page.getByText(/工程未打开/).waitFor();
+  assert.deepEqual(await download(page), upgraded);
+  console.log('PASS v2 migration, fixed groups, tag intersection, undo, invalid import');
+}
+
+async function workspaces(page) {
+  assert(await page.isDisabled('#btn-undo'));
+  const left = '#graph-area .sidebar-left';
+  const width = async () => (await page.locator(left).boundingBox()).width;
+  const before = await width();
+  await page.press(left + ' .resize-handle', 'ArrowRight');
+  assert.equal(await width(), before + 12);
+  const right = page.locator('#graph-area .sidebar-right');
+  const initial = await right.boundingBox();
+  await page.mouse.move(initial.x + 1, initial.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(initial.x - 29, initial.y + 100);
+  await page.mouse.up();
+  assert.equal((await right.boundingBox()).width, initial.width + 30);
+  await page.click(node('c'));
+  await page.click('#btn-zoom-in');
+  const zoom = await page.textContent('#btn-zoom-reset');
+  assert.notEqual(zoom, '100%');
+  await page.click('#btn-toggle-pool');
+  await page.click('[data-area=mapping]');
+  assert.equal(await page.locator('.device svg').count(), 3);
+  for (const view of ['keyboard', 'gamepad', 'touch']) {
+    await page.click('[data-view=' + view + ']');
+    assert(await page.isVisible('.device[data-layout=' + view + '] svg'));
+  }
+  await page.click('[data-resource=templates]');
+  await page.click('#resource-list [data-layout=keyboard]');
+  await page.click('[data-resource=capsules]');
+  await page.click('[data-capsule=p]');
+  await page.click('[data-scale=in]');
+  await page.click('#btn-toggle-inspector');
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('c');
+  await page.click('[data-area=graph]');
+  assert(await page.isVisible(node('c') + '.is-selected'));
+  assert(await page.isVisible('#mode-select.is-active'));
+  assert(await page.isVisible('#tab-props.is-active'));
+  assert(!await page.isVisible(left));
+  assert.equal(await page.textContent('#btn-zoom-reset'), zoom);
+  assert(await page.isDisabled('#btn-undo'));
+  await page.click('#btn-toggle-pool');
+  assert.equal(await width(), before + 12);
+  await page.click('[data-area=mapping]');
+  assert(await page.isVisible('[data-capsule=p][aria-pressed=true]'));
+  assert(!await page.isVisible('#mapping-area .sidebar-right'));
+  assert.equal(await page.textContent('[data-scale=reset]'), '120%');
+  await page.click('#focus-mode');
+  assert(!await page.isVisible('#mapping-area .sidebar-left'));
+  await page.click('#focus-mode');
+  await page.click('#btn-settings');
+  await page.selectOption('#theme', 'dark');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 830 });
+  for (const area of ['mapping', 'graph']) {
+    await page.click('[data-area=' + area + ']');
+    await page.click('#btn-toggle-pool');
+    assert(await page.isVisible('#' + area + '-area .sidebar-left'));
+    await page.click('#btn-toggle-inspector');
+    assert(!await page.isVisible('#' + area + '-area .sidebar-left'));
+    assert(await page.isVisible('#' + area + '-area .sidebar-right'));
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.setViewportSize({ width: 1400, height: 850 });
+  await page.click('#btn-zoom-reset');
+  await reload(page);
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
+  console.log('PASS workspace state, keyboard isolation, device views, focus, drawers and theme');
+}
+
+async function graph(page) {
+  const initial = await download(page);
+  const a = await page.locator(node('a')).boundingBox();
+  const b = await page.locator(node('b')).boundingBox();
+  await page.mouse.move(a.x - 50, a.y - 10);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width + 20, b.y + b.height + 20, { steps: 10 });
+  await page.mouse.up();
+  assert.equal(await page.locator('.capsule-node.is-selected').count(), 2);
+  await page.keyboard.press('Control+d');
+  const copy = await download(page);
+  assert.equal(copy.items.length, 8);
+  assert.deepEqual([copy.edges[1].from, copy.edges[1].to], copy.items.slice(-2).map(it => it.id));
+  await page.keyboard.press('Control+z');
+  await page.click('[data-system-header=sys]');
+  await page.click('#btn-sys-duplicate');
+  const systems = await download(page);
+  assert.equal(systems.systems.length, 2);
+  assert.deepEqual(systems.systems[1].edgeIds, [systems.edges[1].id]);
+  assert.deepEqual(systems.systems[1].nodeIds, systems.items.slice(-2).map(it => it.id));
+  await page.click('#btn-undo');
+  await page.keyboard.press('c');
+  await page.click(node('a'));
+  await page.click(node('c'));
+  assert.match(await page.textContent('#toast'), /跨边界/);
+  assert.equal(await page.locator('.edge-group').count(), 1);
+  await page.click(node('b'));
+  await page.click(node('a'));
+  assert.equal(await page.locator('.edge-group').count(), 2);
+  await page.keyboard.press('Escape');
+  await page.click('#btn-undo');
+  await page.click('#btn-auto-layout');
+  assert.notDeepEqual((await download(page)).items, initial.items);
+  await page.click('#btn-undo');
+  await page.click(node('a'));
+  await page.keyboard.press('Delete');
+  assert(await page.isVisible(pool('a')));
+  assert.equal(await page.locator('.edge-group').count(), 0);
+  await page.click('#btn-undo');
+  const restored = await download(page);
+  for (const key of ['items', 'systems', 'edges']) assert.deepEqual(restored[key], initial[key]);
+  console.log('PASS marquee, duplicate subgraph and system, links, boundary, layout, return to pool');
+}
+
+async function projects(page) {
+  await library(page);
+  page.once('dialog', d => d.accept('新设计'));
+  await page.click('#new-project');
+  await ready(page);
+  const fresh = await download(page);
+  assert.deepEqual(fresh.groups.map(g => g.name), ['动作', '道具', '资源与消耗', '场景与规则']);
+  assert.equal(fresh.meta.title, '新设计');
+  assert(await page.isDisabled('#btn-undo'));
+  await library(page);
+  page.once('dialog', d => d.accept('改名测试'));
+  await command(page, '新设计', 'rename');
+  await page.fill('#project-search', '改名');
+  assert.equal(await page.locator('.project-row').count(), 1);
+  await command(page, '改名测试', 'copy');
+  assert.equal(await page.inputValue(title), '改名测试 · 副本');
+  assert(await page.isDisabled('#btn-undo'));
+  await page.click('#btn-new-capsule');
+  await page.fill('#cap-title', '仅副本的胶囊');
+  await page.fill(title, '仅副本');
+  await library(page);
+  await command(page, '旧工程', 'open');
+  assert(await page.isDisabled('#btn-undo'));
+  assert.equal(await page.inputValue(title), '旧工程');
+  await reload(page);
+  await library(page);
+  assert.equal(await page.locator('.project-row strong').first().textContent(), '旧工程 · 当前');
+  assert.equal(await row(page, '仅副本').count(), 1);
+  page.once('dialog', d => d.accept());
+  await command(page, '仅副本', 'delete');
+  assert.equal(await row(page, '仅副本').count(), 0);
+  await command(page, '改名测试', 'open');
+  assert.equal(await page.inputValue(title), '改名测试');
+  assert.equal(await page.locator('.pool-capsule').count(), 0);
+  await library(page);
+  page.once('dialog', d => d.accept());
+  await command(page, '改名测试', 'delete');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.inputValue(title), '旧工程');
+  await upload(page, { ...legacy, meta: { ...legacy.meta, title: '旧文件' } });
+  await page.getByText(/已打开工程文件/).waitFor();
+  const imported = await download(page);
+  assert.equal(imported.meta.title, '旧文件');
+  assert.deepEqual(imported.groups.slice(0, 3), legacy.groups);
+  assert.equal(imported.groups.length, 5);
+  await edit(page, title, '临时标题');
+  await upload(page, imported);
+  await page.waitForFunction(() => document.querySelector('#board-title-input').value === '旧文件');
+  await reload(page);
+  assert.deepEqual(await download(page), imported);
+  await library(page);
+  assert.equal(await page.locator('.project-row').count(), 3);
+  await page.keyboard.press('Escape');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v3 files, pending save');
+}
+
+async function fileTargets(page) {
+  // Use memory-backed file handles. Native OS picker dialogs are outside the test.
+  await page.evaluate(data => {
+    window.targets = [];
+    let number = 0;
+    function handle(name) {
+      return {
+        name, getFile: async () => new File([JSON.stringify(data)], name),
+        createWritable: async () => ({
+          write: async text => window.targets.push([name, JSON.parse(text).version]),
+          close: async () => {}
+        })
+      };
+    }
+    window.showOpenFilePicker = async () => [handle('legacy.json')];
+    window.showSaveFilePicker = async () => handle('save-' + ++number);
+  }, legacy);
+  await page.click('#btn-io-menu');
+  await page.click('[data-action=import-json]');
+  await page.getByText(/legacy.json/).waitFor();
+  await page.keyboard.press('Control+s');
+  await page.keyboard.press('Control+s');
+  await library(page);
+  await command(page, '旧工程 · 当前', 'copy');
+  await page.keyboard.press('Control+s');
+  assert.deepEqual(await page.evaluate(() => window.targets), [['save-1', 3], ['save-1', 3], ['save-2', 3]]);
+  console.log('PASS legacy file protection and per-project target isolation (mock handles)');
+}
+
+async function writeFailures(page) {
+  await page.evaluate(() => {
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (args[1] === 'readwrite' && window.failure) throw new DOMException('测试', window.failure);
+      return transaction.apply(this, args);
+    };
+  });
+  for (const [failure, message] of [['UnknownError', /本地保存失败/], ['QuotaExceededError', /空间不足/]]) {
+    await page.evaluate(name => { window.failure = name; }, failure);
+    await edit(page, title, failure);
+    await page.waitForSelector('#save-indicator.save-error');
+    assert.match(await page.textContent('#save-indicator'), message);
+    assert.equal((await download(page)).meta.title, failure);
+    await page.click('#btn-projects');
+    await page.locator('#project-status').getByText(/请先另存/).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.inputValue(title), failure);
+  }
+  // A successful individual request does not guarantee a committed transaction.
+  await page.evaluate(() => {
+    window.failure = null;
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      IDBObjectStore.prototype.put = put;
+      const request = put.apply(this, args);
+      request.onsuccess = () => this.transaction.abort();
+      return request;
+    };
+  });
+  await edit(page, title, '事务中止');
+  await page.waitForSelector('#save-indicator.save-error');
+  assert.equal((await download(page)).meta.title, '事务中止');
+  await page.fill(title, '重新保存');
+  await reload(page);
+  assert.equal(await page.inputValue(title), '重新保存');
+}
+
+async function storage(browser) {
+  const page = await open(browser);
+  await writeFailures(page);
+  const other = await page.context().newPage();
+  await other.goto(file);
+  await ready(other);
+  await edit(other, title, '另一窗口');
+  await saved(other);
+  await edit(page, title, '冲突副本');
+  await page.waitForSelector('#save-indicator.save-error');
+  assert.match(await page.textContent('#toast'), /已在其他窗口更改/);
+  assert.equal((await download(page)).meta.title, '冲突副本');
+  await reload(other);
+  assert.equal(await other.inputValue(title), '另一窗口');
+  await page.context().close();
+  const temporary = await open(browser, file, () => {
+    Object.defineProperty(window, 'indexedDB', { get() { throw new Error('不可用'); } });
+  });
+  assert(await temporary.isVisible('#save-indicator.save-error'));
+  await edit(temporary, title, '临时会话');
+  assert.match(await temporary.textContent('#save-indicator'), /请另存/);
+  assert.equal((await download(temporary)).meta.title, '临时会话');
+  await temporary.context().close();
+  console.log('PASS file URL, quota, write failure, recovery, multi-window conflict, unavailable storage');
+}
+
+async function offline(browser) {
+  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+    '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  const server = http.createServer(async (req, res) => {
+    const asset = req.url === '/Kapsule/' ? 'index.html' : req.url.replace(/^\/Kapsule\//, '');
+    try {
+      if (!/^(assets\/)?[\w.-]+$/.test(asset) || !mime[path.extname(asset)]) throw new Error();
+      const content = await fs.readFile(path.join(root, asset));
+      res.writeHead(200, { 'Content-Type': mime[path.extname(asset)] }).end(content);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const page = await open(browser, 'http://127.0.0.1:' + server.address().port + '/Kapsule/');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await edit(page, title, '离线前');
+    await saved(page);
+    await page.context().setOffline(true);
+    const response = await page.reload();
+    assert(response.fromServiceWorker());
+    await ready(page);
+    assert.equal(await page.inputValue(title), '离线前');
+    await page.click('[data-area=mapping]');
+    assert.equal(await page.locator('.device svg').count(), 3);
+    await edit(page, title, '断网修改');
+    await reload(page);
+    assert.equal(await page.inputValue(title), '断网修改');
+    await writeFailures(page);
+    await page.context().close();
+    console.log('PASS offline Service Worker reload, offline edit, quota warning, export and recovery');
+  } finally {
+    server.close();
+  }
+}
+
+async function main() {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await open(browser, file, data => {
+      if (!localStorage.getItem('capsuleBoard.v2')) localStorage.setItem('capsuleBoard.v2', JSON.stringify(data));
+    });
+    await migration(page);
+    await workspaces(page);
+    await graph(page);
+    await projects(page);
+    await fileTargets(page);
+    await page.context().close();
+    await storage(browser);
+    await offline(browser);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
