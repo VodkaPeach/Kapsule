@@ -2004,3 +2004,5 @@ dialog.viewer { padding:0; width:100vw; height:100dvh; max-width:none; max-heigh
 .viewer-body { display:flex; flex-direction:column; height:100%; background:var(--bg-panel); }
 .viewer-body button { margin:5px; align-self:flex-end; }
 .viewer-body iframe { width:100%; flex:1; border:0; }
+#checks .map-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+#checks .map-row button { flex-shrink:0; }

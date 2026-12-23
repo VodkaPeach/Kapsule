@@ -23,6 +23,7 @@ const CORE_ASSETS = [
   './assets/templates.js',
   './assets/presentation.js',
   './assets/graphics.js',
+  './assets/reports.js',
   './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',

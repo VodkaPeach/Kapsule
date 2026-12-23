@@ -128,6 +128,40 @@ async function graphics(p,id){
   assert.match(info,/Pages:\s+2/);
   console.log('PASS #24 transparent PNG, SVG vectors and effective scene titles, two PDF pages');
 }
+async function reports(p,id){
+  const raw=await download(p);
+  const active=raw.controls.plans.find(t=>t.id===id);
+  const title='中文,"换行"\n第二行';
+  raw.items[0].title=title;
+  const r=active.bindings[0].base;
+  Object.assign(r,{mode:'组合输入',keys:['左Shift','鼠标左键'],condition:'近处, "有效"',priority:7});
+  await upload(p,raw);
+  await p.getByText(/已打开工程文件/).waitFor();
+  await view(p,'overview');
+  await p.selectOption(change('plan'),id);
+  const report=async format=>{
+    await p.click(action('report'));
+    await p.selectOption(field('format'),format);
+    return fileFrom(p,'dialog[open] [value=export]');
+  };
+  const json=JSON.parse(await report('JSON'));
+  assert.equal(json.type,'kapsule-mapping-report');
+  assert.equal(json.rows[0]['胶囊'],title);
+  assert.equal(json.rows[0]['优先级'],7);
+  assert.equal(json.rows[0]['条件文字'],r.condition);
+  assert.equal(json.rows[0]['输入位'],'左Shift + 鼠标左键');
+  const csv=await report('CSV'),xlsx=await report('XLSX');
+  const cmd=require('node:child_process').execFileSync;
+  const parse=(script,data)=>JSON.parse(cmd('python3',['-c',script],{input:data}).toString());
+  const csvRows=parse('import csv,sys,json,io;print(json.dumps(list(csv.reader(io.TextIOWrapper(sys.stdin.buffer,encoding="utf-8-sig",newline="")))))',csv);
+  const excelRows=parse('import openpyxl,sys,json,io;print(json.dumps(list(openpyxl.load_workbook(io.BytesIO(sys.stdin.buffer.read())).active.values)))',xlsx);
+  assert.deepEqual(csvRows,excelRows);
+  assert.equal(csvRows[1][5],title);
+  assert.equal(csvRows.length,json.rows.length+1);
+  const md=(await report('Markdown')).toString();
+  assert.match(md,/第二行/);assert.match(md,/继承通用/);
+  console.log('PASS #25 JSON and Markdown, CSV and XLSX full cell parity with quotes, commas and newlines');
+}
 async function main(){
   const browser=await chromium.launch({channel:'chrome'});
   try{
@@ -135,6 +169,7 @@ async function main(){
     const id=await templates(page);
     await share(page,id);
     await graphics(page,id);
+    await reports(page,id);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 }
