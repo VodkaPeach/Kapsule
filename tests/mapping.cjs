@@ -56,7 +56,7 @@ async function first(p) {
   await p.click(node(dodge));
   await p.keyboard.press('Delete');
   const before = await download(p);
-  assert.equal(before.items[0].placed, false);
+  assert.equal(before.instances.length, 0);
   assert.equal(before.edges.length, 0);
   assert.deepEqual(before.controls.plans[0].bindings[0].base.targets, [dodge]);
   await reload(p);
@@ -98,7 +98,7 @@ async function lifecycle(p, ids) {
   await p.click(capsule(grenade));
   await p.click(action('locate'));
   dialog(p, false);
-  await p.click('[data-pick-group="grp-2"]');
+  await p.click('[data-pick-group=""]');
   assert.deepEqual(await rows(p), pair);
   dialog(p);
   await p.click('#btn-cap-delete');
@@ -125,7 +125,7 @@ async function lifecycle(p, ids) {
   const systems = await download(p);
   assert.deepEqual(systems.controls.plans[0].bindings[2].base.targets, [
     other,
-    systems.systems[1].nodeIds[0]
+    systems.instances.find(n => n.id === systems.systems[1].nodeIds[0]).capsuleId
   ]);
   await p.click('#btn-undo');
   await p.click('#btn-undo');

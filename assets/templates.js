@@ -195,11 +195,10 @@
             const id = d['match' + i] || uid();
             map.set(n.id, id);
             if (!d['match' + i]) {
-              const { role, ...copy } = structuredClone(n);
+              const { role, placed, x, y, ...copy } = structuredClone(n);
               additions.push({
                 ...copy,
                 id,
-                placed: false,
                 groupId: c.state.groups.find((g) => g.fixedRole === role)?.id || null
               });
             }

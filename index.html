@@ -80,7 +80,7 @@
             <button class="menu-item" type="button" data-action="export-md">导出结构 Markdown</button>
             <button class="menu-item" type="button" data-action="export-svg">导出画布 SVG 矢量图</button>
             <div class="menu-sep"></div>
-            <button class="menu-item is-danger" type="button" data-action="clear-board">清空整个工作台</button>
+            <button class="menu-item is-danger" type="button" data-action="clear-board">清空画布</button>
           </div>
         </div>
 
@@ -91,7 +91,7 @@
         </button>
     </header>
     <div class="subbar">
-      <button id="btn-toggle-pool" class="icon-btn" type="button" title="折叠/展开待处理池" aria-label="折叠或展开待处理池">
+      <button id="btn-toggle-pool" class="icon-btn" type="button" title="折叠/展开胶囊库" aria-label="折叠或展开胶囊库">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
             <line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/>
@@ -164,10 +164,10 @@
     <!-- Main 3-Pane Workspace -->
     <div class="workspace-body" id="graph-area">
       <!-- Left Sidebar: Pending Capsule Pool -->
-      <aside id="pool-sidebar" class="sidebar sidebar-left" aria-label="待处理胶囊池">
+      <aside id="pool-sidebar" class="sidebar sidebar-left" aria-label="胶囊库">
         <div class="panel-header">
           <div class="panel-title-row">
-            <h2 class="panel-title">待处理池</h2>
+            <h2 class="panel-title">胶囊库</h2>
             <span id="pool-count-badge" class="count-pill">0 / 0</span>
           </div>
           <button id="btn-new-capsule" class="primary-sm-btn" type="button">
@@ -189,22 +189,17 @@
           </div>
 
           <div class="filter-row">
-            <div class="filter-tabs" role="tablist" aria-label="放置状态筛选">
-              <button class="filter-tab is-active" type="button" data-pool-filter="unplaced">待处理</button>
-              <button class="filter-tab" type="button" data-pool-filter="all">全部</button>
-              <button class="filter-tab" type="button" data-pool-filter="placed">已上板</button>
-            </div>
             <select id="pool-group-filter" class="compact-select" aria-label="按分组筛选"></select>
           </div>
         </div>
 
-        <div class="pool-hint">拖至画布或双击投放 · Shift 多选后批量改组</div>
+        <div class="pool-hint">拖至画布新增实例 · 拖到分组改组 · Shift 多选</div>
 
         <div id="pool-list" class="pool-list" role="list"></div>
       </aside>
 
       <!-- Center: Infinite Graph Canvas -->
-      <main id="canvas-stage" class="canvas-stage" aria-label="脑图操作画布">
+      <main id="canvas-stage" class="canvas-stage" aria-label="关系画布">
         <!-- Compact Canvas Filter Strip -->
         <div id="canvas-filter-bar" class="canvas-filter-bar" aria-label="画布显隐过滤">
           <div id="group-legend-filters" class="legend-group"></div>
@@ -220,12 +215,11 @@
         <!-- System Closure Violation Diagnostic Banner -->
         <div id="closure-banner" class="closure-banner" hidden role="alert">
           <div class="closure-banner-body">
-            <div class="closure-banner-title" id="closure-banner-title">无法定义系统：存在跨边界关系</div>
+            <div class="closure-banner-title" id="closure-banner-title"></div>
             <div class="closure-banner-desc" id="closure-banner-desc"></div>
           </div>
           <div class="closure-banner-actions">
             <button id="btn-closure-expand" class="primary-sm-btn" type="button" hidden>自动纳入关联外部胶囊</button>
-            <button id="btn-closure-dismiss" class="text-btn" type="button">知道了</button>
           </div>
         </div>
 
@@ -266,11 +260,18 @@
 
         <!-- Selection Floating Action Bar -->
         <div id="selection-bar" class="selection-bar" hidden>
-          <span id="selection-bar-count" class="selection-bar-count">已选 0 个胶囊</span>
+          <span id="selection-bar-count" class="selection-bar-count">已选 0 个实例</span>
           <span class="scale-divider"></span>
           <button id="btn-sel-define-system" class="primary-sm-btn" type="button">定义为系统</button>
           <button id="btn-sel-duplicate" class="text-btn" type="button" title="复制所选胶囊 (Ctrl/Cmd+D)">复制</button>
-          <button id="btn-sel-return" class="text-btn" type="button">退回池中</button>
+          <button id="btn-sel-return" class="text-btn" type="button">从画布移除</button>
+        </div>
+
+        <div id="remove-zone" hidden>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+          </svg>
+          <span>从画布移除</span>
         </div>
 
         <!-- Bottom-left Drafting Scale Bar -->
@@ -370,7 +371,7 @@
   <div id="batch-modal" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
       <div class="modal-header">
-        <h3 id="batch-modal-title" class="panel-title">批量新建胶囊到待处理池</h3>
+        <h3 id="batch-modal-title" class="panel-title">批量新建胶囊到胶囊库</h3>
         <button id="btn-close-batch" class="mini-icon-btn" type="button" aria-label="关闭">×</button>
       </div>
       <div class="modal-body">
@@ -386,7 +387,7 @@
       </div>
       <div class="modal-footer">
         <button id="btn-cancel-batch" class="text-btn" type="button">取消</button>
-        <button id="btn-confirm-batch" class="primary-sm-btn" type="button" style="height:32px;padding:0 14px;">添加到待处理池</button>
+        <button id="btn-confirm-batch" class="primary-sm-btn" type="button" style="height:32px;padding:0 14px;">添加到胶囊库</button>
       </div>
     </div>
   </div>

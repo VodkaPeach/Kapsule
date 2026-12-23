@@ -25,7 +25,7 @@ async function exercise(browser) {
   await p.fill('#mapping-search', '不存在的动作');
   assert(await p.getByText(/没有匹配的胶囊/).isVisible());
   await p.fill('#mapping-search', '');
-  assert.equal(await p.locator(action('locate')).textContent(), '定位到待处理池');
+  assert.equal(await p.locator(action('locate')).textContent(), '定位到胶囊库');
   await view(p, 'gamepad');
   await p.dragAndDrop(capsule(dodge), key('B'));
   await p.selectOption(change('model'), 'PlayStation');

@@ -90,7 +90,7 @@
 
   // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
   function normalize(raw) {
-    requireValid(raw && [2, 3].includes(raw.version), '工程版本无效或暂不支持');
+    requireValid(raw && [2, 3, 4].includes(raw.version), '工程版本无效或暂不支持');
     const data = JSON.parse(JSON.stringify(raw));
     if (data.version === 2 && data.systems === undefined) data.systems = [];
     const groups = index(data.groups, '分组');
@@ -123,12 +123,43 @@
         data.groups.push({ ...def, id });
       }
     }
+    // v2/v3 used the capsule ID as both the library identity and the graph endpoint.
+    // Remap only the graph. Bindings, conditions and template references keep their IDs.
+    if (data.version < 4) {
+      const ids = new Map();
+      data.instances = [];
+      let serial = 0;
+      for (const item of data.items) {
+        requireValid(typeof item.placed === 'boolean', '胶囊放置状态无效');
+        if (item.placed) {
+          let id;
+          do {
+            id = 'instance-' + ++serial;
+          } while (items.has(id));
+          ids.set(item.id, id);
+          data.instances.push({ id, capsuleId: item.id, x: item.x, y: item.y });
+        }
+      }
+      for (const e of data.edges) {
+        e.from = ids.get(e.from);
+        e.to = ids.get(e.to);
+      }
+      for (const sys of data.systems) {
+        requireValid(Array.isArray(sys.nodeIds), '系统缺少成员');
+        sys.nodeIds = sys.nodeIds.map((id) => ids.get(id));
+      }
+    }
+    const instances = index(data.instances, '画布实例');
+    for (const n of data.instances) {
+      requireValid(!items.has(n.id) && items.has(n.capsuleId), '画布实例引用无效');
+      requireValid([n.x, n.y].every(Number.isFinite), '画布实例坐标无效');
+    }
     for (const item of data.items) {
       requireValid(item.groupId == null || groups.has(item.groupId), '胶囊引用了不存在的分组');
-      requireValid(typeof item.title === 'string' && typeof item.placed === 'boolean', '胶囊内容无效');
-      requireValid(!item.placed || [item.x, item.y].every(Number.isFinite), '胶囊坐标无效');
-      item.x ??= 0;
-      item.y ??= 0;
+      requireValid(typeof item.title === 'string', '胶囊内容无效');
+      delete item.placed;
+      delete item.x;
+      delete item.y;
       item.summary ??= '';
       item.notes ??= '';
       requireValid(typeof item.summary === 'string' && typeof item.notes === 'string', '胶囊说明无效');
@@ -147,15 +178,15 @@
       requireValid(Array.isArray(sys.nodeIds) && sys.nodeIds.length, '系统缺少成员');
       sys.edgeIds = [];
       for (const id of sys.nodeIds) {
-        requireValid(items.get(id)?.placed && !members.has(id), '系统成员无效或重复');
+        requireValid(instances.has(id) && !members.has(id), '系统成员无效或重复');
         members.set(id, sys);
       }
     }
     for (const edge of data.edges) {
       requireValid(
         edge.from !== edge.to &&
-          items.get(edge.from)?.placed &&
-          items.get(edge.to)?.placed &&
+          instances.has(edge.from) &&
+          instances.has(edge.to) &&
           types.has(edge.relationTypeId),
         '关系引用无效'
       );
@@ -249,7 +280,7 @@
         entry.data = normalize(entry.data);
       }
     }
-    data.version = 3;
+    data.version = 4;
     return data;
   }
 

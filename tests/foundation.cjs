@@ -85,7 +85,7 @@ async function upload(page, data) {
   });
 }
 const pool = (id) => '.pool-capsule[data-item-id="' + id + '"]';
-const node = (id) => '.capsule-node[data-node-id="' + id + '"]';
+const node = (id) => '.capsule-node[data-capsule-id="' + id + '"]';
 const title = '#board-title-input';
 async function library(page) {
   await page.click('#btn-projects');
@@ -101,13 +101,18 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 3);
+  assert.equal(original.version, 4);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
-    legacy.items.map((item) => ({ ...item, tags: [] }))
+    legacy.items.map(({ placed, x, y, ...item }) => ({ ...item, tags: [] }))
   );
-  for (const key of ['viewport', 'relationTypes', 'edges', 'systems'])
+  assert.deepEqual(original.instances.map(({ capsuleId, x, y }) => [capsuleId, x, y]),
+    legacy.items.filter(it => it.placed).map(it => [it.id, it.x, it.y]));
+  const owner = id => original.instances.find(n => n.id === id).capsuleId;
+  assert.deepEqual(original.edges.map(e => ({ ...e, from: owner(e.from), to: owner(e.to) })), legacy.edges);
+  assert.deepEqual(original.systems.map(s => ({ ...s, nodeIds: s.nodeIds.map(owner) })), legacy.systems);
+  for (const key of ['viewport', 'relationTypes'])
     assert.deepEqual(original[key], legacy[key]);
   assert.equal(original.groups.length, 5);
   const fixed = original.groups.find((g) => g.fixedRole === 'action').id;
@@ -249,7 +254,7 @@ async function graph(page) {
   assert.equal(copy.items.length, 8);
   assert.deepEqual(
     [copy.edges[1].from, copy.edges[1].to],
-    copy.items.slice(-2).map((it) => it.id)
+    copy.instances.slice(-2).map((it) => it.id)
   );
   await page.keyboard.press('Control+z');
   await page.click('[data-system-header=sys]');
@@ -259,7 +264,7 @@ async function graph(page) {
   assert.deepEqual(systems.systems[1].edgeIds, [systems.edges[1].id]);
   assert.deepEqual(
     systems.systems[1].nodeIds,
-    systems.items.slice(-2).map((it) => it.id)
+    systems.instances.slice(-2).map((it) => it.id)
   );
   await page.click('#btn-undo');
   await page.keyboard.press('c');
@@ -273,7 +278,7 @@ async function graph(page) {
   await page.keyboard.press('Escape');
   await page.click('#btn-undo');
   await page.click('#btn-auto-layout');
-  assert.notDeepEqual((await download(page)).items, initial.items);
+  assert.notDeepEqual((await download(page)).instances, initial.instances);
   await page.click('#btn-undo');
   await page.click(node('a'));
   await page.keyboard.press('Delete');
@@ -281,8 +286,8 @@ async function graph(page) {
   assert.equal(await page.locator('.edge-group').count(), 0);
   await page.click('#btn-undo');
   const restored = await download(page);
-  for (const key of ['items', 'systems', 'edges']) assert.deepEqual(restored[key], initial[key]);
-  console.log('PASS marquee, duplicate subgraph and system, links, boundary, layout, return to pool');
+  for (const key of ['items', 'instances', 'systems', 'edges']) assert.deepEqual(restored[key], initial[key]);
+  console.log('PASS marquee, duplicate subgraph and system, links, boundary, layout, remove instance');
 }
 
 async function projects(page) {
@@ -293,7 +298,7 @@ async function projects(page) {
   const fresh = await download(page);
   assert.deepEqual(
     fresh.groups.map((g) => g.name),
-    ['动作', '道具', '资源与消耗', '场景与规则']
+    ['动作', '道具']
   );
   assert.equal(fresh.meta.title, '新设计');
   assert(await page.isDisabled('#btn-undo'));
@@ -341,7 +346,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v3 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v4 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -371,9 +376,9 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 3],
-    ['save-1', 3],
-    ['save-2', 3]
+    ['save-1', 4],
+    ['save-1', 4],
+    ['save-2', 4]
   ]);
   console.log('PASS legacy file protection and per-project target isolation (mock handles)');
 }

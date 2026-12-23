@@ -26,7 +26,7 @@
     function applyPanels() {
       const config = panes[active];
       const area = areas[active];
-      const label = active === 'graph' ? '待处理池' : '映射资源';
+      const label = active === 'graph' ? '胶囊库' : '映射资源';
       toggles.left.title = '折叠或展开' + label;
       toggles.left.setAttribute('aria-label', toggles.left.title);
       for (const side of ['left', 'right']) {

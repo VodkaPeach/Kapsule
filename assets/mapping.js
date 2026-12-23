@@ -159,18 +159,52 @@ const K = (() => {
         }
       }
     }
-    if (
-      (detach.size || combos.length) &&
-      !confirm(
-        [
-          '将移除以下项目。映射会连同覆盖一起移除。继续吗？',
-          ...(target.length ? ['映射目标', ...target] : []),
-          ...(conditions.length ? ['条件引用', ...conditions] : []),
-          ...(combos.length ? ['操作组合', ...combos] : [])
-        ].join('\n')
-      )
-    )
-      return false;
+    const impact = [];
+    if (deleting) {
+      const nodes = new Set(state.instances.filter((n) => removed.has(n.capsuleId)).map((n) => n.id));
+      const edges = state.edges.filter((e) => nodes.has(e.from) || nodes.has(e.to));
+      const systems = state.systems.filter((s) => s.nodeIds.some((id) => nodes.has(id)));
+      impact.push(
+        '彻底删除 ' +
+          removed.size +
+          ' 枚胶囊及全部 ' +
+          nodes.size +
+          ' 个实例、' +
+          edges.length +
+          ' 条关系、' +
+          detach.size +
+          ' 条映射？'
+      );
+      for (const item of state.items.filter((i) => removed.has(i.id))) {
+        const count = state.instances.filter((n) => n.capsuleId === item.id).length;
+        impact.push('「' + item.title + '」×' + count);
+      }
+      if (systems.length) impact.push('涉及系统：' + systems.map((s) => s.name).join('、'));
+    }
+    const settings = [];
+    for (const id of lost) {
+      const name = state.items.find((i) => i.id === id)?.title;
+      if (state.controls?.colors?.[id]) settings.push(name + ' / 映射颜色');
+      for (const p of state.controls?.plans || []) {
+        const parts = [];
+        if (p.requirements?.[id] != null) parts.push('映射要求');
+        if (p.frequency?.[id] != null) parts.push('预期使用频率');
+        if (p.order?.includes(id)) parts.push('排序');
+        if (parts.length) settings.push(p.name + ' / ' + name + ' / ' + parts.join('、'));
+      }
+    }
+    if (detach.size || combos.length || settings.length) {
+      impact.push('将移除以下项目' + (detach.size ? '，映射会连同覆盖一起移除' : '') + '。');
+      for (const [label, entries] of [
+        ['映射目标', target],
+        ['条件引用', conditions],
+        ['操作组合', combos],
+        ['相关配置', settings]
+      ]) {
+        if (entries.length) impact.push(label, ...entries);
+      }
+    }
+    if (impact.length && !confirm(impact.join('\n') + '\n确认继续？')) return false;
     history();
     for (const p of state.controls?.plans || []) {
       p.bindings = p.bindings.filter((b) => !detach.has(b));
@@ -291,11 +325,12 @@ const K = (() => {
       };
       search.oninput = filter;
       filter();
+      const placed = new Set(c.state.instances.map((n) => n.capsuleId));
       list.querySelectorAll('[data-capsule]').forEach((b) => {
         b.draggable = true;
         const it = c.item(b.dataset.capsule);
         b.querySelector('.capsule-name').textContent = c.title(it.id);
-        b.insertAdjacentHTML('beforeend', '<small>' + (it.placed ? '画布' : '池内') + '</small>');
+        b.insertAdjacentHTML('beforeend', '<small>' + (placed.has(it.id) ? '画布' : '库中') + '</small>');
       });
     }
     const related = c.rows.filter((r) =>
@@ -307,7 +342,10 @@ const K = (() => {
       detail.insertAdjacentHTML(
         'beforeend',
         '<div class="map-row">' +
-          button('locate', c.item(selected).placed ? '定位到画布' : '定位到待处理池') +
+          button(
+            'locate',
+            c.state.instances.some((n) => n.capsuleId === selected) ? '定位到画布' : '定位到胶囊库'
+          ) +
           button('rename', '改名') +
           '</div>'
       );
@@ -368,11 +406,8 @@ const K = (() => {
           id,
           title,
           groupId: group.id,
-          placed: false,
           attrs: [],
           tags: [],
-          x: 0,
-          y: 0,
           summary: '',
           notes: ''
         })

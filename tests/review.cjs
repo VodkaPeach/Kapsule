@@ -87,9 +87,11 @@ async function checks(p, ids) {
   assert(await p.locator('.device .different').count());
   await p.selectOption(change('compare'), '');
   const graph = await download(p);
-  graph.items[0].placed = graph.items[1].placed = true;
-  graph.items[1].x = 300;
-  graph.edges = [{ id: 'related', from: a, to: b, relationTypeId: graph.relationTypes[0].id }];
+  graph.instances = [
+    { id: 'first', capsuleId: a, x: 0, y: 0 },
+    { id: 'second', capsuleId: b, x: 300, y: 0 }
+  ];
+  graph.edges = [{ id: 'related', from: 'first', to: 'second', relationTypeId: graph.relationTypes[0].id }];
   await require('./foundation.cjs').upload(p, graph);
   await p.getByText(/已打开工程文件/).waitFor();
   await view(p, 'overview');
@@ -213,7 +215,7 @@ async function burden(p, ids) {
     warning = d.message();
     return d.accept();
   });
-  await p.click('[data-pick-group="grp-2"]');
+  await p.click('[data-pick-group=""]');
   assert.match(warning, /操作组合[\s\S]*移动射击/);
   const after = await plan(p);
   assert.deepEqual(after.combos, []);

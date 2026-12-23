@@ -89,7 +89,10 @@
   function suggest(c) {
     const id = ui.selected;
     if (!id) return;
-    const related = c.state.edges.filter((e) => e.from === id || e.to === id);
+    const owners = new Map(c.state.instances.map((n) => [n.id, n.capsuleId]));
+    const related = c.state.edges
+      .map((e) => ({ ...e, from: owners.get(e.from), to: owners.get(e.to) }))
+      .filter((e) => e.from !== e.to && (e.from === id || e.to === id));
     if (!related.length) return;
     K.$('#resource-detail').insertAdjacentHTML(
       'beforeend',
