@@ -46,7 +46,7 @@
       '<path d="M185 190h25v23h23v25h-23v23h-25v-23h-23v-25h23Z"/><circle cx="260" cy="116" r="18"/>' +
       '<rect x="203" y="157" width="23" height="11" rx="5"/><rect x="294" y="157" width="23" height="11" rx="5"/>' +
       [[386,104,'Y'], [428,146,'B'], [386,188,'A'], [344,146,'X']].map(([x,y,k]) =>
-        '<circle cx="'+x+'" cy="'+y+'" r="19"/><text x="'+x+'" y="'+y+'">'+k+'</text>').join('') + '</svg>';
+        '<g data-key="'+k+'"><circle cx="'+x+'" cy="'+y+'" r="19"/><text x="'+x+'" y="'+y+'">'+k+'</text></g>').join('') + '</svg>';
   }
 
   function touch() {
@@ -182,11 +182,12 @@
         ? '<h3>' + escapeHtml(chosen.title) + '</h3><p>' + escapeHtml(chosen.summary || '暂无核心说明') + '</p><p>' +
           escapeHtml(chosen.tags.map(tag => '#' + tag).join(' ')) + '</p>'
         : '<h3>' + (names[view] || '三端总览') + '</h3><p>' + (layouts[view] || '选择一种设备查看布局。') + '</p>';
-      $('#resource-detail').innerHTML += '<p class="section-note">设备预览 · 尚未开放绑定</p>';
+
       stage.classList.toggle('overview', view === 'overview');
       stage.innerHTML = (view === 'overview' ? Object.keys(names) : [view]).map(id =>
         '<button class="device" data-layout="' + id + '"><strong>' + names[id] + '</strong>' +
         drawings[id] + '<small>' + layouts[id] + '</small></button>').join('');
+      K.render({state:getState(),view,selected,resource});
       poses[view] ??= { x: 0, y: 0, zoom: 1 };
       applyPose();
     }
@@ -204,11 +205,11 @@
     }
     document.querySelectorAll('[data-area]').forEach(btn => btn.onclick = () => switchTo(btn.dataset.area));
     $('#mapping-tools').onclick = e => {
-      if (e.target.dataset.view) { view = e.target.dataset.view; draw(); }
+      if (e.target.dataset.view) { K.ui.key = ''; view = e.target.dataset.view; draw(); }
     };
     areas.mapping.onclick = e => {
       const btn = e.target.closest('button');
-      if (!btn) return;
+      if (!btn || !btn.matches('[data-capsule],[data-resource],[data-layout],[data-scale]')) return;
       if (btn.dataset.capsule) selected = btn.dataset.capsule;
       if (btn.dataset.resource) resource = btn.dataset.resource;
       if (btn.dataset.layout) view = btn.dataset.layout;
@@ -239,7 +240,21 @@
     return {
       draw,
       isGraph: () => active === 'graph',
+      reveal(side) {
+        panes[active].focus = false;
+        panes[active].hidden.delete(side);
+        if (narrow.matches) panes[active].drawer = side;
+        applyPanels();
+      },
+      graph() { switchTo('graph'); },
+      show(platform,id) {
+        resource = 'capsules';
+        selected = id;
+        view = platform;
+        switchTo('mapping');
+      },
       reset() {
+        K.reset();
         selected = null;
         poses = {};
         resource = 'capsules';

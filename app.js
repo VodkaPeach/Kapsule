@@ -803,7 +803,7 @@
       relationTypes: state.relationTypes,
       items: state.items,
       edges: state.edges,
-      systems: state.systems
+      systems: state.systems, controls: state.controls
     });
   }
 
@@ -821,6 +821,7 @@
     state.items = snap.items;
     state.edges = snap.edges;
     state.systems = snap.systems;
+    state.controls = snap.controls;
     clearClosureViolation();
     sanitizeUiSelection();
     persistState();
@@ -1786,11 +1787,14 @@
       + (item.placed
           ? '<button id="btn-cap-return" class="btn-outline" type="button">退回待处理池</button>'
           : '<button id="btn-cap-place" class="btn-outline" type="button">投放到画布</button>')
+      + (K.role(state,item) ? '<button id="to-mapping" class="btn-outline">操作映射</button>' : '')
       + '<button id="btn-cap-duplicate" class="btn-outline" type="button">复制</button>'
       + '<button id="btn-cap-delete" class="btn-danger-outline" type="button">删除</button>'
       + '</div>';
 
     bindCapsuleInspectorEvents(item.id);
+    const link = document.getElementById('to-mapping');
+    if (link) link.onclick = () => K.show('gamepad',item.id);
   }
 
   function bindCapsuleInspectorEvents(itemId) {
@@ -3847,6 +3851,26 @@
     }
   });
 
+  K.init({
+    ...workspace, toast:showToast,
+    commit(change) {
+      pushHistory();
+      change(state);
+      persistState();
+      renderAll();
+    },
+    locate(id) {
+      workspace.graph();
+      ui.poolFilter = 'unplaced';
+      ui.poolGroupFilter = 'all';
+      ui.poolSearch = dom.poolSearch.value = '';
+      syncPoolFilterTabs();
+      if (getItem(id)?.placed) return locateNodeOnCanvas(id);
+      workspace.reveal('left');
+      selectSingleNode(id,true);
+      dom.poolList.querySelector('.is-selected')?.scrollIntoView({block:'nearest'});
+    }
+  });
   setupPoolInteractions();
   setupCanvasInteractions();
   setupGlobalBindings();
