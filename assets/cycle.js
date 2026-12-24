@@ -149,8 +149,8 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
   const current = () => by(cycle().loops, u.loop),
     phase = () => by(cycle().phases, u.phase),
     flow = () => by(cycle().flows, u.flow);
-  const btn = (cmd, label, id = '', active = false) =>
-    `<button class="text-btn" data-cmd="${cmd}" data-id="${e(id)}" aria-pressed="${active}">${e(label)}</button>`;
+  const btn = (cmd, label, id = '', active, hint = '', disabled = false) =>
+    `<button class="text-btn" data-cmd="${cmd}" data-id="${e(id)}"${active == null ? '' : ` aria-pressed="${active}"`}${hint ? ` title="${e(hint)}" aria-label="${e(hint)}"` : ''}${disabled ? ' disabled' : ''}>${e(label)}</button>`;
   const field = (label, key, v, choices) =>
     `<label>${label}${choices ? `<select class="field-input" data-field="${key}">${options(choices, v)}</select>` : `<input class="field-input" type="${key === 'color' ? 'color' : 'text'}" data-field="${key}" value="${e(v)}">`}</label>`;
   const pick = () => {
@@ -159,9 +159,12 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
   };
   const name = (id) => by(cycle().phases, id)?.name || '？';
   const choose = (phase = '', flow = '') => Object.assign(u, { phase, flow });
+  function position() {
+    svg.style.transform = `translate(${u.x}px,${u.y}px) scale(${u.z})`;
+  }
   function paint() {
     svg.innerHTML = K.cyclePicture(getState(), u).html;
-    svg.style.transform = `translate(${u.x}px,${u.y}px) scale(${u.z})`;
+    position();
     $('#cycle-empty').hidden = !!cycle().phases.length;
   }
   function fit() {
@@ -183,8 +186,8 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
       tools.innerHTML =
         btn('new', '＋ 环路') +
         btn('add', '＋ 阶段') +
-        btn('focus', '聚焦', '', u.focus) +
-        btn('fit', '适应画布') +
+        btn('focus', '聚焦', '', u.focus, '聚焦当前环路', !l) +
+        btn('fit', '适应画布', '', null, '', !c.phases.length) +
         walkTools();
     $('#loop-list').innerHTML =
       '<h3>环路</h3>' +
@@ -195,14 +198,16 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
         )
         .join('') +
       (l
-        ? '<h3>参与阶段</h3>' +
+        ? '<h3>阶段</h3>' +
           c.phases
             .map(
               (a) =>
-                `<div class="cycle-member">${btn('member', l.phases.includes(a.id) ? '✓' : '＋', a.id, l.phases.includes(a.id))}${btn('select', (a.id === l.start ? '▶ ' : '') + a.name, a.id, a === p)}</div>`
+                `<div class="cycle-member">${btn('member', l.phases.includes(a.id) ? '✓' : '＋', a.id, l.phases.includes(a.id), (l.phases.includes(a.id) ? '从当前环路移出' : '加入当前环路') + '「' + a.name + '」')}${btn('select', (a.id === l.start ? '▶ ' : '') + a.name, a.id, a === p)}</div>`
             )
             .join('') +
-          '<p>用 ＋ 复用阶段，点 ✓ 移出本环路。</p>'
+          (c.phases.length
+            ? '<p>＋ 加入当前环路，✓ 移出当前环路。</p>'
+            : '<p>添加阶段后，可在这里选择起点。</p>')
         : '') +
       checks();
     if (keepEditor) {
@@ -220,7 +225,9 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
           ['exit', '中断 / 失败出口']
         ]) +
         refs(p) +
-        (l?.phases.includes(p.id) ? btn('start', '设为起点', '', l.start === p.id) : '') +
+        (l?.phases.includes(p.id)
+          ? btn('start', l.start === p.id ? '当前起点' : '设为起点', '', l.start === p.id)
+          : '') +
         btn('delete', '删除阶段');
     } else if (f) {
       body =
@@ -235,7 +242,12 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
           ['!', '! 风险打断']
         ]) +
         refs(f) +
-        btn('default', '默认分支', '', l?.defaults.includes(f.id)) +
+        btn(
+          'default',
+          l?.defaults.includes(f.id) ? '默认分支' : '设为默认分支',
+          '',
+          l?.defaults.includes(f.id)
+        ) +
         btn('delete', '删除流转');
     } else if (l) {
       body =
@@ -251,26 +263,43 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
         btn('delete', '删除环路');
     }
     $('#cycle-detail').innerHTML =
-      body + '<h3>画布操作</h3><p>拖动阶段右侧圆点连接下一阶段。双击曲线写说明，拖动空白平移，滚轮缩放。</p>';
+      body +
+      '<h3>画布操作</h3><p>从阶段右侧的圆点拖到下一阶段，双击曲线填写流转说明。</p><p>拖动空白处平移画布，用滚轮缩放。</p>';
     paint();
     afterDraw();
   }
-  function refs(obj) {
+  function refs(obj, readOnly = false) {
     const state = getState();
     return (obj.media ? ['media'] : ['systems', 'capsules'])
       .map((k) => {
+        if (readOnly && !obj[k].length) return '';
         const rows = k === 'systems' ? state.systems : state.items;
+        const available = rows.filter((a) => !obj[k].includes(a.id));
+        const type = k === 'systems' ? '封闭系统' : '胶囊';
+        const counts = new Map(),
+          ordinals = new Map();
+        for (const row of rows) {
+          const name = row.title || row.name;
+          counts.set(name, (counts.get(name) || 0) + 1);
+          ordinals.set(row.id, counts.get(name));
+        }
+        const display = (a) => {
+          const name = a.title || a.name;
+          return counts.get(name) > 1 ? name + '（' + ordinals.get(a.id) + '）' : name;
+        };
         return (
           `<h3>${{ systems: '封闭系统', capsules: '关键胶囊', media: '流转媒介 · 最多两枚' }[k]}</h3>` +
           obj[k]
             .map((id) => {
               const a = by(rows, id);
-              return `<div class="cycle-member"><button class="text-btn" data-ref="${k === 'systems' ? 'system' : 'item'}" data-id="${e(id)}">${e(a?.title || a?.name || '引用失效')} ↗</button>${btn('drop-' + k, '×', id)}</div>`;
+              return `<div class="cycle-member"><button class="text-btn" data-ref="${k === 'systems' ? 'system' : 'item'}" data-id="${e(id)}">${a ? e(display(a)) + ' ↗' : '引用失效'}</button>${readOnly ? '' : btn('drop-' + k, '×', id, null, '解除引用' + (a ? '「' + display(a) + '」' : ''))}</div>`;
             })
             .join('') +
-          (k === 'media' && obj[k].length >= 2
+          (readOnly || (k === 'media' && obj[k].length >= 2) || (!available.length && obj[k].length)
             ? ''
-            : `<select class="field-input" data-add="${k}">${options([['', '＋ 添加引用'], ...rows.filter((a) => !obj[k].includes(a.id)).map((a) => [a.id, (a.title || a.name) + ' · ' + (rows.indexOf(a) + 1)])], '')}</select>`)
+            : !available.length
+              ? `<p>先在关系画布${k === 'systems' ? '定义封闭系统' : '新建胶囊'}。</p>`
+              : `<select class="field-input" data-add="${k}" aria-label="引用${type}">${options([['', '选择' + type], ...available.map((a) => [a.id, display(a)])], '')}</select>`)
         );
       })
       .join('');
@@ -281,6 +310,7 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
   });
   function checks() {
     const issues = K.cycleChecks(getState());
+    if (!cycle().loops.length && !issues.length) return '';
     return (
       '<h3>闭环检查 · ' +
       issues.length +
@@ -289,12 +319,16 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     );
   }
   function walkTools() {
-    if (!u.walk) return btn('restart', '开始走查');
+    if (!u.walk) {
+      const l = current();
+      const ready = l?.phases.includes(l.start) && by(cycle().phases, l.start);
+      return btn('restart', '开始走查', '', null, ready ? '' : '请先设置环路起点', !ready);
+    }
     const w = u.walk;
     return (
-      btn('back', '← 后退') +
-      btn('next', '前进 →') +
-      btn('restart', '重来') +
+      btn('back', '← 后退', '', null, '', w.history.length === 1) +
+      btn('next', '前进 →', '', null, '', !w.choices.length) +
+      btn('restart', '重新开始') +
       btn('end', '结束') +
       (w.complete ? ' 已完成一轮' : w.choices.length ? '' : ' 已到终点')
     );
@@ -306,15 +340,8 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
       '<h3>走查 · ' +
       e(phase()?.name || '路径失效') +
       '</h3>' +
-      w.choices
-        .map((f) =>
-          btn('next', (w.preferred === f.id ? '★ ' : '') + f.sign + ' ' + f.label + ' → ' + name(f.to), f.id)
-        )
-        .join('') +
-      (phase() ? refs(phase()) : '');
-    $('#cycle-detail')
-      .querySelectorAll('select,[data-cmd^=drop]')
-      .forEach((b) => b.remove());
+      w.choices.map((f) => btn('next', K.branchLabel(w, f, name(f.to)), f.id)).join('') +
+      (phase() ? refs(phase(), true) : '');
   }
   function center() {
     const p = phase();
@@ -322,6 +349,17 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     u.x = board.clientWidth / 2 - (p.x + 90) * u.z;
     u.y = board.clientHeight / 2 - (p.y + 40) * u.z;
   }
+  // Returning from a reference should preserve a manually zoomed or fitted view.
+  let lastWidth, lastHeight;
+  new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect;
+    if (area.hidden || !width || !height || (width === lastWidth && height === lastHeight)) return;
+    lastWidth = width;
+    lastHeight = height;
+    if (!u.walk) return;
+    center();
+    position();
+  }).observe(board);
   window.addEventListener('keydown', (ev) => {
     if (
       area.hidden ||
@@ -400,7 +438,13 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     }
     if (
       cmd === 'delete' &&
-      !confirm(p ? '删除共享阶段及所有相关流转？' : f ? '删除该流转？' : '删除环路及其流转？阶段将保留。')
+      !confirm(
+        p
+          ? `删除阶段「${p.name}」及所有相关流转？涉及 ${c.loops.filter((a) => a.phases.includes(p.id)).length} 条环路。`
+          : f
+            ? `删除从「${name(f.from)}」到「${name(f.to)}」的流转？`
+            : `删除环路「${l.name}」及其流转？阶段将保留。`
+      )
     )
       return;
     if (
@@ -609,6 +653,13 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
       u = initial();
     }
   };
+};
+
+// Shared by the editor and the standalone presentation.
+K.branchLabel = function (w, f, destination) {
+  const preferred = w.choices.length > 1 && w.preferred === f.id ? '默认　' : '';
+  const sign = f.sign === '→' ? '' : f.sign + ' ';
+  return preferred + sign + (f.label ? f.label + ' → ' : '') + destination;
 };
 
 K.walkStep = function (c, l, w, cmd, id) {

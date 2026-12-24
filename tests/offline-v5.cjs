@@ -119,6 +119,8 @@ async function run(root) {
     await a.click('#cycle-detail [data-ref=item]');
     await a.waitForSelector('#graph-area:not([hidden])');
     await a.click('[data-area=cycle]');
+    assert.match(await a.textContent('#cycle-detail [data-id=f1]'), /^默认\s+路径 10 → /);
+    assert.match(await a.textContent('#cycle-detail [data-id=f2]'), /^! 路径 14 → /);
     await a.click('#cycle-detail [data-cmd=next][data-id=f2]');
     assert.match(await a.textContent('#cycle-tools'), /已到终点/);
     await a.keyboard.press('ArrowLeft');

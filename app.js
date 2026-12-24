@@ -2106,13 +2106,13 @@
     const dialog = document.createElement('dialog'),
       types = state.relationTypes;
     dialog.className = 'merge-dialog';
-    dialog.innerHTML = `<h3>批量归并关系种类</h3><p>选择旧种类，原名称会写入每条关系说明。</p>
+    dialog.innerHTML = `<h3>批量归并关系种类</h3><p>勾选要归并的种类。归并后，原种类名称会写在已有说明前，关系方向保留。</p>
         <div>${types.map((t) => `<label><input type="checkbox" value="${escapeHtml(t.id)}"> ${escapeHtml(t.name)}</label>`).join('')}</div>
-        <p>归入 <select class="compact-select">${K.options(
+        <p>归入 <select class="compact-select" aria-label="目标关系种类">${K.options(
           types.map((t) => [t.id, t.name]),
           ui.activeRelationTypeId
         )}</select></p>
-        <pre></pre><button class="text-btn">取消</button><button class="primary-sm-btn">确认归并</button>`;
+        <pre aria-live="polite"></pre><footer><button class="text-btn">取消</button><button class="primary-sm-btn">确认归并</button></footer>`;
     document.body.append(dialog);
     const [cancel, apply] = dialog.querySelectorAll('button');
     cancel.onclick = () => dialog.close();
@@ -2128,21 +2128,22 @@
         seen = new Set(),
         changes = [];
       let conflict = src.has(target);
-      if (conflict) lines.push('目标不能是所选旧种类');
+      if (conflict) lines.push('请选择未勾选的种类作为目标。');
       for (const edge of state.edges) {
         if (edge.relationTypeId !== target && !src.has(edge.relationTypeId)) continue;
         const key = JSON.stringify([edge.from, edge.to]),
           a = getItem(edge.from),
           b = getItem(edge.to);
-        const pair = a.title + ' → ' + b.title;
+        const old = getRelationType(edge.relationTypeId);
+        const direction = getEffectiveDirection(edge, old);
+        const arrow = { forward: '→', backward: '←', both: '↔' }[direction] || '—';
+        const pair = [a, b].map(n => n.title + (n.roleTag ? '（' + n.roleTag + '）' : '')).join(' ' + arrow + ' ');
         if (seen.has(key)) {
           conflict = true;
-          lines.push('重复冲突 · ' + pair + '，请调整关系或选择其他目标');
+          lines.push(pair + ' 将产生重复关系，请先调整关系或更换目标。');
         }
         seen.add(key);
         if (!src.has(edge.relationTypeId)) continue;
-        const old = getRelationType(edge.relationTypeId),
-          direction = getEffectiveDirection(edge, old);
         const label = [old.name, edge.label].filter(Boolean).join(' · ');
         lines.push(
           pair +
@@ -2159,7 +2160,9 @@
         );
         changes.push(() => Object.assign(edge, { relationTypeId: target, label, direction }));
       }
-      dialog.querySelector('pre').textContent = '影响 ' + changes.length + ' 条关系\n' + lines.join('\n');
+      dialog.querySelector('pre').textContent = src.size
+        ? ['将归并 ' + src.size + ' 种，涉及 ' + changes.length + ' 条关系', ...lines].join('\n')
+        : '勾选后可在这里预览变化。';
       apply.disabled = conflict || !src.size;
       apply.onclick = () => {
         pushHistory();
@@ -2210,8 +2213,8 @@
 
     dom.paneRelations.innerHTML = ''
       + '<div class="section-header-row">'
-      + '<div><h3 class="section-heading">关系连线种类</h3><p class="section-note">不限数量，随时增删与改样式（当前 ' + state.relationTypes.length + ' 种）</p></div>'
-      + '<button id="btn-add-rel" class="primary-sm-btn" type="button">+ 新增关系</button>'
+      + '<div><h3 class="section-heading">关系种类（' + state.relationTypes.length + '）</h3><p class="section-note">双击连线可单独填写关系说明。</p></div>'
+      + '<button id="btn-add-rel" class="primary-sm-btn" type="button">+ 新增种类</button>'
       + '</div>'
       + '<div class="schema-list">' + listHtml + '</div>';
 

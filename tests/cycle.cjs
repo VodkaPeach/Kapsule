@@ -8,9 +8,11 @@ const { open, errors, download, upload, reload } = require('./foundation.cjs');
       go = (cmd) => p.click('#cycle-tools [data-cmd=' + cmd + ']'),
       enter = () => p.click('[data-area=cycle]');
     await enter();
+    assert(await p.isDisabled('#cycle-tools [data-cmd=restart]'));
     await go('new');
     await p.fill('#cycle-detail [data-field=name]', '自动化环路');
-    await go('add');
+    await p.click('#cycle-empty [data-cmd=add]');
+    assert(await p.isEnabled('#cycle-tools [data-cmd=restart]'));
     await p.fill('#cycle-detail [data-field=name]', '阶段一');
     await go('add');
     const first = p.locator('[data-port]').first(),
@@ -92,27 +94,55 @@ const { open, errors, download, upload, reload } = require('./foundation.cjs');
     await p.click('#btn-undo');
     assert.deepEqual((await download(p)).cycle, beforeDelete.cycle);
     const dialogs = [];
-    const acceptClear = async d => { dialogs.push(d.message()); await d.accept(); };
-    p.on('dialog',acceptClear);
+    const acceptClear = async (d) => {
+      dialogs.push(d.message());
+      await d.accept();
+    };
+    p.on('dialog', acceptClear);
     await p.click('#btn-io-menu');
     await p.click('[data-action=clear-board]');
-    p.off('dialog',acceptClear);
-    assert.equal(dialogs.length,1);
-    assert.match(dialogs[0],/阶段一/);
-    const cleared=await download(p);
-    assert.deepEqual(cleared.cycle.phases[0].systems,[]);
-    assert.deepEqual(cleared.cycle.phases[0].capsules,['c']);
-    assert.deepEqual(cleared.cycle.flows[0].media,['c']);
+    p.off('dialog', acceptClear);
+    assert.equal(dialogs.length, 1);
+    assert.match(dialogs[0], /阶段一/);
+    const cleared = await download(p);
+    assert.deepEqual(cleared.cycle.phases[0].systems, []);
+    assert.deepEqual(cleared.cycle.phases[0].capsules, ['c']);
+    assert.deepEqual(cleared.cycle.flows[0].media, ['c']);
     await p.click('#btn-undo');
-    assert.deepEqual((await download(p)).cycle,beforeDelete.cycle);
+    assert.deepEqual((await download(p)).cycle, beforeDelete.cycle);
     console.log('PASS implicit dissolution and simultaneous removal of multiple references');
     console.log('PASS relation inline edit, reference navigation, cancellation and atomic undo');
     await enter();
     await go('restart');
+    assert(await p.isDisabled('#cycle-tools [data-cmd=back]'));
+    const originalSize = p.viewportSize();
+    for (const width of [375, 768, 1280, 1920]) {
+      await p.setViewportSize({ width, height: 800 });
+      await p.waitForFunction(() => {
+        const board = document.querySelector('#cycle-board').getBoundingClientRect();
+        const card = document.querySelector('[data-phase]').getBoundingClientRect();
+        return card.left >= board.left && card.right <= board.right;
+      });
+      assert(
+        await p.locator('#cycle-tools').evaluate((el) => el.scrollWidth <= el.clientWidth),
+        '工具栏溢出 ' + width
+      );
+    }
+    await p.setViewportSize(originalSize);
     await p.keyboard.press('ArrowRight');
     assert.match(await p.textContent('#cycle-tools'), /已到终点/);
+    assert(await p.isDisabled('#cycle-tools [data-cmd=next]'));
+    assert.doesNotMatch(await p.textContent('#cycle-detail'), /封闭系统|关键胶囊/);
     await p.keyboard.press('ArrowLeft');
     assert.match(await p.textContent('#cycle-detail'), /继续/);
+    await go('fit');
+    const transform = () => p.locator('#cycle-svg').evaluate((el) => el.style.transform);
+    const fitted = await transform();
+    await p.click('#cycle-detail [data-ref=system]');
+    await p.waitForSelector('#graph-area:not([hidden])');
+    await enter();
+    await p.waitForSelector('#cycle-detail [data-ref=system]');
+    assert.equal(await transform(), fitted);
     await go('end');
     const checks = await p.evaluate((data) => {
       const c = data.cycle,
@@ -156,6 +186,7 @@ const { open, errors, download, upload, reload } = require('./foundation.cjs');
     await p.click('#merge-types');
     await p.selectOption('.merge-dialog select', { index: 1 });
     await p.locator('.merge-dialog input').first().check();
+    assert.match(await p.textContent('.merge-dialog pre'), /角色甲） ← 测试/);
     await p.click('.merge-dialog .primary-sm-btn');
     const merged = await download(p);
     assert.equal(merged.edges[0].direction, 'backward');
@@ -218,6 +249,7 @@ const { open, errors, download, upload, reload } = require('./foundation.cjs');
       await p.click('[data-action=showcase]');
       for (const [i, k] of ['mapping', 'cycle', 'graph'].entries())
         await p.setChecked('dialog[open] input[name=' + k + ']', !!(mask & (1 << i)));
+      assert.equal(await p.isVisible('dialog[open] [name=plan]'), !!(mask & 1));
       const dl = p.waitForEvent('download');
       await p.click('dialog[open] button[value=html]');
       const html = require('node:fs').readFileSync(await (await dl).path(), 'utf8');
@@ -231,7 +263,9 @@ const { open, errors, download, upload, reload } = require('./foundation.cjs');
       if (mask & 2) {
         await view.click('[data-page=cycle]');
         await view.getByText('开始走查').click();
+        assert(await view.getByText('← 后退').isDisabled());
         await view.keyboard.press('ArrowRight');
+        assert(await view.getByText('前进 →').isDisabled());
         await view.keyboard.press('ArrowLeft');
         assert.equal(await view.locator('#cycle .current').count(), 1);
         if (mask & 4) {

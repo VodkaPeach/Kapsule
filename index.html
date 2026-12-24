@@ -84,7 +84,7 @@
             <button class="menu-item" type="button" data-action="origin-svg">导出含同源透视的画布 SVG</button>
             <button class="menu-item" type="button" data-action="export-svg">导出画布 SVG 矢量图</button>
             <div class="menu-sep"></div>
-            <button class="menu-item is-danger" type="button" data-action="clear-board">清空画布</button>
+            <button class="menu-item is-danger" type="button" data-action="clear-board">清空关系画布</button>
           </div>
         </div>
 
@@ -154,7 +154,7 @@
         </button>
         <label class="inline-label"><input type="checkbox" id="copy-bindings"> 复制时携带映射</label>
       </div>
-      <nav id="cycle-tools" hidden></nav>
+      <nav id="cycle-tools" aria-label="核心循环工具" hidden></nav>
       <nav id="mapping-tools" aria-label="设备视图" hidden>
         <button class="seg-btn" data-view="overview">总览</button>
         <button class="seg-btn" data-view="keyboard">键鼠</button>
@@ -321,7 +321,7 @@
     <div class="workspace-body" id="cycle-area" hidden>
       <aside class="sidebar sidebar-left"><div id="loop-list"></div></aside>
       <main id="cycle-board"><svg id="cycle-svg"></svg>
-        <div id="cycle-empty"><strong>从一个体验阶段开始</strong><p>添加阶段，连接重复发生的体验。</p><button class="text-btn" data-cmd="add">＋ 新增阶段</button></div>
+        <div id="cycle-empty"><strong>还没有阶段</strong><p>第一个阶段会成为环路起点。</p><button class="primary-sm-btn" data-cmd="add">添加第一个阶段</button></div>
       </main>
       <aside class="sidebar sidebar-right"><div id="cycle-detail"></div></aside>
     </div>

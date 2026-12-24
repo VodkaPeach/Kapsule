@@ -2170,7 +2170,8 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
 /* Core loop editor */
 #cycle-tools {
   display: flex;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 4px;
   white-space: nowrap;
   align-items: center;
 }
@@ -2216,30 +2217,36 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
   font-size: 21px;
   color: var(--ink-primary);
 }
-#cycle-empty button,
-#cycle-tools button:first-child {
-  color: white;
-  background: var(--accent);
+#cycle-empty button {
+  min-height: 36px;
+}
+#cycle-tools [data-cmd='restart']:enabled {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 #loop-list,
 #cycle-detail {
-  padding: 14px;
+  padding: 16px;
   overflow: auto;
   font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 #cycle-area h3 {
-  margin: 12px 0 9px;
+  margin: 16px 0 8px;
   font-size: 14px;
+}
+#cycle-area h3:first-child {
+  margin-top: 0;
 }
 #cycle-area p {
   font-size: 12px;
   color: var(--ink-muted);
-  margin: 8px 0 18px;
+  margin: 8px 0;
 }
 #cycle-detail label {
   display: block;
-  margin: 10px 0;
+  margin: 12px 0;
   color: var(--ink-secondary);
 }
 #cycle-detail .field-input {
@@ -2254,17 +2261,17 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
 .cycle-member {
   display: flex;
   width: 100%;
-  gap: 7px;
+  gap: 8px;
   align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   overflow-wrap: anywhere;
 }
 .loop-row {
   border: 0;
-  padding: 10px;
-  background: var(--bg-subtle);
+  padding: 8px;
+  background: transparent;
   color: var(--ink-primary);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   text-align: left;
 }
@@ -2284,7 +2291,45 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
   color: var(--accent);
 }
 #cycle-area [data-cmd='delete'] {
+  display: flex;
   color: var(--danger);
+  margin: 16px 0;
+}
+#cycle-area [data-cmd='start'], #cycle-area [data-cmd='default'] {
+  margin-top: 12px;
+}
+#cycle-area [data-cmd='select'],
+#cycle-area [data-cmd='issue'] {
+  border-color: transparent;
+  padding: 4px 8px;
+  text-align: left;
+  justify-content: flex-start;
+}
+#cycle-area [data-cmd='select'] { flex: 1; }
+#cycle-area [data-cmd='member'], #cycle-area [data-cmd^='drop-'] { flex: none; min-width: 32px; }
+#cycle-detail [data-cmd='next'], #cycle-area [data-cmd='issue'] {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  margin: 4px 0;
+}
+.loop-row:hover, #cycle-area [data-cmd='select']:hover { background: var(--bg-hover); }
+#merge-types { flex-shrink: 0; }
+.share-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.share-areas legend { padding: 0 0 8px; font-weight: 600; }
+.share-mapping:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
 }
 #cycle-area .text-btn {
   height: auto;
@@ -2323,8 +2368,13 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
   border-radius: 14px;
   background: var(--bg-panel);
   color: var(--ink-primary);
-  padding: 22px;
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
+.merge-dialog h3 { margin: 0; }
+.merge-dialog footer { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
 .merge-dialog label {
   display: inline-flex;
   padding: 6px;
@@ -2334,6 +2384,7 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
   max-height: 35vh;
   overflow: auto;
   white-space: pre-wrap;
+  font: inherit;
   background: var(--bg-subtle);
   padding: 12px;
 }
@@ -2351,6 +2402,8 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
   overflow-y: auto;
 }
 @media (max-width: 960px) {
+  #cycle-tools .text-btn { padding: 0 6px; min-height: 36px; }
+  #cycle-area .text-btn { min-height: 36px; }
   #cycle-area .sidebar:not(.is-collapsed) {
     width: min(320px, 86vw);
   }
