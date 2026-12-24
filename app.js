@@ -68,7 +68,8 @@
   // ==================== State ====================
   function createInitialState() {
     return {
-      version: 4,
+      version: 5,
+      cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
         title: '未命名工程',
         updatedAt: new Date().toISOString()
@@ -441,10 +442,47 @@
     return sys;
   }
 
+  function lostSystems(removed) {
+    return state.systems.filter((s) => s.nodeIds.every((id) => removed.has(id))).map((s) => s.id);
+  }
+  function referenceImpact(systems, owners = new Set()) {
+    const lines = [],
+      changes = [];
+    function inspect(obj, key, removed, label) {
+      const lost = obj[key].filter((id) => removed.has(id));
+      if (!lost.length) return;
+      lines.push(
+        label +
+          ' · ' +
+          lost.map((id) => (key === 'systems' ? getSystem(id)?.name : capsule(id)?.title)).join('、')
+      );
+      changes.push(() => (obj[key] = obj[key].filter((id) => !removed.has(id))));
+    }
+    for (const p of state.cycle.phases) {
+      inspect(p, 'systems', new Set(systems), '阶段 ' + p.name);
+      inspect(p, 'capsules', owners, '阶段 ' + p.name);
+    }
+    const name = (id) => state.cycle.phases.find((p) => p.id === id)?.name || '？';
+    for (const f of state.cycle.flows)
+      inspect(f, 'media', owners, '流转 ' + name(f.from) + ' → ' + name(f.to) + ' ' + f.label);
+    return { lines, apply: () => changes.forEach((change) => change()) };
+  }
+  function prepareRemoval(systems, prompt = '') {
+    const impact = referenceImpact(systems);
+    if (
+      (prompt || impact.lines.length) &&
+      !confirm([prompt || '将解散系统并解除以下引用', ...impact.lines, '确认继续？'].join('\n'))
+    )
+      return false;
+    pushHistory();
+    impact.apply();
+    return true;
+  }
+
   function dissolveSystem(sysId) {
     const sys = getSystem(sysId);
     if (!sys) return;
-    pushHistory();
+    if (!prepareRemoval([sysId])) return;
     const name = sys.name;
     state.systems = state.systems.filter(function (s) { return s.id !== sysId; });
     if (ui.selectedSystemId === sysId) ui.selectedSystemId = null;
@@ -517,6 +555,7 @@
     currentFileHandle = handle;
     archive.reset();
     Object.assign(ui, createUi());
+    document.getElementById('perspective').checked=false;
     document.querySelector('#copy-bindings').checked = false;
     clearClosureViolation();
     dom.toast.hidden = true;
@@ -718,17 +757,17 @@
       await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
       if (state !== owner) return;
       // Opening a legacy file never makes it the implicit save target.
-      const target = raw.version === 4 ? handle : null;
+      const target = raw.version === 5 ? handle : null;
       if (!store) {
         if (revision !== committed && !confirm('当前临时工程未保存，仍要打开其他文件吗？')) return;
         restoreProject(newRecord(data), target);
-        archive.reset(raw.version === 4 ? bundle : null);
+        archive.reset(raw.version === 5 ? bundle : null);
         report('临时会话，请另存', true);
         return;
       }
       projectCommand(async () => {
         await addProject(data, target);
-        archive.reset(raw.version === 4 ? bundle : null);
+        archive.reset(raw.version === 5 ? bundle : null);
         showToast('已打开工程文件：' + fileName);
       });
     } catch (error) {
@@ -806,7 +845,7 @@
       items: state.items,
       instances: state.instances,
       edges: state.edges,
-      systems: state.systems, controls: state.controls
+      cycle: state.cycle, systems: state.systems, controls: state.controls
     });
   }
 
@@ -826,6 +865,7 @@
     state.edges = snap.edges;
     state.systems = snap.systems;
     state.controls = snap.controls;
+    state.cycle = snap.cycle;
     clearClosureViolation();
     sanitizeUiSelection();
     persistState();
@@ -1082,6 +1122,7 @@
       const el = document.createElement('div');
       el.className = 'capsule-node';
       el.dataset.nodeId = it.id;
+      el.dataset.shape=grp?.shape||'capsule';
       el.dataset.capsuleId = it.capsuleId;
       const uses = counts.get(it.capsuleId);
       if (ui.selectedNodeIds.has(it.capsuleId)) el.classList.add('is-related');
@@ -1121,6 +1162,7 @@
         + (uses > 1 ? '<span class="instance-count" title="高亮同源实例"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14l4-4M8 11l-2 2a4 4 0 0 0 6 6l2-2M16 13l2-2a4 4 0 0 0-6-6l-2 2"/></svg>' + uses + '</span>' : '')
         + '<div class="node-body">'
         + '<div class="node-title-line"><span class="node-title">' + escapeHtml(it.title) + '</span></div>'
+        + (it.roleTag?'<small class="role-tag">'+escapeHtml(it.roleTag)+'</small>':'')
         + pinnedHtml
         + '</div>'
         + '<span class="node-port" data-port="top" title="拖出连线"></span>'
@@ -1305,7 +1347,7 @@
       const markerEnd = (dir === 'forward' || dir === 'both') ? ' marker-end="' + markerUrl + '"' : '';
       const dashAttr = dash ? ' stroke-dasharray="' + dash + '"' : '';
 
-      const labelText = edge.label ? (rel ? rel.name + ' · ' + edge.label : edge.label) : (rel ? rel.name : '');
+      const labelText = edge.label ? (rel && !document.getElementById('label-mode').selectedIndex ? rel.name + ' · ' + edge.label : edge.label) : (rel ? rel.name : '');
       const labelWidth = Math.max(40, Math.min(200, labelText.length * 10 + 20));
 
       let dimmed = false;
@@ -1343,7 +1385,29 @@
       svgHtml += '</g>';
     });
 
-    dom.edgesGroup.innerHTML = svgHtml;
+    dom.edgesGroup.innerHTML = (document.getElementById('perspective').checked?perspectiveLines():'')+svgHtml;
+  }
+
+  function perspectiveLines(all = false) {
+    const selected = all ? [] : getSystem(ui.selectedSystemId)?.nodeIds || [...ui.selectedNodeIds];
+    const owners = new Set(ownerIds(selected));
+    let lines = '';
+    for (const item of state.items) {
+      if (owners.size && !owners.has(item.id)) continue;
+      const nodes = instancesOf(item.id).filter((n) => getSystemOfNode(n.id));
+      const anchor = nodes.find((n) => selected.includes(n.id)) || nodes[0];
+      if (!anchor) continue;
+      const other = nodes.find((n) => getSystemOfNode(n.id) !== getSystemOfNode(anchor.id));
+      if (!other) continue;
+      for (const n of nodes) {
+        if (n === anchor) continue;
+        const a = getNodeRectWorld(n.id),
+          b = getNodeRectWorld(getSystemOfNode(n.id) === getSystemOfNode(anchor.id) ? other.id : anchor.id);
+        if (a && b)
+          lines += `<line class="origin-link" x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" stroke="#64748b" stroke-width="1.6" opacity=".48" stroke-dasharray="3 6" pointer-events="none"/>`;
+      }
+    }
+    return lines;
   }
 
   // ==================== Rendering: Right Inspector ====================
@@ -1560,11 +1624,11 @@
       + '</select>'
       + '</div>'
       + '<div class="field-group">'
-      + '<label class="field-label" for="edge-label-input">补充短标签（显示在线上，可选）</label>'
+      + '<label class="field-label" for="edge-label-input">关系说明（双击连线编辑）</label>'
       + '<input id="edge-label-input" class="field-input" type="text" value="' + escapeHtml(edge.label) + '" placeholder="例如：消耗 20 / 前置条件">'
       + '</div>'
       + '<div class="field-group">'
-      + '<label class="field-label" for="edge-notes-input">关系说明备注</label>'
+      + '<label class="field-label" for="edge-notes-input">关系备注</label>'
       + '<textarea id="edge-notes-input" class="field-textarea" placeholder="记录交互条件、触发时机或约束">' + escapeHtml(edge.notes) + '</textarea>'
       + '</div>'
       + '<div class="action-bar">'
@@ -1739,6 +1803,7 @@
       + '</div>'
       + sysCardHtml
       + '<div class="field-group">'
+      + (item.placed?'<label class="field-label">实例角色<input class="field-input" id="role-tag" placeholder="仅当前实例" value="'+escapeHtml(item.roleTag||'')+'"></label>':'')
       + '<label class="field-label" for="cap-title">胶囊名称</label>'
       + '<input id="cap-title" class="field-input" type="text" value="' + escapeHtml(item.title) + '">'
       + '</div>'
@@ -1804,6 +1869,9 @@
       });
     }
 
+    document.getElementById('role-tag')?.addEventListener('change',e=>{
+      pushHistory();getInstance(itemId).roleTag=e.target.value.trim();persistState();renderCanvasNodes();renderCanvasSystems();renderCanvasEdges();
+    });
     document.getElementById('cap-title').addEventListener('input', function (e) {
       ensureEditHistory();
       item.title = e.target.value || '未命名胶囊';
@@ -1942,6 +2010,7 @@
         + '<input type="text" class="field-input grp-name-input" value="' + escapeHtml(grp.name) + '" ' + (grp.fixedRole ? 'readonly aria-label="固定分组"' : '') + ' placeholder="分组名称" style="padding:5px 7px;">'
         + '</div>'
         + '<div class="section-header-row">'
+        + '<select aria-label="分组外形" class="compact-select group-shape">'+K.options([['capsule','默认胶囊'],['event','事件切角框'],['resource','资源徽章框'],['place','地点方框']],grp.shape)+'</select>'
         + '<span class="section-note">' + (grp.fixedRole ? '固定 · ' : '') + usageCount + ' 个胶囊</span>'
         + '<div style="display:flex;gap:4px;">'
         + '<button type="button" class="mini-icon-btn" data-grp-move="up" title="上移"' + (idx === 0 ? ' disabled' : '') + '>↑</button>'
@@ -1982,6 +2051,7 @@
       if (!grp) return;
 
       let colorCap = false;
+      card.querySelector('.group-shape').onchange=e=>{pushHistory();grp.shape=e.target.value;persistState();renderAll()};
       card.querySelector('.grp-color-input').addEventListener('input', function (e) {
         if (!colorCap) { pushHistory(); colorCap = true; }
         grp.color = e.target.value;
@@ -2032,6 +2102,81 @@
   }
 
   // ==================== Tab 3: Custom Relation Types ====================
+  function mergeRelations() {
+    const dialog = document.createElement('dialog'),
+      types = state.relationTypes;
+    dialog.className = 'merge-dialog';
+    dialog.innerHTML = `<h3>批量归并关系种类</h3><p>选择旧种类，原名称会写入每条关系说明。</p>
+        <div>${types.map((t) => `<label><input type="checkbox" value="${escapeHtml(t.id)}"> ${escapeHtml(t.name)}</label>`).join('')}</div>
+        <p>归入 <select class="compact-select">${K.options(
+          types.map((t) => [t.id, t.name]),
+          ui.activeRelationTypeId
+        )}</select></p>
+        <pre></pre><button class="text-btn">取消</button><button class="primary-sm-btn">确认归并</button>`;
+    document.body.append(dialog);
+    const [cancel, apply] = dialog.querySelectorAll('button');
+    cancel.onclick = () => dialog.close();
+    dialog.onclose = () => dialog.remove();
+    function preview() {
+      const target = dialog.querySelector('select').value;
+      const src = new Set(
+        [...dialog.querySelectorAll(':checked')]
+          .filter((el) => el.tagName === 'INPUT')
+          .map((el) => el.value)
+      );
+      const lines = [],
+        seen = new Set(),
+        changes = [];
+      let conflict = src.has(target);
+      if (conflict) lines.push('目标不能是所选旧种类');
+      for (const edge of state.edges) {
+        if (edge.relationTypeId !== target && !src.has(edge.relationTypeId)) continue;
+        const key = JSON.stringify([edge.from, edge.to]),
+          a = getItem(edge.from),
+          b = getItem(edge.to);
+        const pair = a.title + ' → ' + b.title;
+        if (seen.has(key)) {
+          conflict = true;
+          lines.push('重复冲突 · ' + pair + '，请调整关系或选择其他目标');
+        }
+        seen.add(key);
+        if (!src.has(edge.relationTypeId)) continue;
+        const old = getRelationType(edge.relationTypeId),
+          direction = getEffectiveDirection(edge, old);
+        const label = [old.name, edge.label].filter(Boolean).join(' · ');
+        lines.push(
+          pair +
+            ' · ' +
+            directionLabel(direction) +
+            ' · ' +
+            old.name +
+            ' → ' +
+            getRelationType(target).name +
+            '\n  ' +
+            (edge.label || '空') +
+            ' → ' +
+            label
+        );
+        changes.push(() => Object.assign(edge, { relationTypeId: target, label, direction }));
+      }
+      dialog.querySelector('pre').textContent = '影响 ' + changes.length + ' 条关系\n' + lines.join('\n');
+      apply.disabled = conflict || !src.size;
+      apply.onclick = () => {
+        pushHistory();
+        changes.forEach((fn) => fn());
+        state.relationTypes = types.filter((t) => !src.has(t.id));
+        ui.activeRelationTypeId = target;
+        ui.canvasRelationFilter = null;
+        persistState();
+        dialog.close();
+        renderAll();
+      };
+    }
+    dialog.onchange = preview;
+    preview();
+    dialog.showModal();
+  }
+
   function renderRelationsPane() {
     let listHtml = '';
     state.relationTypes.forEach(function (rel) {
@@ -2070,6 +2215,10 @@
       + '</div>'
       + '<div class="schema-list">' + listHtml + '</div>';
 
+    const merge=document.createElement('button');
+    merge.className='text-btn';merge.id='merge-types';merge.textContent='批量归并关系种类…';
+    merge.onclick=mergeRelations;
+    dom.paneRelations.querySelector('.schema-list').before(merge);
     document.getElementById('btn-add-rel').addEventListener('click', function () {
       pushHistory();
       const idx = state.relationTypes.length;
@@ -2294,6 +2443,7 @@
     }
     for (const n of data.instances) {
       nodes.set(n.id, addInstance(owners.get(n.capsuleId), n.x + dx, n.y + dy));
+      if(n.roleTag)getInstance(nodes.get(n.id)).roleTag=n.roleTag;
     }
     for (const e of data.edges) {
       const id = uid('edge');
@@ -2383,10 +2533,10 @@
     selectSystem(sysId, true);
   }
 
-  function removeInstances(ids) {
+  function removeInstances(ids, prompt = '') {
     const removed = new Set(ids.filter(getInstance));
     if (!removed.size) return;
-    pushHistory();
+    if (!prepareRemoval(lostSystems(removed), prompt)) return;
     discardInstances(removed);
     showToast('已从画布移除 ' + removed.size + ' 个实例');
   }
@@ -2403,7 +2553,10 @@
 
   function deleteItems(ids) {
     const owners = new Set(ownerIds(ids));
-    if (!owners.size || !K.beforeChange(state, [...owners], undefined, pushHistory)) return;
+    const removed=new Set(state.instances.filter(n=>owners.has(n.capsuleId)).map(n=>n.id));
+    const impact=referenceImpact(lostSystems(removed),owners);
+    if (!owners.size || !K.beforeChange(state, [...owners], undefined, pushHistory,impact.lines)) return;
+    impact.apply();
     state.items = state.items.filter(it => !owners.has(it.id));
     const nodes = state.instances.filter(n => owners.has(n.capsuleId));
     discardInstances(new Set(nodes.map(n => n.id)));
@@ -2465,6 +2618,63 @@
     persistState();
     renderAll();
     showToast('已删除连线');
+  }
+
+  function layoutSystems() {
+    if (!state.instances.length) return showToast('画布上还没有实例');
+    const keep = document.getElementById('keep-layout').checked;
+    const outside = state.instances.filter((n) => !getSystemOfNode(n.id)).map((n) => n.id);
+    const boxes = [...state.systems];
+    if (outside.length) boxes.push({ nodeIds: outside });
+    pushHistory();
+    let x = 60,
+      y = 80,
+      rowHeight = 0;
+    for (const box of boxes) {
+      const nodes = box.nodeIds.map(getInstance);
+      if (!keep || !box.id) {
+        const pending = new Set(box.nodeIds);
+        const arcs = state.edges
+          .filter((e) => pending.has(e.from) && pending.has(e.to))
+          .map((e) => {
+            const dir = getEffectiveDirection(e, getRelationType(e.relationTypeId));
+            return dir === 'forward' ? [e.from, e.to] : dir === 'backward' ? [e.to, e.from] : null;
+          })
+          .filter(Boolean);
+        let left = 0;
+        while (pending.size) {
+          const blocked = new Set(arcs.filter(([a]) => pending.has(a)).map(([, b]) => b));
+          const layer = [...pending].filter((id) => !blocked.has(id));
+          // Break a cycle deterministically, retaining all its members and edges.
+          if (!layer.length) layer.push(pending.values().next().value);
+          let top = 0,
+            w = 0;
+          for (const id of layer) {
+            const r = getNodeRectWorld(id);
+            Object.assign(getInstance(id), { x: left, y: top });
+            top += r.h + 58;
+            w = Math.max(w, r.w);
+            pending.delete(id);
+          }
+          left += w + 154;
+        }
+      }
+      const b = computeSystemBounds(box);
+      if (x > 60 && x + b.w > 2100) {
+        x = 60;
+        y += rowHeight + 110;
+        rowHeight = 0;
+      }
+      for (const n of nodes) {
+        n.x += x - b.x;
+        n.y += y - b.y;
+      }
+      rowHeight = Math.max(rowHeight, b.h);
+      x += b.w + 104;
+    }
+    renderAll();
+    fitView();
+    showToast('已按系统整理');
   }
 
   function autoLayoutByGroup() {
@@ -2808,7 +3018,15 @@
       const edgeGroup = e.target.closest('.edge-group');
       if (edgeGroup) {
         e.stopPropagation();
-        selectEdge(edgeGroup.getAttribute('data-edge-id'));
+        const edge=getEdge(edgeGroup.dataset.edgeId);
+        selectEdge(edge.id);
+        if(ui.lastEdge===edge.id && Date.now()-ui.edgeTime<480){
+          ui.lastEdge=null;
+          e.preventDefault();
+          K.inlineText(e.clientX,e.clientY,edge.label,value=>{
+            pushHistory(); edge.label=value; persistState(); renderAll();
+          });
+        }else{ui.lastEdge=edge.id;ui.edgeTime=Date.now();}
         return;
       }
 
@@ -3256,7 +3474,7 @@
     for (const n of placed) {
       const i = (serial.get(n.capsuleId) || 0) + 1;
       serial.set(n.capsuleId, i);
-      names.set(n.id, counts.get(n.capsuleId) > 1 ? n.title + '（实例 ' + i + '）' : n.title);
+      names.set(n.id, (counts.get(n.capsuleId) > 1 ? n.title + '（实例 ' + i + '）' : n.title)+(n.roleTag?' · '+n.roleTag:''));
     }
 
     lines.push('# ' + state.meta.title);
@@ -3341,11 +3559,109 @@
     });
 
     const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
+    const c = state.cycle;
+    const ref = (list, id) => {
+      const a = list.find((r) => r.id === id);
+      return a ? (a.title || a.name) + ' (#' + (list.indexOf(a) + 1) + ')' : '未指定';
+    };
+    const media = (ids) => ids.map((id) => ref(state.items, id)).join('、');
+    lines.push('', '## 5. 核心循环', '');
+    for (const p of c.phases)
+      lines.push(
+        '- ' +
+          ref(c.phases, p.id) +
+          ' · ' +
+          { normal: '阶段', choice: '抉择', exit: '出口' }[p.kind] +
+          ' · 系统 ' +
+          p.systems.map((id) => ref(state.systems, id)).join('、') +
+          ' · 胶囊 ' +
+          media(p.capsules)
+      );
+    for (const l of c.loops) {
+      lines.push(
+        '',
+        '### ' +
+          ref(c.loops, l.id) +
+          ' · ' +
+          l.level +
+          '循环' +
+          (l.parent ? ' · 上层 ' + ref(c.loops, l.parent) : ''),
+        '',
+        '起点 ' + ref(c.phases, l.start),
+        '',
+        '参与阶段 ' + l.phases.map((id) => ref(c.phases, id)).join('、'),
+        ''
+      );
+      for (const f of c.flows.filter((f) => l.flows.includes(f.id)))
+        lines.push(
+          '- ' +
+            ref(c.phases, f.from) +
+            ' → ' +
+            ref(c.phases, f.to) +
+            ' · ' +
+            f.sign +
+            ' ' +
+            f.label +
+            ' ' +
+            media(f.media) +
+            (l.defaults.includes(f.id) ? '（默认）' : '')
+        );
+    }
+
     downloadFile(slug + '.md', lines.join('\n'), 'text/markdown;charset=utf-8');
     showToast('已导出结构 Markdown');
   }
 
-  function exportCanvasSvg() {
+  function cycleSvg() {
+    const {
+      bounds: [x, y, w, h],
+      html
+    } = K.cyclePicture(state);
+    const loops = state.cycle.loops,
+      top = y - 30 * loops.length;
+    const legend = loops
+      .map(
+        (l, i) =>
+          `<text x="${x + 24}" y="${top + 26 + 30 * i}" data-loop="${escapeHtml(l.id)}" font-size="16" fill="${l.color}">● ${escapeHtml(l.name)} · ${escapeHtml(l.level)}循环 · 起点 ${escapeHtml(state.cycle.phases.find((p) => p.id === l.start)?.name || '未设置')}</text>`
+      )
+      .join('');
+    return frameSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${top} ${w} ${h + y - top}">${legend}${html}</svg>`
+    );
+  }
+  function frameSvg(source) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none';
+    wrap.innerHTML = source;
+    document.body.append(wrap);
+    const svg = wrap.firstElementChild,
+      b = svg.getBBox();
+    if (b.width && b.height) {
+      svg.setAttribute('viewBox', [b.x - 32, b.y - 32, b.width + 64, b.height + 64].join(' '));
+      svg.setAttribute('width', Math.ceil(b.width + 64));
+      svg.setAttribute('height', Math.ceil(b.height + 64));
+    }
+    wrap.remove();
+    return new XMLSerializer().serializeToString(svg);
+  }
+  function exportCanvasSvg(origin = false) {
+    const source = graphSvg(origin);
+    if (!source) return showToast('画布为空，无法导出 SVG');
+    downloadFile(state.meta.title + '.svg', source, 'image/svg+xml;charset=utf-8');
+    showToast('已导出画布 SVG 矢量图');
+  }
+  function graphSvg(origin = false) {
+    const area = document.getElementById('graph-area'),
+      hidden = area.hidden;
+    try {
+      area.hidden = false;
+      return graphMarkup(origin);
+    } finally {
+      area.hidden = hidden;
+    }
+  }
+
+  function graphMarkup(origin) {
     const placed = canvasItems();
     if (placed.length === 0) {
       showToast('画布为空，无法导出 SVG');
@@ -3376,11 +3692,14 @@
     parts.push('<defs>' + dom.svgDefs.innerHTML + '</defs>');
     parts.push('<g transform="translate(' + ox.toFixed(1) + ',' + oy.toFixed(1) + ')">');
 
+    if(origin)parts.push(perspectiveLines(true));
     // Systems
     state.systems.forEach(function (sys) {
       const b = computeSystemBounds(sys);
       if (!b) return;
       parts.push('<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="18" fill="' + hexToRgba(sys.color, 0.06) + '" stroke="' + escapeHtml(sys.color) + '" stroke-width="2" stroke-dasharray="6 4"/>');
+      parts.push(`<g data-system="${escapeHtml(sys.id)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none"/></g>`);
+      if(sys.notes)parts.push(`<text x="${b.x+14}" y="${b.y+b.h-7}" font-size="12" fill="#475569">${escapeHtml(sys.notes)}</text>`);
       const tw = Math.max(60, sys.name.length * 12 + 24);
       parts.push('<rect x="' + (b.x + 14) + '" y="' + (b.y - 12) + '" width="' + tw + '" height="24" rx="12" fill="' + escapeHtml(sys.color) + '"/>');
       parts.push('<text x="' + (b.x + 14 + tw / 2) + '" y="' + b.y + '" fill="#ffffff" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="central">' + escapeHtml(sys.name) + '</text>');
@@ -3408,7 +3727,7 @@
       const mStart = (dir === 'backward' || dir === 'both') ? ' marker-start="' + mUrl + '"' : '';
       const mEnd = (dir === 'forward' || dir === 'both') ? ' marker-end="' + mUrl + '"' : '';
       const dAttr = dash ? ' stroke-dasharray="' + dash + '"' : '';
-      const labelText = edge.label ? (rel ? rel.name + ' · ' + edge.label : edge.label) : (rel ? rel.name : '');
+      const labelText = edge.label ? (rel && !document.getElementById('label-mode').selectedIndex ? rel.name + ' · ' + edge.label : edge.label) : (rel ? rel.name : '');
       const lw = Math.max(40, Math.min(200, labelText.length * 10 + 20));
 
       parts.push('<path d="' + geom.d + '" fill="none" stroke="' + escapeHtml(color) + '" stroke-width="2"' + dAttr + mStart + mEnd + '/>');
@@ -3424,15 +3743,44 @@
       if (!r) return;
       const grp = getGroup(it.groupId);
       const borderColor = grp ? grp.color : '#94a3b8';
-      const radius = Math.min(22, r.h / 2);
-      parts.push('<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="' + radius + '" fill="#ffffff" stroke="' + escapeHtml(borderColor) + '" stroke-width="2"/>');
-      parts.push('<text x="' + (r.x + 16) + '" y="' + (r.y + r.h / 2) + '" fill="#171b22" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="600" dominant-baseline="central">' + escapeHtml((grp ? '[' + grp.name + '] ' : '') + it.title) + '</text>');
+      const radius = { event: 0, place: 4, resource: 12 }[grp?.shape] ?? Math.min(22, r.h / 2);
+      const { x, y, w, h } = r,
+        count = instancesOf(it.capsuleId).length;
+      const outline =
+        grp?.shape === 'event'
+          ? `<path d="M${x} ${y}h${w - 14}l14 14v${h - 14}h${14 - w}l-14 -14Z"`
+          : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}"`;
+      parts.push(
+        `<g data-owner="${escapeHtml(it.capsuleId)}">${outline} stroke="${borderColor}" stroke-width="2" fill="white"/>`
+      );
+      if (grp?.shape === 'resource')
+        parts.push(
+          `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="8" fill="none" stroke="${borderColor}"/>`
+        );
+      const chips = it.attrs
+        .filter((a) => a.pinned && (a.key || a.value))
+        .map((a) => [a.key, a.value].filter(Boolean).join(': '));
+      const title = (grp ? '[' + grp.name + '] ' : '') + it.title;
+      const label = (str, at, size, color) =>
+        `<text x="${x + 12}" y="${at}" font-size="${size}" fill="${color}" ${str.length * size > w - 24 ? 'textLength="' + (w - 24) + '" lengthAdjust="spacingAndGlyphs"' : ''}>${escapeHtml(str)}</text>`;
+      const baseline = y + (h - (chips.length ? 20 : 0) - (it.roleTag ? 15 : 0)) / 2 + 5;
+      parts.push(label(title, baseline, 13, '#171b22'));
+      if (it.roleTag) parts.push(label(it.roleTag, baseline + 15, 11, '#475569'));
+      if (chips.length)
+        parts.push(
+          `<rect x="${x + 9}" y="${y + h - 21}" width="${w - 18}" height="16" rx="6" fill="#e2e8f0"/>` +
+            label(chips.join(' · '), y + h - 9, 11, '#334155')
+        );
+      if (count > 1)
+        parts.push(
+          `<rect x="${x + w - 29}" y="${y - 10}" width="34" height="18" rx="9" fill="${borderColor}"/><text x="${x + w - 12}" y="${y + 3}" font-size="11" fill="white" text-anchor="middle">×${count}</text>`
+        );
+      parts.push('</g>');
+
     });
 
     parts.push('</g></svg>');
-    const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
-    downloadFile(slug + '.svg', parts.join('\n'), 'image/svg+xml;charset=utf-8');
-    showToast('已导出画布 SVG 矢量图');
+    return frameSvg(parts.join(''));
   }
 
   // ==================== Global Bindings ====================
@@ -3469,6 +3817,9 @@
       renderTopbarControls();
       showToast(ui.snapToGrid ? '已开启 20px 网格吸附' : '已关闭网格吸附');
     });
+    document.getElementById('perspective').onchange=renderCanvasEdges;
+    document.getElementById('label-mode').onchange=renderCanvasEdges;
+    document.getElementById('layout-systems').onclick=layoutSystems;
     dom.btnAutoLayout.addEventListener('click', autoLayoutByGroup);
 
     // Include the whole component only after an explicit request.
@@ -3512,6 +3863,9 @@
       hideIoMenu();
       const act = btn.dataset.action;
 
+      if(act==='showcase')return K.actions.share();
+      if(act==='cycle-svg')return downloadFile('核心循环.svg',cycleSvg(),'image/svg+xml;charset=utf-8');
+      if(act==='origin-svg')return exportCanvasSvg(true);
       if (act === 'archive-open') return archive.open();
       if (act === 'archive-save' || act === 'archive-as') return archive.save(act==='archive-as');
       if (act === 'snapshots') return archive.history();
@@ -3529,8 +3883,7 @@
         exportCanvasSvg();
       } else if (act === 'clear-board') {
         if (!state.instances.length) return showToast('画布已为空');
-        if (!window.confirm('从画布移除全部实例、连线和封闭系统？胶囊库及操作映射将保留。')) return;
-        removeInstances(state.instances.map(n => n.id));
+        removeInstances(state.instances.map(n => n.id), '从画布移除全部实例、连线和封闭系统，解除相关系统引用。胶囊库及操作映射将保留。');
       }
     });
 
@@ -3637,6 +3990,7 @@
 
       if (mod && key === 's') {
         e.preventDefault();
+        if(document.activeElement.matches('#cycle-detail input, #role-tag'))document.activeElement.blur();
         saveProjectJsonFile(e.shiftKey);
         return;
       }
@@ -3792,7 +4146,27 @@
     renderInspector();
   }
 
+  K.projectView = { get: () => state, graphSvg, cycleSvg };
+  const cycle = K.createCycle({
+    getState: () => state,
+    toast: showToast,
+    locate(kind, id) {
+      if (kind === 'system' && getSystem(id)) {
+        workspace.graph();
+        locateSystemOnCanvas(id);
+      } else if (kind === 'item' && capsule(id)) locateCapsule(id);
+      else showToast('引用已失效');
+    },
+    commit(change, keepEditor = false) {
+      pushHistory();
+      change();
+      persistState();
+      cycle.draw(keepEditor);
+    }
+  });
+
   const workspace = window.createWorkspaces({
+    cycle,
     getState: () => state, escapeHtml,
     onSwitch() {
       ui.spacePressed = false;
@@ -3831,17 +4205,19 @@
       persistState();
       renderAll();
     },
-    locate(id) {
-      workspace.graph();
-      ui.poolGroupFilter = 'all';
-      ui.poolSearch = dom.poolSearch.value = '';
-      if (instancesOf(id).length) return locateNodeOnCanvas(id);
-      ui.collapsed.delete(capsule(id)?.groupId || '');
-      workspace.reveal('left');
-      selectSingleNode(id,true);
-      dom.poolList.querySelector('.is-selected')?.scrollIntoView({block:'nearest'});
-    }
+    locate: locateCapsule
   });
+  function locateCapsule(id) {
+    workspace.graph();
+    ui.poolGroupFilter = 'all';
+    ui.poolSearch = dom.poolSearch.value = '';
+    if (instancesOf(id).length) return locateNodeOnCanvas(id);
+    ui.collapsed.delete(capsule(id)?.groupId || '');
+    workspace.reveal('left');
+    selectSingleNode(id, true);
+    dom.poolList.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
+  }
+
   setupPoolInteractions();
   setupCanvasInteractions();
   setupGlobalBindings();

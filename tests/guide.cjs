@@ -75,7 +75,7 @@ async function guide(p) {
   await p.setViewportSize({ width: 390, height: 750 });
   await p.click('#btn-guide');
   assert(await p.isHidden('#guide-side'));
-  for (const id of ['common', 'mapping', 'graph', 'touch']) {
+  for (const id of ['common', 'mapping', 'graph', 'cycle', 'touch']) {
     await p.click('[data-guide=' + id + ']');
     assert.equal(await active(), id);
     assert(await p.locator('#guide-results').evaluate((el) => el.scrollWidth <= el.clientWidth));
@@ -83,7 +83,7 @@ async function guide(p) {
   await p.click('#btn-toggle-inspector');
   assert(await p.isHidden('#guide'));
   assert(await p.isVisible('#resource-detail'));
-  console.log('PASS narrow dark Guide, all four sections and inspector handoff');
+  console.log('PASS narrow dark Guide, all five sections and inspector handoff');
 }
 (async () => {
   const b = await chromium.launch({ channel: 'chrome' });

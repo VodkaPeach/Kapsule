@@ -29,6 +29,7 @@
       </div>
       <nav aria-label="工作区" class="workspace-nav">
         <button class="seg-btn" data-area="graph">关系画布</button>
+        <button class="seg-btn" data-area="cycle">核心循环</button>
         <button class="seg-btn" data-area="mapping">操作映射</button>
         <button class="seg-btn" id="btn-guide" type="button" aria-controls="guide" aria-expanded="false" aria-keyshortcuts="Shift+/" title="操作指南与快捷键 (?)">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true">
@@ -78,6 +79,9 @@
             <button class="menu-item" type="button" data-action="export-json">保存工程 JSON</button>
             <button class="menu-item" type="button" data-action="export-json-as">另存为工程 JSON…</button>
             <button class="menu-item" type="button" data-action="export-md">导出结构 Markdown</button>
+            <button class="menu-item" type="button" data-action="showcase">只读展示 / 离线 HTML</button>
+            <button class="menu-item" type="button" data-action="cycle-svg">导出核心循环 SVG</button>
+            <button class="menu-item" type="button" data-action="origin-svg">导出含同源透视的画布 SVG</button>
             <button class="menu-item" type="button" data-action="export-svg">导出画布 SVG 矢量图</button>
             <div class="menu-sep"></div>
             <button class="menu-item is-danger" type="button" data-action="clear-board">清空画布</button>
@@ -128,6 +132,7 @@
 
 
 
+        <select class="compact-select" id="label-mode" aria-label="关系说明显示"><option>种类 · 说明</option><option>仅说明</option></select>
         <button id="btn-snap-grid" class="text-btn" type="button" title="切换 20px 网格吸附" aria-pressed="true">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 5.5H14M2 10.5H14M5.5 2V14M10.5 2V14"/>
@@ -135,6 +140,9 @@
           <span>网格吸附</span>
         </button>
 
+        <label class="inline-label"><input type="checkbox" id="perspective"> 同源透视</label>
+        <button class="text-btn" id="layout-systems">按系统整理</button>
+        <label class="inline-label"><input type="checkbox" id="keep-layout">保留系统内部布局</label>
         <button id="btn-auto-layout" class="text-btn" type="button" title="按当前自定义分组排布画布上的胶囊">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="2.5" width="4" height="2.5" rx="1.25"/>
@@ -146,6 +154,7 @@
         </button>
         <label class="inline-label"><input type="checkbox" id="copy-bindings"> 复制时携带映射</label>
       </div>
+      <nav id="cycle-tools" hidden></nav>
       <nav id="mapping-tools" aria-label="设备视图" hidden>
         <button class="seg-btn" data-view="overview">总览</button>
         <button class="seg-btn" data-view="keyboard">键鼠</button>
@@ -309,6 +318,13 @@
         <section id="pane-systems" class="inspector-pane" role="tabpanel" hidden></section>
       </aside>
     </div>
+    <div class="workspace-body" id="cycle-area" hidden>
+      <aside class="sidebar sidebar-left"><div id="loop-list"></div></aside>
+      <main id="cycle-board"><svg id="cycle-svg"></svg>
+        <div id="cycle-empty"><strong>从一个体验阶段开始</strong><p>添加阶段，连接重复发生的体验。</p><button class="text-btn" data-cmd="add">＋ 新增阶段</button></div>
+      </main>
+      <aside class="sidebar sidebar-right"><div id="cycle-detail"></div></aside>
+    </div>
     <div class="workspace-body" id="mapping-area" hidden>
       <aside class="sidebar sidebar-left">
         <nav class="inspector-tabs" aria-label="资源">
@@ -425,6 +441,7 @@
   <script src="./assets/graphics.js"></script>
   <script src="./assets/reports.js"></script>
   <script src="./assets/guide.js"></script>
+  <script src="./assets/cycle.js"></script>
   <script src="./assets/workspace.js"></script>
   <script src="./app.js"></script>
 </body>

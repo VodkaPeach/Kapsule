@@ -88,9 +88,62 @@
     }
   }
 
+  function emptyCycle() {
+    return { loops: [], phases: [], flows: [] };
+  }
+
+  // Incomplete designs remain editable. Resolve missing references in the checks panel.
+  function validateCycle(c) {
+    requireValid(c, '缺少核心循环');
+    const loops = index(c.loops, '环路');
+    index(c.phases, '阶段');
+    index(c.flows, '流转');
+    const ids = (a) => listOfIds(a) && new Set(a).size === a.length;
+    const str = (x) => typeof x === 'string';
+    for (const p of c.phases) {
+      requireValid(
+        str(p.name) &&
+          ['normal', 'choice', 'exit'].includes(p.kind) &&
+          [p.x, p.y].every(Number.isFinite) &&
+          ids(p.systems) &&
+          ids(p.capsules),
+        '阶段格式无效'
+      );
+    }
+    for (const f of c.flows) {
+      requireValid(
+        str(f.from) &&
+          str(f.to) &&
+          str(f.label) &&
+          ['→', '+', '−', '!'].includes(f.sign) &&
+          ids(f.media) &&
+          f.media.length <= 2,
+        '流转格式无效'
+      );
+    }
+    for (const l of loops.values()) {
+      requireValid(
+        str(l.name) &&
+          str(l.level) &&
+          /^#[a-f0-9]{6}$/i.test(l.color) &&
+          str(l.parent) &&
+          str(l.start) &&
+          ids(l.phases) &&
+          ids(l.flows) &&
+          ids(l.defaults),
+        '环路格式无效'
+      );
+      const seen = new Set();
+      for (let current = l; current; current = loops.get(current.parent)) {
+        requireValid(!seen.has(current.id), '环路层级不能循环');
+        seen.add(current.id);
+      }
+    }
+  }
+
   // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
   function normalize(raw) {
-    requireValid(raw && [2, 3, 4].includes(raw.version), '工程版本无效或暂不支持');
+    requireValid(raw && [2, 3, 4, 5].includes(raw.version), '工程版本无效或暂不支持');
     const data = JSON.parse(JSON.stringify(raw));
     if (data.version === 2 && data.systems === undefined) data.systems = [];
     const groups = index(data.groups, '分组');
@@ -280,7 +333,20 @@
         entry.data = normalize(entry.data);
       }
     }
-    data.version = 4;
+    if (data.version < 5) {
+      data.cycle = emptyCycle();
+      for (const n of data.instances) delete n.roleTag;
+      for (const g of data.groups) delete g.shape;
+    }
+    validateCycle(data.cycle);
+    for (const n of data.instances)
+      requireValid(n.roleTag == null || typeof n.roleTag === 'string', '实例角色无效');
+    for (const g of data.groups)
+      requireValid(
+        g.shape == null || ['capsule', 'event', 'resource', 'place'].includes(g.shape),
+        '分组外形无效'
+      );
+    data.version = 5;
     return data;
   }
 
@@ -403,5 +469,5 @@
     };
   }
 
-  window.KapsuleProjects = { openStore, normalize, validateMedia, parseTags, fixedGroups };
+  window.KapsuleProjects = { emptyCycle, openStore, normalize, validateMedia, parseTags, fixedGroups };
 })();

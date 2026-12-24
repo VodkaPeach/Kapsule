@@ -2166,3 +2166,192 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
   #remove-zone { bottom: 104px; padding: 12px; }
   .closure-banner { flex-direction: column; align-items: start; }
 }
+
+/* Core loop editor */
+#cycle-tools {
+  display: flex;
+  gap: 5px;
+  white-space: nowrap;
+  align-items: center;
+}
+#cycle-tools > * {
+  flex-shrink: 0;
+}
+#cycle-board {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  background: radial-gradient(var(--border-default) 1px, transparent 1px) 0 0/20px 20px var(--bg-canvas);
+}
+#cycle-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 0 0;
+  user-select: none;
+}
+#cycle-svg [data-phase] {
+  cursor: grab;
+}
+#cycle-svg [data-port] {
+  cursor: crosshair;
+}
+#cycle-svg [data-ref],
+#cycle-svg [data-flow] {
+  cursor: pointer;
+}
+#cycle-svg [data-ref]:hover {
+  text-decoration: underline;
+}
+#cycle-empty {
+  position: absolute;
+  inset: 35% 0 auto;
+  text-align: center;
+  color: var(--ink-muted);
+}
+#cycle-empty strong {
+  font-size: 21px;
+  color: var(--ink-primary);
+}
+#cycle-empty button,
+#cycle-tools button:first-child {
+  color: white;
+  background: var(--accent);
+}
+#loop-list,
+#cycle-detail {
+  padding: 14px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#cycle-area h3 {
+  margin: 12px 0 9px;
+  font-size: 14px;
+}
+#cycle-area p {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: 8px 0 18px;
+}
+#cycle-detail label {
+  display: block;
+  margin: 10px 0;
+  color: var(--ink-secondary);
+}
+#cycle-detail .field-input {
+  width: 100%;
+  margin-top: 4px;
+}
+#cycle-detail input[type='color'] {
+  height: 32px;
+  padding: 3px;
+}
+.loop-row,
+.cycle-member {
+  display: flex;
+  width: 100%;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+.loop-row {
+  border: 0;
+  padding: 10px;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+}
+.loop-row i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.loop-row small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#cycle-area [aria-pressed='true'],
+#cycle-tools [aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#cycle-area [data-cmd='delete'] {
+  color: var(--danger);
+}
+#cycle-area .text-btn {
+  height: auto;
+  min-height: 30px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.inline-edge {
+  position: fixed;
+  z-index: 9999;
+  width: 240px;
+  box-shadow: var(--shadow-md);
+}
+.role-tag {
+  color: var(--ink-muted);
+  display: block;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.capsule-node[data-shape='place'] {
+  border-radius: 4px;
+}
+.capsule-node[data-shape='event'] {
+  border-radius: 0 16px 0 16px;
+  corner-shape: bevel;
+}
+.capsule-node[data-shape='resource'] {
+  border-radius: 12px;
+  border-style: double;
+  border-width: 4px;
+}
+.merge-dialog {
+  width: min(560px, 94vw);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  padding: 22px;
+}
+.merge-dialog label {
+  display: inline-flex;
+  padding: 6px;
+  gap: 5px;
+}
+.merge-dialog pre {
+  max-height: 35vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: var(--bg-subtle);
+  padding: 12px;
+}
+.merge-dialog button:disabled {
+  opacity: 0.4;
+}
+#cycle-svg [data-label] {
+  cursor: text;
+}
+#guide-sections {
+  flex-wrap: wrap;
+}
+.dropdown-menu {
+  max-height: calc(100dvh - 105px);
+  overflow-y: auto;
+}
+@media (max-width: 960px) {
+  #cycle-area .sidebar:not(.is-collapsed) {
+    width: min(320px, 86vw);
+  }
+}

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v6';
+const CACHE_NAME = 'capsule-board-static-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,7 @@ const CORE_ASSETS = [
   './assets/graphics.js',
   './assets/reports.js',
   './assets/guide.js',
+  './assets/cycle.js',
   './assets/workspace.js',
   './app.js',
   './manifest.webmanifest',

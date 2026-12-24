@@ -5,16 +5,16 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, escapeHtml, onSwitch }) {
+  window.createWorkspaces = function ({ getState, escapeHtml, onSwitch, cycle }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
     const viewport = $('#device-viewport');
     const focusButton = $('#focus-mode');
     const toggles = { left: $('#btn-toggle-pool'), right: $('#btn-toggle-inspector') };
-    const areas = { graph: $('#graph-area'), mapping: $('#mapping-area') };
+    const areas = { cycle: $('#cycle-area'), graph: $('#graph-area'), mapping: $('#mapping-area') };
     const defaults = () => ({ left: 268, right: 308, hidden: new Set(), focus: false, drawer: null });
-    const panes = { graph: defaults(), mapping: defaults() };
+    const panes = { cycle: defaults(), graph: defaults(), mapping: defaults() };
     let active = 'graph';
     let view = 'overview';
     let resource = 'capsules';
@@ -26,7 +26,7 @@
     function applyPanels() {
       const config = panes[active];
       const area = areas[active];
-      const label = active === 'graph' ? '胶囊库' : '映射资源';
+      const label = active === 'cycle' ? '环路' : active === 'graph' ? '胶囊库' : '映射资源';
       toggles.left.title = '折叠或展开' + label;
       toggles.left.setAttribute('aria-label', toggles.left.title);
       for (const side of ['left', 'right']) {
@@ -122,7 +122,8 @@
     }
 
     function draw() {
-      guide.sync(areas[active], active === 'graph' ? 'graph' : view === 'touch' ? 'touch' : 'mapping');
+      guide.sync(areas[active], active !== 'mapping' ? active : view === 'touch' ? 'touch' : 'mapping');
+      if (active === 'cycle') return cycle.draw();
       if (active !== 'mapping') return;
       const { groups, items } = getState();
       const fixed = groups.filter((g) => g.fixedRole);
@@ -314,6 +315,7 @@
         switchTo('mapping');
       },
       reset() {
+        cycle.reset();
         K.reset();
         selected = null;
         poses = {};

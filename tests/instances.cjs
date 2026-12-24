@@ -346,7 +346,7 @@ async function compatibility(p, { attack, dodge }) {
   await reload(p);
   const upgraded = await download(p);
   for (const version of [upgraded, upgraded.snapshots[0].data]) {
-    assert.equal(version.version, 4);
+    assert.equal(version.version, 5);
     assert.equal(version.items.length, 3);
     assert.equal(version.instances.length, 2);
     const owner = (id) => version.instances.find((n) => n.id === id).capsuleId;

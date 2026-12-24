@@ -106,7 +106,7 @@ const K = (() => {
     return f;
   }
   const variants = (b) => [b.base, ...Object.values(b.changes).filter(Boolean)];
-  function beforeChange(state, ids, nextGroup, history) {
+  function beforeChange(state, ids, nextGroup, history, references = []) {
     const deleting = nextGroup === undefined;
     const next = state.groups.find((g) => g.id === nextGroup)?.fixedRole;
     const removed = new Set(ids);
@@ -204,6 +204,7 @@ const K = (() => {
         if (entries.length) impact.push(label, ...entries);
       }
     }
+    if (references.length) impact.push('解除以下循环引用', ...references);
     if (impact.length && !confirm(impact.join('\n') + '\n确认继续？')) return false;
     history();
     for (const p of state.controls?.plans || []) {
