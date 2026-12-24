@@ -1,0 +1,18 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "graph",
+  "source": "demo-graph",
+  "items": [
+    {
+      "id": "air",
+      "title": "氧气"
+    }
+  ],
+  "instances": [
+    {
+      "id": "a",
+      "capsuleId": "air"
+    }
+  ]
+}

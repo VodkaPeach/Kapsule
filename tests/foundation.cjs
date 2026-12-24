@@ -101,7 +101,7 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 5);
+  assert.equal(original.version, 6);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
@@ -346,7 +346,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v5 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v6 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -376,9 +376,9 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 5],
-    ['save-1', 5],
-    ['save-2', 5]
+    ['save-1', 6],
+    ['save-1', 6],
+    ['save-2', 6]
   ]);
   console.log('PASS legacy file protection and per-project target isolation (mock handles)');
 }

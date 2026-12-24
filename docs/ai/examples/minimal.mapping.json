@@ -1,0 +1,34 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "mapping",
+  "source": "demo-mapping",
+  "items": [
+    {
+      "id": "dive",
+      "title": "下潜",
+      "groupId": "fixed-action"
+    }
+  ],
+  "plans": [
+    {
+      "id": "p",
+      "name": "探索",
+      "bindings": [
+        {
+          "id": "key",
+          "platform": "keyboard",
+          "base": {
+            "keys": [
+              "E"
+            ],
+            "targets": [
+              "dive"
+            ],
+            "trigger": "单击"
+          }
+        }
+      ]
+    }
+  ]
+}

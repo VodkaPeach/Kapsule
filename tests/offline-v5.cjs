@@ -22,17 +22,115 @@ async function run(root) {
     const p = await fresh();
     await upload(p, base);
     await p.getByText(/已打开工程文件/).waitFor();
-    const v5 = await download(p),
+    const v6 = await download(p),
       a = await load(zip);
-    assert.deepEqual(await download(a), v5);
-    assert.deepEqual(v5, { ...base, version: 5, cycle: { loops: [], flows: [], phases: [] } });
+    assert.deepEqual(await download(a), v6);
+    assert.deepEqual(v6, { ...base, version: 6, cycle: base.cycle || { loops: [], flows: [], phases: [] } });
     assert.deepEqual(
       [base.items, base.instances, base.edges, base.systems, base.relationTypes].map((a) => a.length),
       [25, 51, 50, 6, 18]
     );
-    console.log('PASS both v4 imports, all original fields identical');
+    console.log('PASS both legacy imports, all original fields identical');
+    const incoming = async (page, file, replay = false) => {
+      await page.click('#btn-io-menu');
+      await page.click('[data-action=workspace-import]');
+      await page.fill('#io-input', JSON.stringify(file));
+      await page.click('#exchange [data-io=check]');
+      if (replay) assert.match(await page.innerText('#exchange'), /内容已是最新/);
+      const button = '#exchange [data-io=' + (replay ? 'done' : 'apply') + ']';
+      if (!(await page.isVisible(button)) || (await page.isDisabled(button)))
+        throw Error('预览未通过 · ' + (await page.textContent('#exchange [role=alert]')));
+      await page.click(button);
+      await page.waitForSelector('#exchange', { state: 'hidden' });
+    };
+    const draft = require('../docs/ai/examples/minimal.cycle.json');
+    draft.phases[0].systems = ['one', 'waiting'];
+    draft.refs = [
+      { kind: 'system', name: base.systems[0].name, id: 'one' },
+      { kind: 'system', name: '待设计系统', id: 'waiting' }
+    ];
+    draft.phases.push({ id: '躲', name: '躲避', kind: 'choice' });
+    draft.loops[0].phases.splice(1, 0, '躲');
+    draft.loops[0].flows[0].to = '躲';
+    draft.loops[0].flows.push({ id: 'escape', from: '躲', to: '撤' });
+    draft.loops.push({
+      id: 'inner',
+      name: '避险',
+      phases: ['躲', '撤'],
+      flows: ['escape'],
+      start: '躲',
+      parent: 'outer'
+    });
+    await incoming(p, draft);
+    const original = await download(p);
+    assert.deepEqual(original.cycle.phases[0].systems, [base.systems[0].id]);
+    assert.equal(original.exchange.pending.length, 1);
+    const shared = p.locator('#cycle-area [data-phase]').nth(2);
+    const bounds = await shared.boundingBox();
+    await p.mouse.move(bounds.x + 20, bounds.y + 20);
+    await p.mouse.down();
+    await p.mouse.move(bounds.x + 65, bounds.y + 41, { steps: 8 });
+    await p.mouse.up();
+    const moved = await download(p);
+    assert.notEqual(moved.cycle.phases[2].x, original.cycle.phases[2].x);
+    await p.click('#cycle-tools [data-cmd=arrange]');
+    await p.click('#btn-undo');
+    assert.deepEqual((await download(p)).cycle, moved.cycle);
+    await p.click('#btn-workspace');
+    await p.selectOption('#exchange [name=scope]', 'loops');
+    await p.locator('#exchange [name=ids]').first().check();
+    const part = JSON.parse(await p.inputValue('#exchange textarea'));
+    assert.equal(part.loops.length, 1);
+    await p.click('#exchange [data-io=close]');
+    const patch = {
+      type: part.type,
+      workspace: 'cycle',
+      version: 1,
+      mode: 'delta',
+      source: part.source,
+      scope: 'loops',
+      phases: [
+        { id: 'buy', name: '购买装备' },
+        { id: 'deep', name: '深海探索' }
+      ],
+      flows: [
+        { id: 'shop', from: part.phases[1].id, to: 'buy' },
+        { id: 'reinvest', from: 'buy', to: 'deep', sign: '+' }
+      ],
+      loops: [
+        {
+          id: part.loops[0].id,
+          phases: [...part.loops[0].phases, 'buy', 'deep'],
+          flows: [...part.loops[0].flows, 'shop', 'reinvest']
+        }
+      ]
+    };
+    await incoming(p, patch);
+    const changed = await download(p);
+    assert.deepEqual(changed.cycle.phases.slice(0, 3), moved.cycle.phases);
+    assert.equal(changed.cycle.phases.length, 5);
+    assert.equal(changed.cycle.loops[1].phases[0], changed.cycle.phases[2].id);
+    for (const k of ['items', 'instances', 'edges', 'systems', 'relationTypes', 'controls'])
+      assert.deepEqual(changed[k], v6[k]);
+    await incoming(p, patch, true);
+    assert.deepEqual(await download(p), changed);
+    const zipEvent = p.waitForEvent('download');
+    await p.click('#btn-io-menu');
+    await p.click('[data-action=archive-as]');
+    const reopened = await load(await fs.readFile(await (await zipEvent).path()));
+    assert.deepEqual(await download(reopened), changed);
+    await incoming(reopened, { ...patch, phases: [{ id: 'deep', name: '继续探索' }], loops: [], flows: [] });
+    assert.equal((await download(reopened)).cycle.phases.at(-1).name, '继续探索');
+    await reopened.click('#btn-workspace');
+    await reopened.click('#exchange [data-io=history]');
+    await reopened.click('#exchange [data-io=restore-0]');
+    await reopened.click('dialog[open] [value=restore]');
+    assert.deepEqual((await download(reopened)).exchange, changed.exchange);
+    console.log(
+      'PASS workspace v1 shared phase, manual layout, scoped export, delta, repeated input and offline recovery'
+    );
     const owner = base.items.find((i) => base.instances.filter((n) => n.capsuleId === i.id).length > 1);
-    const data = structuredClone(v5),
+    const data = structuredClone(v6),
       c = data.cycle;
     c.phases = ['开始', '抉择', '回收', '成长', '中断'].map((name, i) => ({
       name,
@@ -88,7 +186,7 @@ async function run(root) {
         if (b === 0) l.defaults.push(f.id);
       }
     }
-    data.snapshots = [{ id: 'old', time: Date.now(), name: 'v4', data: base }];
+    data.snapshots = [{ id: 'old', time: Date.now(), name: 'v' + base.version, data: base }];
     data.instances[0].roleTag = '限定角色';
     data.systems[0].notes = '系统说明样本';
     await upload(a, data);
@@ -128,7 +226,7 @@ async function run(root) {
     assert.match(await a.textContent('#cycle-tools'), /已完成一轮/);
     const updated = await download(a);
     assert.deepEqual(updated.cycle, c);
-    assert.deepEqual(updated.snapshots[0].data, v5);
+    assert.deepEqual(updated.snapshots[0].data, v6);
     const saved = await save('archive-as');
     await a.context().close();
     const b = await load(saved);

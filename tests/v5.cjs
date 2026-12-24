@@ -15,7 +15,7 @@ const old = {
 };
 const data = normalize({ ...old, snapshots: [{ id: 's', name: 'S', data: old }] });
 assert.equal(old.version, 4);
-assert.equal(data.snapshots[0].data.version, 5);
+assert.equal(data.snapshots[0].data.version, 6);
 assert.deepEqual(data.cycle, emptyCycle());
 data.cycle.phases.push({ id: 'p', name: 'stage', kind: 'normal', x: 0, y: 0, systems: [], capsules: [] });
 data.cycle.loops.push({
@@ -33,3 +33,24 @@ assert.deepEqual(normalize(data), data);
 data.cycle.loops[0].parent = 'l';
 assert.throws(() => normalize(data), /层级/);
 console.log('PASS v4 snapshot, v5 draft and cyclic parent rejection');
+const next = normalize({ ...old, version: 5, cycle: emptyCycle() });
+assert.equal(next.version, 6);
+next.exchange = { source: 'test', links: [], records: [], pending: [] };
+next.controls = {
+  plans: [
+    {
+      id: 'p',
+      name: 'scheme',
+      scenes: [],
+      bindings: [],
+      backgrounds: {
+        '': { id: 'pic', x: 0, y: 0, left: 0, right: 0, top: 0, bottom: 0, scale: 100, alpha: 100 }
+      }
+    }
+  ],
+  missing: { pic: '底图' }
+};
+assert.deepEqual(normalize(next), next);
+assert.throws(() => normalize({ ...next, version: 5 }), /缺少底图/);
+assert.throws(() => normalize({ ...next, exchange: { links: 1 } }), /交换记录/);
+console.log('PASS v5 migration, v6 placeholder and exchange integrity');

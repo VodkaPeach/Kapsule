@@ -1,0 +1,13 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "cycle",
+  "source": "demo-cycle",
+  "mode": "delta",
+  "phases": [
+    {
+      "id": "撤",
+      "name": "安全撤离"
+    }
+  ]
+}

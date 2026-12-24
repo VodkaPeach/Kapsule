@@ -1,0 +1,52 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "graph",
+  "source": "demo-graph",
+  "items": [
+    {
+      "id": "air",
+      "title": "氧气"
+    },
+    {
+      "id": "dive",
+      "title": "下潜",
+      "groupId": "fixed-action"
+    }
+  ],
+  "instances": [
+    {
+      "id": "a",
+      "capsuleId": "air"
+    },
+    {
+      "id": "b",
+      "capsuleId": "dive"
+    }
+  ],
+  "relationTypes": [
+    {
+      "id": "use",
+      "name": "消耗"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e",
+      "from": "b",
+      "to": "a",
+      "relationTypeId": "use",
+      "label": "每秒 1 点"
+    }
+  ],
+  "systems": [
+    {
+      "id": "water",
+      "name": "潜水",
+      "nodeIds": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

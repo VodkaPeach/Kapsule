@@ -1,0 +1,39 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "cycle",
+  "source": "demo-cycle",
+  "phases": [
+    {
+      "id": "搜",
+      "name": "搜索"
+    },
+    {
+      "id": "撤",
+      "name": "撤离"
+    }
+  ],
+  "loops": [
+    {
+      "id": "outer",
+      "name": "探索",
+      "phases": [
+        "搜",
+        "撤"
+      ],
+      "start": "搜",
+      "flows": [
+        {
+          "from": "搜",
+          "to": "撤",
+          "label": "氧气不足"
+        },
+        {
+          "from": "撤",
+          "to": "搜",
+          "sign": "+"
+        }
+      ]
+    }
+  ]
+}

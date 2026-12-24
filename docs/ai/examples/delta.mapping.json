@@ -1,0 +1,13 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "mapping",
+  "source": "demo-mapping",
+  "mode": "delta",
+  "plans": [
+    {
+      "id": "p",
+      "name": "深海探索"
+    }
+  ]
+}

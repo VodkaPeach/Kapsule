@@ -21,6 +21,7 @@
   T.background = (c, d) => {
     const b = backdrop(c);
     if (!b || b.hidden || c.settings.hideBackground) return '';
+    if (!c.controls.media?.[b.id]) return text(d.w / 2, 28, '缺少底图 · ' + c.controls.missing[b.id], 16);
     const size = b.scale / 100;
     return `<svg x="0" y="0" width="${d.w}" height="${d.h}" overflow="hidden" opacity="${b.alpha / 100}">
       <svg x="${b.x}" y="${b.y}" width="${d.w * size}" height="${d.h * size}" viewBox="${b.left} ${b.top} ${100 - b.left - b.right} ${100 - b.top - b.bottom}" preserveAspectRatio="none" overflow="hidden">
@@ -45,7 +46,8 @@
       if (n.type === '地图' || n.type === '头像') out += circle(0, 0, Math.min(n.w, n.h) * 0.42, 'shell');
       if (n.sample) out += text(0, n.h * 0.28, n.sample, n.font * 0.8);
     }
-    if (n.icon) out += image(c.controls.media[n.icon], -n.w * 0.43, -n.h * 0.43, n.w * 0.86, n.h * 0.86);
+    if (n.icon && c.controls.missing?.[n.icon]) out += text(0, -n.h / 3, '缺图', 11);
+    if (n.icon && c.controls.media?.[n.icon]) out += image(c.controls.media[n.icon], -n.w * 0.43, -n.h * 0.43, n.w * 0.86, n.h * 0.86);
     return out;
   };
   T.extraFields = (c, n) => (n.hud ? field('sample', '示例值 · 条形图用 0 至 100', n.sample) : '');
@@ -75,7 +77,8 @@
       for (const b of Object.values(p.backgrounds || {})) used.add(b.id);
       for (const n of T.nodes({ scheme: p })) if (n.icon) used.add(n.icon);
     }
-    for (const id in c.controls.media) if (!used.has(id)) delete c.controls.media[id];
+    for (const key of ['media', 'missing', 'mediaNames'])
+      for (const id in c.controls[key]) if (!used.has(id)) delete c.controls[key][id];
   }
   async function receive(file, icon = false) {
     const c = K.ctx,
@@ -94,11 +97,15 @@
       img.src = data;
       await img.decode();
       if (K.ctx !== c || K.$('#mapping-area').hidden) return K.toast('工作区已变化，请重新导入');
-      const id = uid();
+      const previous = n ? n.icon : backdrop(c)?.id;
+      const missing = c.controls.missing?.[previous];
+      const id = missing ? previous : uid();
       update(() => {
         (c.controls.media ??= {})[id] = data;
+        (c.controls.mediaNames ??= {})[id] = file.name || missing || id;
+        delete c.controls.missing?.[id];
         if (n) n.icon = id;
-        else
+        else if (!missing)
           (c.scheme.backgrounds ??= {})[c.scene] = {
             id,
             x: 0,

@@ -1,0 +1,119 @@
+'use strict';
+(() => {
+  const X = window.WorkspaceIO;
+  const { token, check, copy } = X;
+  // Translate references, never captions, notes, scene-local keys or control IDs.
+  function translate(k, row, id) {
+    const r = copy(row);
+    r.id = id(k, r.id);
+    function one(key, kind) {
+      if (r[key]) r[key] = id(kind, r[key]);
+    }
+    function many(key, kind) {
+      if (r[key]) r[key] = r[key].map((v) => id(kind, v));
+    }
+    if (k === 'items') one('groupId', 'groups');
+    if (k === 'instances') one('capsuleId', 'items');
+    if (k === 'edges' || k === 'flows') {
+      for (const key of ['from', 'to']) one(key, k === 'edges' ? 'instances' : 'phases');
+      one('relationTypeId', 'relationTypes');
+      many('media', 'items');
+    }
+    if (k === 'systems') many('nodeIds', 'instances');
+    if (k === 'phases') {
+      many('systems', 'systems');
+      many('capsules', 'items');
+    }
+    if (k === 'loops') {
+      one('start', 'phases');
+      one('parent', 'loops');
+      many('phases', 'phases');
+      many('flows', 'flows');
+      many('defaults', 'flows');
+    }
+    if (k === 'plans') {
+      const item = (v) => id('items', v);
+      for (const b of r.bindings || [])
+        for (const v of [b.base, ...Object.values(b.changes || {})].filter(Boolean)) {
+          v.targets = v.targets.map(item);
+          if (v.refs) v.refs = v.refs.map(item);
+        }
+      for (const n of r.nodes || []) if (n.icon) n.icon = id('media', n.icon);
+      for (const b of Object.values(r.backgrounds || {})) b.id = id('media', b.id);
+      for (const group of r.combos || []) group.ids = group.ids.map(item);
+      many('order', 'items');
+      for (const key of ['frequency', 'requirements'])
+        if (r[key]) r[key] = Object.fromEntries(Object.entries(r[key]).map(([key, v]) => [item(key), v]));
+      for (const a of r.reviews || []) {
+        a.parts[0] = r.id;
+        a.parts[4] = item(a.parts[4]);
+      }
+    }
+    return r;
+  }
+  X.delta = (s, w, opt) => {
+    const current = X.exportData(s, w, opt);
+    const snapshot = s.snapshots?.find((a) => a.id === opt.snapshot)?.data;
+    const origin = opt.origin;
+    const links = s.exchange?.links?.filter((a) => a.source === origin) || [];
+    check(snapshot || links.length, '请选择比较基准');
+    const index = new Map(links.map((l) => [token(l.kind, l.id), l]));
+    const id = (k, key) => index.get(token(k, key))?.key || key;
+    const old = snapshot
+      ? w === 'mapping' &&
+        (!snapshot.controls ||
+          (opt.scope === 'plans' && !snapshot.controls.plans.some((p) => opt.ids.includes(p.id))))
+        ? { baseline: {} }
+        : X.exportData(snapshot, w, { ...opt, attachments: [] })
+      : null;
+    const { workspace, name, scope } = current;
+    const out = {
+      ...X.defaults,
+      workspace,
+      name,
+      scope,
+      mode: 'delta',
+      source: origin || current.source,
+      baseline: {},
+      delete: {}
+    };
+    const rows = X.rows(s);
+    for (const k of X.allowed[w]) {
+      if (!current[k] || (w === 'cycle' && X.graph.includes(k))) continue;
+      const before = old ? old[k] || [] : links.filter((l) => l.kind === k && l.workspace === w);
+      for (const row of current[k]) {
+        const key = token(k, row.id),
+          link = index.get(key);
+        const base = old ? old.baseline[key] : link?.synced;
+        if (!base && row.fixedRole && row.id === 'fixed-' + row.fixedRole) continue;
+        const changed = base
+          ? Object.fromEntries(
+              Object.entries(row).filter(([key, v]) => key === 'id' || base[key] !== X.fingerprint(v))
+            )
+          : row;
+        if (base && Object.keys(changed).length === 1) continue;
+        const data = translate(k, changed, id);
+        if (k === 'media' && data.sameAs) {
+          delete data.sameAs;
+          data.data = rows.media.find((a) => a.id === row.id).data;
+        }
+        (out[k] ??= []).push(data);
+        if (base) out.baseline[token(k, data.id)] = old ? base : { ...link.base, ...link.external };
+      }
+      for (const a of before) {
+        if (rows[k].some((r) => r.id === a.id)) continue;
+        if (
+          scope !== 'all' &&
+          !old &&
+          !a.owners?.some((owner) => current[scope]?.some((r) => r.id === owner))
+        )
+          continue;
+        if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
+        (out.delete[k] ??= []).push(id(k, a.id));
+      }
+    }
+    if (current.refs)
+      out.refs = current.refs.map((r) => ({ ...r, id: id(r.kind === 'system' ? 'systems' : 'loops', r.id) }));
+    return out;
+  };
+})();

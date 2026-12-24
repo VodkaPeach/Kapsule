@@ -1,0 +1,76 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "mapping",
+  "source": "demo-mapping",
+  "items": [
+    {
+      "id": "dive",
+      "title": "下潜",
+      "groupId": "fixed-action"
+    }
+  ],
+  "plans": [
+    {
+      "id": "p",
+      "name": "探索",
+      "bindings": [
+        {
+          "id": "key",
+          "platform": "keyboard",
+          "base": {
+            "keys": [
+              "E"
+            ],
+            "targets": [
+              "dive"
+            ],
+            "trigger": "单击"
+          },
+          "changes": {
+            "s": null
+          }
+        },
+        {
+          "id": "gamepad",
+          "platform": "gamepad",
+          "base": {
+            "keys": [
+              "A"
+            ],
+            "targets": [
+              "dive"
+            ],
+            "trigger": "单击"
+          }
+        },
+        {
+          "id": "touch",
+          "platform": "touch",
+          "base": {
+            "keys": [
+              "button"
+            ],
+            "targets": [
+              "dive"
+            ],
+            "trigger": "单击"
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "id": "s",
+          "name": "驾驶"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "button",
+          "type": "圆形",
+          "label": "下潜"
+        }
+      ]
+    }
+  ]
+}

@@ -187,6 +187,7 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
         btn('new', '＋ 环路') +
         btn('add', '＋ 阶段') +
         btn('focus', '聚焦', '', u.focus, '聚焦当前环路', !l) +
+        btn('arrange','按环路整理','',null,'按环路整理',!c.phases.length||!!u.walk)+
         btn('fit', '适应画布', '', null, '', !c.phases.length) +
         walkTools();
     $('#loop-list').innerHTML =
@@ -263,10 +264,31 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
         btn('delete', '删除环路');
     }
     $('#cycle-detail').innerHTML =
-      body +
+      body + pendingFields(p||(!f&&l)) +
       '<h3>画布操作</h3><p>从阶段右侧的圆点拖到下一阶段，双击曲线填写流转说明。</p><p>拖动空白处平移画布，用滚轮缩放。</p>';
     paint();
     afterDraw();
+  }
+  function pendingFields(owner) {
+    if (!owner) return '';
+    const state = getState();
+    return (state.exchange?.pending || [])
+      .map((r, i) => {
+        if (r.owner !== owner.id) return '';
+        const candidates = r.kind === 'system' ? state.systems : state.cycle.loops.filter((l) => l !== owner);
+        return (
+          '<label>待关联' +
+          (r.kind === 'system' ? '封闭系统' : '父环路') +
+          ' · ' +
+          e(r.name) +
+          '<select class="field-input" data-pending="' +
+          i +
+          '">' +
+          options([['', '选择关联对象'], ...candidates.map((a) => [a.id, a.name])], '') +
+          '</select></label>'
+        );
+      })
+      .join('');
   }
   function refs(obj, readOnly = false) {
     const state = getState();
@@ -418,6 +440,10 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
       return commit(() => (obj[k] = obj[k].filter((x) => x !== id)));
     }
     if (extra(cmd, id)) return;
+    if (cmd === 'arrange') {
+      commit(() => window.WorkspaceIO.arrange(c, new Set(c.phases.map((p) => p.id))));
+      return fit();
+    }
     if (cmd === 'fit') return fit();
     if (cmd === 'loop') {
       u.loop = id;
@@ -548,6 +574,20 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     const { field: k } = ev.target.dataset,
       v = ev.target.value,
       obj = phase() || flow() || current();
+    if (ev.target.hasAttribute('data-pending') && v) {
+      const pending = getState().exchange.pending;
+      const index = Number(ev.target.dataset.pending),
+        r = pending[index];
+      if (r.kind === 'parent')
+        for (let a = by(cycle().loops, v); a; a = by(cycle().loops, a.parent))
+          if (a === obj) return toast('父环路不能形成循环');
+      return commit(() => {
+        if (r.kind === 'system') obj.systems = [...new Set([...obj.systems, v])];
+        else obj.parent = v;
+        window.WorkspaceIO.bindReference(getState().exchange, r, v);
+        pending.splice(index, 1);
+      });
+    }
     const add = ev.target.dataset.add;
     if (add && v) return commit(() => obj[add].push(v));
     if (!k) return;
@@ -702,6 +742,11 @@ K.cycleChecks = function (state) {
     out = [];
   const add = (severity, msg, id, kind = 'phase', loop = '') => out.push({ severity, msg, id, kind, loop });
   const has = (rows, id) => rows.some((a) => a.id === id);
+  for (const p of state.exchange?.pending || []) {
+    const loop = p.kind === 'parent';
+    if (has(loop ? loops : phases, p.owner))
+      add('提示', p.name + ' 待关联', p.owner, loop ? 'loop' : 'phase', loop ? p.owner : '');
+  }
   for (const s of state.systems)
     if (!phases.some((p) => p.systems.includes(s.id))) add('提示', s.name + ' 未入环', s.id, 'system');
   for (const p of phases)

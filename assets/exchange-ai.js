@@ -1,0 +1,139 @@
+'use strict';
+(() => {
+  const examples = {
+    graph: {
+      type: 'kapsule-workspace',
+      version: 1,
+      workspace: 'graph',
+      source: 'demo-graph',
+      items: [{ id: 'air', title: '氧气' }],
+      instances: [{ id: 'a', capsuleId: 'air' }]
+    },
+    cycle: {
+      type: 'kapsule-workspace',
+      version: 1,
+      workspace: 'cycle',
+      source: 'demo-cycle',
+      phases: [
+        { id: '搜', name: '搜索' },
+        { id: '撤', name: '撤离' }
+      ],
+      loops: [
+        {
+          id: 'outer',
+          name: '探索',
+          phases: ['搜', '撤'],
+          start: '搜',
+          flows: [
+            { from: '搜', to: '撤', label: '氧气不足' },
+            { from: '撤', to: '搜', sign: '+' }
+          ]
+        }
+      ]
+    },
+    mapping: {
+      type: 'kapsule-workspace',
+      version: 1,
+      workspace: 'mapping',
+      source: 'demo-mapping',
+      items: [{ id: 'dive', title: '下潜', groupId: 'fixed-action' }],
+      plans: [
+        {
+          id: 'p',
+          name: '探索',
+          bindings: [
+            { id: 'key', platform: 'keyboard', base: { keys: ['E'], targets: ['dive'], trigger: '单击' } }
+          ]
+        }
+      ]
+    }
+  };
+  const X = window.WorkspaceIO;
+  const rules = {
+    graph:
+      'items 每项需要 title，可用 groupId 引用 groups。instances 用 capsuleId 指向胶囊，roleTag 为局部角色。relationTypes 需要 name，direction 可用 forward、both、none。edges 需要 from、to（不同实例）和 relationTypeId，可用 label 表示动词，方向还可用 backward。systems 需要 name 和非空 nodeIds。一个实例最多属于一个系统，禁止跨边界关系。分组 shape 可用 capsule、event、resource、place。',
+    cycle:
+      'phases 需要 name，kind 可用 normal、choice、exit。systems 引用封闭系统，capsules 引用 items。外部系统可在 refs 写 {"kind":"system","id":"water","name":"潜水"}。loops 需要 name 和 phases 标识列表，起点 start 在环内，level 可用微、中、外，parent 禁止循环。flows 用 from、to 指向本环阶段，可内嵌在 loops 或顶层定义后按标识引用。label 写条件，sign 用 →、+、−、!，media 最多两枚胶囊，defaults 指向本环流转。',
+    mapping:
+      'plans 需要 name。scenes 有 id 和 name。bindings 需要 platform（keyboard、gamepad、touch）与 base。base.keys 为非空输入位列表，如 E、A 或触屏 nodes 的 id。base.targets 为动作或道具的标识，可各取一个。items 用 title 和 groupId（fixed-action 或 fixed-item）。trigger 可用单击、双击、多次点击、按住、长按、松开、切换、方向、滑动、拖拽、自定义。scene 留空为通用，changes 按场景标识给出覆盖值或 null 停用。引用素材用 media 中的 id，缺图可只写名称。'
+  };
+  function context(state, w, source) {
+    const rows = X.rows(state),
+      out = { source };
+    const fields = [
+      'id',
+      'name',
+      'title',
+      'groupId',
+      'fixedRole',
+      'capsuleId',
+      'from',
+      'to',
+      'relationTypeId',
+      'nodeIds',
+      'parent',
+      'start',
+      'phases',
+      'flows',
+      'defaults',
+      'systems',
+      'capsules',
+      'media'
+    ];
+    for (const k of [...X.common, ...X[w], ...(w === 'cycle' ? ['systems'] : [])]) {
+      if (w === 'mapping' && k === 'media') continue;
+      out[k] = rows[k].map((row) => {
+        const stub = Object.fromEntries(fields.filter((f) => Object.hasOwn(row, f)).map((f) => [f, row[f]]));
+        if (k === 'plans') {
+          stub.scenes = row.scenes.map(({ id, name }) => ({ id, name }));
+          stub.bindings = row.bindings.map(({ id, platform, base }) => ({
+            id,
+            platform,
+            keys: base.keys,
+            targets: base.targets
+          }));
+        }
+        return stub;
+      });
+    }
+    return out;
+  }
+  X.prompt = (w, state, source) =>
+    [
+      '请只返回一个可导入 Kapsule 的' +
+        X.names[w] +
+        ' JSON 对象。type 固定为 kapsule-workspace，version 为数字 1，workspace 为 ' +
+        w +
+        '。',
+      '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。可省略坐标和颜色，颜色格式为 #RRGGBB。',
+      rules[w],
+      '修改时沿用 source、id 和已有 baseline。只返回变化时用 mode 为 delta，同名数组按 id 增改。省略字段表示保留，数组字段给出完整新列表。删除只用 delete 对象按集合名列出标识，未获明确要求不得删除。不要重排已有位置。根据错误报告定位对象，只修复指出的问题。',
+      '最小示例（标识仅作示范）',
+      JSON.stringify(examples[w], null, 2),
+      ...(state ? ['本次工程的标识和引用', JSON.stringify(context(state, w, source), null, 2)] : [])
+    ].join('\n\n');
+  const { button, select, box } = X.ui;
+  X.ui.ai = (s) => {
+    const { page, body, host, at, $, clipboard } = s;
+    page(
+      '<div class="io-grid">' +
+        select('workspace', '生成规范', Object.entries(X.names), s.w) +
+        box('context', '附带当前工程的名称、标识和引用') +
+        '</div><p>不附带图片、备注或快照。复制前可检查下方内容。</p><textarea readonly aria-label="AI 生成规范"></textarea>',
+      button('prompt', '复制生成规范', true)
+    );
+    const field = $('textarea'),
+      checked = () => $('[name=context]').checked;
+    const remember = () => {
+      if (checked()) host.rememberSource();
+    };
+    body.onchange = () =>
+      (field.value = X.prompt($('[name=workspace]').value, checked() ? host.state() : null, host.source()));
+    body.onchange();
+    field.oncopy = remember;
+    at('prompt').onclick = () => {
+      remember();
+      clipboard(field);
+    };
+  };
+})();

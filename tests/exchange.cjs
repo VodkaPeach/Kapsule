@@ -1,0 +1,279 @@
+const assert = require('node:assert/strict');
+global.window = {};
+require('../assets/projects.js');
+require('../assets/exchange-format.js');
+require('../assets/exchange-match.js');
+require('../assets/exchange-merge.js');
+require('../assets/exchange-history.js');
+require('../assets/exchange-graph.js');
+require('../assets/exchange-cycle.js');
+require('../assets/exchange-mapping.js');
+require('../assets/exchange-devices.js');
+require('../assets/exchange-delta.js');
+const X = window.WorkspaceIO;
+const example = (w, k = 'full') => structuredClone(require('../docs/ai/examples/' + k + '.' + w + '.json'));
+for (const w of Object.keys(X.names))
+  for (const k of ['minimal', 'full', 'delta']) assert.equal(X.parse(example(w, k)).workspace, w);
+assert.throws(() => X.parse({ version: 5 }), /工程/);
+assert.throws(() => X.parse({ ...example('cycle'), version: 3 }), /版本/);
+const invalid = example('graph');
+invalid.systems[0].nodeIds = ['b'];
+assert.throws(() => X.parse(invalid), /跨系统/);
+const dup = example('mapping');
+dup.plans[0].bindings.push(dup.plans[0].bindings[0]);
+assert.throws(() => X.parse(dup), /重复/);
+console.log('PASS workspace v1 examples, cross-boundary, duplicate and version errors');
+const empty = () =>
+  window.KapsuleProjects.normalize({
+    version: 6,
+    meta: { title: 'test', updatedAt: new Date().toISOString() },
+    cycle: window.KapsuleProjects.emptyCycle(),
+    viewport: { x: 0, y: 0, zoom: 1 },
+    items: [],
+    groups: [],
+    instances: [],
+    systems: [],
+    edges: [],
+    relationTypes: [{ id: 'r', name: '依赖', color: '#2563eb' }]
+  });
+const sample = empty();
+sample.items = [{ id: 'O', title: '氧气' }];
+const g = X.parse(example('graph'));
+assert.equal(X.match(sample, g).resolve('items', 'air'), 'O');
+sample.items.push({ id: 'O2', title: '氧气' });
+assert(X.match(sample, g).problems.length);
+sample.exchange = {
+  source: 'local',
+  links: [{ source: g.source, kind: 'items', key: 'air', id: 'O2', base: {} }]
+};
+sample.items[1].title = '改名';
+assert.equal(X.match(sample, g).resolve('items', 'air'), 'O2');
+assert.notEqual(X.match(sample, g, { copy: true }).resolve('items', 'air'), 'O2');
+console.log('PASS matching, competing names, persistent origin, independent copy');
+const file = {
+  type: 'kapsule-workspace',
+  version: 1,
+  workspace: 'graph',
+  source: 'demo',
+  items: [{ id: 'a', title: '气瓶' }]
+};
+const first = X.preview(empty(), file).result;
+assert(!X.preview(first, file).changed);
+first.items[0].title = '本地名称';
+const correction = { ...file, items: [{ id: 'a', title: '外部名称', notes: '建议' }] };
+const conflict = X.preview(first, correction);
+assert.equal(conflict.conflicts.length, 1);
+assert.equal(conflict.result.items[0].notes, '建议');
+assert.equal(
+  X.preview(first, correction, { decisions: { [conflict.conflicts[0].t]: 'remote' } }).result.items[0].title,
+  '外部名称'
+);
+const gone = X.preview(first, { ...file, mode: 'delta', items: [], delete: { items: ['a'] } }).result;
+assert(!X.preview(gone, file).result.items.length);
+assert(X.preview(gone, correction).conflicts.length);
+assert.throws(() => X.preview(first, { ...file, scope: 'selection' }, { mode: 'replace' }), /替换/);
+console.log('PASS three-way fields, deletion, replay, scope protection');
+let journal = empty();
+journal.snapshots = [{ id: 'manual', name: '手动', data: empty() }];
+for (let i = 0; i < 21; i++) {
+  const change = { ...file, items: [{ id: 'a', title: String(i) }] };
+  journal = X.commitData(journal, X.preview(journal, change));
+  assert.equal(X.commitData(journal, X.preview(journal, change)), journal);
+}
+assert.equal(journal.snapshots.length, 21);
+assert.equal(journal.exchange.records.length, 21);
+assert.equal(journal.snapshots.at(-1).id, 'manual');
+assert.equal(journal.snapshots[0].data.items[0].title, '19');
+assert.deepEqual(window.KapsuleProjects.normalize(journal), journal);
+console.log('PASS 21 transactions, manual snapshot retained, no duplicate log');
+const graph = X.preview(empty(), example('graph')).result;
+const part = X.exportData(graph, 'graph', { scope: 'selection', ids: [graph.instances[0].id] });
+assert.equal(part.systems.length, 0);
+assert.equal(part.items.length, 1);
+const expanded = X.exportData(graph, 'graph', {
+  scope: 'selection',
+  ids: [graph.instances[0].id],
+  expand: true
+});
+assert.equal(expanded.edges.length, 1);
+assert.equal(expanded.systems.length, 1);
+assert(!X.preview(graph, example('graph')).changed);
+assert(!X.preview(graph, part).changed);
+assert.equal(X.preview(empty(), expanded).result.edges[0].direction, 'forward');
+console.log('PASS graph selection, systems, layout, preservation and repeat');
+const cycle = X.preview(empty(), example('cycle')).result;
+assert.equal(cycle.exchange.pending.length, 1);
+const together = X.preview(cycle, example('graph')).result;
+assert.equal(together.exchange.pending.length, 0);
+const exported = X.exportData(together, 'cycle', { attachments: together.systems.map((r) => r.id) });
+assert.equal(X.preview(empty(), exported).result.systems.length, 0);
+assert.equal(X.preview(empty(), exported, { attachments: exported.attachments }).result.systems.length, 1);
+assert(!X.preview(together, X.exportData(together, 'cycle')).changed);
+console.log('PASS delayed system resolution, explicit attachments and cycle round trip');
+const planFile = example('mapping');
+delete planFile.plans[0].nodes;
+const planState = X.preview(empty(), planFile).result;
+const mapped = X.exportData(planState, 'mapping');
+assert.equal(mapped.plans[0].bindings[0].changes.s, null);
+assert.deepEqual(mapped.plans[0].bindings[0].base.targets, [mapped.items[0].id]);
+assert(!X.preview(planState, mapped).changed);
+assert.equal(X.preview(empty(), mapped).result.controls.plans[0].bindings.length, 3);
+console.log('PASS editable mappings, remapped targets, disabled scene and replay');
+const ring = structuredClone(cycle.cycle);
+ring.loops.push({ ...ring.loops[0], level: '外', id: 'outer' });
+X.arrange(ring, new Set(ring.phases.map((p) => p.id)));
+assert.equal(new Set(ring.phases.map((p) => [p.x, p.y].join())).size, ring.phases.length);
+console.log('PASS shared phase layout');
+const mobile = example('mapping');
+mobile.media = [{ id: 'logo', name: '图标', data: 'data:image/png;base64,AAAA' }];
+mobile.plans[0].nodes[0].icon = 'logo';
+mobile.plans[0].nodes.push(
+  { id: 'stick', type: '固定摇杆' },
+  { id: 'hud', type: '血条', hud: true },
+  { id: 'fixed', type: '方形', x: 480, y: 320, locked: true }
+);
+const device = X.preview(empty(), mobile).result;
+const [button, stick, hud, locked] = device.controls.plans[0].nodes;
+assert(stick.x < button.x && hud.y < stick.y);
+assert(!X.preview(device, mobile).changed);
+assert.equal(X.preview(device, mobile, { layout: 'reset' }).result.controls.plans[0].nodes[3].x, locked.x);
+const light = X.exportData(device, 'mapping', { light: true });
+assert(!light.media[0].data);
+const small = X.preview(empty(), light).result;
+assert.equal(Object.values(small.controls.missing)[0], '图标');
+const complete = X.preview(small, X.exportData(device, 'mapping')).result;
+assert.deepEqual(Object.values(complete.controls.media), [mobile.media[0].data]);
+console.log('PASS safe area, locked positions, light export and media recovery');
+for (const w of Object.keys(X.names)) {
+  const base = X.preview(empty(), example(w)).result;
+  const next = structuredClone(base);
+  next.snapshots = [{ id: 'baseline', data: base }];
+  const collection = w === 'cycle' ? 'phases' : w === 'graph' ? 'items' : 'plans';
+  const obj = (s) => X.rows(s)[collection][0];
+  const key = w === 'graph' ? 'title' : 'name';
+  (next[collection] || next.cycle[collection] || next.controls[collection])[0][key] = '新名';
+  for (const opt of [{ snapshot: 'baseline' }, { origin: example(w).source }]) {
+    const patch = X.delta(next, w, opt);
+    assert.deepEqual(patch, X.delta(next, w, opt));
+    const back = X.preview(base, patch);
+    assert.deepEqual(back.problems, []);
+    assert.equal(obj(back.result)[key], '新名');
+    assert(!X.preview(back.result, patch).changed);
+  }
+}
+const updated = structuredClone(cycle);
+updated.cycle.phases.push({
+  id: 'buy',
+  name: '购买',
+  x: 20,
+  y: 80,
+  kind: 'normal',
+  systems: [],
+  capsules: []
+});
+updated.cycle.loops[0].phases.push('buy');
+const patch = X.delta(updated, 'cycle', { origin: 'demo-cycle' });
+assert.deepEqual(patch.loops[0].phases, ['搜', '撤', 'buy']);
+assert.equal(X.preview(cycle, patch).result.cycle.phases.length, 3);
+console.log('PASS snapshot and source deltas, local references and replay');
+const shared = structuredClone(cycle);
+const primary = shared.cycle.loops[0];
+shared.cycle.loops.push({ ...primary, id: 'outside', name: '外部循环' });
+const local = X.exportData(shared, 'cycle', { scope: 'loops', ids: [primary.id] });
+local.phases[0].name = '另一种搜索';
+const guarded = X.preview(shared, local);
+assert(guarded.conflicts[0].label.includes('外部循环'));
+const strategy = guarded.conflicts[0];
+assert.equal(
+  X.preview(shared, local, { decisions: { [strategy.t]: 'remote' } }).result.cycle.phases[0].name,
+  '另一种搜索'
+);
+assert.equal(
+  X.preview(shared, local, { decisions: { [strategy.t]: 'local' } }).result.cycle.phases[0].name,
+  '搜索'
+);
+const split = X.preview(shared, local, { matches: { [strategy.split]: '@new' } });
+assert.deepEqual(split.problems, []);
+assert.equal(split.result.cycle.phases.length, 3);
+assert.notEqual(split.result.cycle.loops[0].phases[0], primary.phases[0]);
+assert.deepEqual(split.result.cycle.loops[1], shared.cycle.loops[1]);
+assert.deepEqual(split.result.cycle.flows.slice(0, 2), shared.cycle.flows);
+assert(!X.preview(split.result, local).changed);
+console.log('PASS shared phase, independent flow copy and scoped links');
+const duplicated = structuredClone(device);
+const pic = Object.keys(duplicated.controls.media)[0];
+duplicated.controls.media.background = duplicated.controls.media[pic];
+duplicated.controls.plans[0].backgrounds = { '': { id: 'background' } };
+const packed = X.exportData(duplicated, 'mapping');
+assert.equal(packed.media.filter((a) => a.data).length, 1);
+assert.equal(X.preview(empty(), packed).result.controls.plans[0].nodes.length, 4);
+assert.throws(() => X.parse({ ...packed, media: [{ id: 'a', sameAs: 'b' }] }), /重复素材/);
+console.log('PASS media deduplication with separate icon and background identities');
+const own = structuredClone(device);
+own.controls.plans[0].bindings[0].base.trigger = '长按';
+const theirs = structuredClone(mobile);
+theirs.plans[0].bindings[1].base.trigger = '双击';
+const combined = X.preview(own, theirs);
+assert.deepEqual(combined.problems, []);
+assert.deepEqual(
+  combined.result.controls.plans[0].bindings.map((b) => b.base.trigger),
+  ['长按', '双击', '单击']
+);
+theirs.plans[0].bindings[0].base.trigger = '滑动';
+assert(X.preview(own, theirs).conflicts.length);
+console.log('PASS concurrent edits to two bindings and competing edits to one binding');
+const selfDelete = {
+  ...X.defaults,
+  mode: 'delta',
+  source: first.exchange.source,
+  workspace: 'graph',
+  delete: { items: [first.items[0].id] }
+};
+const deleted = X.preview(first, selfDelete).result;
+const replay = X.preview(deleted, selfDelete);
+assert.deepEqual(replay.problems, []);
+assert(!replay.changed);
+const unlinked = example('graph');
+delete unlinked.source;
+const external = X.preview(empty(), unlinked).result;
+assert(!X.preview(external, unlinked).changed);
+const replica = X.preview(external, unlinked, { copy: true }).result;
+assert.equal(replica.instances.length, 4);
+assert.deepEqual(replica.instances.slice(0, 2), external.instances);
+assert.notEqual(replica.instances[2].x, external.instances[0].x);
+assert(!X.preview(replica, unlinked).changed);
+console.log('PASS deletion replay, anonymous input and independent copy without overlap');
+const multi = structuredClone(device);
+const one = multi.controls.plans[0];
+multi.controls.plans.push({ ...structuredClone(one), id: 'two', name: '另一方案' });
+const subset = X.exportData(multi, 'mapping', { scope: 'plans', ids: [one.id] });
+subset.items[0].title = '潜行';
+subset.media[0].name = '另一图标';
+const review = X.preview(multi, subset);
+assert.equal(review.conflicts.filter((r) => r.split).length, 2);
+for (const choice of ['local', 'remote', 'split']) {
+  const options =
+    choice === 'split'
+      ? { matches: Object.fromEntries(review.conflicts.map((a) => [a.split, '@new'])) }
+      : { decisions: Object.fromEntries(review.conflicts.map((a) => [a.t, choice])) };
+  const result = X.preview(multi, subset, options);
+  assert.deepEqual(result.problems, []);
+  const [first, other] = result.result.controls.plans;
+  const target = (p) => result.result.items.find((a) => a.id === p.bindings[0].base.targets[0]);
+  assert.equal(target(first).title, choice === 'local' ? '下潜' : '潜行');
+  assert.equal(target(other).title, choice === 'remote' ? '潜行' : '下潜');
+  assert.equal(first.nodes[0].icon === other.nodes[0].icon, choice !== 'split');
+  assert.equal(
+    result.result.controls.mediaNames[other.nodes[0].icon],
+    choice === 'remote' ? '另一图标' : '图标'
+  );
+}
+const oldPlan = structuredClone(multi);
+oldPlan.controls.plans[1].name = '范围外';
+const single = X.exportData(oldPlan, 'mapping', { scope: 'plans', ids: [one.id] });
+single.plans[0].name = '替换当前方案';
+assert.equal(X.preview(oldPlan, single, { mode: 'replace' }).result.controls.plans[1].name, '范围外');
+const gonePlan = X.preview(oldPlan, { ...single, scope: 'all' }, { mode: 'replace' });
+assert.equal(gonePlan.result.controls.plans.length, 1);
+assert(gonePlan.changes.some((a) => a.k === 'plans' && a.action === '删除'));
+console.log('PASS all three shared item/media choices and partial versus whole replacement');

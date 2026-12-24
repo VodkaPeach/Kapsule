@@ -143,7 +143,7 @@
 
   // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
   function normalize(raw) {
-    requireValid(raw && [2, 3, 4, 5].includes(raw.version), '工程版本无效或暂不支持');
+    requireValid(raw && [2, 3, 4, 5, 6].includes(raw.version), '工程版本无效或暂不支持');
     const data = JSON.parse(JSON.stringify(raw));
     if (data.version === 2 && data.systems === undefined) data.systems = [];
     const groups = index(data.groups, '分组');
@@ -253,8 +253,13 @@
       for (const plan of plans.values()) {
         const scenes = index(plan.scenes, '操作场景');
         const media = data.controls.media || {};
+        const hasImage = (id) =>
+          Object.hasOwn(media, id) ||
+          (data.version === 6 &&
+            Object.hasOwn(data.controls.missing || {}, id) &&
+            typeof data.controls.missing[id] === 'string');
         for (const bg of Object.values(plan.backgrounds || {})) {
-          requireValid(Object.hasOwn(media, bg.id), '缺少底图素材');
+          requireValid(hasImage(bg.id), '缺少底图素材');
           requireValid(
             [bg.x, bg.y, bg.left, bg.right, bg.top, bg.bottom, bg.scale, bg.alpha].every(Number.isFinite),
             '底图参数无效'
@@ -274,7 +279,7 @@
           index(plan.nodes, '触屏元素');
           for (const n of plan.nodes) {
             validateTouch(n);
-            requireValid(!n.icon || Object.hasOwn(media, n.icon), '缺少图标素材');
+            requireValid(!n.icon || hasImage(n.icon), '缺少图标素材');
             requireValid(
               !n.sectors || (Number.isInteger(n.sectors) && n.sectors >= 2 && n.sectors <= 16),
               '分区数量无效'
@@ -346,7 +351,43 @@
         g.shape == null || ['capsule', 'event', 'resource', 'place'].includes(g.shape),
         '分组外形无效'
       );
-    data.version = 5;
+    if (data.version < 6) delete data.exchange;
+    if (data.exchange != null) {
+      const { source, links = [], records = [], pending = [] } = data.exchange;
+      requireValid(
+        typeof source === 'string' &&
+          source &&
+          Array.isArray(links) &&
+          Array.isArray(records) &&
+          Array.isArray(pending),
+        '交换记录无效'
+      );
+      for (const link of links)
+        requireValid(
+          link &&
+            [link.source, link.kind, link.key, link.id].every((x) => typeof x === 'string' && x) &&
+            link.base &&
+            typeof link.base === 'object',
+          '来源对应无效'
+        );
+      for (const r of records)
+        requireValid(
+          r &&
+            typeof r.name === 'string' &&
+            Number.isFinite(r.time) &&
+            r.counts &&
+            typeof r.counts === 'object',
+          '导入记录无效'
+        );
+      for (const r of pending)
+        requireValid(
+          r &&
+            ['parent', 'system'].includes(r.kind) &&
+            [r.name, r.owner, r.key, r.source].every((s) => typeof s === 'string'),
+          '待解析引用无效'
+        );
+    }
+    data.version = 6;
     return data;
   }
 

@@ -1,0 +1,13 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "graph",
+  "source": "demo-graph",
+  "mode": "delta",
+  "items": [
+    {
+      "id": "air",
+      "title": "氧气储备"
+    }
+  ]
+}

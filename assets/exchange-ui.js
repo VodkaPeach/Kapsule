@@ -1,0 +1,183 @@
+'use strict';
+(() => {
+  const X = window.WorkspaceIO,
+    { esc, options } = K;
+  const tabs = { import: '导入', export: '导出', ai: 'AI 规范', history: '导入记录' };
+  const button = (id, title, primary = false) =>
+    '<button type="button" class="' +
+    (primary ? 'primary-sm-btn' : 'text-btn') +
+    '" data-io="' +
+    id +
+    '">' +
+    esc(title) +
+    '</button>';
+  const select = (key, label, pairs, value) =>
+    '<label>' +
+    esc(label) +
+    '<select class="field-input" name="' +
+    key +
+    '">' +
+    options(pairs, value) +
+    '</select></label>';
+  const box = (key, label, on = false, value = '1') =>
+    '<label><input name="' +
+    key +
+    '" type="checkbox" value="' +
+    esc(value) +
+    '" ' +
+    (on ? 'checked' : '') +
+    '>' +
+    esc(label) +
+    '</label>';
+  const bytes = (s) => {
+    const n = new Blob([s]).size;
+    return n < 1024 ? n + ' B' : n < 1048576 ? Math.ceil(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+  };
+  const blocks = (s) =>
+    Array.from(s.matchAll(/^`{3,}(?:json)?[ \t]*\r?\n([\s\S]*?)^\s*`{3,}[ \t]*$/gim), (m) => m[1].trim());
+  const ui = { button, select, box, bytes, history: X.historyView };
+  X.ui = ui;
+  X.init = (host) => {
+    const dialog = document.createElement('dialog');
+    dialog.id = 'exchange';
+    dialog.setAttribute('aria-label', '工作区 JSON');
+    document.body.append(dialog);
+    const $ = (s) => dialog.querySelector(s);
+    const at = (k) => $('[data-io="' + k + '"]');
+    function open(tab) {
+      const session = {
+        host,
+        dialog,
+        $,
+        at,
+        tab,
+        w: document.querySelector('[data-area][aria-pressed=true]').dataset.area
+      };
+      dialog.innerHTML =
+        '<div class="modal-header"><strong>工作区 JSON</strong>' +
+        button('close', '关闭') +
+        '</div><nav>' +
+        Object.entries(tabs)
+          .map(([id, title]) => button(id, title))
+          .join('') +
+        '</nav><section></section><div class="io-report" role="alert"></div><footer class="modal-footer"></footer>';
+      const body = $('section'),
+        foot = $('footer'),
+        notice = $('.io-report');
+      at('close').onclick = () => dialog.close();
+      for (const id in tabs) {
+        at(id).onclick = () => open(id);
+        at(id).setAttribute('aria-pressed', String(id === tab));
+      }
+      async function clipboard(field) {
+        try {
+          await navigator.clipboard.writeText(field.value);
+          notice.textContent = '已复制';
+        } catch {
+          field.hidden = false;
+          field.focus();
+          field.select();
+          notice.textContent = '已选中文本，请手动复制';
+        }
+      }
+      function error(err) {
+        const message = err.message || String(err);
+        notice.innerHTML =
+          '<span>' +
+          esc(message) +
+          '</span>' +
+          button('report', '复制错误') +
+          '<textarea hidden readonly aria-label="错误报告"></textarea>';
+        notice.querySelector('textarea').value = message;
+        at('report').onclick = () => clipboard(notice.querySelector('textarea'));
+      }
+      function page(content, actions) {
+        body.onchange = null;
+        body.onclick = null;
+        foot.onclick = null;
+        body.innerHTML = content;
+        foot.innerHTML = actions;
+        notice.textContent = '';
+        body.scrollTop = 0;
+      }
+      Object.assign(session, { body, foot, page, notice, clipboard, error });
+      if (!dialog.open) dialog.showModal();
+      if (tab === 'import') input(session);
+      else ui[tab](session);
+    }
+    document.querySelectorAll('[data-exchange]').forEach((b) => (b.onclick = () => open(b.dataset.exchange)));
+  };
+  function input(s, src = '') {
+    const { page, $, at, error, notice } = s;
+    page(
+      '<div class="io-row">' +
+        button('file', '选择 JSON 文件…') +
+        '<input hidden type="file" accept=".json,application/json"><span id="io-size"></span></div><label>或粘贴工作区 JSON<textarea id="io-input" spellcheck="false" placeholder="支持 Markdown 中的 JSON 代码块"></textarea></label><div id="io-blocks"></div>',
+      button('check', '预览导入', true)
+    );
+    const field = $('#io-input'),
+      picker = $('[type=file]');
+    field.value = src;
+    function changed() {
+      $('#io-size').textContent = bytes(field.value);
+      notice.textContent = '';
+      $('#io-blocks').replaceChildren();
+      at('check').disabled = !field.value.trim();
+    }
+    changed();
+    field.oninput = changed;
+    at('file').onclick = () => picker.click();
+    picker.onchange = async () => {
+      const file = picker.files[0];
+      if (!file) return;
+      try {
+        field.value = await file.text();
+        changed();
+        $('#io-size').textContent = file.name + ' · ' + bytes(field.value);
+      } catch (e) {
+        error(e);
+      } finally {
+        picker.value = '';
+      }
+    };
+    at('check').onclick = () => {
+      const choices = blocks(field.value);
+      if (choices.length > 1) {
+        $('#io-blocks').innerHTML = select(
+          'block',
+          '选择要导入的代码块',
+          [
+            ['', '请选择'],
+            ...choices.map((v, i) => [String(i), '第 ' + (i + 1) + ' 段 · ' + v.slice(0, 52)])
+          ],
+          ''
+        );
+        $('[name=block]').onchange = (e) => {
+          if (e.target.value !== '') {
+            field.value = choices[e.target.value];
+            changed();
+            at('check').click();
+          }
+        };
+        return;
+      }
+      if (choices.length) field.value = choices[0];
+      try {
+        const d = X.parse(field.value);
+        ui.preview(s, field.value, d, () => input(s, field.value));
+      } catch (e) {
+        const pos = e.message.match(/position (\d+)/);
+        if (pos) {
+          const i = Number(pos[1]) + field.value.length - field.value.trimStart().length;
+          field.focus();
+          field.setSelectionRange(i, i + 1);
+          const lines = field.value.slice(0, i).split('\n');
+          const reason = /property name/i.test(e.message)
+            ? '请检查多余的逗号或缺失的双引号'
+            : '请检查这里的 JSON 格式';
+          error(new Error('第 ' + lines.length + ' 行，第 ' + (lines.at(-1).length + 1) + ' 列 · ' + reason));
+        } else error(e);
+      }
+    };
+  }
+})();

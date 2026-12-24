@@ -238,7 +238,7 @@
         K.toast(e.message);
       }
     }
-    function history() {
+    function history(selected) {
       const list = get().snapshots || [];
       K.form(
         '工程快照',
@@ -247,7 +247,8 @@
             ? K.choice(
                 'restore',
                 '恢复时自动保留当前版本',
-                list.map((s) => [s.id, s.name + ' · ' + new Date(s.time).toLocaleString()])
+                list.map((s) => [s.id, s.name + ' · ' + new Date(s.time).toLocaleString()]),
+                selected
               )
             : ''),
         (d, action) => {

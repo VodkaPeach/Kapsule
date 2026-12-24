@@ -68,6 +68,7 @@
             <span>导入 / 导出</span>
           </button>
           <div id="io-menu" class="dropdown-menu" role="menu" hidden>
+            <div class="menu-heading">完整工程</div>
             <button class="menu-item" data-action="archive-open">打开 .kapsule…</button>
             <button class="menu-item" data-action="archive-save">保存完整工程</button>
             <button class="menu-item" data-action="archive-as">另存为 .kapsule…</button>
@@ -78,6 +79,12 @@
             <div class="menu-sep"></div>
             <button class="menu-item" type="button" data-action="export-json">保存工程 JSON</button>
             <button class="menu-item" type="button" data-action="export-json-as">另存为工程 JSON…</button>
+            <div class="menu-heading">工作区数据</div>
+            <button class="menu-item" data-action="workspace-import" data-exchange="import">导入工作区 JSON…</button>
+            <button class="menu-item" data-action="workspace-export" data-exchange="export">导出工作区 JSON…</button>
+            <button class="menu-item" data-action="workspace-ai" data-exchange="ai">复制 AI 生成规范…</button>
+            <button class="menu-item" data-action="workspace-history" data-exchange="history">导入记录…</button>
+            <div class="menu-heading">展示与交付</div>
             <button class="menu-item" type="button" data-action="export-md">导出结构 Markdown</button>
             <button class="menu-item" type="button" data-action="showcase">只读展示 / 离线 HTML</button>
             <button class="menu-item" type="button" data-action="cycle-svg">导出核心循环 SVG</button>
@@ -162,6 +169,7 @@
         <button class="seg-btn" data-view="touch">触屏</button>
       </nav>
       <button class="text-btn" id="focus-mode">专注</button>
+      <button class="text-btn" id="btn-workspace" data-exchange="export" title="导入或导出当前工作区 JSON">JSON</button>
       <button id="btn-toggle-inspector" class="icon-btn" type="button" title="折叠/展开右侧配置面板" aria-label="折叠或展开右侧配置面板">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
@@ -443,6 +451,19 @@
   <script src="./assets/guide.js"></script>
   <script src="./assets/cycle.js"></script>
   <script src="./assets/workspace.js"></script>
+  <script src="./assets/exchange-format.js"></script>
+  <script src="./assets/exchange-match.js"></script>
+  <script src="./assets/exchange-merge.js"></script>
+  <script src="./assets/exchange-history.js"></script>
+  <script src="./assets/exchange-graph.js"></script>
+  <script src="./assets/exchange-cycle.js"></script>
+  <script src="./assets/exchange-mapping.js"></script>
+  <script src="./assets/exchange-devices.js"></script>
+  <script src="./assets/exchange-delta.js"></script>
+  <script src="./assets/exchange-ui.js"></script>
+  <script src="./assets/exchange-export.js"></script>
+  <script src="./assets/exchange-preview.js"></script>
+  <script src="./assets/exchange-ai.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

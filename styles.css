@@ -2408,3 +2408,33 @@ dialog.viewer { padding:0; width:100%; height:100dvh; max-width:none; max-height
     width: min(320px, 86vw);
   }
 }
+
+.menu-heading { font-size:12px; color:var(--ink-muted); padding:8px 12px 3px; }
+#btn-workspace { flex-shrink:0; padding:0 8px; }
+#exchange[open] { display:flex; flex-direction:column; width:min(780px,96vw); max-height:92dvh; font-size:13px; line-height:1.55; }
+#exchange .modal-header { padding:10px 18px; font-size:15px; }
+#exchange nav { display:flex; gap:6px; padding:10px 16px; border-bottom:1px solid var(--border-subtle); }
+#exchange section { display:grid; padding:16px 18px; gap:14px; overflow:auto; grid-template-columns:minmax(0,1fr); grid-auto-rows:max-content; overflow-wrap:anywhere; }
+#exchange label { display:grid; gap:5px; min-width:0; }
+#exchange label:has([type=checkbox]) { display:flex; gap:7px; align-items:center; }
+#exchange :is(select,textarea) { background:var(--bg-canvas); color:inherit; border:1px solid var(--border-default); border-radius:5px; padding:7px; max-width:100%; min-width:0; height:auto; }
+#exchange textarea { font:13px/1.55 ui-monospace,monospace; width:100%; min-height:clamp(165px,34dvh,370px); resize:vertical; }
+#exchange .io-row, #exchange footer, #exchange .io-report { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+#exchange .io-report:not(:empty) { padding:8px 16px; max-height:22dvh; overflow:auto; color:var(--warning-ink); border-top:1px solid var(--border-subtle); overflow-wrap:anywhere; }
+#exchange .io-report span { flex:1; }
+#io-space:empty, #exchange section:empty, #exchange footer:empty, #io-blocks:empty { display:none; }
+#exchange :is(p,pre,h4) { margin:0; }
+#exchange p, #io-size { color:var(--ink-secondary); }
+#exchange summary { cursor:pointer; font-weight:600; }
+#exchange details { border-top:1px solid var(--border-subtle); padding-top:10px; }
+#exchange details[open]>summary { margin-bottom:8px; }
+#exchange .io-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:10px; }
+#exchange .io-list { display:grid; gap:8px; }
+#exchange .io-warning { color:var(--warning-ink); }
+#exchange pre { white-space:pre-wrap; font-size:12px; padding:7px; background:var(--bg-canvas); max-height:175px; overflow:auto; }
+#exchange svg { width:100%; height:clamp(160px,26dvh,240px); background:var(--bg-canvas); display:block; }
+@media (max-width:530px) {
+  #exchange nav { padding:8px; gap:4px; }
+  #exchange .text-btn { padding:0 7px; }
+  #exchange section { padding:12px; gap:10px; }
+}

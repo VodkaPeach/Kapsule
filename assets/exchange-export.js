@@ -1,0 +1,151 @@
+'use strict';
+(() => {
+  const X = window.WorkspaceIO,
+    { esc } = K;
+  const { select, box, button, bytes } = X.ui;
+  const scopes = (X.scopeNames = {
+    all: '整个工作区',
+    selection: '框选实例',
+    systems: '指定封闭系统',
+    loops: '指定环路',
+    plans: '指定控制方案'
+  });
+  const list = (rows, key, ids) =>
+    '<div class="io-grid">' +
+    rows.map((a) => box(key, X.name(a), ids.includes(a.id), a.id)).join('') +
+    '</div>';
+  X.ui.export = (s) => {
+    const { host, page, body, at, notice, clipboard, $ } = s,
+      state = host.state(),
+      a = X.rows(state);
+    const opt = { scope: 'all', tree: 'only', ids: [], attachments: [], source: host.source() };
+    let data,
+      basis = '';
+    function render() {
+      const w = s.w,
+        scope = opt.scope;
+      const origins = [
+        ...new Set((state.exchange?.links || []).filter((l) => l.workspace === w).map((l) => l.source))
+      ];
+      const bases = [
+        ['', '完整内容'],
+        ...origins.map((o) => ['o' + o, '上次同步 · ' + o]),
+        ...(state.snapshots || []).map((t) => [
+          's' + t.id,
+          '快照 · ' + t.name + ' · ' + new Date(t.time).toLocaleString('zh-CN')
+        ])
+      ];
+      let fields =
+        '<div class="io-grid">' +
+        select('workspace', '工作区', Object.entries(X.names), w) +
+        select(
+          'scope',
+          '导出范围',
+          X.scopes[w].map((k) => [k, scopes[k]]),
+          scope
+        ) +
+        select('basis', '内容与比较基准', bases, basis) +
+        '</div>';
+      if (!['all', 'selection'].includes(scope))
+        fields += a[scope].length
+          ? list(a[scope], 'ids', opt.ids)
+          : '<p>还没有可选的' + X.labels[scope] + '。</p>';
+      if (scope === 'selection') fields += box('expand', '扩选到完整封闭系统', opt.expand);
+      if (scope === 'loops')
+        fields += select(
+          'tree',
+          '包含层级',
+          [
+            ['only', '仅选中环路'],
+            ['children', '含全部子环路'],
+            ['family', '完整父子层级']
+          ],
+          opt.tree
+        );
+      if (w === 'mapping')
+        fields +=
+          box('light', '精简素材，保留名称和位置，省略图片', opt.light) +
+          box('usedOnly', '只带方案实际使用的胶囊', opt.usedOnly);
+      let message = '',
+        src = '';
+      try {
+        opt.origin = basis.startsWith('o') ? basis.slice(1) : undefined;
+        opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
+        data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
+        if (!basis && w === 'cycle') {
+          const systems = a.systems.filter((t) =>
+            data.refs.some((r) => r.kind === 'system' && r.id === t.id)
+          );
+          if (systems.length)
+            fields +=
+              '<div class="io-list"><strong>附带封闭系统的完整内容</strong>' +
+              list(systems, 'attachments', opt.attachments) +
+              '</div>';
+        }
+        const counts = X.kinds.filter((k) => data[k]?.length).map((k) => X.labels[k] + ' ' + data[k].length);
+        if (basis) counts.push('删除 ' + Object.values(data.delete).flat().length);
+        src = JSON.stringify(data, null, 2);
+        message = counts.join(' · ') + '　' + bytes(src);
+        if (w === 'graph' && scope !== 'all' && !basis)
+          message +=
+            '。已省略 ' +
+            ['instances', 'edges', 'systems']
+              .map((k) => X.labels[k] + ' ' + (a[k].length - data[k].length))
+              .join('、');
+        if (basis && counts.length === 1 && !Object.values(data.delete).flat().length) {
+          message = '与所选基准相比没有变化。';
+          src = '';
+        }
+      } catch (e) {
+        message = e.message;
+      }
+      page(
+        fields +
+          '<p>' +
+          esc(message) +
+          '</p>' +
+          (src ? '<label>工作区 JSON v1<textarea readonly spellcheck="false"></textarea></label>' : ''),
+        src ? button('copy', '复制 JSON') + button('download', '下载 JSON', true) : ''
+      );
+      body.onchange = (e) => {
+        const el = e.target,
+          key = el.name;
+        if (key === 'workspace') {
+          s.w = el.value;
+          return X.ui.export(s);
+        }
+        if (key === 'scope') {
+          opt.scope = el.value;
+          opt.ids =
+            opt.scope === 'selection'
+              ? host.selection()
+              : opt.scope === 'systems' && host.system()
+                ? [host.system()]
+                : [];
+          opt.attachments = [];
+        } else if (key === 'basis') basis = el.value;
+        else if (['ids', 'attachments'].includes(key))
+          opt[key] = Array.from(body.querySelectorAll('[name=' + key + ']:checked'), (n) => n.value);
+        else if (key) opt[key] = el.type === 'checkbox' ? el.checked : el.value;
+        render();
+      };
+      if (!src) return;
+      const field = $('textarea');
+      field.value = src;
+      field.oncopy = () => host.rememberSource();
+      at('copy').onclick = () => {
+        host.rememberSource();
+        clipboard(field);
+      };
+      at('download').onclick = () => {
+        host.rememberSource();
+        K.archive.download(
+          state.meta.title + '.' + w + '.json',
+          new Blob([src], { type: 'application/json' })
+        );
+        notice.textContent = '已请求下载 ' + X.names[w] + ' JSON';
+      };
+    }
+    render();
+  };
+})();

@@ -1,0 +1,187 @@
+'use strict';
+(() => {
+  const X = window.WorkspaceIO;
+  const { kinds, labels, check, copy, fingerprint, validId } = X;
+  const uid = () =>
+    globalThis.crypto.randomUUID?.() ||
+    Array.from(crypto.getRandomValues(new Uint32Array(4)), (v) => v.toString(36)).join('-');
+  const name = (r) => r?.title || r?.name || r?.label || r?.id;
+  const token = (k, id) => JSON.stringify([k, id]);
+  function rows(s) {
+    const c = s.controls || {},
+      out = {};
+    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || c[k] || []);
+    for (const r of out.items) if (c.colors?.[r.id]) r.mappingColor = c.colors[r.id];
+    for (const s of out.systems) delete s.edgeIds;
+    for (const e of out.edges)
+      if (!e.direction)
+        e.direction = out.relationTypes.find((t) => t.id === e.relationTypeId)?.direction || 'forward';
+    out.media = [...new Set([...Object.keys(c.media || {}), ...Object.keys(c.missing || {})])].map((id) => ({
+      id,
+      name: c.mediaNames?.[id] || c.missing?.[id] || id,
+      ...(c.media?.[id] ? { data: c.media[id] } : {})
+    }));
+    for (const [key, review] of Object.entries(c.reviews || {})) {
+      let parts;
+      try {
+        parts = JSON.parse(key);
+      } catch {
+        continue;
+      }
+      const p = out.plans.find((r) => r.id === parts[0]);
+      if (p) (p.reviews ??= []).push({ parts, ...copy(review) });
+    }
+    return out;
+  }
+  function stateFrom(s, out) {
+    for (const k of [...X.graph, ...X.common]) s[k] = out[k];
+    for (const k of X.cycle) s.cycle[k] = out[k];
+    if (out.plans.length) {
+      const original = s.controls || {};
+      const c = (s.controls = { ...original });
+      c.plans = copy(out.plans);
+      c.colors = Object.fromEntries(
+        out.items.filter((r) => r.mappingColor).map((r) => [r.id, r.mappingColor])
+      );
+      c.media = Object.fromEntries(out.media.filter((r) => r.data).map((r) => [r.id, r.data]));
+      c.missing = Object.fromEntries(out.media.filter((r) => !r.data).map((r) => [r.id, r.name || r.id]));
+      c.mediaNames = Object.fromEntries(out.media.map((r) => [r.id, r.name || r.id]));
+      c.reviews = {};
+      for (const p of c.plans) {
+        for (const { parts, ...review } of p.reviews || []) c.reviews[JSON.stringify(parts)] = review;
+        delete p.reviews;
+      }
+      for (const key of ['colors', 'reviews', 'missing', 'mediaNames', 'media'])
+        if (!Object.keys(c[key]).length && !Object.hasOwn(original, key)) delete c[key];
+    }
+    for (const i of s.items) delete i.mappingColor;
+    return s;
+  }
+  const role = (r, groups) =>
+    (
+      groups.find((g) => g.id === r?.groupId) ||
+      window.KapsuleProjects.fixedGroups.find((g) => g.id === r?.groupId)
+    )?.fixedRole;
+  function match(s, d, opt = {}) {
+    const local = rows(s),
+      source = opt.copy ? 'copy-' + (opt.copyId || uid()) : d.source || 'input-' + fingerprint(d);
+    const links = s.exchange?.links || [],
+      choices = [],
+      problems = [],
+      ids = new Map(),
+      hits = new Map();
+    const same = source === (s.exchange?.source || opt.source);
+    const find = (k, id) => local[k].find((r) => r.id === id);
+    const range =
+      d.scope === 'all' ? '' : token(d.scope, (d[d.scope] || d.instances).map((r) => r.id).sort());
+    const link = (k, key) => {
+      const found = links.filter((l) => l.source === source && l.kind === k && l.key === key);
+      return found.find((l) => l.range === range) || found.find((l) => !l.range);
+    };
+    const forkFlows = new Set();
+    for (const k of kinds) {
+      const used = new Set();
+      for (const r of d[k]) {
+        const t = token(k, r.id),
+          l = link(k, r.id),
+          fixed = k === 'groups' && r.fixedRole;
+        let id = l?.id || (same && find(k, r.id) ? r.id : null);
+        const original = id;
+        if (
+          k === 'flows' &&
+          id &&
+          [r.from, r.to].some((key) => opt.matches?.[token('phases', key)] === '@new')
+        ) {
+          const selected = new Set(d.loops.map((a) => link('loops', a.id)?.id || (same ? a.id : null)));
+          if (local.loops.some((a) => !selected.has(a.id) && a.flows.includes(id))) {
+            forkFlows.add(t);
+            id = null;
+          }
+        }
+        if (fixed) {
+          const g = local.groups.find((g) => g.fixedRole === fixed);
+          check(g, '未知固定分组 ' + fixed);
+          id = g.id;
+        }
+        let candidates = local[k].filter((a) => !a.fixedRole);
+        if (k === 'items' && ('groupId' in r || d.mode === 'full')) {
+          const req = role(r, d.groups);
+          candidates = candidates.filter((a) => role(a, local.groups) === req);
+        }
+        if (k === 'media' && !id && !opt.copy && r.data)
+          id = local.media.find((a) => a.data === r.data && !used.has(a.id))?.id;
+        const selectable = [
+          'groups',
+          'items',
+          'relationTypes',
+          'systems',
+          'phases',
+          'loops',
+          'plans',
+          'media'
+        ].includes(k);
+        const similar = candidates.filter((a) => name(a) === name(r) && !used.has(a.id));
+        if (selectable && !fixed && !opt.copy && (!id || find(k, id))) {
+          const incompatible =
+            k === 'items' && local.items.some((a) => name(a) === name(r) && !candidates.includes(a));
+          let suggestion = id;
+          if (!id) {
+            const common = ['items', 'groups', 'relationTypes'].includes(k);
+            suggestion =
+              similar.length === 1 && common
+                ? similar[0].id
+                : similar.length ||
+                    incompatible ||
+                    (d.mode === 'delta' && !r.name && !r.title && k !== 'media')
+                  ? ''
+                  : '@new';
+          }
+          if (id && !candidates.some((a) => a.id === id) && k === 'items') suggestion = '';
+          const selection = opt.matches?.[t] ?? suggestion;
+          choices.push({
+            t,
+            k,
+            r,
+            candidates,
+            selection,
+            reason: incompatible ? '分组身份不同' : similar.length ? '同名候选' : '',
+            linked: !!id
+          });
+          if (!selection) problems.push(labels[k] + '「' + name(r) + '」请选择对应对象或新建');
+          id = selection === '@new' || !selection ? null : selection;
+        }
+        if (!id) {
+          id = opt.created?.[t] || uid();
+          if (opt.created) opt.created[t] = id;
+        }
+        check(validId(id), '目标标识无效');
+        if (used.has(id)) problems.push(labels[k] + '「' + name(r) + '」与另一项指向同一对象，请分别选择');
+        used.add(id);
+        ids.set(t, id);
+        const forked = !!original && (opt.matches?.[t] === '@new' || forkFlows.has(t));
+        hits.set(t, {
+          link: forked && range && l?.range !== range ? null : l,
+          range: forked ? range : '',
+          forked,
+          local: find(k, id),
+          same,
+          changed: !!l && l.id !== id
+        });
+      }
+    }
+    const resolve = (k, id) => {
+      if (!id) return id;
+      const t = token(k, id);
+      const known = ids.get(t) || link(k, id)?.id;
+      if (known) return known;
+      if (same && find(k, id)) return id;
+      if (k === 'groups') {
+        const fixed = window.KapsuleProjects.fixedGroups.find((g) => g.id === id);
+        if (fixed) return local.groups.find((g) => g.fixedRole === fixed.fixedRole)?.id;
+      }
+      return null;
+    };
+    return { source, local, choices, problems, resolve, hits, link, same };
+  }
+  Object.assign(X, { uid, name, token, role, rows, stateFrom, match });
+})();

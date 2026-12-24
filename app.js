@@ -68,7 +68,7 @@
   // ==================== State ====================
   function createInitialState() {
     return {
-      version: 5,
+      version: 6,
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
         title: '未命名工程',
@@ -713,6 +713,7 @@
           case 'copy': {
             const copy = normalizeState(record.data);
             copy.meta.title += ' · 副本';
+            if (copy.exchange) copy.exchange.source = uid('project');
             copy.meta.updatedAt = new Date().toISOString();
             await addProject(copy);
             break;
@@ -752,22 +753,23 @@
   async function loadProjectJsonText(text, fileName, handle = null, bundle = null) {
     try {
       const raw = typeof text==='string' ? JSON.parse(text) : text;
+      if (raw?.type === 'kapsule-workspace') throw Error('请从「导入工作区 JSON」打开此文件');
       const data = normalizeState(raw);
       const owner = state;
       await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
       if (state !== owner) return;
       // Opening a legacy file never makes it the implicit save target.
-      const target = raw.version === 5 ? handle : null;
+      const target = raw.version === 6 ? handle : null;
       if (!store) {
         if (revision !== committed && !confirm('当前临时工程未保存，仍要打开其他文件吗？')) return;
         restoreProject(newRecord(data), target);
-        archive.reset(raw.version === 5 ? bundle : null);
+        archive.reset(raw.version === 6 ? bundle : null);
         report('临时会话，请另存', true);
         return;
       }
       projectCommand(async () => {
         await addProject(data, target);
-        archive.reset(raw.version === 5 ? bundle : null);
+        archive.reset(raw.version === 6 ? bundle : null);
         showToast('已打开工程文件：' + fileName);
       });
     } catch (error) {
@@ -845,7 +847,7 @@
       items: state.items,
       instances: state.instances,
       edges: state.edges,
-      cycle: state.cycle, systems: state.systems, controls: state.controls
+      exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
     });
   }
 
@@ -866,6 +868,8 @@
     state.systems = snap.systems;
     state.controls = snap.controls;
     state.cycle = snap.cycle;
+    if (snap.exchange) state.exchange = snap.exchange;
+    else delete state.exchange;
     clearClosureViolation();
     sanitizeUiSelection();
     persistState();
@@ -4221,6 +4225,61 @@
     dom.poolList.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
   }
 
+  const exchangeHost = {
+    state: () => state,
+    blank: createInitialState,
+    source: () => state.exchange?.source || current.id,
+    rememberSource() {
+      if (!state.exchange) {
+        state.exchange = { source: current.id, links: [], pending: [], records: [] };
+        persistState();
+      }
+    },
+    selection: () => [...ui.selectedNodeIds],
+    system: () => ui.selectedSystemId,
+    temporary: () => !store,
+    revision: () => revision,
+    restore: (id) => archive.history(id),
+    backup: () => downloadFile('导入前备份.json', JSON.stringify(state), 'application/json'),
+    async apply(ctx, owner, rev) {
+      const X = window.WorkspaceIO,
+        fresh = ctx.opt.mode === 'new';
+      const app = document.querySelector('#app');
+      app.inert = true;
+      try {
+        X.check(owner === state && rev === revision, '工程已变化，请重新预览');
+        if (store) X.check(await flush(), '保存失败，未执行导入');
+        const next = X.commitData(state, ctx);
+        if (next === state) return;
+        await window.KapsuleProjects.validateMedia([next]);
+        X.check(owner === state && rev === revision, '工程已变化，请重新预览');
+        if (fresh) {
+          if (store) await addProject(next);
+          else restoreProject(newRecord(next));
+        } else {
+          const saved = store ? await store.commit({ ...current, data: next }) : null;
+          pushHistory();
+          state = next;
+          if (saved) current = saved;
+          revision++;
+          if (saved) committed = revision;
+          Object.assign(ui, createUi());
+          workspace.reset();
+          renderAll();
+        }
+        if (!store) {
+          revision++;
+          report('临时会话，请另存', true);
+        } else report('已自动保存');
+        document.querySelector('[data-area="' + ctx.d.workspace + '"]').click();
+        if (ctx.d.workspace === 'cycle') document.querySelector('#cycle-tools [data-cmd=fit]')?.click();
+        if (ctx.d.workspace === 'graph') fitView();
+      } finally {
+        app.inert = false;
+      }
+    }
+  };
+  window.WorkspaceIO.init(exchangeHost);
   setupPoolInteractions();
   setupCanvasInteractions();
   setupGlobalBindings();

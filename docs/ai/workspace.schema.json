@@ -1,0 +1,1193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "kapsule-workspace"
+    },
+    "version": {
+      "const": 1
+    },
+    "workspace": {
+      "enum": [
+        "graph",
+        "cycle",
+        "mapping"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "all",
+        "loops",
+        "plans",
+        "systems",
+        "selection"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "full",
+        "delta"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "system",
+              "parent"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "baseline": {
+      "type": "object"
+    },
+    "delete": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "relationTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "systems": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "loops": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/groups"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/items"
+      }
+    },
+    "relationTypes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationTypes"
+      }
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/instances"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edges"
+      }
+    },
+    "systems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/systems"
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/phases"
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/flows"
+      }
+    },
+    "loops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/loops"
+      }
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plans"
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/media"
+      }
+    }
+  },
+  "required": [
+    "type",
+    "version",
+    "workspace"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "groups": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "shape": {
+          "enum": [
+            "capsule",
+            "event",
+            "resource",
+            "place"
+          ]
+        },
+        "fixedRole": {
+          "enum": [
+            "action",
+            "item"
+          ]
+        }
+      },
+      "required": []
+    },
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": []
+    },
+    "relationTypes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "both",
+            "none",
+            "backward"
+          ]
+        },
+        "dash": {
+          "enum": [
+            "solid",
+            "dotted",
+            "dashed"
+          ]
+        }
+      },
+      "required": []
+    },
+    "instances": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "roleTag": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "edges": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "relationTypeId": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "both",
+            "backward",
+            "none",
+            ""
+          ]
+        }
+      },
+      "required": []
+    },
+    "systems": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": []
+    },
+    "phases": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "normal",
+            "choice",
+            "exit"
+          ]
+        },
+        "systems": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "capsules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": []
+    },
+    "flows": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sign": {
+          "enum": [
+            "→",
+            "+",
+            "−",
+            "-",
+            "!"
+          ]
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      },
+      "required": []
+    },
+    "loops": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "$ref": "#/$defs/flows",
+                "required": [
+                  "from",
+                  "to"
+                ]
+              }
+            ]
+          }
+        },
+        "level": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "defaults": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": []
+    },
+    "plans": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "platform": {
+                "enum": [
+                  "keyboard",
+                  "gamepad",
+                  "touch"
+                ]
+              },
+              "base": {
+                "$ref": "#/$defs/variant"
+              },
+              "changes": {
+                "type": "object",
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/$defs/variant"
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "platform",
+              "base"
+            ]
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "combos": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": []
+    },
+    "media": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string",
+          "pattern": "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$"
+        },
+        "sameAs": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "not": {
+        "required": [
+          "sameAs",
+          "data"
+        ]
+      }
+    },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "trigger": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "keys",
+        "targets"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "const": "graph"
+          }
+        },
+        "required": []
+      },
+      "then": {
+        "properties": {
+          "phases": false,
+          "flows": false,
+          "loops": false,
+          "plans": false,
+          "media": false,
+          "scope": {
+            "enum": [
+              "all",
+              "selection",
+              "systems"
+            ]
+          },
+          "delete": {
+            "properties": {
+              "phases": false,
+              "flows": false,
+              "loops": false,
+              "plans": false,
+              "media": false
+            }
+          },
+          "attachments": false,
+          "refs": false
+        },
+        "anyOf": [
+          {
+            "required": [
+              "groups"
+            ]
+          },
+          {
+            "required": [
+              "items"
+            ]
+          },
+          {
+            "required": [
+              "relationTypes"
+            ]
+          },
+          {
+            "required": [
+              "instances"
+            ]
+          },
+          {
+            "required": [
+              "edges"
+            ]
+          },
+          {
+            "required": [
+              "systems"
+            ]
+          },
+          {
+            "required": [
+              "delete"
+            ]
+          }
+        ],
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "full"
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "items"
+              ]
+            },
+            {
+              "required": [
+                "instances"
+              ]
+            }
+          ],
+          "properties": {
+            "groups": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "title"
+                ]
+              }
+            },
+            "relationTypes": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "instances": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "capsuleId"
+                ]
+              }
+            },
+            "edges": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "from",
+                  "to",
+                  "relationTypeId"
+                ]
+              }
+            },
+            "systems": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "nodeIds"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "const": "cycle"
+          }
+        },
+        "required": []
+      },
+      "then": {
+        "properties": {
+          "plans": false,
+          "media": false,
+          "scope": {
+            "enum": [
+              "all",
+              "loops"
+            ]
+          },
+          "delete": {
+            "properties": {
+              "relationTypes": false,
+              "instances": false,
+              "edges": false,
+              "systems": false,
+              "plans": false,
+              "media": false
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "groups"
+            ]
+          },
+          {
+            "required": [
+              "items"
+            ]
+          },
+          {
+            "required": [
+              "relationTypes"
+            ]
+          },
+          {
+            "required": [
+              "instances"
+            ]
+          },
+          {
+            "required": [
+              "edges"
+            ]
+          },
+          {
+            "required": [
+              "systems"
+            ]
+          },
+          {
+            "required": [
+              "phases"
+            ]
+          },
+          {
+            "required": [
+              "flows"
+            ]
+          },
+          {
+            "required": [
+              "loops"
+            ]
+          },
+          {
+            "required": [
+              "delete"
+            ]
+          }
+        ],
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "full"
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "loops"
+              ]
+            },
+            {
+              "required": [
+                "phases"
+              ]
+            }
+          ],
+          "properties": {
+            "groups": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "title"
+                ]
+              }
+            },
+            "relationTypes": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "instances": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "capsuleId"
+                ]
+              }
+            },
+            "edges": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "from",
+                  "to",
+                  "relationTypeId"
+                ]
+              }
+            },
+            "systems": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "nodeIds"
+                ]
+              }
+            },
+            "phases": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "flows": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "from",
+                  "to"
+                ]
+              }
+            },
+            "loops": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "phases"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "const": "mapping"
+          }
+        },
+        "required": []
+      },
+      "then": {
+        "properties": {
+          "relationTypes": false,
+          "instances": false,
+          "edges": false,
+          "systems": false,
+          "phases": false,
+          "flows": false,
+          "loops": false,
+          "scope": {
+            "enum": [
+              "all",
+              "plans"
+            ]
+          },
+          "delete": {
+            "properties": {
+              "relationTypes": false,
+              "instances": false,
+              "edges": false,
+              "systems": false,
+              "phases": false,
+              "flows": false,
+              "loops": false
+            }
+          },
+          "attachments": false,
+          "refs": false
+        },
+        "anyOf": [
+          {
+            "required": [
+              "groups"
+            ]
+          },
+          {
+            "required": [
+              "items"
+            ]
+          },
+          {
+            "required": [
+              "plans"
+            ]
+          },
+          {
+            "required": [
+              "media"
+            ]
+          },
+          {
+            "required": [
+              "delete"
+            ]
+          }
+        ],
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "full"
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "plans"
+              ]
+            }
+          ],
+          "properties": {
+            "groups": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "title"
+                ]
+              }
+            },
+            "plans": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
