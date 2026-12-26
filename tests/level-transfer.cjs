@@ -29,17 +29,18 @@ async function review(b) {
   assert.equal(context.generators[0].pool[0].ref, initial.levelDesign.generators[0].pool[0].ref);
   assert(!context.versions && !context.levelMedia);
   const change = async (key, heading, test, remove, afterDelete) => {
+    const before = await state();
     const example = await p.evaluate((k) => LD.specialExamples[k](), key);
     const patch = example.delta;
     await show(patch);
     assert.match(await p.innerText('#exchange'), heading);
     await dismiss();
-    assert.deepEqual(await state(), initial);
+    assert.deepEqual(await state(), before);
     await show(patch);
     await apply();
     const s = await state();
     test(s.levelDesign);
-    assert.equal(s.snapshots.length, initial.snapshots.length + 1);
+    assert.equal(s.snapshots.length, before.snapshots.length + 1);
     await show(patch);
     assert.match(await p.innerText('#exchange'), /内容已是最新/);
     await p.click('[data-io=done]');
@@ -78,6 +79,21 @@ async function review(b) {
       assert.equal(d.generators.length, 0);
       assert.equal(d.routes.length, 1);
       assert.equal(d.patrols.length, 1);
+    }
+  );
+  await change(
+    'events',
+    /事件与走查/,
+    (d) => {
+      assert.equal(d.triggers[1].responses[1].seconds, 4);
+      assert.equal(d.players[1].reach, 3);
+      assert.equal(d.journeys[0].steps[7].seconds, 4.5);
+    },
+    { triggers: ['alarm'], journeys: ['recover'] },
+    (d) => {
+      assert.equal(d.triggers.length, 3);
+      assert.equal(d.journeys.length, 0);
+      assert.equal(d.players.length, 2);
     }
   );
   await done();

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v11';
+const CACHE_NAME = 'capsule-board-static-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
+  './assets/level-events.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -76,6 +77,21 @@ const CORE_ASSETS = [
   './assets/level-generators.js',
   './assets/level-preview.js',
   './assets/level-check-panel.js',
+  './assets/level-walk-rules.js',
+  './assets/level-walk-space.js',
+  './assets/level-walk.js',
+  './assets/level-walk-events.js',
+  './assets/level-walk-motion.js',
+  './assets/level-walk-time.js',
+  './assets/level-fields.js',
+  './assets/level-trigger-form.js',
+  './assets/level-events-view.js',
+  './assets/level-player-form.js',
+  './assets/level-journeys.js',
+  './assets/level-walk-render.js',
+  './assets/level-walk-panel.js',
+  './assets/level-walk-control.js',
+  './assets/level-walk-view.js',
   './assets/exchange-level.js',
   './assets/exchange-ai.js',
   './app.js',

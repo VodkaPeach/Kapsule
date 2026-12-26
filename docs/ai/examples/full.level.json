@@ -1046,7 +1046,7 @@
       "kind": "instance",
       "x": 61,
       "y": 26,
-      "areaId": "",
+      "areaId": "engine",
       "capsuleId": "exit",
       "name": "备用通道",
       "label": "always"
@@ -1814,7 +1814,8 @@
       "objectId": "exit-a",
       "enabled": false,
       "returnable": false,
-      "mode": "撤离"
+      "mode": "撤离",
+      "areaId": "engine"
     }
   ],
   "kits": [
@@ -2012,6 +2013,378 @@
       "waves": 1,
       "avoid": true,
       "limit": 5
+    }
+  ],
+  "triggers": [
+    {
+      "id": "salvage",
+      "name": "打捞驾驶室遗物",
+      "event": {
+        "type": "interact",
+        "objectId": "secret",
+        "label": "拾取遗物",
+        "duration": 1
+      },
+      "responses": [
+        {
+          "type": "give",
+          "itemId": "chest",
+          "count": 1
+        },
+        {
+          "type": "hide",
+          "target": {
+            "kind": "object",
+            "ref": "secret"
+          }
+        },
+        {
+          "type": "goal",
+          "key": "取得遗物"
+        },
+        {
+          "type": "emit",
+          "key": "警报"
+        }
+      ],
+      "levelId": "wreck",
+      "once": true,
+      "enabled": true,
+      "condition": {
+        "op": "not",
+        "args": [
+          {
+            "op": "item",
+            "itemId": "chest",
+            "cmp": "gte",
+            "value": 1
+          }
+        ]
+      },
+      "node": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "alarm",
+      "name": "警报封舱",
+      "event": {
+        "type": "custom",
+        "key": "警报"
+      },
+      "responses": [
+        {
+          "type": "state",
+          "key": "警报",
+          "value": true
+        },
+        {
+          "type": "delay",
+          "seconds": 2
+        },
+        {
+          "type": "close",
+          "target": {
+            "kind": "object",
+            "ref": "door-a"
+          }
+        }
+      ],
+      "levelId": "wreck",
+      "once": true,
+      "enabled": true,
+      "condition": {
+        "op": "item",
+        "itemId": "chest",
+        "cmp": "gte",
+        "value": 1
+      },
+      "node": [
+        18,
+        0
+      ]
+    },
+    {
+      "id": "leave",
+      "name": "备用通道撤离",
+      "event": {
+        "type": "interact",
+        "objectId": "exit-a",
+        "label": "从备用通道撤离"
+      },
+      "responses": [
+        {
+          "type": "escape"
+        }
+      ],
+      "levelId": "wreck",
+      "once": true,
+      "enabled": true,
+      "condition": {
+        "op": "all",
+        "args": [
+          {
+            "op": "item",
+            "itemId": "chest",
+            "cmp": "gte",
+            "value": 1
+          },
+          {
+            "op": "resource",
+            "key": "氧气",
+            "cmp": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "node": [
+        0,
+        10
+      ]
+    },
+    {
+      "id": "air",
+      "name": "补充氧气",
+      "event": {
+        "type": "interact",
+        "objectId": "bottle-a",
+        "label": "补充氧气",
+        "duration": 1
+      },
+      "responses": [
+        {
+          "type": "resource",
+          "key": "氧气",
+          "mode": "add",
+          "value": 30
+        },
+        {
+          "type": "remove",
+          "target": {
+            "kind": "object",
+            "ref": "bottle-a"
+          }
+        }
+      ],
+      "levelId": "wreck",
+      "once": true,
+      "enabled": true,
+      "node": [
+        0,
+        20
+      ]
+    }
+  ],
+  "players": [
+    {
+      "name": "打捞员",
+      "w": 0.8,
+      "h": 0.8,
+      "shape": "circle",
+      "sight": 15,
+      "arc": 135,
+      "reach": 2.5,
+      "hearing": 9,
+      "remember": true,
+      "screenW": 32,
+      "screenH": 22,
+      "modes": [
+        {
+          "id": "swim",
+          "name": "巡游",
+          "speed": 3
+        },
+        {
+          "id": "rush",
+          "name": "加速",
+          "speed": 5
+        }
+      ],
+      "states": {
+        "警报": false
+      },
+      "attributes": {
+        "负重": 0
+      },
+      "resources": [
+        {
+          "key": "氧气",
+          "amount": 120,
+          "rate": 1
+        }
+      ],
+      "id": "salvager",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "x": 8,
+      "y": 24,
+      "areaId": "entrance",
+      "objectId": "diver-a",
+      "capsuleId": "diver",
+      "known": [
+        "secret",
+        "exit-a"
+      ]
+    },
+    {
+      "name": "轻装侦察员",
+      "w": 0.6,
+      "h": 0.6,
+      "shape": "circle",
+      "sight": 18,
+      "arc": 135,
+      "reach": 2.5,
+      "hearing": 9,
+      "remember": true,
+      "screenW": 32,
+      "screenH": 22,
+      "modes": [
+        {
+          "id": "swim",
+          "name": "巡游",
+          "speed": 4
+        },
+        {
+          "id": "rush",
+          "name": "加速",
+          "speed": 6
+        }
+      ],
+      "states": {
+        "警报": false
+      },
+      "attributes": {
+        "负重": 0
+      },
+      "resources": [
+        {
+          "key": "氧气",
+          "amount": 60,
+          "rate": 1.2
+        }
+      ],
+      "id": "scout",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "x": 8,
+      "y": 24,
+      "areaId": "entrance",
+      "objectId": "diver-a",
+      "capsuleId": "diver",
+      "known": [
+        "secret",
+        "exit-a"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "recover",
+      "name": "驾驶室取物与撤离",
+      "levelId": "wreck",
+      "playerId": "salvager",
+      "steps": [
+        {
+          "type": "move",
+          "x": 17,
+          "y": 23.75,
+          "floorId": "hold",
+          "id": "s0"
+        },
+        {
+          "type": "move",
+          "x": 22,
+          "y": 23.75,
+          "floorId": "hold",
+          "id": "s1"
+        },
+        {
+          "type": "move",
+          "x": 22,
+          "y": 17.6,
+          "floorId": "hold",
+          "id": "s2"
+        },
+        {
+          "type": "move",
+          "x": 39.8,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s3"
+        },
+        {
+          "type": "move",
+          "x": 43,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s4"
+        },
+        {
+          "type": "move",
+          "x": 50,
+          "y": 18,
+          "floorId": "hold",
+          "id": "s5"
+        },
+        {
+          "type": "interact",
+          "objectId": "secret",
+          "id": "s6"
+        },
+        {
+          "type": "wait",
+          "seconds": 2.5,
+          "id": "s7"
+        },
+        {
+          "type": "move",
+          "x": 43,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s8"
+        },
+        {
+          "type": "move",
+          "x": 39.7,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s9"
+        },
+        {
+          "type": "move",
+          "x": 39.7,
+          "y": 30.75,
+          "floorId": "hold",
+          "id": "s10"
+        },
+        {
+          "type": "move",
+          "x": 43,
+          "y": 30.75,
+          "floorId": "hold",
+          "id": "s11"
+        },
+        {
+          "type": "move",
+          "x": 55,
+          "y": 30.75,
+          "floorId": "hold",
+          "id": "s12"
+        },
+        {
+          "type": "move",
+          "x": 60,
+          "y": 26,
+          "floorId": "hold",
+          "id": "s13"
+        },
+        {
+          "type": "interact",
+          "objectId": "exit-a",
+          "id": "s14"
+        }
+      ]
     }
   ],
   "groups": [

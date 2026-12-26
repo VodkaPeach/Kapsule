@@ -74,6 +74,17 @@ async function main(b) {
           d.patrols.push({ id: 'p' + i, levelId: l.id, objectId: o.id, routeId: route.id, offset: i * 0.1 });
         }
         for (let i = 1; i < instances + shapes; i += 18) d.objects[i].blockSight = true;
+        for (let i = 0; i < rules; i++) {
+          d.triggers.push({
+            id: 't' + i,
+            name: '警报' + i,
+            levelId: l.id,
+            once: true,
+            event:
+              i % 10 ? { type: 'custom', key: '警报' + i } : { type: 'timer', seconds: ((i % 39) + 1) / 10 },
+            responses: [{ type: 'state', key: '灯' + i, value: true }]
+          });
+        }
         const added = LD.performanceExtras?.(s, d, dynamic, rules);
         const t = performance.now();
         e.draw();
@@ -121,7 +132,24 @@ async function main(b) {
           last = now;
         }
         e.closeDock();
+        e.startWalk('free');
+        await tick();
+        const walk = e.ui.walk.w,
+          steps = [];
+        last = await tick();
+        for (let i = -8; i < 72; i++) {
+          walk.advance(0.1);
+          e.seekWalk(walk.cursor);
+          const now = await tick();
+          if (i >= 0) steps.push(now - last);
+          last = now;
+        }
+        e.closeDock();
         return {
+          rules: d.triggers.length,
+          fired: walk.q.fired.size,
+          walkFps: LD.round((1000 * steps.length) / steps.reduce((a, b) => a + b, 0), 1),
+          walkP95Ms: percentile(steps, 0.95),
           playing,
           playbackFps: LD.round((1000 * frames.length) / frames.reduce((a, b) => a + b, 0), 1),
           playbackP95Ms: percentile(frames, 0.95),
@@ -139,11 +167,13 @@ async function main(b) {
       { instances, shapes, regions, layers, dynamic, rules }
     );
     assert.equal(result.playing, dynamic);
+    assert.equal(result.rules, rules);
+    assert.equal(result.fired, Math.ceil(rules / 10));
     assert(result.total >= instances + shapes + regions);
     console.log(instances, JSON.stringify(result));
   }
   await done();
-  console.log('PASS static and patrol timing scenarios');
+  console.log('PASS static, patrol, walking and timer scenarios');
 }
 if (process.env.KAPSULE_LEVEL_PERF)
   suite(main).catch((e) => {

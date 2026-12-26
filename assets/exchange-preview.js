@@ -228,7 +228,7 @@
       newSource = X.uid();
     const opt = {
       mode: 'merge',
-      layout: d.workspace === 'level' ? 'file' : 'keep',
+      layout: 'keep',
       styles: 'local',
       matches: {},
       decisions: {},
@@ -270,7 +270,7 @@
         '<div class="io-grid">' +
         select('mode', '导入方式', modes, opt.mode) +
         (d.workspace === 'level'
-          ? '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>'
+          ? select('layout','已有拓扑与事件节点',[['keep','保留当前排布'],['file','采用文件排布']],opt.layout)
           : select('layout', '布局', Object.entries(X.layouts), opt.layout)) +
         select(
           'styles',
@@ -282,6 +282,7 @@
           opt.styles
         ) +
         '</div>';
+      if (d.workspace === 'level') fields += '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>';
       if (d.mode === 'full' && opt.mode === 'merge') fields += box('copy', '作为独立副本导入', opt.copy);
       if (d.attachments?.length)
         fields +=

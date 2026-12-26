@@ -552,6 +552,14 @@ async function installed(manifestId) {
     await reopened.click('#ld-bottom [data-ld=closeDock]');
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
     console.log('PASS offline patrol preview, time seek and seeded generation leave initial placements intact');
+    await reopened.click('#level-tools [data-ld=walk]');
+    await reopened.selectOption('#ld-bottom [name=walkRate]', '8');
+    await reopened.click('#ld-bottom [data-ld=walkPlay]');
+    await reopened.locator('.ld-walk-success').waitFor({timeout:11000});
+    assert.match(await reopened.innerText('.ld-walk-gauges'),/84.87/);
+    await reopened.click('#ld-bottom [data-ld=closeDock]');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
+    console.log('PASS offline walk, pickup, delayed close, exit and unchanged design');
     await reopened.evaluate(() => {
       window.showSaveFilePicker = undefined;
     });

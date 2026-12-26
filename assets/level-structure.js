@@ -69,10 +69,7 @@
     verify(r, maps) {
       passageValid(r, maps.objects, matchesLevel(r, maps), r.name || r.id);
     },
-    include: (r, q) => q.included.has(r.from) && q.included.has(r.to),
-    rewrite(r, ref) {
-      if (r.doorId && ref.maybe && !ref.maybe('objects', r.doorId)) r.doorId = '';
-    }
+    include: (r, q) => q.included.has(r.from) && q.included.has(r.to)
   });
   register('portals', {
     label: '出入口',

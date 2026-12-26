@@ -28,7 +28,10 @@
         "layers",
         "areas",
         "routes",
-        "generators"
+        "generators",
+        "triggers",
+        "players",
+        "journeys"
       ]
     },
     "mode": {
@@ -288,6 +291,30 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "journeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -453,6 +480,24 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/generators"
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/triggers"
+      }
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/players"
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/journeys"
       }
     }
   },
@@ -2648,6 +2693,641 @@
         }
       },
       "required": []
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "enum": [
+            "all",
+            "any",
+            "not",
+            "state",
+            "resource",
+            "attribute",
+            "item",
+            "area",
+            "door",
+            "time",
+            "text"
+          ]
+        },
+        "objectId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "routeId": {
+          "type": "string"
+        },
+        "pointId": {
+          "type": "string"
+        },
+        "actionId": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "cmp": {
+          "enum": [
+            "eq",
+            "ne",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "boolean",
+            "number"
+          ]
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "op"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "enable",
+            "disable",
+            "show",
+            "hide",
+            "open",
+            "close",
+            "lock",
+            "spawn",
+            "remove",
+            "state",
+            "resource",
+            "give",
+            "take",
+            "emit",
+            "delay",
+            "goal",
+            "escape",
+            "manual",
+            "custom"
+          ]
+        },
+        "objectId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "routeId": {
+          "type": "string"
+        },
+        "pointId": {
+          "type": "string"
+        },
+        "actionId": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "object",
+                "capsule",
+                "area",
+                "tag",
+                "participant",
+                "passage",
+                "generator",
+                "trigger"
+              ]
+            },
+            "ref": {
+              "type": "string"
+            },
+            "tag": {
+              "type": "string"
+            },
+            "capsuleId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mode": {
+          "enum": [
+            "set",
+            "add",
+            "toggle"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "boolean",
+            "number"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "walkStep": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "move",
+            "route",
+            "passage",
+            "portal",
+            "interact",
+            "wait",
+            "choice",
+            "activate",
+            "custom"
+          ]
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "objectId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "routeId": {
+          "type": "string"
+        },
+        "pointId": {
+          "type": "string"
+        },
+        "actionId": {
+          "type": "string"
+        },
+        "floorId": {
+          "type": "string"
+        },
+        "passageId": {
+          "type": "string"
+        },
+        "portalId": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "reverse": {
+          "type": "boolean"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "next": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "next"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ]
+    },
+    "triggers": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "node": {
+          "$ref": "#/$defs/point"
+        },
+        "once": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "cooldown": {
+          "type": "number",
+          "minimum": 0
+        },
+        "event": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "start",
+                "enter",
+                "leave",
+                "stay",
+                "interact",
+                "gain",
+                "lose",
+                "spawn",
+                "remove",
+                "arrival",
+                "timer",
+                "state",
+                "custom"
+              ]
+            },
+            "objectId": {
+              "type": "string"
+            },
+            "itemId": {
+              "type": "string"
+            },
+            "capsuleId": {
+              "type": "string"
+            },
+            "routeId": {
+              "type": "string"
+            },
+            "pointId": {
+              "type": "string"
+            },
+            "actionId": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0
+            },
+            "interval": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/response"
+          },
+          "minItems": 1
+        }
+      },
+      "required": []
+    },
+    "players": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "objectId": {
+          "type": "string"
+        },
+        "floorId": {
+          "type": "string"
+        },
+        "areaId": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "shape": {
+          "enum": [
+            "circle",
+            "rect",
+            "capsule"
+          ]
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reach": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "screenW": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "screenH": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "arc": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        },
+        "hearing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "remember": {
+          "type": "boolean"
+        },
+        "showEnemies": {
+          "type": "boolean"
+        },
+        "showItems": {
+          "type": "boolean"
+        },
+        "showGoals": {
+          "type": "boolean"
+        },
+        "hear": {
+          "type": "boolean"
+        },
+        "screen": {
+          "type": "boolean"
+        },
+        "known": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "boolean",
+              "number"
+            ]
+          }
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "boolean",
+              "number"
+            ]
+          }
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "speed": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "actionId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "speed"
+            ]
+          },
+          "minItems": 1
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "type": "number"
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "key",
+              "amount"
+            ]
+          }
+        },
+        "inventory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "itemId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "itemId",
+              "count"
+            ]
+          }
+        }
+      },
+      "required": []
+    },
+    "journeys": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "playerId": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/walkStep"
+          },
+          "minItems": 1
+        }
+      },
+      "required": []
     }
   },
   "allOf": [
@@ -2697,7 +3377,10 @@
               "versions": false,
               "routes": false,
               "patrols": false,
-              "generators": false
+              "generators": false,
+              "triggers": false,
+              "players": false,
+              "journeys": false
             }
           },
           "attachments": false,
@@ -2717,7 +3400,10 @@
           "versions": false,
           "routes": false,
           "patrols": false,
-          "generators": false
+          "generators": false,
+          "triggers": false,
+          "players": false,
+          "journeys": false
         },
         "anyOf": [
           {
@@ -2875,7 +3561,10 @@
               "versions": false,
               "routes": false,
               "patrols": false,
-              "generators": false
+              "generators": false,
+              "triggers": false,
+              "players": false,
+              "journeys": false
             }
           },
           "levels": false,
@@ -2893,7 +3582,10 @@
           "versions": false,
           "routes": false,
           "patrols": false,
-          "generators": false
+          "generators": false,
+          "triggers": false,
+          "players": false,
+          "journeys": false
         },
         "anyOf": [
           {
@@ -3098,7 +3790,10 @@
               "versions": false,
               "routes": false,
               "patrols": false,
-              "generators": false
+              "generators": false,
+              "triggers": false,
+              "players": false,
+              "journeys": false
             }
           },
           "attachments": false,
@@ -3118,7 +3813,10 @@
           "versions": false,
           "routes": false,
           "patrols": false,
-          "generators": false
+          "generators": false,
+          "triggers": false,
+          "players": false,
+          "journeys": false
         },
         "anyOf": [
           {
@@ -3210,7 +3908,10 @@
               "layers",
               "areas",
               "routes",
-              "generators"
+              "generators",
+              "triggers",
+              "players",
+              "journeys"
             ]
           },
           "refs": false,
@@ -3334,6 +4035,21 @@
           {
             "required": [
               "generators"
+            ]
+          },
+          {
+            "required": [
+              "triggers"
+            ]
+          },
+          {
+            "required": [
+              "players"
+            ]
+          },
+          {
+            "required": [
+              "journeys"
             ]
           }
         ],
@@ -3525,6 +4241,40 @@
                   "x",
                   "y",
                   "pool"
+                ]
+              }
+            },
+            "triggers": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "event",
+                  "responses"
+                ]
+              }
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "floorId",
+                  "x",
+                  "y",
+                  "modes"
+                ]
+              }
+            },
+            "journeys": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "steps"
                 ]
               }
             }

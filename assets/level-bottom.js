@@ -66,6 +66,10 @@
       };
       height();
       root.querySelector('.ld-dock-content').scrollTop = scroll;
+      const group = root.querySelector('[role=group]');
+      const tab = group.querySelector('.is-on');
+      if (tab && tab.offsetLeft + tab.offsetWidth > group.offsetLeft + group.clientWidth)
+        group.scrollLeft = tab.offsetLeft - group.offsetLeft - (group.clientWidth - tab.offsetWidth) / 2;
       active.mount?.(root);
     }
     function close(renderNow = true) {

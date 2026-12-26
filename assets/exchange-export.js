@@ -6,7 +6,7 @@
   const scopes = (X.scopeNames = {
     all: '整个工作区',
     levels: '指定关卡',
-    routes:'路线',generators:'生成器',
+    routes:'路线',generators:'生成器',triggers:'事件链',players:'玩家模型',journeys:'玩家路线方案',
     floors: '空间层',
     layers: '图层',
     areas: '区域',

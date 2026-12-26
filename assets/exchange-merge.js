@@ -154,7 +154,7 @@
     for (const [key, v] of Object.entries(incoming)) {
       if (key === 'id' || v === undefined) continue;
       if (prev) {
-        if (!X.level.includes(k) && ['x', 'y'].includes(key)) {
+        if ((!X.level.includes(k) && ['x', 'y'].includes(key)) || (X.level.includes(k) && key === 'node')) {
           if (opt.layout === 'file') next[key] = v;
           continue;
         }
@@ -182,6 +182,7 @@
       next[key] = copy(v);
     }
     for (const key of unset) {
+      if (key === 'node' && opt.layout !== 'file') continue;
       if (!prev || !Object.hasOwn(prev, key) || baseline[key] === stamp[key]) continue;
       if (
         baseline[key] !== fingerprint(prev[key]) &&

@@ -1635,3 +1635,357 @@ button.ld-truncate .ld-icon {
 .ld-dialog.map-dialog .ld-field input[type='color'] {
   max-width: 100%;
 }
+.ld-dialog.map-dialog.ld-rule-dialog {
+  width: min(864px, 96vw);
+}
+.ld-dialog.ld-rule-dialog .modal-body {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(89dvh - 110px);
+  padding: 12px 18px;
+}
+.ld-draft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.ld-draft .ld-row {
+  align-items: flex-end;
+  gap: 8px;
+}
+.ld-dialog.ld-rule-dialog .ld-field {
+  min-width: min(134px, 100%);
+}
+.ld-dialog.ld-rule-dialog .ld-row > .ld-check {
+  min-height: 32px;
+}
+.ld-dialog.ld-rule-dialog .ld-row > .ld-square {
+  margin-bottom: 2px;
+}
+.ld-rule-dialog .ld-field:has([name='name']) {
+  flex: 1.7;
+  min-width: min(186px, 100%);
+}
+.ld-form-group {
+  padding: 8px 0 0;
+  min-width: 0;
+  border: none;
+  border-top: 1px solid var(--border-default);
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.ld-form-group > legend {
+  font-size: 13px;
+  color: var(--ink-primary);
+  font-weight: 650;
+  padding: 0 8px 0 0;
+}
+.ld-condition {
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ld-condition > .ld-condition {
+  border-left: 2px solid var(--border-default);
+  padding-left: 12px;
+}
+.ld-condition > .ld-btn,
+.ld-form-group > .ld-btn {
+  justify-self: start;
+}
+.ld-form-item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+  min-width: 0;
+}
+.ld-form-item > .ld-row {
+  gap: 2px;
+}
+.ld-form-item .ld-ordinal {
+  line-height: 34px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ld-form-item > div {
+  min-width: 0;
+}
+.ld-form-item .ld-note {
+  margin-bottom: 0;
+}
+.ld-draft .ld-note {
+  margin: 0;
+}
+.ld-dialog .ld-draft .ld-row > .ld-field > span {
+  max-width: 100%;
+}
+.ld-dialog.ld-rule-dialog .modal-footer {
+  background: var(--bg-panel);
+}
+@media (max-width: 610px) {
+  .ld-dialog.ld-rule-dialog .modal-body {
+    padding: 10px;
+    max-height: calc(87dvh - 102px);
+  }
+  .ld-dialog.ld-rule-dialog .ld-field {
+    min-width: min(124px, 100%);
+    flex-basis: 124px;
+  }
+  .ld-form-item {
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px;
+  }
+  .ld-form-item > .ld-row,
+  .ld-form-item > .ld-square {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .ld-form-item + .ld-form-item {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 6px;
+  }
+  .ld-condition > .ld-condition {
+    padding-left: 6px;
+  }
+}
+
+/* In a walk, use the side panels for the plan and the live state. */
+.ld-walking #ld-mini,
+.ld-walking #ld-overlay,
+.ld-walking #ld-hotbar {
+  display: none !important;
+}
+.ld-walking #ld-board:not(.panning) {
+  cursor: crosshair;
+}
+#level-tools.ld-walking .ld-field:first-of-type select {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.ld-walk-list button[data-ld='walkStep'],
+.ld-walk-logs button {
+  display: flex;
+  width: 100%;
+  gap: 9px;
+  align-items: baseline;
+  text-align: left;
+  border: none;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--ink-secondary);
+  background: transparent;
+  cursor: pointer;
+  line-height: 1.5;
+  padding: 6px 5px;
+  overflow-wrap: anywhere;
+}
+.ld-walk-list button[data-ld='walkStep']:disabled {
+  cursor: default;
+  color: var(--ink-secondary);
+}
+.ld-walk-list button[data-ld='walkStep'] span {
+  text-align: right;
+  min-width: 16px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ld-walk-list [data-ld='walkStep'].ld-complete span {
+  color: var(--accent);
+}
+.ld-walk-list button[data-ld='walkStep'].is-on {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.ld-walk-logs button:hover,
+.ld-walk-list button[data-ld='walkStep']:enabled:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+.ld-walk-list > .ld-note {
+  margin: 6px 0 10px;
+}
+.ld-walk-stat {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  line-height: 1.55;
+  font-size: 12px;
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ld-walk-stat strong {
+  font-weight: 550;
+  text-align: right;
+}
+.ld-walk-stat:not(.ld-warning) span {
+  color: var(--ink-secondary);
+}
+.ld-walk-info .ld-section {
+  padding-inline: 0;
+}
+.ld-walk-info .ld-section .ld-btn {
+  max-width: 100%;
+  white-space: normal;
+  margin: 2px 3px 2px 0;
+}
+.ld-walk-tip,
+.ld-live-place,
+.ld-live-resources {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ld-live-place {
+  font-weight: 600;
+}
+.ld-live-resources {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+#ld-options :is(.ld-live-place, .ld-live-resources) {
+  max-width: 34%;
+  flex-shrink: 1;
+}
+.ld-walk-actions,
+.ld-walk-prompt,
+.ld-walk-decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ld-walk-prompt {
+  min-height: 34px;
+  padding: 3px 0;
+}
+.ld-walk-prompt .ld-btn {
+  white-space: normal;
+  max-width: 100%;
+}
+.ld-walk-prompt .ld-btn:first-child {
+  margin-left: 0;
+}
+.ld-walk-success,
+.ld-walk-decision strong {
+  color: var(--accent);
+}
+.ld-walk-actions .ld-field {
+  flex: 0 1 auto;
+}
+.ld-walk-actions .ld-solo select {
+  min-width: 0;
+  width: auto;
+  max-width: 142px;
+}
+.ld-walk-actions .ld-btn {
+  padding-inline: 7px;
+}
+.ld-walk-logs {
+  font-size: 12px;
+}
+.ld-walk-logs button {
+  line-height: 1.45;
+  padding: 3px 5px;
+}
+.ld-walk-logs time {
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  color: var(--ink-muted);
+}
+.ld-dock-content > .ld-walk-logs {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 6px;
+  padding-top: 3px;
+}
+.ld-dock-content .ld-walk-logs button:first-of-type {
+  color: var(--ink-primary);
+  font-weight: 550;
+}
+#ld-bottom[data-dock='walk'] .ld-playback .ld-seek {
+  min-height: 26px;
+}
+@media (max-width: 960px) {
+  #level-tools [data-ld='checks'] {
+    display: none;
+  }
+  #level-tools.ld-walking .ld-field {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  #level-tools.ld-walking .ld-field select {
+    min-width: 0;
+    max-width: 128px;
+  }
+  .ld-walk-actions {
+    gap: 4px;
+  }
+  .ld-walk-list button[data-ld='walkStep'],
+  .ld-walk-logs button {
+    min-height: 36px;
+    padding-block: 8px;
+  }
+  .ld-walk-prompt {
+    min-height: 37px;
+  }
+}
+@media (max-width: 540px) {
+  #level-tools.ld-walking .ld-solo:has([name='walkJourney']) {
+    display: none;
+  }
+  #level-tools.ld-walking .ld-solo:has([name='walkMode'], [name='walkView']) select {
+    width: 80px;
+  }
+  #level-tools.ld-walking .ld-solo:has([name='walkPlayer']) select {
+    max-width: 88px;
+  }
+  .ld-walk-actions .ld-field {
+    flex: none;
+  }
+  .ld-walk-actions .ld-solo select {
+    max-width: 118px;
+  }
+  .ld-walk-actions [data-ld='walkWait'] {
+    display: none;
+  }
+  .ld-walk-actions :is([data-ld='walkAllLogs'], [data-ld='walkSave']) {
+    gap: 0;
+    font-size: 0;
+    min-width: 35px;
+  }
+  #ld-options:has(.ld-live-place) .ld-field select {
+    min-width: 60px;
+  }
+}
+@media (max-width: 411px) {
+  #level-tools:not(.ld-walking) [data-ld='manage'] {
+    display: none;
+  }
+  #level-tools:not(.ld-walking) .ld-solo {
+    flex: 0 1 auto;
+  }
+  #level-tools:not(.ld-walking) .ld-solo select {
+    min-width: 0;
+    max-width: 72px;
+  }
+}
+@media (max-width: 350px) {
+  #ld-options .ld-live-place {
+    display: none;
+  }
+  .ld-walk-actions [data-ld='walkNext'][data-val='event'] {
+    display: none;
+  }
+}

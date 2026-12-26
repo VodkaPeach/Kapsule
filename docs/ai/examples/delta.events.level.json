@@ -1,0 +1,142 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "kapsule-wreck",
+  "mode": "delta",
+  "triggers": [
+    {
+      "id": "alarm",
+      "responses": [
+        {
+          "type": "state",
+          "key": "警报",
+          "value": true
+        },
+        {
+          "type": "delay",
+          "seconds": 4
+        },
+        {
+          "type": "close",
+          "target": {
+            "kind": "object",
+            "ref": "door-a"
+          }
+        }
+      ]
+    }
+  ],
+  "players": [
+    {
+      "id": "scout",
+      "reach": 3
+    }
+  ],
+  "journeys": [
+    {
+      "id": "recover",
+      "steps": [
+        {
+          "type": "move",
+          "x": 17,
+          "y": 23.75,
+          "floorId": "hold",
+          "id": "s0"
+        },
+        {
+          "type": "move",
+          "x": 22,
+          "y": 23.75,
+          "floorId": "hold",
+          "id": "s1"
+        },
+        {
+          "type": "move",
+          "x": 22,
+          "y": 17.6,
+          "floorId": "hold",
+          "id": "s2"
+        },
+        {
+          "type": "move",
+          "x": 39.8,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s3"
+        },
+        {
+          "type": "move",
+          "x": 43,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s4"
+        },
+        {
+          "type": "move",
+          "x": 50,
+          "y": 18,
+          "floorId": "hold",
+          "id": "s5"
+        },
+        {
+          "type": "interact",
+          "objectId": "secret",
+          "id": "s6"
+        },
+        {
+          "type": "wait",
+          "seconds": 4.5,
+          "id": "s7"
+        },
+        {
+          "type": "move",
+          "x": 43,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s8"
+        },
+        {
+          "type": "move",
+          "x": 39.7,
+          "y": 16.75,
+          "floorId": "hold",
+          "id": "s9"
+        },
+        {
+          "type": "move",
+          "x": 39.7,
+          "y": 30.75,
+          "floorId": "hold",
+          "id": "s10"
+        },
+        {
+          "type": "move",
+          "x": 43,
+          "y": 30.75,
+          "floorId": "hold",
+          "id": "s11"
+        },
+        {
+          "type": "move",
+          "x": 55,
+          "y": 30.75,
+          "floorId": "hold",
+          "id": "s12"
+        },
+        {
+          "type": "move",
+          "x": 60,
+          "y": 26,
+          "floorId": "hold",
+          "id": "s13"
+        },
+        {
+          "type": "interact",
+          "objectId": "exit-a",
+          "id": "s14"
+        }
+      ]
+    }
+  ]
+}

@@ -30,7 +30,7 @@
 
 ## 合并与保护
 
-`mode` 可选 `full` 或 `delta`。`scope` 可选 `all`、`levels`、`floors`、`layers`、`areas`、`selection`。只有完整工作区和指定完整关卡可选择替换。默认合并，省略字段保留本地值。只选区域会带上子区域与内部对象。默认附所需胶囊与素材。
+`mode` 可选 `full` 或 `delta`。`scope` 可选 `all`、`levels`、`floors`、`layers`、`areas`、`selection`、`routes`、`generators`、`triggers`、`players`、`journeys`。只有完整工作区和指定完整关卡可选择替换。默认合并，省略字段保留本地值。只选区域会带上子区域与内部对象。默认附所需胶囊与素材。
 
 要恢复一项属性继承，请提交删去该键后的完整 `attrs`。要移除直接覆盖可写 `"unset": ["w","angle"]`，同一字段不能同时赋值。删除对象用 `"delete": {"objects": ["fish-a"]}`，应用前要确认删除。关卡文件不能彻底删除胶囊或分组。保留其他使用方时优先只写实例。涉及共享胶囊的变更须核对影响数，再决定保留本地、仅为本次实例覆盖、在完整导入中创建独立胶囊，或更新所有使用方。名称和分组只属于胶囊本身。
 
@@ -85,3 +85,39 @@
 | 空间 | 默认 `avoid: true`，避开阻挡敌人的物体，`skipAreas` 是本层避让区域标识列表，`gap` 是同一生成器各组中心的最小间距。未满足时显示缺额，保留阻挡物。 |
 
 生成器的临时结果不放进 `objects`。确实要固定位置时，在预览内点「转为固定」，核对组数和成员总数再确认。保留生成器配置，必要时另行停用。
+
+## 事件与走查
+
+在空工程导入[取零件](examples/minimal.events.level.json)，点走查并播放。另一种练习是先导入[完整沉船](examples/full.level.json)，再导入[封舱时间调整](examples/delta.events.level.json)。在预览核对警报延迟 4 秒，方案等待 4.5 秒，轻装侦察员的交互距离为 3。走查物品、临时存档点和时钟都留在本次尝试中。
+
+### 触发器
+
+`triggers` 每项需要 `id`、`name`、`levelId`、`event`、有序的 `responses`。可加 `condition`、`once`、`enabled`、`cooldown` 秒数、`required` 必需机关、`notes`。`node` 是事件图上独立的坐标对。导入时已有拓扑与事件节点默认保留本地排布，选择采用文件排布才更新。平面几何仍按设计值比较。
+
+| `event.type` | 匹配字段 |
+| --- | --- |
+| `start`、`timer` | 关卡开始、开始后 `seconds` 秒。定时重复可加正数 `interval`。 |
+| `enter`、`leave`、`stay` | `objectId` 指向区域。停留加 `seconds`，可重复。 |
+| `interact` | `objectId` 指向具体对象，或用 `capsuleId` 匹配本关同源实例。可选操作名 `label`、耗时 `duration` 与动作胶囊 `actionId`。 |
+| `gain`、`lose` | `itemId` 为物品胶囊。 |
+| `spawn`、`remove` | 可用 `objectId` 或 `capsuleId` 限定来源。 |
+| `arrival` | `routeId` 指定路线，可选 `pointId`。 |
+| `state`、`custom` | `key` 指定状态名或事件名。 |
+
+- `condition.op` 可用 `all`、`any` 和 `not` 递归组合 `args`，取反只接受一项。`text` 写入 `text`，等待策划判断。`area` 给 `objectId`。其他条件用 `cmp` 比较 `value`，保留数值、布尔、字符串类型。比较符为 `eq`、`ne`、`gt`、`gte`、`lt`、`lte`。
+- `state`、`resource`、`attribute` 条件读 `key`。`item` 读 `itemId` 的件数。`time` 读经过的秒数。`door` 读 `objectId` 的 `open`、`closed` 或 `locked`。
+- 响应 `type` 为 `enable`、`disable`、`show`、`hide`、`open`、`close`、`lock`、`spawn` 或 `remove` 时给 `target`。例如 `{"type":"close","target":{"kind":"object","ref":"door-a"}}`。开关会同步相关通路。`target.kind` 也可用 `capsule` 指同一胶囊全部实例，`area` 指区域内实例并可附 `capsuleId`，`tag` 用 `tag` 字段，`participant` 用事件参与者。`passage` 支持开关和启停，`trigger` 和 `generator` 支持启停，`spawn` 必须指定生成器。
+- `give`、`take` 写 `itemId` 和正整数 `count`。`state`、`resource` 写 `key`，`mode` 为 `set` 或 `add`，给 `value` 或 `formula`。状态可直接 `toggle`。公式仅计算加减乘除、括号和数字变量，例如 `[氧气] - 3 * [负重]`。读取次序为时间、资源、状态、属性。未找到数值或除零会暂停。
+- `emit` 与 `goal` 分别用 `key` 发送事件和达成目标。`delay` 把后续响应推迟 `seconds` 秒。`escape` 结束撤离。`custom` 仅展示 `text`，`manual` 暂停并交给人处理或跳过。可附 `actionId`。删除来源和目标后，相关规则会保留说明并停用，修复引用后再启用。
+
+### 玩家与方案
+
+`players` 每项给出 `id`、`name`、`levelId`、`floorId`、起点 `x`、`y` 和非空的 `modes`。每种移动方式有独立 `id`、`name`、正速度 `speed`，可引用 `actionId`。单位为本关的长度单位每秒。
+
+- `objectId` 跟随起点对象，`areaId` 指定起始区域，`capsuleId` 复用玩家定义。`shape` 支持 `circle`、`rect`、`capsule`，宽高 `w`、`h`。`sight`、`arc`、`reach`、`hearing` 为视距、视角、交互距离和听觉距离。
+- `inventory` 为 `itemId` 与 `count` 的列表。`states`、`attributes` 用名称到标量的对象。`resources` 列表给 `key`、初始量 `amount` 及非负的每秒消耗 `rate`。
+- `known` 放已知对象标识。`showGoals`、`showEnemies`、`showItems`、`remember`、`hear` 控制已知目标、未发现敌人、隐藏道具、探索记忆、听觉提示。`screen` 为真时附 `screenW`、`screenH` 限制视野窗口。
+
+`journeys` 每项有 `id`、`name`、`levelId` 及有序 `steps`，可指定默认 `playerId`。每一步给独立 `id` 和 `type`。`move` 填目标坐标与可选 `floorId`。`route` 给 `routeId`，可选 `reverse`。`passage`、`portal`、`interact` 分别给 `passageId`、`portalId` 和 `objectId`。`wait` 填 `seconds`。`activate` 给移动方式 `mode`。`choice` 的 `options` 逐项填写 `label` 与下一步标识 `next`。`custom` 给人工步骤 `text`。穿墙、取物距离不足等情况会停下并显示原因。
+
+可单独导出 `scope` 为 `triggers`、`players` 或 `journeys` 的内容。保留不变的稳定标识，修改 `steps` 或 `responses` 时给出完整目标数组。局部修改时不要改变玩家引用的共享胶囊定义。

@@ -41,7 +41,7 @@
         (scope.floorId && scope.floorId !== o.floorId) ||
         (scope.layerId && scope.layerId !== o.layerId) ||
         (scope.kind && scope.kind !== o.kind) ||
-        (scope.component && !components[scope.component]?.[1](o, item)) ||
+        (scope.component && !components[scope.component]?.[1](o, item, sc)) ||
         (scope.query &&
           ![o.name, item?.title, o.notes].join(' ').toLowerCase().includes(scope.query.toLowerCase()))
       )
