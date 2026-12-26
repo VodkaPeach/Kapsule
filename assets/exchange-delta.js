@@ -81,7 +81,7 @@
     const rows = X.rows(s);
     const definitions = window.LD.byId(rows.items);
     for (const k of X.allowed[w]) {
-      if (w==='level' && window.LD.records[k]?.history && !opt.history)continue;
+      if (w==='level' && window.LD.records[k]?.history && !opt.history && scope!==k)continue;
       if (!current[k] || (w === 'cycle' && X.graph.includes(k))) continue;
       const before = old ? old[k] || [] : links.filter((l) => l.kind === k && l.workspace === w);
       for (const row of current[k]) {
@@ -94,8 +94,8 @@
               Object.entries(row).filter(([key, v]) => key === 'id' || base[key] !== X.fingerprint(v))
             )
           : row;
-        if (base && w === 'level' && window.LD.optional[k]) {
-          const unset = window.LD.optional[k].filter((key) => base[key] !== undefined && !(key in row));
+        if (base && w === 'level' && window.LD.optionalFields[k]) {
+          const unset = window.LD.optionalFields[k].filter((key) => base[key] !== undefined && !(key in row));
           if (unset.length) changed.unset = unset;
         }
         if (base && Object.keys(changed).length === 1) continue;

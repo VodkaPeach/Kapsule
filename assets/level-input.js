@@ -379,7 +379,10 @@
       board.classList.remove('panning');
       ui.guides = [];
       e.invalidate();
-      if (d.kind === 'pan') return;
+      if (d.kind === 'pan') {
+        if (!d.moved) e.panTap?.(d.c.world(d.start), ev);
+        return;
+      }
       if (e.drawSpecial?.(d, ev)) return;
       if (d.kind === 'draw') {
         const p = d.first;

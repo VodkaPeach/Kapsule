@@ -51,6 +51,9 @@
       at('check').click();
     };
     X.openLevels = (ids) => open('export', ids);
+    X.openImport = () => open('import');
+    X.currentSource = host.source;
+    X.rememberSource = host.rememberSource;
     function open(tab, levelIds) {
       const session = {
         host,

@@ -31,7 +31,10 @@
         "generators",
         "triggers",
         "players",
-        "journeys"
+        "journeys",
+        "cases",
+        "runs",
+        "reviews"
       ]
     },
     "mode": {
@@ -315,6 +318,30 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -498,6 +525,24 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/journeys"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cases"
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/runs"
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reviews"
       }
     }
   },
@@ -3325,6 +3370,790 @@
             "$ref": "#/$defs/walkStep"
           },
           "minItems": 1
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          }
+        },
+        "curve": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "required": []
+    },
+    "beat": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "play": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "stepId": {
+          "type": "string"
+        },
+        "objectId": {
+          "type": "string"
+        },
+        "areaId": {
+          "type": "string"
+        },
+        "routeId": {
+          "type": "string"
+        },
+        "pointId": {
+          "type": "string"
+        },
+        "triggerId": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "expectation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "exit",
+            "complete",
+            "goal",
+            "resource",
+            "time",
+            "distance",
+            "exposure",
+            "multi",
+            "safe",
+            "danger",
+            "item",
+            "area",
+            "event",
+            "passage",
+            "spawn",
+            "state",
+            "manual"
+          ]
+        },
+        "cmp": {
+          "enum": [
+            "eq",
+            "ne",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ]
+    },
+    "initialCondition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "resource",
+            "item",
+            "state",
+            "passage",
+            "door"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "value"
+      ]
+    },
+    "recordedCommand": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "advance",
+            "wait",
+            "move",
+            "interact",
+            "mode",
+            "answer",
+            "turn",
+            "passage",
+            "portal",
+            "signal"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "until": {
+          "type": "string"
+        },
+        "auto": {
+          "type": "boolean"
+        },
+        "p": {
+          "$ref": "#/$defs/point"
+        },
+        "dir": {
+          "$ref": "#/$defs/point"
+        },
+        "dest": {
+          "$ref": "#/$defs/point"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "horizon": {
+          "type": "number",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "angle": {
+          "type": "number"
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "value": {
+          "type": [
+            "number",
+            "boolean",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "reportFrame": {
+      "type": "object",
+      "properties": {
+        "p": {
+          "$ref": "#/$defs/point"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exposure": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "transit": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "p",
+        "t",
+        "distance",
+        "floorId",
+        "exposure",
+        "resources"
+      ]
+    },
+    "walkReport": {
+      "type": "object",
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reportFrame"
+          },
+          "minItems": 1
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p": {
+                "$ref": "#/$defs/point"
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "t",
+              "p",
+              "type",
+              "text"
+            ]
+          }
+        },
+        "moving": {
+          "type": "number",
+          "minimum": 0
+        },
+        "waiting": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "interacting": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "entries": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "multi": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "safe": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "danger": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "exposure": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "visits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "spawns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "exited": {
+          "type": "boolean"
+        },
+        "exitDefined": {
+          "type": "boolean"
+        },
+        "goalDefined": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "frames",
+        "log",
+        "moving",
+        "waiting",
+        "transit",
+        "interacting",
+        "time",
+        "distance",
+        "entries",
+        "multi",
+        "safe",
+        "danger",
+        "exposure",
+        "items",
+        "states",
+        "visits",
+        "resources",
+        "goals",
+        "spawns",
+        "sensors",
+        "passages"
+      ]
+    },
+    "cases": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "playerId": {
+          "type": "string"
+        },
+        "journeyId": {
+          "type": "string"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "setup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/initialCondition"
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recordedCommand"
+          },
+          "maxItems": 10000
+        },
+        "limit": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3600
+        },
+        "expects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectation"
+          },
+          "minItems": 1
+        }
+      },
+      "required": []
+    },
+    "runs": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "time": {
+          "type": "number"
+        },
+        "seed": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "floors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "live": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "model": {
+          "type": "object"
+        },
+        "journey": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "$ref": "#/$defs/recordedCommand"
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "at",
+              "action"
+            ]
+          }
+        },
+        "result": {
+          "$ref": "#/$defs/walkReport"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "id",
+              "live"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "players",
+                  "journeys",
+                  "items",
+                  "objects",
+                  "passages",
+                  "portals"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "live": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": []
+    },
+    "reviews": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        "time": {
+          "type": "number"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "confirm",
+            "ignore"
+          ]
         }
       },
       "required": []
@@ -3380,7 +4209,10 @@
               "generators": false,
               "triggers": false,
               "players": false,
-              "journeys": false
+              "journeys": false,
+              "cases": false,
+              "runs": false,
+              "reviews": false
             }
           },
           "attachments": false,
@@ -3403,7 +4235,10 @@
           "generators": false,
           "triggers": false,
           "players": false,
-          "journeys": false
+          "journeys": false,
+          "cases": false,
+          "runs": false,
+          "reviews": false
         },
         "anyOf": [
           {
@@ -3564,7 +4399,10 @@
               "generators": false,
               "triggers": false,
               "players": false,
-              "journeys": false
+              "journeys": false,
+              "cases": false,
+              "runs": false,
+              "reviews": false
             }
           },
           "levels": false,
@@ -3585,7 +4423,10 @@
           "generators": false,
           "triggers": false,
           "players": false,
-          "journeys": false
+          "journeys": false,
+          "cases": false,
+          "runs": false,
+          "reviews": false
         },
         "anyOf": [
           {
@@ -3793,7 +4634,10 @@
               "generators": false,
               "triggers": false,
               "players": false,
-              "journeys": false
+              "journeys": false,
+              "cases": false,
+              "runs": false,
+              "reviews": false
             }
           },
           "attachments": false,
@@ -3816,7 +4660,10 @@
           "generators": false,
           "triggers": false,
           "players": false,
-          "journeys": false
+          "journeys": false,
+          "cases": false,
+          "runs": false,
+          "reviews": false
         },
         "anyOf": [
           {
@@ -3911,7 +4758,10 @@
               "generators",
               "triggers",
               "players",
-              "journeys"
+              "journeys",
+              "cases",
+              "runs",
+              "reviews"
             ]
           },
           "refs": false,
@@ -4050,6 +4900,21 @@
           {
             "required": [
               "journeys"
+            ]
+          },
+          {
+            "required": [
+              "cases"
+            ]
+          },
+          {
+            "required": [
+              "runs"
+            ]
+          },
+          {
+            "required": [
+              "reviews"
             ]
           }
         ],
@@ -4275,6 +5140,46 @@
                   "name",
                   "levelId",
                   "steps"
+                ]
+              }
+            },
+            "cases": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "playerId",
+                  "seeds",
+                  "expects"
+                ]
+              }
+            },
+            "runs": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "time",
+                  "floors",
+                  "model",
+                  "inputs",
+                  "result"
+                ]
+              }
+            },
+            "reviews": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "floorId",
+                  "code",
+                  "parts",
+                  "decision",
+                  "time"
                 ]
               }
             }

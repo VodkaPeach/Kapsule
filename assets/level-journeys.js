@@ -116,6 +116,7 @@
       (r) => {
         if (!r.name.trim()) return '请填写名称';
         delete r.missing;
+        for (const b of r.beats || []) if (b.stepId && !r.steps.some((a) => a.id === b.stepId)) delete b.stepId;
         if (points) e.cancel(true);
         L.putRecord(e, 'journeys', old, r);
         ui.journeyId = r.id;
@@ -206,6 +207,12 @@
                     (a.enabled === false ? ' · 停用' : '')
                 ) +
                 btn('testJourney', '按方案走查', 'walk', a.id, '', '', a.enabled === false ? 'disabled' : '') +
+                btn(
+                  'editBeats',
+                  a.beats?.length ? '节奏表 · ' + a.beats.length + ' 段' : '节奏表',
+                  'rhythm',
+                  a.id
+                ) +
                 ib('cloneJourney', 'copy', '复制方案', a.id) +
                 ib('dropJourney', 'remove', '移除方案', a.id, 'danger') +
                 '</div>'

@@ -297,6 +297,10 @@
           pointId: row.pointId,
           objectId: this.model.objectId
         };
+        this.note('arrival', '到达路线点 · ' + (this.maps.routes.get(row.routeId)?.name || row.routeId), {
+          routeId: row.routeId,
+          pointId: row.pointId
+        });
         this.signal(ev);
         if (row.event) this.signal({ ...ev, type: 'custom', key: row.event });
         this.drain();

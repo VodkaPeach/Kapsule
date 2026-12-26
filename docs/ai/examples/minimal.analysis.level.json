@@ -1,0 +1,131 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "case-pier",
+  "levels": [
+    {
+      "id": "dock",
+      "name": "码头"
+    }
+  ],
+  "floors": [
+    {
+      "id": "top",
+      "name": "栈桥",
+      "levelId": "dock"
+    }
+  ],
+  "items": [
+    {
+      "id": "box",
+      "title": "零件箱"
+    }
+  ],
+  "objects": [
+    {
+      "id": "box-a",
+      "kind": "instance",
+      "capsuleId": "box",
+      "x": 5,
+      "y": 1
+    }
+  ],
+  "triggers": [
+    {
+      "id": "pickup",
+      "levelId": "dock",
+      "name": "收取零件",
+      "once": true,
+      "event": {
+        "type": "interact",
+        "objectId": "box-a",
+        "label": "拿零件"
+      },
+      "responses": [
+        {
+          "type": "give",
+          "itemId": "box",
+          "count": 1
+        },
+        {
+          "type": "escape"
+        }
+      ]
+    }
+  ],
+  "players": [
+    {
+      "id": "diver",
+      "levelId": "dock",
+      "floorId": "top",
+      "name": "见习打捞员",
+      "x": 1,
+      "y": 1,
+      "modes": [
+        {
+          "id": "swim",
+          "name": "游动",
+          "speed": 2
+        }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "run",
+      "name": "取零件",
+      "levelId": "dock",
+      "playerId": "diver",
+      "steps": [
+        {
+          "id": "a",
+          "type": "move",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "b",
+          "type": "interact",
+          "objectId": "box-a"
+        }
+      ],
+      "beats": [
+        {
+          "id": "finish",
+          "name": "取件",
+          "stepId": "b",
+          "triggerId": "pickup",
+          "seconds": 3,
+          "play": "拾取",
+          "intensity": 2
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "collect",
+      "name": "拿到零件并撤离",
+      "levelId": "dock",
+      "playerId": "diver",
+      "journeyId": "run",
+      "seeds": [
+        "42"
+      ],
+      "expects": [
+        {
+          "id": "box-count",
+          "type": "item",
+          "ref": "box",
+          "cmp": "gte",
+          "value": 1
+        },
+        {
+          "id": "leave",
+          "type": "exit"
+        }
+      ]
+    }
+  ]
+}

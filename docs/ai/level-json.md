@@ -121,3 +121,41 @@
 `journeys` 每项有 `id`、`name`、`levelId` 及有序 `steps`，可指定默认 `playerId`。每一步给独立 `id` 和 `type`。`move` 填目标坐标与可选 `floorId`。`route` 给 `routeId`，可选 `reverse`。`passage`、`portal`、`interact` 分别给 `passageId`、`portalId` 和 `objectId`。`wait` 填 `seconds`。`activate` 给移动方式 `mode`。`choice` 的 `options` 逐项填写 `label` 与下一步标识 `next`。`custom` 给人工步骤 `text`。穿墙、取物距离不足等情况会停下并显示原因。
 
 可单独导出 `scope` 为 `triggers`、`players` 或 `journeys` 的内容。保留不变的稳定标识，修改 `steps` 或 `responses` 时给出完整目标数组。局部修改时不要改变玩家引用的共享胶囊定义。
+
+## 验证与节奏
+
+先把[码头取件用例](examples/minimal.analysis.level.json)导入独立工程，点「用例 → 执行全部」。回到沉船样本，预览[降低初始氧气并加测一个种子](examples/delta.analysis.level.json)，核对用例和曲线后再应用。重跑才会产生新结果。
+
+### 编写验证用例
+
+`cases` 的每项给 `id`、`name`、`levelId`、`playerId`、`journeyId`、`seeds` 和非空的 `expects`。`journeyId` 引用当前玩家路线方案。`seeds` 填 1 至 128 个不同的数值或字符串，空字符串沿用各生成器的种子。可选 `limit` 为时长上限，默认 300 秒，最多 3600 秒。可选 `setup` 的每行给独立 `id`、`type` 和 `value`，在关卡开始前覆盖初始值。
+
+| 配置类型 | 目标和取值 |
+| --- | --- |
+| `item` | `ref` 指向物品胶囊，非负整数 |
+| `state`、`resource` | `key` 为名称。状态可填数、文字、布尔值，初始资源量为非负数 |
+| `passage`、`door` | `ref` 指向通路或门实例，状态为 `open`、`closed` 或 `locked`。关联的门和通路同步变更 |
+
+每个预期有独立 `id` 和 `type`。数值比较填 `cmp`（`eq`、`ne`、`gt`、`gte`、`lt`、`lte`）及 `value`。
+
+| 预期 | 填写方式 |
+| --- | --- |
+| `exit`、`complete` | 成功撤离、完成方案步骤 |
+| `goal`、`state` | 用 `key` 填目标或状态名。状态另给 `value` |
+| `resource` | 用 `key` 填资源名，比较剩余量 |
+| `time`、`exposure`、`multi`、`safe`、`distance`、`danger` | 比较总时长、累计暴露、最长多重暴露、最长连续安全、距离或危险区域进入次数。时间按秒，距离按米 |
+| `item`、`spawn` | `ref` 指向胶囊，比较背包数量或生成数量 |
+| `area`、`event`、`passage` | `ref` 指向区域、触发器或通路，比较进入、触发或通行次数 |
+| `manual` | `key` 填人工判断标准，结果保留为待确认 |
+
+单独导出 `scope: "cases"` 时，默认带上用例所属关卡的地形、对象、规则、巡逻和生成器，防止接收方缺少碰撞、取物或撤离条件。只带选中的用例和引用到的模型、方案。连到其他关卡的出入口需要同时处理外部目标。
+
+自由走查转成用例时可以由编辑器给出 `commands`，此时允许省略 `journeyId`。若录制了自动推进，仍需引用方案。编辑器按当前设计执行，遇到分支和文字判断会暂停。不要生成代替用户的确认指令。关闭用 `enabled: false`。引用删除后，相关用例停用并保留 `missing`，修复后再启用。
+
+### 节奏表和保存的结果
+
+`journeys[].beats` 中每行给 `id`、`name`，可选 `play`、`purpose`、预计秒数 `seconds`、主观强度 `intensity`（0 到 10）。`stepId` 关联本方案的结束步骤，也可关联 `areaId`、`objectId`、`triggerId`、`routeId` 与其 `pointId`。`curve` 是按秒数递增的 `[秒数, 强度]` 列表。主观预期留给策划填写。替换步骤或路线点时保留既有标识，若删除锚点，请同步更正节奏段落。增量可用 `unset` 清除 `beats`、`curve`、`setup` 等可选字段。
+
+`runs` 只用于交换已保存的历史记录，含当时的模型、方案、操作、空间层对应与 `result`。原始标识留在记录内，换工程时只转换归属、`floors[].live` 与 `links[].live`。后者保存历史模型、路线和录制操作的对象对应。缺少模型或路线时，转为用例需要重新选择。默认全量或单关导出省略记录和快照，需要时勾选历史或单独指定 `scope: "runs"`。`reviews` 保存问题标识、依据和确认或忽略的决定。任务上下文不含历史记录与处理决定。请勿用 AI 伪造两者。
+
+「检查 → AI 分析与修复」和「用例 → AI 生成用例」仅在本地生成文本。核对本关范围、当前筛选的检查项、模型、种子、已有结果和允许变更的集合。分析返回文字。修复与用例任务返回工作区增量，粘贴后先看预览、同一字段的冲突与删除影响。已通过只涵盖实际执行的条件，不能推断所有随机结果。

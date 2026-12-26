@@ -2384,9 +2384,122 @@
           "objectId": "exit-a",
           "id": "s14"
         }
+      ],
+      "beats": [
+        {
+          "id": "seek",
+          "name": "潜入驾驶室",
+          "areaId": "bridge",
+          "stepId": "s5",
+          "play": "避开巡游鱼",
+          "seconds": 17,
+          "intensity": 4,
+          "purpose": "找到遗物"
+        },
+        {
+          "id": "take",
+          "name": "拾取与封舱",
+          "triggerId": "alarm",
+          "stepId": "s7",
+          "play": "拾取后等待警报",
+          "seconds": 4,
+          "intensity": 7,
+          "purpose": "观察进舱门状态"
+        },
+        {
+          "id": "return",
+          "name": "警报后撤离",
+          "play": "绕开封闭的进舱门",
+          "stepId": "s14",
+          "objectId": "exit-a",
+          "purpose": "检验备用通道",
+          "seconds": 16,
+          "intensity": 8
+        }
+      ],
+      "curve": [
+        [
+          0,
+          1
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          18,
+          3
+        ],
+        [
+          21,
+          9
+        ],
+        [
+          30,
+          7
+        ],
+        [
+          37,
+          2
+        ]
       ]
     }
   ],
+  "cases": [
+    {
+      "id": "rescue",
+      "name": "带回遗物并保留氧气",
+      "levelId": "wreck",
+      "playerId": "salvager",
+      "journeyId": "recover",
+      "seeds": [
+        "7",
+        "23"
+      ],
+      "expects": [
+        {
+          "id": "goal",
+          "type": "goal",
+          "key": "取得遗物"
+        },
+        {
+          "id": "reserve",
+          "type": "resource",
+          "key": "氧气",
+          "cmp": "gte",
+          "value": 60
+        },
+        {
+          "id": "leave",
+          "type": "exit"
+        }
+      ]
+    },
+    {
+      "id": "stealth",
+      "name": "轻装潜行",
+      "levelId": "wreck",
+      "playerId": "scout",
+      "journeyId": "recover",
+      "seeds": [
+        "7"
+      ],
+      "expects": [
+        {
+          "id": "seen",
+          "type": "exposure",
+          "cmp": "lte",
+          "value": 2
+        },
+        {
+          "id": "leave",
+          "type": "exit"
+        }
+      ]
+    }
+  ],
+  "runs": [],
+  "reviews": [],
   "groups": [
     {
       "id": "enemy",

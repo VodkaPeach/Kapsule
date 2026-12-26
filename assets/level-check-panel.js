@@ -90,12 +90,13 @@
             btn('abortChecks', '取消', 'close') +
             '</div>'
           );
-        const title = e.reportTitle?.() || e.sc.floor.name + ' · 位置、路线与首波生成';
+        const title = e.reportTitle?.(a) || e.sc.floor.name + ' · 位置、路线与首波生成';
         const status =
           a.error ||
           (a.single
             ? '定位到问题点'
-            : title + (a.issues.length ? ' · ' + a.issues.length + ' 项' : ' · 未发现问题'));
+            : title +
+              (a.issues.length ? (e.reportTitle ? '' : ' · ' + a.issues.length + ' 项') : ' · 未发现问题'));
         const rows = e.filterIssues?.(a.issues) || a.issues;
         const indices = new Map(a.issues.map((v, i) => [v, i]));
         return (
@@ -104,6 +105,7 @@
           note(status) +
           (e.reportTools?.(a) || '') +
           '</div>' +
+          (rows.length || !a.issues.length ? '' : note('当前筛选没有匹配项。')) +
           rows
             .map((issue) => {
               const i = indices.get(issue);
@@ -111,6 +113,7 @@
                 '<div class="ld-dock-row ld-issue ' +
                 (ui.problem === issue ? 'ld-active' : '') +
                 '">' +
+                (e.issueBadge?.(issue) || '') +
                 btn('issue', issue.message, 'pin', i, issue.severity === 'error' ? 'danger' : '') +
                 note(issue.detail + ' ' + fmtPoint(issue.point)) +
                 (issue.routeId ? btn('routePoints', '编辑路线', 'route', issue.routeId) : '') +

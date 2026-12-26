@@ -63,6 +63,7 @@
     mapping:
       'plans 需要 name。scenes 有 id 和 name。bindings 需要 platform（keyboard、gamepad、touch）与 base。base.keys 为非空输入位列表，如 E、A 或触屏 nodes 的 id。base.targets 为动作或道具的标识，可各取一个。items 用 title 和 groupId（fixed-action 或 fixed-item）。trigger 可用单击、双击、多次点击、按住、长按、松开、切换、方向、滑动、拖拽、自定义。scene 留空为通用，changes 按场景标识给出覆盖值或 null 停用。引用素材用 media 中的 id，缺图可只写名称。'
   };
+  X.levelRules = rules.level;
   function context(state, w, source) {
     const rows = X.rows(state),
       out = { source };

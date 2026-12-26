@@ -15,6 +15,9 @@
       return dt;
     },
     advance(seconds, input = {}, until = '') {
+      return L.consume(this.advanceSlices(seconds, input, until));
+    },
+    *advanceSlices(seconds, input = {}, until = '') {
       if (!this.ready || seconds < 0 || !Number.isFinite(seconds) || (input.auto && !this.canAuto))
         return false;
       this.branch();
@@ -40,7 +43,7 @@
         this.tick(this.nextSlice(Math.max(0, end - q.t)), input);
         const checkpoint = this.frames[this.cursor];
         const event = marker !== q.logEnd;
-        if (event || q.pending || q.pc !== step || q.t - checkpoint.t >= 0.25 - eps)
+        if (event || q.pending || q.pc !== step || q.t - checkpoint.t >= 0.1 - eps)
           this.store('', q.pc !== step);
         if (
           (until === 'event' && event) ||
@@ -48,6 +51,7 @@
           (until === 'activity' && !q.activity)
         )
           break;
+        if (this.inputTick % 20 === 0) yield q.t;
         if (q.t === before) instant++;
         else instant = 0;
         if (instant > 128 || ++budget > 36000) {

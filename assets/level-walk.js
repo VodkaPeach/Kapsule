@@ -74,7 +74,7 @@
   class Walk {
     constructor(
       s,
-      { levelId, floorId, playerId, journeyId, seed, player, start, journey, vision = false } = {}
+      { levelId, floorId, playerId, journeyId, seed, player, start, journey, setup = [], vision = false } = {}
     ) {
       this.s = s;
       this.d = s.levelDesign;
@@ -89,6 +89,7 @@
       this.model = L.player(sc, stored);
       if (start) Object.assign(this.model, start);
       this.vision = vision;
+      this.setup = structuredClone(setup);
       this.seed = seed ?? '';
       this.index = indexEvents(this.d);
       this.geometryCache = new Map();
@@ -111,6 +112,13 @@
         q.paths.set(a.id, a.initial || 'open');
         if (a.doorId) q.doors.set(a.doorId, a.initial || 'open');
       }
+      for (const a of this.setup) {
+        if (a.type === 'item') q.items.set(a.ref, a.value);
+        else if (a.type === 'state') q.states.set(a.key, a.value);
+        else if (a.type === 'resource') q.resources.set(a.key, a.value);
+        else this.setDoor(a.ref, a.value, a.type === 'passage');
+      }
+      this.initial = { resources: new Map(q.resources), items: new Map(q.items) };
       this.note('start', '开始走查 · ' + this.model.name);
       this.startLevel();
       this.regions(this.model.areaId);

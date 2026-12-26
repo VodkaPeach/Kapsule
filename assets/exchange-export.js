@@ -6,7 +6,7 @@
   const scopes = (X.scopeNames = {
     all: '整个工作区',
     levels: '指定关卡',
-    routes:'路线',generators:'生成器',triggers:'事件链',players:'玩家模型',journeys:'玩家路线方案',
+    routes:'路线',generators:'生成器',triggers:'事件链',players:'玩家模型',journeys:'玩家路线方案',cases:'验证用例',runs:'走查记录',reviews:'检查处理',
     floors: '空间层',
     layers: '图层',
     areas: '区域',
@@ -56,9 +56,10 @@
         select('basis', '内容与比较基准', bases, basis) +
         '</div>';
       if (w === 'level') {
+        if(scope==='cases')fields+='<p>同时带上用例所在关卡的地形、对象、通路、事件、巡逻和生成规则，供接收方重跑。</p>';
         a.areas = a.objects.filter((o) => o.kind === 'area');
         fields += box('light', '精简图片，保留素材标识与布局', opt.light);
-        if(['all','levels'].includes(scope)&&a.versions.length)fields+=box('history','包含关卡快照和历史胶囊定义',opt.history);
+        if(['all','levels'].includes(scope)&&(a.versions.length||a.runs.length))fields+=box('history','包含关卡快照、历史胶囊定义和走查记录',opt.history);
       }
       if (!['all', 'selection'].includes(scope))
         fields += a[scope].length

@@ -2,6 +2,9 @@
 (() => {
   const L = window.LD;
   const pathIcons = {
+    rhythm: 'M2 13h5l3-10 4 18 3-11 2 3h3',
+    report: 'M3 3v18h18M7 16v-4m5 4V6m5 10V9',
+    cases: 'M9 4h6v4H9zM7 6H5v15h14V6h-2M8 14l3 3 5-6',
     download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
     close: 'M5 5l14 14M19 5 5 19',
     add: 'M5 12h14M12 5v14',

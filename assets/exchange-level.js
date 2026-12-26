@@ -3,7 +3,7 @@
   const X = window.WorkspaceIO,
     L = window.LD;
   const { check, copy, canonical } = X;
-  L.optional = {
+  L.optionalFields = {
     ...Object.fromEntries(Object.entries(L.records).map(([k, spec]) => [k, spec.optional || []])),
     levels: ['boundary', 'capsuleId', 'node'],
     objects: [
@@ -67,7 +67,7 @@
       for (const r of d[k])
         if ('unset' in r) {
           check(
-            Array.isArray(r.unset) && r.unset.every((key) => L.optional[k]?.includes(key) && !(key in r)),
+            Array.isArray(r.unset) && r.unset.every((key) => L.optionalFields[k]?.includes(key) && !(key in r)),
             k + ' · unset 只能移除本次未赋值的可选字段'
           );
         }

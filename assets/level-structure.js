@@ -223,7 +223,11 @@
           Number.isFinite(r.time),
         '快照内容不完整'
       );
-      check(!v.versions?.length && !v.levelMedia?.some((m) => m.data), '快照不能嵌套历史或内嵌图片');
+      check(
+        !Object.keys(records).some((k) => records[k].history && v[k]?.length) &&
+          !v.levelMedia?.some((m) => m.data),
+        '快照不能嵌套历史或内嵌图片'
+      );
       for (const [kind, list] of Object.entries(r.aliases))
         check(
           [...L.collections, 'items', 'groups'].includes(kind) &&
@@ -286,7 +290,7 @@
           q.selectedRecords?.[k]?.has(r.id) ||
           (v.project ? scope === 'all' : levels.has(r.levelId) && (whole || v.include?.(r, q)))
       );
-      if (v.history && !opt.history) out[k] = [];
+      if (v.history && !opt.history && scope !== k) out[k] = [];
       for (const r of out[k]) references(k, r, gather);
     }
     for (const [k, keys] of Object.entries(more)) {

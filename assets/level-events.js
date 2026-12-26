@@ -346,7 +346,7 @@
       for (const r of d[k]) {
         if (removed[k]?.has(r.id)) continue;
         if (k === 'journeys' && removed.players?.has(r.playerId)) delete r.playerId;
-        L.records[k].rewrite(r, (type, key) => {
+        const detach = (type, key) => {
           if (!removed[type]?.has(key)) return key;
           r.enabled = false;
           (r.missing ??= []).push(
@@ -355,7 +355,9 @@
               key
           );
           return '';
-        });
+        };
+        detach.optional = (type, key) => (removed[type]?.has(key) ? '' : key);
+        L.records[k].rewrite(r, detach);
       }
   });
   hook(L, 'reconcile', (s) => {

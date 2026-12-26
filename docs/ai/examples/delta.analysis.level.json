@@ -1,0 +1,61 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "kapsule-wreck",
+  "mode": "delta",
+  "cases": [
+    {
+      "id": "rescue",
+      "seeds": [
+        "7",
+        "23",
+        "41"
+      ],
+      "setup": [
+        {
+          "id": "less",
+          "type": "resource",
+          "key": "氧气",
+          "value": 90
+        }
+      ],
+      "expects": [
+        {
+          "id": "leave",
+          "type": "exit"
+        },
+        {
+          "id": "reserve",
+          "type": "resource",
+          "key": "氧气",
+          "cmp": "gte",
+          "value": 30
+        }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "recover",
+      "curve": [
+        [
+          0,
+          1
+        ],
+        [
+          17,
+          3
+        ],
+        [
+          21,
+          8
+        ],
+        [
+          36,
+          4
+        ]
+      ]
+    }
+  ]
+}

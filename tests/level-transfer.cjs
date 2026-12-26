@@ -96,6 +96,17 @@ async function review(b) {
       assert.equal(d.players.length, 2);
     }
   );
+  await change(
+    'analysis',
+    /验证与节奏/,
+    (d) => {
+      assert.deepEqual(d.cases[0].seeds, ['7', '23', '41']);
+      assert.equal(d.cases[0].setup[0].value, 90);
+      assert.equal(d.journeys[0].curve[1][1], 3);
+    },
+    { cases: ['rescue'] },
+    (d) => assert.equal(d.cases.length, 1)
+  );
   await done();
 }
 suite(review).catch((e) => {

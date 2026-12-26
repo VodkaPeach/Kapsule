@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v12';
+const CACHE_NAME = 'capsule-board-static-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './assets/level-structure.js',
   './assets/level-dynamics.js',
   './assets/level-events.js',
+  './assets/level-analysis.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -92,6 +93,18 @@ const CORE_ASSETS = [
   './assets/level-walk-panel.js',
   './assets/level-walk-control.js',
   './assets/level-walk-view.js',
+  './assets/level-report.js',
+  './assets/level-cases.js',
+  './assets/level-path.js',
+  './assets/level-rule-checks.js',
+  './assets/level-analysis-checks.js',
+  './assets/level-analysis-forms.js',
+  './assets/level-path-panel.js',
+  './assets/level-validation-panel.js',
+  './assets/level-report-render.js',
+  './assets/level-report-panel.js',
+  './assets/level-task.js',
+  './assets/level-task-panel.js',
   './assets/exchange-level.js',
   './assets/exchange-ai.js',
   './app.js',

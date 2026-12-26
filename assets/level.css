@@ -1989,3 +1989,339 @@ button.ld-truncate .ld-icon {
     display: none;
   }
 }
+
+.ld-all-panels:not([hidden]) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--ink-secondary);
+  border-radius: 6px;
+}
+.ld-all-panels:focus-within,
+.ld-all-panels:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ld-all-panels select {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.ld-numbers {
+  font-variant-numeric: tabular-nums;
+}
+.ld-result-state {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-secondary);
+  flex: none;
+}
+.ld-result-state[data-state='fail'],
+.ld-result-state[data-state='error'] {
+  color: var(--danger);
+}
+.ld-result-state[data-state='pass'] {
+  color: #08735b;
+}
+.ld-result-state[data-state='pending'],
+.ld-result-state[data-state='warning'] {
+  color: #935617;
+}
+:root[data-theme='dark'] .ld-result-state[data-state='pass'] {
+  color: #5ed7b1;
+}
+:root[data-theme='dark'] .ld-result-state:is([data-state='pending'], [data-state='warning']) {
+  color: #ffbd66;
+}
+.ld-check-detail {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+.ld-dock-content .ld-toolbar + .ld-toolbar {
+  margin-top: 6px;
+}
+.ld-case-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 7px 0;
+}
+.ld-case-line .ld-note {
+  min-width: min(160px, 100%);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ld-case-line .ld-btn {
+  max-width: 100%;
+  white-space: normal;
+}
+.ld-case-controls {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ld-case-results {
+  margin-top: 8px;
+}
+.ld-validation-name {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+.ld-case-block {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.ld-case-block:last-child {
+  border: 0;
+}
+.ld-case-block .ld-case-line:last-child {
+  border-bottom: 0;
+}
+.ld-case-block .ld-case-line {
+  padding-left: 12px;
+}
+.ld-case-block > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ld-case-block > header .ld-btn {
+  max-width: 100%;
+  white-space: normal;
+}
+.ld-case-block .ld-note {
+  overflow-wrap: anywhere;
+}
+.ld-case-results [role='status'] {
+  color: var(--ink-secondary);
+}
+.ld-path-progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-report-time {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  margin: 4px 0;
+}
+.ld-report-time input[type='range'] {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--accent);
+  height: 20px;
+  cursor: pointer;
+}
+.ld-report-time output {
+  min-width: 90px;
+  text-align: right;
+}
+.ld-report-log {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 4px 10px;
+}
+.ld-log-entry.ld-btn {
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.5;
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+.ld-measures,
+.ld-stat-list {
+  display: grid;
+  margin: 7px 0;
+  gap: 8px 14px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  font-variant-numeric: tabular-nums;
+}
+.ld-measures {
+  padding: 7px 0 9px;
+  border-block: 1px solid var(--border-default);
+}
+.ld-measures dt,
+.ld-stat-list dt {
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+.ld-measures dd,
+.ld-stat-list dd {
+  margin: 1px 0;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+.ld-measures dd {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ld-stat-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 6px 22px;
+}
+.ld-stat-list > div {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  align-items: baseline;
+  column-gap: 8px;
+}
+.ld-stat-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin: 6px 0;
+}
+.ld-stat {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ld-stat:is(table) :is(th, td) {
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  padding: 5px 8px;
+  min-width: 75px;
+  max-width: 290px;
+  overflow-wrap: anywhere;
+}
+.ld-stat tbody th {
+  font-weight: 500;
+  color: var(--ink-secondary);
+  position: sticky;
+  left: 0;
+  background: var(--bg-panel);
+}
+.ld-stat thead th {
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: var(--bg-canvas);
+}
+.ld-stat tbody tr:hover td {
+  background: var(--bg-canvas);
+}
+.ld-rhythm-chart {
+  display: block;
+  width: 100%;
+  min-width: 390px;
+  max-height: 190px;
+  fill: var(--ink-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ld-simulated {
+  stroke: var(--accent);
+}
+.ld-series {
+  color: var(--accent);
+}
+.ld-expected {
+  stroke: #c38123;
+  stroke-dasharray: 6 4;
+}
+.ld-forecast {
+  color: #925717;
+}
+:root[data-theme='dark'] .ld-forecast {
+  color: #ffbc72;
+}
+.ld-record-tools .ld-field:has([name='reportRecord']) {
+  flex: 1 1 175px !important;
+  min-width: min(170px, 100%);
+}
+.ld-record-tools.ld-toolbar select[name='reportRecord'] {
+  width: 100%;
+  max-width: 100%;
+}
+.ld-record-tools .ld-btn,
+.ld-report-tabs .ld-btn {
+  max-width: 100%;
+}
+.ld-dock-content:has(.ld-measures) {
+  container-type: inline-size;
+}
+@container (max-width:610px) {
+  .ld-measures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .ld-report-time input[type='range'] {
+    height: 28px;
+  }
+  .ld-measures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ld-case-block .ld-case-line .ld-note {
+    order: 5;
+    flex-basis: 100%;
+  }
+  .ld-case-block .ld-case-line {
+    padding-left: 0;
+  }
+  .ld-case-block .ld-case-line .ld-numbers {
+    margin-right: auto;
+  }
+  .ld-case-block > header .ld-validation-name {
+    flex-basis: 100%;
+  }
+  .ld-stat-scroll .ld-stat td {
+    min-width: 105px;
+  }
+  .ld-rhythm-chart {
+    min-width: 0;
+    font-size: 18px;
+  }
+}
+
+.ld-dialog.ld-task-window {
+  width: min(780px, 95vw);
+}
+.ld-task-window .ld-content {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ld-task-output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.ld-task-output textarea {
+  width: 100%;
+  height: min(40dvh, 360px);
+  font-size: 12px;
+  resize: vertical;
+  line-height: 1.55;
+  font-family: ui-monospace, monospace;
+}
+.ld-task-window .ld-note {
+  margin: 0;
+}
+@media (max-width: 540px) {
+  .ld-task-window .ld-row {
+    flex-wrap: wrap;
+  }
+  .ld-task-window .ld-field {
+    flex-basis: min(200px, 100%);
+  }
+  .ld-record-tools .ld-field:has([name='reportRecord']) {
+    flex-basis: 100% !important;
+  }
+}

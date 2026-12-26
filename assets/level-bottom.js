@@ -21,6 +21,19 @@
       root.style.height = size + 'px';
       root.querySelector('.ld-split')?.setAttribute('aria-valuenow', size);
     };
+    function revealPanel() {
+      const group = root.querySelector('[role=group]'),
+        tab = group?.querySelector('.is-on');
+      if (!tab) return;
+      const menu = root.querySelector('.ld-all-panels');
+      if (menu) {
+        menu.hidden = true;
+        menu.hidden = group.scrollWidth <= group.clientWidth + 1;
+      }
+      const x = tab.getBoundingClientRect(),
+        b = group.getBoundingClientRect();
+      if (x.left < b.left || x.right > b.right) group.scrollLeft += x.left - b.left - (b.width - x.width) / 2;
+    }
     function render() {
       const active = entry();
       root.hidden = !active || !e.sc?.level;
@@ -34,6 +47,14 @@
         '<header class="ld-dock-head"><div role="group" aria-label="底部面板">' +
         tabs.map(([key, a]) => btn('openDock', a.name, a.icon, key, L.on(key === ui.dock), a.name)).join('') +
         '</div>' +
+        '<label class="ld-all-panels" title="切换面板" hidden>' +
+        L.icon('down') +
+        '<select name="allPanels" data-bind="allPanels" aria-label="切换底部面板">' +
+        K.options(
+          tabs.map(([key, a]) => [key, a.name]),
+          ui.dock
+        ) +
+        '</select></label>' +
         '<span class="ld-fill"></span>' +
         (active.tools?.() || '') +
         ib('closeDock', 'close', active.closeLabel || '收起面板') +
@@ -66,10 +87,7 @@
       };
       height();
       root.querySelector('.ld-dock-content').scrollTop = scroll;
-      const group = root.querySelector('[role=group]');
-      const tab = group.querySelector('.is-on');
-      if (tab && tab.offsetLeft + tab.offsetWidth > group.offsetLeft + group.clientWidth)
-        group.scrollLeft = tab.offsetLeft - group.offsetLeft - (group.clientWidth - tab.offsetWidth) / 2;
+      revealPanel();
       active.mount?.(root);
     }
     function close(renderNow = true) {
@@ -98,6 +116,7 @@
       e.render();
     }
     Object.assign(e, { openDock: open, closeDock: close, renderDock: render });
+    e.changes.allPanels = (key) => actions.openDock(key);
     Object.assign(actions, { openDock: open, closeDock: () => close() });
     const stop = () => {
       if (ui.dock) close(false);
@@ -136,6 +155,7 @@
     new ResizeObserver(() => {
       if (!root.hidden) {
         height();
+        revealPanel();
         e.invalidate();
       }
     }).observe(main);
