@@ -117,7 +117,7 @@
       e.add(Math.round(a - P.width / 2), Math.round(b - P.height / 2), cap);
     }
     function menu(n) {
-      if (!n) return;
+      if (!n || ui.walk) return;
       cancel();
       if (!ui.selected.has(n.id)) e.focus([n.id]);
       const d = dialog(
@@ -150,6 +150,12 @@
     }
     function activate(n, multi = false, port = false) {
       if (!n) return;
+      if (ui.walk) {
+        e.focus([n.id]);
+        e.right.scrollTop = 0;
+        if (narrow()) host.reveal('right');
+        return;
+      }
       if (e.handleNode?.(n)) return;
       if (ui.placing) {
         const cap = ui.placing;
@@ -197,17 +203,19 @@
       if (drag || pinch) return;
       const n = cap ? null : e.a.growthItems.get(ev.target.closest('.pg-node')?.dataset.id) || hit(x, y),
         port = ev.target.classList.contains('pg-out');
-      const mode = cap
-        ? 'capsule'
-        : space || ev.button === 1 || ui.tool === 'pan'
-          ? 'pan'
-          : port || (ui.tool === 'link' && n && !ui.link)
-            ? 'wire'
-            : n
-              ? 'move'
-              : ev.pointerType === 'touch' && !ev.shiftKey
-                ? 'pan'
-                : 'marquee';
+      const mode = ui.walk
+        ? 'pan'
+        : cap
+          ? 'capsule'
+          : space || ev.button === 1 || ui.tool === 'pan'
+            ? 'pan'
+            : port || (ui.tool === 'link' && n && !ui.link)
+              ? 'wire'
+              : n
+                ? 'move'
+                : ev.pointerType === 'touch' && !ev.shiftKey
+                  ? 'pan'
+                  : 'marquee';
       const multi = ev.shiftKey || ev.metaKey || ev.ctrlKey;
       const ids =
         n && ui.selected.has(n.id)
@@ -335,6 +343,7 @@
       if (ui.placing) return dropCap(ui.placing, x, y, board);
       const link = e.lineAt(x, y);
       if (link) {
+        if (ui.walk) return activate(link.to);
         if (d.multi && e.selectEdge) return e.selectEdge(link);
         ui.pathId = link.path.id;
         e.focus([link.to.id]);
@@ -355,7 +364,7 @@
       menu(hit(...pos(ev)));
     };
     board.ondblclick = (ev) => {
-      if (ev.target.closest('#pg-empty')) return;
+      if (ui.walk || ev.target.closest('#pg-empty')) return;
       const xy = pos(ev),
         n = hit(...xy);
       if (n) {
@@ -392,6 +401,19 @@
         return;
       const k = ev.key.toLowerCase(),
         mod = ev.ctrlKey || ev.metaKey;
+      if (ui.walk) {
+        if (k === 'enter' && ev.target.matches('.pg-node'))
+          activate(e.a.growthItems.get(ev.target.dataset.id));
+        else if (k === 'f') e.fit(false);
+        else if (k === 'escape') {
+          e.walkPause();
+          host.dismiss();
+          e.render();
+        } else if (!mod && k === ' ') actions.walkNext();
+        else return;
+        ev.preventDefault();
+        return;
+      }
       if (e.hotkeys.some((fn) => fn(ev, k, mod))) {
         ev.preventDefault();
         return;
@@ -428,6 +450,26 @@
     window.addEventListener('keyup', (ev) => {
       if (ev.key === ' ') space = false;
     });
+    document.addEventListener(
+      'keydown',
+      (ev) => {
+        if (
+          !ui.walk ||
+          !e.active() ||
+          document.querySelector('dialog[open]') ||
+          ev.target.closest('input,select,textarea,[contenteditable]') ||
+          !(ev.ctrlKey || ev.metaKey)
+        )
+          return;
+        const k = ev.key.toLowerCase();
+        if (!['z', 'y'].includes(k)) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        if (k === 'z' && !ev.shiftKey) actions.walkBack();
+        else actions.walkForward();
+      },
+      true
+    );
     e.cancel = cancel;
     Object.assign(actions, { tool, startLink });
     e.hit = hit;

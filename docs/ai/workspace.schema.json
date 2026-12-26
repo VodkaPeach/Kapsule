@@ -567,6 +567,90 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "growthSubjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthProfiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthSeeds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthOutcomes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthRetentions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthSettlements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthRespecs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthRefunds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthResets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthPlans": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthSteps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthRuns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [],
@@ -850,7 +934,19 @@
               "growthTracks",
               "growthRewards",
               "growthStats",
-              "growthTiers"
+              "growthTiers",
+              "growthSubjects",
+              "growthProfiles",
+              "growthSeeds",
+              "growthOutcomes",
+              "growthRetentions",
+              "growthSettlements",
+              "growthRespecs",
+              "growthRefunds",
+              "growthResets",
+              "growthPlans",
+              "growthSteps",
+              "growthRuns"
             ]
           },
           "name": {
@@ -1039,6 +1135,78 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/growthTiers"
+      }
+    },
+    "growthSubjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthSubjects"
+      }
+    },
+    "growthProfiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthProfiles"
+      }
+    },
+    "growthSeeds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthSeeds"
+      }
+    },
+    "growthOutcomes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthOutcomes"
+      }
+    },
+    "growthRetentions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthRetentions"
+      }
+    },
+    "growthSettlements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthSettlements"
+      }
+    },
+    "growthRespecs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthRespecs"
+      }
+    },
+    "growthRefunds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthRefunds"
+      }
+    },
+    "growthResets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthResets"
+      }
+    },
+    "growthPlans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthPlans"
+      }
+    },
+    "growthSteps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthSteps"
+      }
+    },
+    "growthRuns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthRuns"
       }
     }
   },
@@ -5869,6 +6037,52 @@
             "replace",
             "accumulate"
           ]
+        },
+        "pendingGate": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "enum": [
+            "first",
+            "each",
+            "run",
+            "condition"
+          ]
+        },
+        "retention": {
+          "enum": [
+            "",
+            "run",
+            "permanent",
+            "settle",
+            "outcome"
+          ]
+        },
+        "requirePathId": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -8299,6 +8513,912 @@
         }
       },
       "additionalProperties": false
+    },
+    "growthSubjects": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "actor",
+            "object"
+          ]
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthProfiles": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "objectId": {
+          "type": "string"
+        },
+        "startRun": {
+          "type": "boolean"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthSeeds": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "enum": [
+            "base",
+            "run",
+            "carry"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "grantItem",
+            "balance",
+            "holding",
+            "ability",
+            "rank",
+            "xp",
+            "discount",
+            "quest",
+            "attribute",
+            "manual",
+            "exploration",
+            "counter",
+            "number",
+            "flag",
+            "enum",
+            "playerLevel",
+            "experience"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "number",
+            "boolean",
+            "string"
+          ]
+        },
+        "subjectId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "set",
+            "add",
+            "sub"
+          ]
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "retention": {
+          "enum": [
+            "",
+            "run",
+            "permanent",
+            "settle",
+            "outcome"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthOutcomes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthRetentions": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "balance",
+            "ability",
+            "holding"
+          ]
+        },
+        "retention": {
+          "enum": [
+            "",
+            "run",
+            "permanent",
+            "settle",
+            "outcome"
+          ]
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthSettlements": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "enum": [
+            "earned",
+            "brought",
+            "spent"
+          ]
+        },
+        "target": {
+          "enum": [
+            "all",
+            "graph",
+            "item",
+            "track",
+            "balance",
+            "holding",
+            "ability",
+            "effect"
+          ]
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "enum": [
+            "keep",
+            "drop",
+            "ratio",
+            "fixed",
+            "convert",
+            "effect"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "effectId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthRespecs": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gate": {
+          "enum": [
+            "free",
+            "deny",
+            "fee",
+            "require"
+          ]
+        },
+        "depend": {
+          "enum": [
+            "block",
+            "cascade",
+            "keep"
+          ]
+        },
+        "requirePathId": {
+          "type": "string"
+        },
+        "fee": {
+          "type": "number"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "amount": {
+          "type": "number"
+        },
+        "refund": {
+          "enum": [
+            "full",
+            "ratio",
+            "fixed",
+            "none"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthRefunds": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "respecId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "amount": {
+          "type": "number"
+        },
+        "refund": {
+          "enum": [
+            "full",
+            "ratio",
+            "fixed",
+            "none"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthResets": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "enum": [
+            "level",
+            "item",
+            "branch",
+            "graph",
+            "actor",
+            "object",
+            "all"
+          ]
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "keepIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "amount": {
+          "type": "number"
+        },
+        "requirePathId": {
+          "type": "string"
+        },
+        "convertId": {
+          "type": "string"
+        },
+        "effectId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthPlans": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profileId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthSteps": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "grantItem",
+            "balance",
+            "holding",
+            "ability",
+            "rank",
+            "xp",
+            "discount",
+            "quest",
+            "attribute",
+            "manual",
+            "exploration",
+            "counter",
+            "number",
+            "flag",
+            "enum",
+            "playerLevel",
+            "experience",
+            "take",
+            "gainXp",
+            "advance",
+            "switch",
+            "start",
+            "end",
+            "respec",
+            "swap",
+            "reset",
+            "remove",
+            "event"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "level",
+            "item",
+            "branch",
+            "graph",
+            "actor",
+            "object",
+            "all"
+          ]
+        },
+        "ruleId": {
+          "type": "string"
+        },
+        "pathId": {
+          "type": "string"
+        },
+        "profileId": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "number"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "number",
+            "boolean",
+            "string"
+          ]
+        },
+        "subjectId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "set",
+            "add",
+            "sub"
+          ]
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "retention": {
+          "enum": [
+            "",
+            "run",
+            "permanent",
+            "settle",
+            "outcome"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthRuns": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created": {
+          "type": "number"
+        },
+        "initial": {
+          "type": "object",
+          "required": [
+            "book",
+            "run",
+            "phase",
+            "members",
+            "flow",
+            "actorId",
+            "objectId"
+          ]
+        },
+        "state": {
+          "type": "object",
+          "required": [
+            "book",
+            "run",
+            "phase",
+            "members",
+            "flow",
+            "actorId",
+            "objectId"
+          ]
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "key",
+              "id",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "events",
+              "title"
+            ]
+          }
+        },
+        "snapshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "attributes",
+              "balances",
+              "tracks",
+              "abilities",
+              "access",
+              "levels"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -8389,7 +9509,19 @@
               "growthTracks": false,
               "growthRewards": false,
               "growthStats": false,
-              "growthTiers": false
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false
             }
           },
           "attachments": false,
@@ -8461,7 +9593,19 @@
           "growthTracks": false,
           "growthRewards": false,
           "growthStats": false,
-          "growthTiers": false
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false
         },
         "anyOf": [
           {
@@ -8660,7 +9804,19 @@
               "growthTracks": false,
               "growthRewards": false,
               "growthStats": false,
-              "growthTiers": false
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false
             }
           },
           "levels": false,
@@ -8730,7 +9886,19 @@
           "growthTracks": false,
           "growthRewards": false,
           "growthStats": false,
-          "growthTiers": false
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false
         },
         "anyOf": [
           {
@@ -8976,7 +10144,19 @@
               "growthTracks": false,
               "growthRewards": false,
               "growthStats": false,
-              "growthTiers": false
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false
             }
           },
           "attachments": false,
@@ -9048,7 +10228,19 @@
           "growthTracks": false,
           "growthRewards": false,
           "growthStats": false,
-          "growthTiers": false
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false
         },
         "anyOf": [
           {
@@ -9206,7 +10398,19 @@
               "growthTracks": false,
               "growthRewards": false,
               "growthStats": false,
-              "growthTiers": false
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false
             }
           },
           "growthRefs": false,
@@ -9244,7 +10448,19 @@
           "growthTracks": false,
           "growthRewards": false,
           "growthStats": false,
-          "growthTiers": false
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false
         },
         "anyOf": [
           {
@@ -9883,6 +11099,66 @@
           },
           {
             "required": [
+              "growthSubjects"
+            ]
+          },
+          {
+            "required": [
+              "growthProfiles"
+            ]
+          },
+          {
+            "required": [
+              "growthSeeds"
+            ]
+          },
+          {
+            "required": [
+              "growthOutcomes"
+            ]
+          },
+          {
+            "required": [
+              "growthRetentions"
+            ]
+          },
+          {
+            "required": [
+              "growthSettlements"
+            ]
+          },
+          {
+            "required": [
+              "growthRespecs"
+            ]
+          },
+          {
+            "required": [
+              "growthRefunds"
+            ]
+          },
+          {
+            "required": [
+              "growthResets"
+            ]
+          },
+          {
+            "required": [
+              "growthPlans"
+            ]
+          },
+          {
+            "required": [
+              "growthSteps"
+            ]
+          },
+          {
+            "required": [
+              "growthRuns"
+            ]
+          },
+          {
+            "required": [
               "delete"
             ]
           }
@@ -9969,6 +11245,66 @@
             {
               "required": [
                 "growthTiers"
+              ]
+            },
+            {
+              "required": [
+                "growthSubjects"
+              ]
+            },
+            {
+              "required": [
+                "growthProfiles"
+              ]
+            },
+            {
+              "required": [
+                "growthSeeds"
+              ]
+            },
+            {
+              "required": [
+                "growthOutcomes"
+              ]
+            },
+            {
+              "required": [
+                "growthRetentions"
+              ]
+            },
+            {
+              "required": [
+                "growthSettlements"
+              ]
+            },
+            {
+              "required": [
+                "growthRespecs"
+              ]
+            },
+            {
+              "required": [
+                "growthRefunds"
+              ]
+            },
+            {
+              "required": [
+                "growthResets"
+              ]
+            },
+            {
+              "required": [
+                "growthPlans"
+              ]
+            },
+            {
+              "required": [
+                "growthSteps"
+              ]
+            },
+            {
+              "required": [
+                "growthRuns"
               ]
             }
           ],
@@ -10079,6 +11415,84 @@
                 "required": [
                   "itemId",
                   "level"
+                ]
+              }
+            },
+            "growthSubjects": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthProfiles": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthRespecs": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthOutcomes": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthResets": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthPlans": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthSeeds": {
+              "items": {
+                "required": [
+                  "profileId",
+                  "kind"
+                ]
+              }
+            },
+            "growthSteps": {
+              "items": {
+                "required": [
+                  "planId",
+                  "kind"
+                ]
+              }
+            },
+            "growthRefunds": {
+              "items": {
+                "required": [
+                  "respecId"
+                ]
+              }
+            },
+            "growthRuns": {
+              "items": {
+                "required": [
+                  "name",
+                  "created",
+                  "initial",
+                  "state",
+                  "bindings",
+                  "log",
+                  "snapshots"
                 ]
               }
             }
@@ -10209,7 +11623,19 @@
               "growthTracks": false,
               "growthRewards": false,
               "growthStats": false,
-              "growthTiers": false
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false
             }
           },
           "taskId": false,
@@ -10228,7 +11654,19 @@
           "growthTracks": false,
           "growthRewards": false,
           "growthStats": false,
-          "growthTiers": false
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false
         },
         "anyOf": [
           {
@@ -10680,7 +12118,19 @@
               "growthTracks": false,
               "growthRewards": false,
               "growthStats": false,
-              "growthTiers": false
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false
             }
           },
           "growthShared": false,
@@ -10688,7 +12138,19 @@
           "growthTracks": false,
           "growthRewards": false,
           "growthStats": false,
-          "growthTiers": false
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false
         },
         "anyOf": [
           {

@@ -201,6 +201,7 @@
         active = p.purpose === 'active';
       if (!active && e.canEditTier && !e.canEditTier('paths', id)) return;
       if (!active && e.a.paths(p.itemId).length < 2) return e.toast('请保留至少一条取得途径');
+      const impact = P.walkRemoval(e.a, { growthPaths: new Set([id]) });
       form(
         active ? '移除持续生效条件' : '移除取得途径',
         note(
@@ -212,11 +213,15 @@
             (active ? '持有后持续效果将保持生效。' : '其他取得途径和共同效果保留。')
         ) +
           note(P.summary(e.a, p.id), 'pg-warning') +
+          impact.pending
+            .map((ref) => note(P.referenceName(e.a, ref) + ' · 移除后待解析', 'pg-warning'))
+            .join('') +
+          (impact.warning ? note(impact.warning, 'pg-warning') : '') +
           e.a
             .costs(id)
             .map((c) => note(e.targetTitle('growthCosts', c) + ' × ' + c.amount))
             .join(''),
-        () => e.edit((d) => P.removeRows(d, { growthPaths: new Set([id]) })),
+        () => impact.warning || e.edit((d) => P.removeRows(d, { growthPaths: new Set([id]) })),
         '确认移除'
       );
     }

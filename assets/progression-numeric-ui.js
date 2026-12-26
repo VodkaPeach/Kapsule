@@ -140,7 +140,7 @@
   });
   P.modules.push((e) => {
     const { ui, actions } = e;
-    function revise(fn) {
+    function revise(fn, touch = true) {
       const d = structuredClone(e.d);
       try {
         const result = fn(d, P.index({ ...e.s, progression: d }));
@@ -150,7 +150,7 @@
         return err.message;
       }
       const graph = d.growthGraphs.find((g) => g.id === ui.graphId);
-      if (graph) graph.updated = Date.now();
+      if (graph && touch) graph.updated = Date.now();
       if (!e.edit((data) => Object.assign(data, d), false)) return '请先完成当前操作';
     }
     function saveDefinition(k, r) {
@@ -158,7 +158,7 @@
         const index = d[k].findIndex((t) => t.id === r.id);
         if (index < 0) d[k].push(r);
         else d[k][index] = r;
-      });
+      }, !P.walkKinds.includes(k));
     }
     function removeDefinition(k, r) {
       let users = [];
@@ -192,7 +192,7 @@
           revise((d) => {
             P.removal({ ...e.s, progression: d }, removing).apply();
             P.removeRows(d, removing);
-          }),
+          }, !P.walkKinds.includes(k)),
         '确认移除'
       );
     }

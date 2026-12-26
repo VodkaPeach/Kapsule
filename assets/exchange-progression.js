@@ -60,6 +60,15 @@
     X.adapters[k] = (c, r, prev) => {
       const full = { ...(prev || P.defaults[k]()), ...r };
       const t = P.target(k, full);
+      if (k === 'growthEffects' && r.requirePathId) {
+        if (!c.ref.maybe('growthPaths', r.requirePathId)) {
+          const key = r.requirePathId,
+            name = c.d.growthRefs?.find((v) => v.kind === 'growthPaths' && v.id === key)?.name || key;
+          r.pendingGate = { key, name, source: c.m.source };
+          r.requirePathId = '';
+          c.warnings.push('再次领取前置待解析 · ' + name);
+        } else if (prev?.pendingGate) r.pendingGate = null;
+      }
       if (t && r[t[0]]) {
         const [key, kind] = t,
           value = r[key];
@@ -214,6 +223,14 @@
     const content = Object.fromEntries(keys.map((k) => [k, new Set(out[k].map((r) => r.id))]));
     for (const k of keys)
       for (const r of out[k]) {
+        if (k === 'growthEffects' && r.requirePathId && !content.growthPaths.has(r.requirePathId)) {
+          const key = r.requirePathId;
+          hints.set(token('growthPaths', key), {
+            kind: 'growthPaths',
+            id: key,
+            name: index.caption('growthPaths', key) || key
+          });
+        }
         const t = P.target(k, r);
         if (!t || !r[t[0]]) continue;
         const [field, kind] = t,
@@ -222,6 +239,9 @@
         else if (!content[kind]?.has(key))
           hints.set(token(kind, key), { kind, id: key, name: index.caption(kind, key) || key });
       }
+    for (const row of out.growthRuns || [])
+      for (const binding of row.bindings)
+        if (binding.kind === 'items' && index.items.has(binding.id)) needed.add(binding.id);
     for (const key of needed)
       for (const attr of index.items.get(key)?.attrs || [])
         if (attr.type === 'capsule' && attr.value) needed.add(attr.value);

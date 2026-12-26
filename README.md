@@ -77,7 +77,9 @@
 7. 打开「数据表」，可逐途径查看成本。在单元格粘贴表格区域，或勾选多行批量调整，核对前后差异再应用。
 8. 选「氧气瓶强化」并展开等级，查看第 5 级的认证和稀有核心。在「成长曲线」修改装备强化成本，先核对两件装备受影响的等级。可切到数据表逐级调整。
 9. 左栏「等级」中选「潜水员等级」，试算获得 320 经验。查看第 3 级余下的 70 经验和 2 点技能点。点「试算属性叠加」可逐步核对承压深度。
-10. 点顶部「导出本图」或「JSON」交换设计。详见[成长 JSON 指南](docs/ai/progression-json.md)。
+10. 点「走查」，选「已掌握图纸 · 8 块废金属」。在「自行制造」旁点加号补足 2 块，预览后支付。检查切割器、货舱探索资格和走查历史。
+11. 切换到「按方案走查」。用「救援与专精改选」核对半价退款和互斥，用「一次下潜与撤离」在结束前创建存档点，分别预览撤离、死亡、放弃。手动干预会单独标记，临时存档点可随时返回。
+12. 在「走查设计」里编辑起点、步骤、结局、洗点和周期重置规则。走查中点「保存记录」，下次可从这次结果继续。点顶部「导出本图」或「JSON」交换设计，完整工作区包含已保存记录。详见[成长 JSON 指南](docs/ai/progression-json.md)。
 
 ## 数值推演
 
@@ -134,7 +136,7 @@
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)。
 
-成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)。
+成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)、[PG-04 走查与结算](docs/verification/progression-pg04.md)。
 
 [关卡设计规格](docs/specs/level-design.md)与分阶段验收记录
 

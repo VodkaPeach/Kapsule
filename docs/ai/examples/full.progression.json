@@ -300,6 +300,7 @@
     },
     {
       "id": "skill",
+      "owner": "actor",
       "art": "cut",
       "name": "学会水下切割",
       "graphId": "skills",
@@ -317,6 +318,7 @@
     },
     {
       "id": "salvage",
+      "owner": "actor",
       "graphId": "skills",
       "name": "打捞专精",
       "zoneId": "training",
@@ -329,6 +331,7 @@
     },
     {
       "id": "survey",
+      "owner": "actor",
       "graphId": "skills",
       "name": "勘探专精",
       "zoneId": "training",
@@ -553,6 +556,12 @@
       "amount": 1
     },
     {
+      "id": "survey-fee",
+      "pathId": "survey",
+      "capsuleId": "point",
+      "amount": 4
+    },
+    {
       "id": "money",
       "pathId": "buy",
       "capsuleId": "gold",
@@ -644,6 +653,291 @@
       "kind": "area",
       "targetId": "cargo",
       "notes": "通行仍需在关卡中验证"
+    }
+  ],
+  "growthSubjects": [
+    {
+      "id": "lin",
+      "kind": "actor",
+      "name": "潜水员阿林"
+    },
+    {
+      "id": "hui",
+      "kind": "actor",
+      "name": "潜水员小惠"
+    },
+    {
+      "id": "tank-a",
+      "kind": "object",
+      "name": "一号氧气瓶",
+      "capsuleId": "oxygen"
+    },
+    {
+      "id": "tank-b",
+      "kind": "object",
+      "name": "二号氧气瓶",
+      "capsuleId": "oxygen"
+    }
+  ],
+  "growthProfiles": [
+    {
+      "id": "factory",
+      "name": "已掌握图纸 · 8 块废金属",
+      "actorId": "lin",
+      "objectId": "tank-a"
+    },
+    {
+      "id": "quest",
+      "name": "已完成救援 · 专精半价",
+      "actorId": "hui",
+      "objectId": "tank-b"
+    },
+    {
+      "id": "voyage",
+      "name": "下潜前 · 230 经验",
+      "actorId": "lin",
+      "objectId": "tank-a",
+      "members": [
+        "lin",
+        "tank-a"
+      ]
+    }
+  ],
+  "growthSeeds": [
+    {
+      "id": "basic",
+      "profileId": "factory",
+      "kind": "grantItem",
+      "targetId": "study"
+    },
+    {
+      "id": "blueprint",
+      "profileId": "factory",
+      "kind": "grantItem",
+      "targetId": "blueprint"
+    },
+    {
+      "id": "eight",
+      "profileId": "factory",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "amount": 8
+    },
+    {
+      "id": "skillpoint",
+      "profileId": "factory",
+      "kind": "balance",
+      "capsuleId": "point",
+      "amount": 1
+    },
+    {
+      "id": "rescue",
+      "profileId": "quest",
+      "kind": "quest",
+      "key": "救援任务",
+      "value": true
+    },
+    {
+      "id": "award",
+      "profileId": "quest",
+      "kind": "balance",
+      "capsuleId": "point",
+      "amount": 3
+    },
+    {
+      "id": "renown",
+      "profileId": "quest",
+      "kind": "attribute",
+      "key": "协会声望",
+      "amount": 50
+    },
+    {
+      "id": "half",
+      "profileId": "quest",
+      "kind": "discount",
+      "targetId": "survey",
+      "amount": 50
+    },
+    {
+      "id": "start",
+      "profileId": "voyage",
+      "kind": "xp",
+      "targetId": "diver",
+      "subjectId": "lin",
+      "amount": 230
+    },
+    {
+      "id": "inventory",
+      "profileId": "voyage",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "amount": 10
+    },
+    {
+      "id": "carry",
+      "profileId": "voyage",
+      "scope": "carry",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "amount": 10
+    }
+  ],
+  "growthOutcomes": [
+    {
+      "id": "resurface",
+      "name": "紧急上浮"
+    }
+  ],
+  "growthRetentions": [
+    {
+      "id": "supply",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "retention": "outcome"
+    }
+  ],
+  "growthSettlements": [
+    {
+      "id": "saved-xp",
+      "outcome": "death",
+      "target": "track",
+      "targetId": "diver",
+      "source": "earned",
+      "mode": "ratio",
+      "amount": 25
+    },
+    {
+      "id": "insured",
+      "outcome": "resurface",
+      "target": "balance",
+      "capsuleId": "scrap",
+      "source": "spent",
+      "mode": "ratio",
+      "amount": 50
+    }
+  ],
+  "growthRespecs": [
+    {
+      "id": "normal",
+      "name": "保护后续进度"
+    },
+    {
+      "id": "linked",
+      "name": "连带退回",
+      "depend": "cascade"
+    }
+  ],
+  "growthRefunds": [
+    {
+      "id": "skillpoint",
+      "respecId": "normal",
+      "capsuleId": "point",
+      "refund": "full"
+    }
+  ],
+  "growthResets": [
+    {
+      "id": "season",
+      "name": "新赛季",
+      "scope": "all",
+      "keepIds": [
+        "study"
+      ],
+      "convertId": "guild-award",
+      "amount": 1
+    }
+  ],
+  "growthPlans": [
+    {
+      "id": "work",
+      "name": "补足材料并制造",
+      "profileId": "factory"
+    },
+    {
+      "id": "specialize",
+      "name": "救援与专精改选",
+      "profileId": "quest"
+    },
+    {
+      "id": "sortie",
+      "name": "一次下潜与撤离",
+      "profileId": "voyage"
+    }
+  ],
+  "growthSteps": [
+    {
+      "id": "replenish",
+      "planId": "work",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "operation": "add",
+      "amount": 2
+    },
+    {
+      "id": "make",
+      "planId": "work",
+      "kind": "take",
+      "targetId": "make"
+    },
+    {
+      "id": "reward",
+      "planId": "specialize",
+      "kind": "take",
+      "targetId": "rescue"
+    },
+    {
+      "id": "learn",
+      "planId": "specialize",
+      "kind": "take",
+      "targetId": "learn"
+    },
+    {
+      "id": "survey",
+      "planId": "specialize",
+      "kind": "take",
+      "targetId": "survey"
+    },
+    {
+      "id": "change",
+      "planId": "specialize",
+      "kind": "swap",
+      "targetId": "survey",
+      "pathId": "salvage",
+      "ruleId": "normal"
+    },
+    {
+      "id": "leave",
+      "planId": "sortie",
+      "kind": "start"
+    },
+    {
+      "id": "spend",
+      "planId": "sortie",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "operation": "sub",
+      "amount": 4
+    },
+    {
+      "id": "loot",
+      "planId": "sortie",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "operation": "add",
+      "amount": 8
+    },
+    {
+      "id": "experience",
+      "planId": "sortie",
+      "kind": "gainXp",
+      "targetId": "diver",
+      "amount": 80
+    },
+    {
+      "id": "finish",
+      "planId": "sortie",
+      "kind": "end",
+      "outcome": "success"
     }
   ],
   "growthRefs": [

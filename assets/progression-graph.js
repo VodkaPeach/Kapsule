@@ -67,8 +67,9 @@
     function fitBox(rows) {
       const b = bounds(rows),
         [w, h] = size();
-      const short = w > 480 && h < 300;
-      const z = clamp(Math.min((w - (short ? 138 : 52)) / b.w, (h - (short ? 60 : 110)) / b.h), 0.02, 1.12);
+      const short = !ui.walk && w > 480 && h < 300;
+      const padding = ui.walk ? (h < 300 ? 34 : 72) : short ? 60 : 110;
+      const z = clamp(Math.min((w - (short ? 138 : 52)) / b.w, (h - padding) / b.h), 0.02, 1.12);
       return {
         x: (w - b.w * z) / 2 - b.x * z + (short ? 42 : 0),
         y: (h - b.h * z) / 2 - b.y * z + (short ? 14 : 5),

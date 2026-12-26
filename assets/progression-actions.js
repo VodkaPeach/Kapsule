@@ -57,6 +57,11 @@
   }
   function removeRows(d, removed) {
     P.dependents(d, removed);
+    const a = P.index(d);
+    for (const { r, key, kind } of P.walkRemoval(a, removed).pending) {
+      r.pending = { key: r[key], name: a.caption(kind, r[key]) || r[key], source: '本工程' };
+      r[key] = '';
+    }
     for (const k of P.collections) if (removed[k]?.size) d[k] = d[k].filter((r) => !removed[k].has(r.id));
     P.afterRemove?.(d, removed);
   }
@@ -201,6 +206,13 @@
             )
               return '请检查数量范围';
           }
+          if (
+            original &&
+            k === 'growthEffects' &&
+            kind !== 'resource' &&
+            P.walkReferences(e.a, k, original.id).some((v) => v.r.convertId || v.r.mode === 'convert')
+          )
+            return '该奖励仍用于进度转换，请先更改结算或重置规则';
           if (v.notes !== undefined) props.notes = v.notes;
           if (v.dest) props.pathId = v.dest;
           if (e.readRule) {
@@ -219,8 +231,20 @@
           e.edit((d) => {
             const r = original || P.create(k, slot === 'effect' ? { itemId: n.id } : { pathId });
             delete r.pending;
+            delete r.pendingGate;
             if (!original) Object.assign(r, e.levelFields?.(pathId));
-            for (const key of ['statOp', 'priority', 'stack', 'unit', 'parameters', 'overrides', 'curveId'])
+            for (const key of [
+              'statOp',
+              'priority',
+              'stack',
+              'unit',
+              'parameters',
+              'overrides',
+              'curveId',
+              'policy',
+              'retention',
+              'requirePathId'
+            ])
               delete r[key];
             if (original && (original.kind || '') !== kind) {
               delete r.capsuleId;
@@ -331,10 +355,12 @@
           : k === 'growthEffects'
             ? e.effectText(r)
             : e.targetTitle(k, r);
+      const impact = P.walkRemoval(e.a, { [k]: new Set([id]) });
       const descendants = P.cascade(e.a, new Set([e.item.id])).map((key) => e.a.caption('growthItems', key));
       form(
         '移除' + P.labels[k],
         note('「' + e.item.name + '」将移除「' + label + '」。') +
+          (impact.warning ? note(impact.warning, 'pg-warning') : '') +
           (k === 'growthConditions'
             ? note(
                 '该途径将不再检查这条前置。' +
@@ -343,6 +369,7 @@
               )
             : ''),
         () => {
+          if (impact.warning) return impact.warning;
           e.edit((d) => {
             e.removeRule?.(d, k, r);
             d[k] = d[k].filter((v) => v.id !== id);
@@ -382,6 +409,7 @@
       for (const g of graphs) for (const n of a.nodes(g)) chosen.add(n.id);
       if (!chosen.size && !graphs.size) return;
       const deps = P.cascade(a, chosen);
+      const impact = P.walkRemoval(a, { growthItems: new Set(chosen), growthGraphs: graphs });
       const affected = [...chosen]
         .flatMap((key) => a.uses('growthItems', key))
         .filter((v) => v.item && !chosen.has(v.item.id));
@@ -395,6 +423,10 @@
             ' 个成长项。胶囊和关卡对象保留。'
         ) +
           note([...chosen].map((id) => a.caption('growthItems', id)).join('、')) +
+          impact.pending
+            .map((ref) => note(P.referenceName(a, ref) + ' · 移除后待解析', 'pg-warning'))
+            .join('') +
+          (impact.warning ? note(impact.warning, 'pg-warning') : '') +
           (affected.length
             ? heading('受影响的引用') +
               affected
@@ -425,9 +457,11 @@
             : ''),
         (v, action, data) => {
           const drop = new Set([...chosen, ...data.getAll('also')]);
+          const warning = P.walkRemoval(a, { growthItems: new Set(drop), growthGraphs: graphs }).warning;
+          if (warning) return warning;
           const cuts = [...drop]
             .flatMap((key) => a.uses('growthItems', key))
-            .filter((ref) => !drop.has(ref.item?.id));
+            .filter((ref) => ref.item && !drop.has(ref.item.id));
           if (cuts.some((ref) => drop.has(v['replace' + affected.indexOf(ref)])))
             return '替换目标也列在移除范围中';
           if (

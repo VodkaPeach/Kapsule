@@ -92,6 +92,7 @@ async function ranks(b) {
     t = base.progression.growthTracks[0],
     dialog = 'dialog[open]';
   await cmd('track', t.id);
+  assert.match(await p.innerText(dialog), /引用此等级体系[\s\S]*下潜前[\s\S]*走查步骤/);
   await cmd('advance', undefined, dialog);
   const log = () => p.innerText('.pg-track-result');
   assert.match(await log(), /当前 3 级[\s\S]*70 \/ 200[\s\S]*2 技能点/);

@@ -208,7 +208,11 @@
         if (k === 'growthPaths') check(Object.hasOwn(modes, r.mode), p + ' 取得方式无效');
         if (k === 'growthConditions') check(Object.hasOwn(conditions, r.kind), p + ' 判断内容无效');
         if (k === 'growthEffects') check(Object.hasOwn(effects, r.kind), p + ' 效果类型无效');
-        if (k === 'growthCosts' || ['item', 'holding', 'resource', 'grant'].includes(r.kind)) {
+        if (
+          k === 'growthCosts' ||
+          (['growthEffects', 'growthConditions'].includes(k) &&
+            ['item', 'holding', 'resource', 'grant'].includes(r.kind))
+        ) {
           check(
             Number.isFinite(r.amount) && (r.kind === 'holding' ? r.amount >= 0 : r.amount > 0),
             p + ' 数量应为正数或有效的持有要求'
@@ -223,6 +227,13 @@
     return [
       a.growthGraphs.get(item?.graphId)?.name,
       item?.name,
+      r.profileId
+        ? a.caption('growthProfiles', r.profileId)
+        : r.planId
+          ? a.caption('growthPlans', r.planId)
+          : r.respecId
+            ? a.caption('growthRespecs', r.respecId)
+            : '',
       labels[k],
       a.caption(kind, r[key]) || r.pending?.name || r[key]
     ]

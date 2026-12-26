@@ -211,9 +211,13 @@
           ) +
           '<div class="pg-track-result" role="status"></div></section>' +
           (users.length
-            ? heading('相关成长项') +
+            ? heading('引用此等级体系') +
               users
-                .map((v) => btn('jump', P.referenceName(e.a, v), 'link', v.item.id, 'pg-wide pg-flat'))
+                .map((v) =>
+                  v.item
+                    ? btn('jump', P.referenceName(e.a, v), 'link', v.item.id, 'pg-wide pg-flat')
+                    : note(P.referenceName(e.a, v))
+                )
                 .join('')
             : '')
       );

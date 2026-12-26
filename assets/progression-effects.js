@@ -158,7 +158,7 @@ window.PG.module(function progressionEffects() {
   function liveEffects(a, n, level, facts = {}) {
     if (!(level > 0)) return [];
     const active = a.activePath(n.id);
-    if (active && P.evaluatePath(a, active, facts).state !== true) return [];
+    if (active && P.evaluatePath(a, active, facts.guardFacts || facts).state !== true) return [];
     const cfg = P.config(a, n),
       list = [];
     if (level > 10000 && cfg.stack === 'accumulate') throw Error('累计效果超过 10000 级，请缩小范围');
@@ -224,10 +224,11 @@ window.PG.module(function progressionEffects() {
         cfg.upgrade === 'repeat' ? 0 : level,
         policy === 'run' ? options.run || 0 : 0
       ]);
-      if (policy !== 'each' && claimed.includes(key)) continue;
-      if (policy === 'condition' && !options.eligible?.(r)) continue;
+      if (policy !== 'each' && claimed.includes(key)) {
+        if (policy !== 'condition' || !options.eligible?.(r)) continue;
+      }
       awards.push(r);
-      if (policy !== 'each') keys.push(key);
+      if (policy !== 'each' && !claimed.includes(key)) keys.push(key);
     }
     return { awards, keys };
   }

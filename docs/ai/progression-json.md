@@ -63,3 +63,43 @@
 - `kind` 支持 `linear`、`geometric`、`power`、`exponential`、`logarithm`、`sigmoid` 和 `formula`。公式用 `level` 或「等级」、从 0 开始的 `i`、四个参数和 `params` 中的变量。只计算加减乘除、括号和 `min`、`max`、`pow`、`sqrt`、`log`、`exp`、`abs`、`ceil`、`floor`、`round`。缺变量、除零和无效值会报告所在等级。
 - `table` 的 `values` 依次列出各级数值。`keys` 的 `points` 按 `level` 升序提供 `value`，`interpolation` 可为 `linear`、`smooth` 或 `step`。`segments` 的同名字段按 `from`、`to` 给出闭区间，每段选上述公式类型并从 `i = 0` 重新计算。各段不能重叠。
 - 逐级对照中，累计为从起始级算起的总和，边际收益为相邻两级的收益差。每局收入固定时，预计局数等于累计需求除以每局收入后向上取整。未模拟随机产出、交易或长期供需。
+
+## 走查起点、方案与连续多局
+
+从[最小走查方案](examples/minimal.walk.progression.json)开始，可用已掌握的工程学研究图纸。[沉船打捞](examples/full.progression.json)包含制造、专精改选、出发和撤离三套方案。[走查增量](examples/delta.walk.progression.json)针对这份沉船文件，将起点废金属从 8 调到 10、死亡时新增经验保留比例从 25% 调到 40%。导入预览中的其他修改需要另行核对。
+
+| 集合 | 生成要求 |
+| --- | --- |
+| `growthSubjects` | 用 `id`、`name` 指定模拟对象，`kind` 为 `actor` 或 `object`。可选 `capsuleId` 复用胶囊。两个氧气瓶可用同一胶囊，升级按模拟对象分开记录 |
+| `growthProfiles` | 每个起点有 `id`、`name`。`actorId`、`objectId` 指向当前角色和装备。`members` 指定出发成员，空列表表示全部。`startRun` 为真时先建立局外进度，再进入局内 |
+| `growthSeeds` | 以 `profileId` 归属起点。`scope` 选局外起点 `base`、出发带入 `carry` 或进入局内后的配置 `run`。`carry` 只列资源、持有和能力，数量不能超过局外已有数量。未列任何带入配置时全部带入。`subjectId` 可指定已取得进度的归属 |
+| `growthPlans` | `id`、`name` 和可选的 `profileId`。未指定起点时从零开始 |
+| `growthSteps` | 每行有稳定的 `id`、`planId` 和 `kind`。同方案内按列表顺序执行。使用确切的取得途径，遇到不满足的步骤停下 |
+| `growthRuns` | 由走查保存，含 `name`、`created`、`bindings`、`initial`、`log`、`state` 和逐步 `snapshots`。历史按当时的结果展示，继续走查时用身份映射找到当前设计。原设计已删除时可查看历史。生成设计时省略这些记录 |
+
+起点的 `kind` 及步骤中的手动干预使用以下约定。
+
+- `balance`、`holding`、`ability` 以 `capsuleId` 指向资源、装备或能力。能力用布尔 `value`。`grantItem` 指向成长项，`xp` 和 `rank` 分别设置体系的累计经验和等级，`discount` 设置成长项的实付百分比。后四类用 `targetId`，50 表示半价。
+- `attribute`、`counter`、`number` 用 `key` 和 `amount`。`quest`、`exploration`、`manual`、`flag` 用 `key` 和布尔 `value`，`enum` 用 `key` 和文字 `value`。`playerLevel` 和 `experience` 可直接提供未绑定体系的数值。
+- 数量、等级、经验均用 `amount`。可选 `operation` 为 `set`、`add` 或 `sub`。设置已有起点不补发历史奖励。走查中直接授予或移除进度、指定事件、改余额与状态会留下手动干预记录。
+
+方案还可使用下列操作。
+
+| `kind` | 目标和参数 |
+| --- | --- |
+| `take` | `targetId` 指向 `growthPaths` 的某条取得途径。资格、成本与互斥分别判断。外部授予仍按该途径检查 |
+| `gainXp`、`advance` | `targetId` 指向等级体系，`amount` 为新增经验或直接提升的等级数 |
+| `switch`、`remove`、`event` | 分别以 `targetId` 切换模拟对象、以 `targetId` 移除成长项、以 `key` 标记一次局内事件 |
+| `start`、`end` | 开始新局可用 `profileId` 指定出发配置。结束本局用 `outcome` 指向结局 |
+| `respec`、`swap` | `ruleId` 选择洗点规则。洗点用 `scope` 和 `targetId` 指定范围。改选用 `targetId` 指向要退出的成长项、`pathId` 指向新途径 |
+| `reset` | `targetId` 指向 `growthResets` 中的一条规则 |
+
+## 结算、退款和重置
+
+- `growthGraphs`、`growthItems`、`growthTracks`、`growthEffects` 可指定 `retention`。`run` 局内临时，`permanent` 立即保留，`settle` 结算后保留，`outcome` 按结局决定。`growthRetentions` 以 `kind` 和 `capsuleId` 为资源余额、持有和能力设定保留方式。
+- `growthOutcomes` 增加自定义 `id` 和 `name`。内置结局为 `success`、`death`、`abandon`。`growthSettlements` 每行以 `outcome`、`source`、`target` 和目标组成唯一范围。`source` 可选 `brought`、`earned`、`spent`，分别对带入剩余、局内新增、已消耗数量结算。先消耗带入数量再消耗新增，未带入部分留在局外。
+- `target` 为 `balance`、`holding`、`ability` 时用 `capsuleId`，为 `graph`、`item`、`track`、`effect` 时用 `targetId`，`all` 用作通用规则。具体效果、具体目标、所属图依次优先。没有覆盖时按继承规则和通用结局处理。默认带入剩余保留，消耗不返还，新增只在成功时带回。
+- `mode` 取 `keep`、`drop`、`ratio`、`fixed`、`convert`、`effect`。比例按 `amount` 的百分比计算，等级取整。固定量以实际数量为限。转换时 `effectId` 指向资源奖励，`amount` 表示每单位转换数量。执行一次效果时 `effectId` 指向对应成长效果。结算按最终保留的经验重算升级奖励。
+- `growthRespecs` 使用 `gate` 设定 `free`、`deny`、`fee` 或 `require`。费用以 `capsuleId` 和 `fee` 指定。条件引用 `requirePathId` 的前置部分。`depend` 选 `block`、`cascade` 或 `keep`，分别阻止、连带退回或保留下游。`refund` 选 `full`、`ratio`、`fixed` 或 `none`，比例和固定量用 `amount`。`growthRefunds` 用 `respecId` 和 `capsuleId` 单独覆盖。每笔退款以当时实付数量为上限，费用单列。
+- `growthEffects` 中即时发放的 `policy` 选 `first`、`each`、`run` 或 `condition`。最后一种以 `requirePathId` 指定再次领取的前置，缺失时保留 `pendingGate`。持续效果根据当前生效条件计算，不会再次记账。
+- `growthResets` 以 `id`、`name` 和 `scope` 定义周期重置。`level`、`item`、`branch` 的 `targetId` 指向成长项，`graph` 指向成长图，`actor`、`object` 指向指定模拟对象，`all` 覆盖全部。`keepIds` 列出保留项。`requirePathId` 指定触发条件，`effectId` 指定额外奖励，`convertId` 指定转换目标资源所用的奖励，`amount` 为每级转换数量。

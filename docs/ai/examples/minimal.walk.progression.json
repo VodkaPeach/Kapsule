@@ -1,0 +1,59 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "basic-study",
+  "growthGraphs": [
+    {
+      "id": "tech",
+      "name": "科技树"
+    }
+  ],
+  "growthItems": [
+    {
+      "id": "study",
+      "art": "basics",
+      "name": "基础工程学"
+    },
+    {
+      "id": "plan",
+      "name": "切割器图纸"
+    }
+  ],
+  "growthConditions": [
+    {
+      "id": "requires-study",
+      "pathId": "plan",
+      "targetId": "study"
+    }
+  ],
+  "growthProfiles": [
+    {
+      "id": "ready",
+      "name": "已完成研究"
+    }
+  ],
+  "growthSeeds": [
+    {
+      "id": "basic",
+      "profileId": "ready",
+      "kind": "grantItem",
+      "targetId": "study"
+    }
+  ],
+  "growthPlans": [
+    {
+      "id": "research",
+      "name": "研究图纸",
+      "profileId": "ready"
+    }
+  ],
+  "growthSteps": [
+    {
+      "id": "draw",
+      "planId": "research",
+      "kind": "take",
+      "targetId": "plan"
+    }
+  ]
+}

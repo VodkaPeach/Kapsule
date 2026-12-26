@@ -164,10 +164,20 @@
         x: 528,
         y: 168
       },
-      { id: 'skill', art: 'cut', name: '学会水下切割', graphId: 'skills', capsuleId: 'cut', x: 0, y: 0 },
+      {
+        id: 'skill',
+        owner: 'actor',
+        art: 'cut',
+        name: '学会水下切割',
+        graphId: 'skills',
+        capsuleId: 'cut',
+        x: 0,
+        y: 0
+      },
       { id: 'hold', art: 'hold', name: '开放货舱探索', graphId: 'access', x: 0, y: 0 },
       {
         id: 'salvage',
+        owner: 'actor',
         graphId: 'skills',
         name: '打捞专精',
         zoneId: 'training',
@@ -178,6 +188,7 @@
       },
       {
         id: 'survey',
+        owner: 'actor',
         graphId: 'skills',
         name: '勘探专精',
         zoneId: 'training',
@@ -245,6 +256,7 @@
         amount: 12
       },
       { id: 'tuition', pathId: 'learn', capsuleId: 'point', amount: 1 },
+      { id: 'survey-fee', pathId: 'survey', capsuleId: 'point', amount: 4 },
       { id: 'money', pathId: 'buy', capsuleId: 'gold', amount: 500 }
     ],
     growthEffects: [
@@ -305,14 +317,114 @@
       { id: 'guild-award', itemId: 'salvage', kind: 'resource', capsuleId: 'point', amount: 2 },
       { id: 'hold-open', itemId: 'hold', kind: 'area', targetId: 'cargo', notes: '通行仍需在关卡中验证' }
     ],
+    growthSubjects: [
+      { id: 'lin', kind: 'actor', name: '潜水员阿林' },
+      { id: 'hui', kind: 'actor', name: '潜水员小惠' },
+      { id: 'tank-a', kind: 'object', name: '一号氧气瓶', capsuleId: 'oxygen' },
+      { id: 'tank-b', kind: 'object', name: '二号氧气瓶', capsuleId: 'oxygen' }
+    ],
+    growthProfiles: [
+      { id: 'factory', name: '已掌握图纸 · 8 块废金属', actorId: 'lin', objectId: 'tank-a' },
+      { id: 'quest', name: '已完成救援 · 专精半价', actorId: 'hui', objectId: 'tank-b' },
+      {
+        id: 'voyage',
+        name: '下潜前 · 230 经验',
+        actorId: 'lin',
+        objectId: 'tank-a',
+        members: ['lin', 'tank-a']
+      }
+    ],
+    growthSeeds: [
+      { id: 'basic', profileId: 'factory', kind: 'grantItem', targetId: 'study' },
+      { id: 'blueprint', profileId: 'factory', kind: 'grantItem', targetId: 'blueprint' },
+      { id: 'eight', profileId: 'factory', kind: 'balance', capsuleId: 'scrap', amount: 8 },
+      { id: 'skillpoint', profileId: 'factory', kind: 'balance', capsuleId: 'point', amount: 1 },
+      { id: 'rescue', profileId: 'quest', kind: 'quest', key: '救援任务', value: true },
+      { id: 'award', profileId: 'quest', kind: 'balance', capsuleId: 'point', amount: 3 },
+      { id: 'renown', profileId: 'quest', kind: 'attribute', key: '协会声望', amount: 50 },
+      { id: 'half', profileId: 'quest', kind: 'discount', targetId: 'survey', amount: 50 },
+      { id: 'start', profileId: 'voyage', kind: 'xp', targetId: 'diver', subjectId: 'lin', amount: 230 },
+      { id: 'inventory', profileId: 'voyage', kind: 'balance', capsuleId: 'scrap', amount: 10 },
+      { id: 'carry', profileId: 'voyage', scope: 'carry', kind: 'balance', capsuleId: 'scrap', amount: 10 }
+    ],
+    growthOutcomes: [{ id: 'resurface', name: '紧急上浮' }],
+    growthRetentions: [{ id: 'supply', kind: 'balance', capsuleId: 'scrap', retention: 'outcome' }],
+    growthSettlements: [
+      {
+        id: 'saved-xp',
+        outcome: 'death',
+        target: 'track',
+        targetId: 'diver',
+        source: 'earned',
+        mode: 'ratio',
+        amount: 25
+      },
+      {
+        id: 'insured',
+        outcome: 'resurface',
+        target: 'balance',
+        capsuleId: 'scrap',
+        source: 'spent',
+        mode: 'ratio',
+        amount: 50
+      }
+    ],
+    growthRespecs: [
+      { id: 'normal', name: '保护后续进度' },
+      { id: 'linked', name: '连带退回', depend: 'cascade' }
+    ],
+    growthRefunds: [{ id: 'skillpoint', respecId: 'normal', capsuleId: 'point', refund: 'full' }],
+    growthResets: [
+      { id: 'season', name: '新赛季', scope: 'all', keepIds: ['study'], convertId: 'guild-award', amount: 1 }
+    ],
+    growthPlans: [
+      { id: 'work', name: '补足材料并制造', profileId: 'factory' },
+      { id: 'specialize', name: '救援与专精改选', profileId: 'quest' },
+      { id: 'sortie', name: '一次下潜与撤离', profileId: 'voyage' }
+    ],
+    growthSteps: [
+      { id: 'replenish', planId: 'work', kind: 'balance', capsuleId: 'scrap', operation: 'add', amount: 2 },
+      { id: 'make', planId: 'work', kind: 'take', targetId: 'make' },
+      { id: 'reward', planId: 'specialize', kind: 'take', targetId: 'rescue' },
+      { id: 'learn', planId: 'specialize', kind: 'take', targetId: 'learn' },
+      { id: 'survey', planId: 'specialize', kind: 'take', targetId: 'survey' },
+      {
+        id: 'change',
+        planId: 'specialize',
+        kind: 'swap',
+        targetId: 'survey',
+        pathId: 'salvage',
+        ruleId: 'normal'
+      },
+      { id: 'leave', planId: 'sortie', kind: 'start' },
+      { id: 'spend', planId: 'sortie', kind: 'balance', capsuleId: 'scrap', operation: 'sub', amount: 4 },
+      { id: 'loot', planId: 'sortie', kind: 'balance', capsuleId: 'scrap', operation: 'add', amount: 8 },
+      { id: 'experience', planId: 'sortie', kind: 'gainXp', targetId: 'diver', amount: 80 },
+      { id: 'finish', planId: 'sortie', kind: 'end', outcome: 'success' }
+    ],
     growthRefs: [{ kind: 'objects', id: 'cargo', name: '沉船残骸 / 货舱', source: 'kapsule-wreck' }]
   });
   P.deltaSample = () => ({ ...base(), mode: 'delta', growthCosts: [{ id: 'metal', amount: 12 }] });
+  P.walkSample = () => ({
+    ...P.minimal(),
+    growthProfiles: [{ id: 'ready', name: '已完成研究' }],
+    growthSeeds: [{ id: 'basic', profileId: 'ready', kind: 'grantItem', targetId: 'study' }],
+    growthPlans: [{ id: 'research', name: '研究图纸', profileId: 'ready' }],
+    growthSteps: [{ id: 'draw', planId: 'research', kind: 'take', targetId: 'plan' }]
+  });
+  P.walkDelta = () => ({
+    ...base(),
+    mode: 'delta',
+    growthSeeds: [{ id: 'eight', amount: 10 }],
+    growthSettlements: [{ id: 'saved-xp', amount: 40 }]
+  });
   P.context = (s, source) => {
     const a = P.index(s),
       out = { source };
     for (const k of ['groups', 'items', 'levels', 'objects', ...P.collections]) {
+      if (k === 'growthRuns') continue;
       out[k] = [...a[k].values()].map((r) => {
+        if (P.walkKinds.includes(k)) return structuredClone(r);
         const v = { id: r.id, name: a.caption(k, r.id) };
         if (k === 'items') {
           v.title = r.title;
@@ -355,6 +467,8 @@
           'unit',
           'trackId',
           'attrKey',
+          'policy',
+          'requirePathId',
           'parameters',
           'overrides'
         ])
@@ -387,6 +501,9 @@
     'growthTracks 指定起始 start、上限 max、经验类型 xpName、mode 为 experience 或 direct，overflow 选 stop、store、convert。growthRewards 以 trackId、capsuleId、amount 定义奖励，at 为 0 表示每级。体系前置 rank 和效果 experience、advance 用 targetId 和 amount。',
     'growthCurves 设 start、count、base、step、rate、exponent。kind 可选 linear、geometric、power、exponential、logarithm、sigmoid、formula、table、keys、segments。用 formula、values、points、segments 提供对应数据。成本、属性、经验与奖励用 curveId 引用，parameters 覆盖参数，overrides 按等级写独立数值。共享定义修改影响多个使用方。',
     'growthStats 以 name 匹配 stat 的 key。基础值可指定 base，或用 capsuleId 与 attrKey 引用胶囊原有 attrs。statOp 选 set、add、percent、multiply、lower、upper。set 先取最高 priority，同级冲突须处理。单位 unit 与计算、显示精度 precision、display 分离。',
+    'growthSubjects 定义 actor 或 object。growthProfiles 指定 actorId、objectId、members 与 startRun。growthSeeds 以 profileId 归属起点，scope 为 base、carry 或 run。balance、holding、ability 用 capsuleId，grantItem、xp、rank、discount 用 targetId。数量用 amount，布尔与枚举用 value。discount 表示折后支付百分比。',
+    'growthPlans 以 profileId 选择起点，growthSteps 按数组顺序执行。take 指向具体途径，switch 切换模拟对象，gainXp 和 advance 指向等级体系，均用 targetId。start 开局，end 指定 outcome。手动操作借用起点字段，operation 选 set、add 或 sub。',
+    'growthOutcomes 新增命名结局。growthRetentions 按胶囊指定保留方式。growthSettlements 指定 outcome、source（brought、earned、spent）、target、mode（keep、drop、ratio、fixed、convert、effect）。growthRespecs 和 growthRefunds 管理洗点与分资源退款。growthResets 定义 scope、keepIds 和奖励。growthRuns 只由走查保存，保留当时的结果，不重写历史。',
     '已有工程用同一 source 和稳定 id。只引用胶囊时无需返回 items。禁止删除共享胶囊。缺少外部目标保留来源和名称，等待手动解析。'
   ].join('\n');
 })();

@@ -43,6 +43,12 @@
             select('status', '设计状态', Object.entries(P.statuses), current.status)
           ) +
           input('tags', '标签（用逗号分隔）', current.tags.join('，')) +
+          select(
+            'retention',
+            '本局新增进度',
+            Object.entries(P.retention).slice(1),
+            current.retention || 'outcome'
+          ) +
           check('favorite', '收藏', current.favorite) +
           (g
             ? ''
@@ -65,6 +71,7 @@
             name,
             description: v.description.trim(),
             status: v.status,
+            retention: v.retention,
             tags: window.KapsuleProjects.parseTags(v.tags),
             folder: v.folder.trim(),
             favorite: !!v.favorite,
