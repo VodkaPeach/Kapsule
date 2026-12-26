@@ -12,6 +12,7 @@
 | 核心循环 | [搜索到撤离](examples/minimal.cycle.json) | [系统引用与共享胶囊](examples/full.cycle.json) | [修改阶段名称](examples/delta.cycle.json) |
 | 操作映射 | [键盘下潜](examples/minimal.mapping.json) | [三端输入和场景停用](examples/full.mapping.json) | [修改方案名称](examples/delta.mapping.json) |
 | 成长与解锁 | [基础工程学与图纸](examples/minimal.progression.json) | [沉船打捞三张成长图](examples/full.progression.json) | [将制造成本改为 12](examples/delta.progression.json) |
+| 等级与成长曲线 | [潜水员训练](examples/minimal.levels.progression.json) | [装备强化与经验](examples/full.progression.json) | [调整曲线、升级与奖励](examples/delta.levels.progression.json) |
 | 成长途径与条件 | [两项潜水专精](examples/minimal.paths.progression.json) | [三种取得切割器的途径](examples/full.progression.json) | [前置下限与专精上限](examples/delta.paths.progression.json) |
 | 数值推演 | [潜水耗氧](examples/minimal.economy.json) | [沉船打捞](examples/full.economy.json) | [改变成本和回收率](examples/delta.economy.json) |
 | 状态与行为 | [听见异响](examples/minimal.behavior.json) | [巡游鱼警戒巡逻](examples/full.behavior.json) | [调整调查时间与听觉范围](examples/delta.behavior.json) |

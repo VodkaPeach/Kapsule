@@ -56,7 +56,20 @@
     {
       "id": "suit",
       "title": "深潜装备",
-      "groupId": "gear"
+      "groupId": "gear",
+      "attrs": [
+        {
+          "type": "quantity",
+          "key": "承压深度",
+          "value": "100",
+          "unit": "米"
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "title": "稀有核心",
+      "groupId": "supplies"
     },
     {
       "id": "cut",
@@ -103,6 +116,119 @@
       "name": "潜水专精",
       "color": "#0b9488",
       "notes": "按任务需要选择专精"
+    }
+  ],
+  "growthCurves": [
+    {
+      "id": "xp",
+      "name": "潜水员升级经验",
+      "kind": "linear",
+      "start": 2,
+      "count": 100,
+      "base": 100,
+      "step": 50,
+      "unit": "经验",
+      "precision": 0,
+      "display": 0
+    },
+    {
+      "id": "metal-cost",
+      "name": "装备强化成本",
+      "kind": "linear",
+      "start": 1,
+      "count": 10,
+      "base": 5,
+      "step": 1.5,
+      "overrides": {
+        "2": 5
+      },
+      "unit": "块",
+      "precision": 0,
+      "display": 0,
+      "round": "ceil"
+    },
+    {
+      "id": "supply",
+      "name": "氧气储量增益",
+      "kind": "keys",
+      "points": [
+        {
+          "level": 1,
+          "value": 10
+        },
+        {
+          "level": 5,
+          "value": 55
+        },
+        {
+          "level": 10,
+          "value": 120
+        }
+      ],
+      "interpolation": "smooth",
+      "unit": "升"
+    }
+  ],
+  "growthShared": [
+    {
+      "id": "gear-ten",
+      "name": "装备十级强化",
+      "upgrade": "finite",
+      "owner": "object",
+      "maxLevel": 10
+    }
+  ],
+  "growthTracks": [
+    {
+      "id": "diver",
+      "name": "潜水员等级",
+      "owner": "actor",
+      "start": 1,
+      "max": 101,
+      "curveId": "xp",
+      "xpName": "经验"
+    },
+    {
+      "id": "base",
+      "name": "基地研发等级",
+      "mode": "direct",
+      "max": 5
+    }
+  ],
+  "growthRewards": [
+    {
+      "id": "points",
+      "trackId": "diver",
+      "capsuleId": "point",
+      "amount": 1
+    }
+  ],
+  "growthStats": [
+    {
+      "id": "depth",
+      "name": "承压深度",
+      "attrKey": "承压深度",
+      "capsuleId": "suit",
+      "unit": "米"
+    },
+    {
+      "id": "air",
+      "name": "氧气储量",
+      "base": 60,
+      "unit": "升"
+    }
+  ],
+  "growthTiers": [
+    {
+      "id": "tank-five",
+      "itemId": "tank",
+      "level": 5,
+      "custom": [
+        "conditions",
+        "costs"
+      ],
+      "breakpoint": true,
+      "notes": "稀有核心强化"
     }
   ],
   "growthLimits": [
@@ -154,6 +280,7 @@
     },
     {
       "id": "tank",
+      "ruleId": "gear-ten",
       "art": "tank",
       "name": "氧气瓶强化",
       "graphId": "tech",
@@ -163,6 +290,7 @@
     },
     {
       "id": "deep",
+      "ruleId": "gear-ten",
       "art": "suit",
       "name": "深潜装备升级",
       "graphId": "tech",
@@ -302,7 +430,23 @@
       "id": "air",
       "pathId": "reinforce",
       "kind": "item",
-      "targetId": "tank"
+      "targetId": "tank",
+      "amount": 3
+    },
+    {
+      "id": "certified",
+      "pathId": "improve",
+      "kind": "quest",
+      "key": "深海探索认证",
+      "at": 5
+    },
+    {
+      "id": "rank",
+      "pathId": "improve",
+      "kind": "rank",
+      "targetId": "diver",
+      "amount": 3,
+      "at": 5
     },
     {
       "id": "practice",
@@ -382,10 +526,22 @@
       "id": "bottle",
       "pathId": "improve",
       "capsuleId": "scrap",
-      "amount": 5
+      "amount": 5,
+      "curveId": "metal-cost"
+    },
+    {
+      "id": "rare",
+      "pathId": "improve",
+      "capsuleId": "core",
+      "amount": 1,
+      "at": 5
     },
     {
       "id": "suit-cost",
+      "curveId": "metal-cost",
+      "parameters": {
+        "base": 12
+      },
       "pathId": "reinforce",
       "capsuleId": "scrap",
       "amount": 12
@@ -423,6 +579,64 @@
       "duration": "while",
       "key": "打捞效率",
       "value": 10
+    },
+    {
+      "id": "oxygen-growth",
+      "itemId": "tank",
+      "kind": "stat",
+      "key": "氧气储量",
+      "value": 10,
+      "curveId": "supply",
+      "unit": "升",
+      "duration": "while"
+    },
+    {
+      "id": "research-depth",
+      "itemId": "study",
+      "kind": "stat",
+      "key": "承压深度",
+      "value": 5,
+      "statOp": "percent",
+      "unit": "%",
+      "duration": "while"
+    },
+    {
+      "id": "suit-depth",
+      "itemId": "deep",
+      "kind": "stat",
+      "key": "承压深度",
+      "value": 20,
+      "statOp": "add",
+      "unit": "米",
+      "duration": "while"
+    },
+    {
+      "id": "cut-depth",
+      "itemId": "skill",
+      "kind": "stat",
+      "key": "承压深度",
+      "value": 10,
+      "statOp": "percent",
+      "unit": "%",
+      "duration": "while"
+    },
+    {
+      "id": "survey-depth",
+      "itemId": "survey",
+      "kind": "stat",
+      "key": "承压深度",
+      "value": 150,
+      "statOp": "set",
+      "unit": "米",
+      "priority": 1,
+      "duration": "while"
+    },
+    {
+      "id": "guild-award",
+      "itemId": "salvage",
+      "kind": "resource",
+      "capsuleId": "point",
+      "amount": 2
     },
     {
       "id": "hold-open",

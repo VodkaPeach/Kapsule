@@ -140,7 +140,7 @@ window.PG.module(function progressionRules() {
   };
   const comparator = (c) => c.compare || (booleans.includes(c.kind) || c.kind === 'enum' ? 'eq' : 'gte');
   const expected = (c) =>
-    ['holding', 'balance', 'item'].includes(c.kind)
+    ['holding', 'balance', 'item', 'rank'].includes(c.kind)
       ? c.amount
       : booleans.includes(c.kind)
         ? (c.value ?? true)
@@ -176,7 +176,10 @@ window.PG.module(function progressionRules() {
             new Set(n.limitIds).size === n.limitIds.length,
           n.name + ' 的互斥组缺失、重复或不属于本图'
         );
-      check(a.everyPath(n.id).length - a.paths(n.id).length <= 1, n.name + ' 只能有一组持续生效条件');
+      check(
+        a.everyPath(n.id).filter((p) => p.purpose === 'active').length <= 1,
+        n.name + ' 只能有一组持续生效条件'
+      );
     }
     for (const p of d.growthPaths) {
       check(!p.purpose || ['active', 'unlock'].includes(p.purpose), '途径用途不正确');
@@ -195,7 +198,11 @@ window.PG.module(function progressionRules() {
         continue;
       }
       if (Object.hasOwn(keys, c.kind)) check(valid(c.key), P.conditions[c.kind] + '需要名称或判断内容');
-      if (!['item', 'holding', 'balance', 'playerLevel', 'experience', ...Object.keys(keys)].includes(c.kind))
+      if (
+        !['item', 'holding', 'balance', 'rank', 'playerLevel', 'experience', ...Object.keys(keys)].includes(
+          c.kind
+        )
+      )
         continue;
       const op = comparator(c),
         value = expected(c);
@@ -239,7 +246,7 @@ window.PG.module(function progressionRules() {
       name +
       ' ' +
       suffix +
-      (kind === 'item' ? ' 级' : '')
+      (['item', 'rank'].includes(kind) ? ' 级' : '')
     );
   }
   function summary(a, pathId, parentId = '') {
@@ -252,6 +259,8 @@ window.PG.module(function progressionRules() {
   const own = (obj, key) => (Object.hasOwn(obj || {}, key) ? obj[key] : undefined);
   function read(c, f) {
     switch (c.kind) {
+      case 'rank':
+        return own(f.tracks, c.targetId)?.level ?? own(f.ranks, c.targetId);
       case 'item':
         return own(f.levels, c.targetId) ?? 0;
       case 'holding':
@@ -336,6 +345,10 @@ window.PG.module(function progressionRules() {
     });
   }
   function eligibility(a, n, f = {}) {
+    const limit = P.ceiling?.(P.config(a, n)) ?? Infinity;
+    const reached = (own(f.levels, n.id) ?? 0) >= limit;
+    if (P.atLevel && a.subject !== n.id)
+      a = P.atLevel(a, n.id, Math.min(limit, (own(f.levels, n.id) ?? 0) + 1), { variables: f.variables });
     const paths = a.paths(n.id).map((p) => evaluatePath(a, p, f));
     const exclusive = limits(a, n, f),
       blocked = exclusive.some((x) => x.blocked);
@@ -352,7 +365,9 @@ window.PG.module(function progressionRules() {
       blocked,
       state: blocked ? false : choice.state,
       pending: blocked ? [] : choice.pending,
-      payable: !blocked && paths.some((p) => p.state === true && p.affordable)
+      reached,
+      limit,
+      payable: !reached && !blocked && paths.some((p) => p.state === true && p.affordable)
     };
   }
   function trace(a, keys, down = false, pathId = '') {

@@ -111,9 +111,11 @@
       beforeChange: []
     };
     function pick() {
-      const { a } = e;
+      const base = e.a.root || e.a;
+      let a = base;
       ui.selected = new Set([...ui.selected].filter((key) => a.growthItems.get(key)?.graphId === ui.graphId));
       e.item = a.growthItems.get([...ui.selected].at(-1));
+      e.a = a = e.selectionIndex?.(base, e.item) || base;
       e.path = a.paths(e.item?.id).find((p) => p.id === ui.pathId) || a.paths(e.item?.id)[0];
       ui.pathId = e.path?.id || '';
     }

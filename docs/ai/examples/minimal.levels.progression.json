@@ -1,0 +1,19 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "diver-ranks",
+  "mode": "full",
+  "growthGraphs": [{ "id": "skills", "name": "潜水员训练" }],
+  "items": [{ "id": "point", "title": "技能点" }],
+  "growthCurves": [{ "id": "xp", "name": "升级经验", "kind": "linear", "start": 2, "count": 9, "base": 100, "step": 50, "unit": "经验" }],
+  "growthTracks": [{ "id": "diver", "name": "潜水员等级", "owner": "actor", "curveId": "xp" }],
+  "growthRewards": [{ "id": "grant", "trackId": "diver", "capsuleId": "point", "amount": 1 }],
+  "growthShared": [{ "id": "upgrade", "name": "技能三级", "owner": "actor", "upgrade": "finite", "maxLevel": 3 }],
+  "growthItems": [{ "id": "dive", "ruleId": "upgrade", "name": "深潜技能" }],
+  "growthTiers": [{ "id": "final", "itemId": "dive", "level": 3, "custom": ["conditions"], "breakpoint": true }],
+  "growthConditions": [{ "id": "rank", "pathId": "dive", "kind": "rank", "targetId": "diver", "amount": 3, "at": 3 }],
+  "growthCosts": [{ "id": "cost", "pathId": "dive", "capsuleId": "point", "amount": 1 }],
+  "growthStats": [{ "id": "depth", "name": "承压深度", "base": 100, "unit": "米" }],
+  "growthEffects": [{ "id": "buff", "itemId": "dive", "kind": "stat", "duration": "while", "key": "承压深度", "statOp": "percent", "value": 10, "unit": "%" }]
+}

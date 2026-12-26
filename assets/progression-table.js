@@ -67,9 +67,9 @@
     const from = key === 'itemId' ? source.itemId : source.id,
       to = key === 'itemId' ? target.itemId : target.id;
     if (from === to) return;
-    const rows = structuredClone(d[k].filter((r) => r[key] === from));
+    const rows = structuredClone(d[k].filter((r) => r[key] === from && !r.at));
     const ids = new Map(rows.map((r) => [r.id, P.id()]));
-    if (!append) d[k] = d[k].filter((r) => r[key] !== to);
+    if (!append) d[k] = d[k].filter((r) => r[key] !== to || r.at);
     for (const r of rows) {
       r.id = ids.get(r.id);
       r[key] = to;
@@ -93,7 +93,7 @@
       page: 0
     });
     const conf = () => (ui.sheet ??= defaults());
-    const pathName = (r) => r.n.name + ' / ' + r.p.name;
+    const pathName = (r) => r.n.name + (r.level ? ' · ' + r.level + ' 级' : '') + ' / ' + r.p.name;
     const opts = (values, v) => {
       if (Object.hasOwn(values, v)) return v;
       const key = Object.entries(values).find(([, label]) => v === label)?.[0];
@@ -148,11 +148,13 @@
     const build = (a, n, p) => ({ n, p, costs: a.costs(p.id), a });
     const draftRow = (a, r) =>
       e.draftSheetRow?.(a, r) || build(a, a.growthItems.get(r.n.id), a.growthPaths.get(r.p.id));
-    const selected = () => all.filter((r) => ui.selected.has(r.n.id));
+    const sid = (r) => JSON.stringify([r.n.id, r.level ?? 0, r.p.id]);
+    const checked = (r) => (conf().levels ? !!conf().checked?.has(sid(r)) : ui.selected.has(r.n.id));
+    const selected = () => all.filter(checked);
     const display = (col, v) => col.choices?.[v] ?? String(v ?? '');
     function rows() {
       const c = conf(),
-        a = e.a;
+        a = e.a.root || e.a;
       const records = [];
       for (const n of e.nodes) {
         if (!e.filterNode(n)) continue;
@@ -204,8 +206,8 @@
           )
           .join('') +
         '</div>';
-      const f = form('核对批量修改', body, () => e.edit((data) => Object.assign(data, d), false), label);
-      f.closest('dialog').addEventListener('close', () => e.render());
+      // enterCell has restored the displayed value. Cancel must preserve any pending paste target.
+      form('核对批量修改', body, () => e.edit((data) => Object.assign(data, d), false), label);
       return undefined;
     }
     function editCells(cells) {
@@ -223,14 +225,14 @@
         const identify = [
           key,
           ['name', 'notes', 'retention'].includes(key) ? r.n.id : r.p.id,
-          r.level ?? ''
+          ['name', 'notes', 'retention'].includes(key) ? '' : (r.level ?? '')
         ].join('/');
         if (seen.has(identify) && seen.get(identify) !== text) return label + ' 重复修改同一字段，请统一填写';
         seen.set(identify, text);
         if (String(old) === text || display(col, old) === text) continue;
         const warn = e.sheetWarning?.(target, key) || '';
         try {
-          col.set(target, text);
+          if (!e.setSheetCell?.(target, key, text)) col.set(target, text);
         } catch (err) {
           return label + ' · ' + err.message;
         }
@@ -282,6 +284,7 @@
           const k = v.column,
             col = baseColumns[k];
           if (!col) {
+            if (conf().levels) return e.batchTiers(targets, k, v, preview);
             const d = structuredClone(e.d),
               src = e.a.growthPaths.get(v.source);
             const changes = [],
@@ -333,7 +336,7 @@
           panel = f.querySelector('.pg-rule-fields');
         if (!col) {
           const paths = e.d.growthPaths
-            .filter((p) => p.purpose !== 'active')
+            .filter((p) => p.purpose !== 'active' && !p.at)
             .map((p) => [p.id, e.a.caption('growthItems', p.itemId) + ' / ' + p.name]);
           panel.innerHTML =
             select('source', '参考项与途径', paths, targets[0].p.id) +
@@ -378,7 +381,7 @@
     function cell(r, key, i) {
       const col = baseColumns[key],
         v = col.read(r);
-      const label = esc(r.n.name + ' · ' + col.name);
+      const label = esc(r.n.name + (r.level ? ' · ' + r.level + ' 级' : '') + ' · ' + col.name);
       const attributes = `data-cell="1" data-index="${i}" data-column="${key}" aria-label="${label}"`;
       if (!col.set || (col.numeric && v === ''))
         return btn(
@@ -401,7 +404,8 @@
         return;
       }
       const c = conf();
-      columns = (c.show || Object.keys(baseColumns)).filter((k) => baseColumns[k]);
+      columns = (c.show || Object.keys(baseColumns)).filter((k) => baseColumns[k] && k !== 'level');
+      if (c.levels) columns.splice(columns[0] === 'name' ? 1 : 0, 0, 'level');
       all = rows();
       c.page = Math.min(Math.max(0, c.page), Math.max(0, Math.ceil(all.length / pageSize) - 1));
       const start = c.page * pageSize;
@@ -426,8 +430,8 @@
       const tr = model
         .map((r, j) => {
           const i = start + j;
-          return `<tr data-id="${esc(r.n.id)}" aria-selected="${ui.selected.has(r.n.id)}"><td>
-        ${check('sheetCheck', '', ui.selected.has(r.n.id), r.n.id)}${ib('rowGraph', '在图中定位 ' + r.n.name, 'focus', i)}
+          return `<tr data-id="${esc(r.n.id)}" data-level="${r.level || ''}" aria-selected="${checked(r)}"><td>
+        ${check('sheetCheck', '', checked(r), r.n.id)}${ib('rowGraph', '在图中定位 ' + r.n.name, 'focus', i)}
         ${ib('rowEdit', '编辑 ' + pathName(r), 'sliders', i)}${e.rowTools?.(r, i) || ''}</td>
         ${columns.map((k) => '<td data-key="' + k + '">' + cell(r, k, i) + '</td>').join('')}</tr>`;
         })
@@ -450,7 +454,12 @@
       other.querySelector('.pg-sheet-tools').scrollLeft = c.left || 0;
       other.querySelector('.pg-sheet-tools').onscroll = (event) => (c.left = event.target.scrollLeft);
       for (const input of other.querySelectorAll('input[name=sheetCheck]'))
-        input.setAttribute('aria-label', '选择 ' + e.a.caption('growthItems', input.value));
+        input.setAttribute(
+          'aria-label',
+          '选择 ' +
+            e.a.caption('growthItems', input.value) +
+            (input.closest('tr').dataset.level ? ' · ' + input.closest('tr').dataset.level + ' 级' : '')
+        );
     }
     other.addEventListener('paste', (ev) => {
       if (!ev.target.dataset.cell) return;
@@ -471,6 +480,7 @@
       const r = all[i];
       ui.pathId = r.p.id;
       ui.level = r.level;
+      ui.tierId = r.level ? r.n.id : '';
       e.focus([r.n.id]);
       return r;
     };
@@ -537,6 +547,7 @@
           '显示列与冻结列',
           check('freeze', '冻结左侧操作栏和第一列', conf().freeze) +
             Object.entries(baseColumns)
+              .filter(([k]) => k !== 'level')
               .map(([k, col]) => check('shown', col.name, columns.includes(k), k))
               .join(''),
           (v, action, data) => {
@@ -565,8 +576,19 @@
         conf().expanded = on;
         table();
       },
-      sheetAll: (on) => e.focus(on ? all.map((r) => r.n.id) : []),
+      sheetAll: (on) => {
+        if (conf().levels) conf().checked = new Set(on ? all.map(sid) : []);
+        e.focus(on ? all.map((r) => r.n.id) : []);
+      },
       sheetCheck: (on, key, el) => {
+        if (conf().levels) {
+          const set = (conf().checked ??= new Set());
+          const r = all[+el.closest('tr').querySelector('[data-pg=rowEdit]').dataset.value];
+          if (on) set.add(sid(r));
+          else set.delete(sid(r));
+          e.focus(selected().map((row) => row.n.id));
+          return;
+        }
         const ids = new Set(ui.selected);
         if (on) ids.add(el.value);
         else ids.delete(el.value);

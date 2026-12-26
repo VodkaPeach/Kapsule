@@ -38,7 +38,9 @@
     if (d.mode === 'full') {
       if (d.scope !== 'all' && d.scope !== 'selection')
         check(d[d.scope].length, '请选择' + P.labels[d.scope]);
-      const paths = new Set(d.growthPaths.filter((p) => p.purpose !== 'active').map((p) => p.itemId));
+      const paths = new Set(
+        d.growthPaths.filter((p) => p.purpose !== 'active' && !p.at).map((p) => p.itemId)
+      );
       for (const n of d.growthItems) {
         if (!n.graphId && d.growthGraphs.length === 1) n.graphId = d.growthGraphs[0].id;
         if (!paths.has(n.id)) d.growthPaths.push({ id: n.id, itemId: n.id });
@@ -100,8 +102,23 @@
     return ids;
   }
   function growthImpact(c, k, prev, users) {
-    if (!['items', 'growthItems'].includes(k) || !c.s.progression) return;
+    if (
+      !['items', 'growthItems', 'growthCurves', 'growthShared', 'growthTracks', 'growthStats'].includes(k) ||
+      !c.s.progression
+    )
+      return;
     const a = (c.growthIndex ??= P.index(c.s));
+    if (k === 'growthCurves') {
+      for (const { r, item, k: kind } of a.curveUsers(prev.id))
+        if (!c.included[kind].has(r.id))
+          users.push((item?.name || r.name || a.caption('growthTracks', r.trackId)) + ' · ' + P.labels[kind]);
+    }
+    if (k === 'growthShared')
+      for (const n of a.ruleUsers(prev.id)) if (!c.included.growthItems.has(n.id)) users.push(n.name);
+    if (k === 'growthStats')
+      for (const r of a.d.growthEffects)
+        if (r.kind === 'stat' && r.key === prev.name && !c.included.growthEffects.has(r.id))
+          users.push(a.caption('growthItems', r.itemId));
     for (const entry of a.uses(k, prev.id)) {
       if (c.included[entry.k].has(entry.r.id)) continue;
       users.push(P.referenceName(a, entry));

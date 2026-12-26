@@ -525,6 +525,48 @@
         },
         "behaviorReviews": {
           "$ref": "#/$defs/behaviorIdList"
+        },
+        "growthShared": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthCurves": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthTracks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthRewards": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthStats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthTiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [],
@@ -802,7 +844,13 @@
               "growthEffects",
               "growthZones",
               "growthLimits",
-              "growthBookmarks"
+              "growthBookmarks",
+              "growthShared",
+              "growthCurves",
+              "growthTracks",
+              "growthRewards",
+              "growthStats",
+              "growthTiers"
             ]
           },
           "name": {
@@ -955,6 +1003,42 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/behaviorReviews"
+      }
+    },
+    "growthShared": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthShared"
+      }
+    },
+    "growthCurves": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthCurves"
+      }
+    },
+    "growthTracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthTracks"
+      }
+    },
+    "growthRewards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthRewards"
+      }
+    },
+    "growthStats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthStats"
+      }
+    },
+    "growthTiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthTiers"
       }
     }
   },
@@ -5336,6 +5420,34 @@
             "settle",
             "outcome"
           ]
+        },
+        "ruleId": {
+          "type": "string"
+        },
+        "upgrade": {
+          "enum": [
+            "once",
+            "finite",
+            "unlimited",
+            "repeat"
+          ]
+        },
+        "owner": {
+          "enum": [
+            "global",
+            "actor",
+            "object"
+          ]
+        },
+        "maxLevel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stack": {
+          "enum": [
+            "replace",
+            "accumulate"
+          ]
         }
       },
       "additionalProperties": false
@@ -5377,6 +5489,10 @@
             "unlock",
             "active"
           ]
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "additionalProperties": false
@@ -5417,7 +5533,8 @@
             "enum",
             "number",
             "manual",
-            "group"
+            "group",
+            "rank"
           ]
         },
         "amount": {
@@ -5494,6 +5611,10 @@
             "number",
             "null"
           ]
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "additionalProperties": false
@@ -5551,6 +5672,49 @@
             "name"
           ],
           "additionalProperties": false
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "curveId": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "rate": {
+              "type": "number"
+            },
+            "exponent": {
+              "type": "number"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
         }
       },
       "additionalProperties": false
@@ -5586,7 +5750,9 @@
             "access",
             "stat",
             "state",
-            "raise"
+            "raise",
+            "experience",
+            "advance"
           ]
         },
         "targetId": {
@@ -5641,6 +5807,68 @@
         "key": {
           "type": "string",
           "minLength": 1
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "curveId": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "rate": {
+              "type": "number"
+            },
+            "exponent": {
+              "type": "number"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "statOp": {
+          "enum": [
+            "set",
+            "add",
+            "percent",
+            "multiply",
+            "lower",
+            "upper"
+          ]
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "stack": {
+          "enum": [
+            "replace",
+            "accumulate"
+          ]
         }
       },
       "additionalProperties": false
@@ -7439,6 +7667,638 @@
         }
       },
       "additionalProperties": false
+    },
+    "growthShared": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upgrade": {
+          "enum": [
+            "once",
+            "finite",
+            "unlimited",
+            "repeat"
+          ]
+        },
+        "owner": {
+          "enum": [
+            "global",
+            "actor",
+            "object"
+          ]
+        },
+        "maxLevel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retention": {
+          "enum": [
+            "",
+            "run",
+            "permanent",
+            "settle",
+            "outcome"
+          ]
+        },
+        "stack": {
+          "enum": [
+            "replace",
+            "accumulate"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthCurves": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "linear",
+            "geometric",
+            "power",
+            "exponential",
+            "logarithm",
+            "sigmoid",
+            "formula",
+            "table",
+            "keys",
+            "segments"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "base": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "rate": {
+          "type": "number"
+        },
+        "exponent": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "display": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "round": {
+          "enum": [
+            "nearest",
+            "ceil",
+            "floor"
+          ]
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "interpolation": {
+          "enum": [
+            "linear",
+            "smooth",
+            "step"
+          ]
+        },
+        "formula": {
+          "type": "string",
+          "minLength": 1
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "level",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": [
+                  "linear",
+                  "geometric",
+                  "power",
+                  "exponential",
+                  "logarithm",
+                  "sigmoid",
+                  "formula"
+                ]
+              },
+              "formula": {
+                "type": "string",
+                "minLength": 1
+              },
+              "base": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number"
+              },
+              "rate": {
+                "type": "number"
+              },
+              "exponent": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "markers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthTracks": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "enum": [
+            "global",
+            "actor",
+            "object"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "enum": [
+            "experience",
+            "direct"
+          ]
+        },
+        "xpName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "continuous": {
+          "type": "boolean"
+        },
+        "overflow": {
+          "enum": [
+            "stop",
+            "store",
+            "convert"
+          ]
+        },
+        "rate": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "overflowId": {
+          "type": "string"
+        },
+        "retention": {
+          "enum": [
+            "",
+            "run",
+            "permanent",
+            "settle",
+            "outcome"
+          ]
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "curveId": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "rate": {
+              "type": "number"
+            },
+            "exponent": {
+              "type": "number"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthRewards": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "curveId": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "rate": {
+              "type": "number"
+            },
+            "exponent": {
+              "type": "number"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthStats": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base": {
+          "type": "number"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "attrKey": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "order": {
+          "enum": [
+            "normal",
+            "bonusFirst",
+            "fixedLast"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "display": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "round": {
+          "enum": [
+            "nearest",
+            "ceil",
+            "floor"
+          ]
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthTiers": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "breakpoint": {
+          "type": "boolean"
+        },
+        "custom": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "paths",
+              "conditions",
+              "costs",
+              "effects"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -7523,7 +8383,13 @@
               "behaviorMarks": false,
               "behaviorBindings": false,
               "behaviorOverrides": false,
-              "behaviorReviews": false
+              "behaviorReviews": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false
             }
           },
           "attachments": false,
@@ -7589,7 +8455,13 @@
           "behaviorMarks": false,
           "behaviorBindings": false,
           "behaviorOverrides": false,
-          "behaviorReviews": false
+          "behaviorReviews": false,
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false
         },
         "anyOf": [
           {
@@ -7782,7 +8654,13 @@
               "behaviorMarks": false,
               "behaviorBindings": false,
               "behaviorOverrides": false,
-              "behaviorReviews": false
+              "behaviorReviews": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false
             }
           },
           "levels": false,
@@ -7846,7 +8724,13 @@
           "behaviorMarks": false,
           "behaviorBindings": false,
           "behaviorOverrides": false,
-          "behaviorReviews": false
+          "behaviorReviews": false,
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false
         },
         "anyOf": [
           {
@@ -8086,7 +8970,13 @@
               "behaviorMarks": false,
               "behaviorBindings": false,
               "behaviorOverrides": false,
-              "behaviorReviews": false
+              "behaviorReviews": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false
             }
           },
           "attachments": false,
@@ -8152,7 +9042,13 @@
           "behaviorMarks": false,
           "behaviorBindings": false,
           "behaviorOverrides": false,
-          "behaviorReviews": false
+          "behaviorReviews": false,
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false
         },
         "anyOf": [
           {
@@ -8304,7 +9200,13 @@
               "behaviorMarks": false,
               "behaviorBindings": false,
               "behaviorOverrides": false,
-              "behaviorReviews": false
+              "behaviorReviews": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false
             }
           },
           "growthRefs": false,
@@ -8336,7 +9238,13 @@
           "behaviorMarks": false,
           "behaviorBindings": false,
           "behaviorOverrides": false,
-          "behaviorReviews": false
+          "behaviorReviews": false,
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false
         },
         "anyOf": [
           {
@@ -8809,6 +9717,25 @@
           "runs": false,
           "reviews": false,
           "deliveries": false,
+          "ecUnits": false,
+          "ecDefinitions": false,
+          "ecResources": false,
+          "ecBindings": false,
+          "ecModels": false,
+          "ecOverrides": false,
+          "ecStocks": false,
+          "ecRules": false,
+          "ecNodes": false,
+          "behaviorPlans": false,
+          "machines": false,
+          "behaviorInputs": false,
+          "states": false,
+          "transitions": false,
+          "behaviorSteps": false,
+          "behaviorMarks": false,
+          "behaviorBindings": false,
+          "behaviorOverrides": false,
+          "behaviorReviews": false,
           "delete": {
             "properties": {
               "relationTypes": false,
@@ -8843,8 +9770,6 @@
               "runs": false,
               "reviews": false,
               "deliveries": false,
-              "groups": false,
-              "items": false,
               "ecUnits": false,
               "ecDefinitions": false,
               "ecResources": false,
@@ -8863,29 +9788,12 @@
               "behaviorMarks": false,
               "behaviorBindings": false,
               "behaviorOverrides": false,
-              "behaviorReviews": false
+              "behaviorReviews": false,
+              "groups": false,
+              "items": false
             }
           },
-          "ecUnits": false,
-          "ecDefinitions": false,
-          "ecResources": false,
-          "ecBindings": false,
-          "ecModels": false,
-          "ecOverrides": false,
-          "ecStocks": false,
-          "ecRules": false,
-          "ecNodes": false,
-          "taskId": false,
-          "behaviorPlans": false,
-          "machines": false,
-          "behaviorInputs": false,
-          "states": false,
-          "transitions": false,
-          "behaviorSteps": false,
-          "behaviorMarks": false,
-          "behaviorBindings": false,
-          "behaviorOverrides": false,
-          "behaviorReviews": false
+          "taskId": false
         },
         "anyOf": [
           {
@@ -8941,6 +9849,36 @@
           {
             "required": [
               "growthBookmarks"
+            ]
+          },
+          {
+            "required": [
+              "growthShared"
+            ]
+          },
+          {
+            "required": [
+              "growthCurves"
+            ]
+          },
+          {
+            "required": [
+              "growthTracks"
+            ]
+          },
+          {
+            "required": [
+              "growthRewards"
+            ]
+          },
+          {
+            "required": [
+              "growthStats"
+            ]
+          },
+          {
+            "required": [
+              "growthTiers"
             ]
           },
           {
@@ -9001,6 +9939,36 @@
             {
               "required": [
                 "growthBookmarks"
+              ]
+            },
+            {
+              "required": [
+                "growthShared"
+              ]
+            },
+            {
+              "required": [
+                "growthCurves"
+              ]
+            },
+            {
+              "required": [
+                "growthTracks"
+              ]
+            },
+            {
+              "required": [
+                "growthRewards"
+              ]
+            },
+            {
+              "required": [
+                "growthStats"
+              ]
+            },
+            {
+              "required": [
+                "growthTiers"
               ]
             }
           ],
@@ -9068,6 +10036,49 @@
                 "required": [
                   "graphId",
                   "name"
+                ]
+              }
+            },
+            "growthTracks": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthShared": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthCurves": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthStats": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthRewards": {
+              "items": {
+                "required": [
+                  "trackId"
+                ]
+              }
+            },
+            "growthTiers": {
+              "items": {
+                "required": [
+                  "itemId",
+                  "level"
                 ]
               }
             }
@@ -9192,7 +10203,13 @@
               "behaviorMarks": false,
               "behaviorBindings": false,
               "behaviorOverrides": false,
-              "behaviorReviews": false
+              "behaviorReviews": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false
             }
           },
           "taskId": false,
@@ -9205,7 +10222,13 @@
           "behaviorMarks": false,
           "behaviorBindings": false,
           "behaviorOverrides": false,
-          "behaviorReviews": false
+          "behaviorReviews": false,
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false
         },
         "anyOf": [
           {
@@ -9651,9 +10674,21 @@
               "ecOverrides": false,
               "ecStocks": false,
               "ecRules": false,
-              "ecNodes": false
+              "ecNodes": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false
             }
-          }
+          },
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false
         },
         "anyOf": [
           {

@@ -38,6 +38,7 @@
     if (operator === 'atLeast' && (!Number.isInteger(count) || count < 1 || count > selected.length))
       return '至少满足的数量须在 1 至所选项数之间';
     const group = P.create('growthConditions', {
+      ...(selected[0].at ? { at: selected[0].at } : {}),
       parentId,
       pathId,
       kind: 'group',
@@ -53,7 +54,7 @@
     const { ui, actions } = e;
     function groups(pathId) {
       const path = e.a.growthPaths.get(pathId);
-      if (!path) return;
+      if (!path || (e.canEditTier && !e.canEditTier('conditions', pathId))) return;
       const originals = e.a.conditions(pathId);
       let rows = structuredClone(originals);
       const selected = new Set([...(ui.edges || [])].filter((id) => rows.some((c) => c.id === id)));
@@ -76,7 +77,7 @@
             return '请调整条件组数量，或拆开没有子条件的组';
           const draft = {
             ...e.d,
-            growthConditions: e.d.growthConditions.filter((c) => c.pathId !== pathId).concat(rows)
+            growthConditions: e.d.growthConditions.filter((c) => !originals.includes(c)).concat(rows)
           };
           try {
             P.validate({ ...e.s, progression: draft });

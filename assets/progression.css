@@ -1219,3 +1219,332 @@
     min-height: 22px;
   }
 }
+
+/* Curve plots, numeric tables and per-level overrides. */
+.pg-curve-empty {
+  margin: 12vh auto;
+  padding: 16px;
+  width: min(100%, 350px);
+  display: grid;
+  gap: 10px;
+}
+.pg-curve {
+  display: grid;
+  gap: 12px;
+  padding: 18px 24px;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--bg-panel);
+  font-variant-numeric: tabular-nums;
+}
+.pg-curve-controls,
+.pg-chart-legend,
+.pg-curve-totals,
+.pg-tier-list {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pg-curve-controls strong {
+  margin-right: auto;
+  font-weight: 600;
+}
+#pg-other .pg-curve-controls [data-field='curve'] {
+  flex: 1 1 146px;
+  min-width: 100px;
+  max-width: 100%;
+  font-weight: 600;
+  font-size: 14px;
+  border-color: transparent;
+  margin-left: -6px;
+}
+#pg-other .pg-curve-controls [data-field='curve']:hover {
+  border-color: var(--border-default);
+}
+.pg-curve-totals {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr minmax(100px, 1fr) 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-block: 1px solid var(--pg-line);
+}
+.pg-curve-totals > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pg-curve-totals strong {
+  display: block;
+  font-weight: 550;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.pg-curve-totals small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+.pg-chart-legend {
+  gap: 7px 16px;
+  color: var(--ink-secondary);
+}
+.pg-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.pg-chart-legend span::before {
+  flex: none;
+  content: '';
+  width: 15px;
+  border-bottom: 2px dashed var(--line);
+}
+.pg-chart-legend span:first-child::before {
+  border-bottom-style: solid;
+}
+.pg-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+.pg-plot text {
+  font-size: 11px;
+  fill: var(--ink-muted);
+}
+.pg-plot .pg-gridline {
+  stroke: var(--border-subtle);
+}
+.pg-plot .pg-keyline {
+  stroke: var(--warning-ink);
+  stroke-dasharray: 2 4;
+}
+.pg-plot [data-adjust] {
+  cursor: ns-resize;
+  stroke: transparent;
+  stroke-width: 11;
+  touch-action: none;
+}
+.pg-plot [data-adjust]:hover {
+  stroke: var(--accent-soft);
+}
+.pg-pointer {
+  min-height: 20px;
+  color: var(--accent);
+}
+.pg-values-scroll {
+  overflow: auto;
+  max-height: max(330px, 48dvh);
+  border-block: 1px solid var(--border-default);
+  overscroll-behavior: contain;
+}
+.pg-values {
+  min-width: 100%;
+  border-spacing: 0;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pg-values :is(td, th) {
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--pg-line);
+  padding: 4px 10px;
+  text-align: right;
+}
+.pg-values th {
+  font-weight: 500;
+}
+.pg-values thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-canvas);
+  height: 34px;
+}
+.pg-values tr th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  border-right: 1px solid var(--pg-line);
+}
+.pg-values thead tr th:first-child {
+  z-index: 3;
+}
+.pg-values .is-key th {
+  color: var(--accent);
+  font-weight: 650;
+}
+.pg-values tbody tr:hover :is(td, th) {
+  background: var(--bg-hover);
+}
+#pg-other .pg-values input[type='number'] {
+  border-color: transparent;
+  text-align: right;
+  width: 86px;
+  background: transparent;
+  font: inherit;
+  font-weight: 550;
+  appearance: textfield;
+  padding: 3px;
+}
+#pg-other .pg-values input[type='number']:is(:hover, :focus) {
+  border-color: var(--accent);
+}
+.pg-values input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.pg-inherit,
+.pg-track-xp,
+.pg-params,
+.pg-local[open],
+.pg-stat-results,
+.pg-source-actions,
+[data-method] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.pg-dialog :is([data-method], .pg-params, .pg-track-xp, .pg-convert, .pg-field)[hidden] {
+  display: none;
+}
+.pg-dialog .pg-local > summary {
+  cursor: pointer;
+  color: var(--ink-secondary);
+  line-height: 28px;
+}
+.pg-test-chart {
+  min-width: 0;
+  max-width: 100%;
+}
+.pg-stat-trial {
+  width: min(620px, 95vw);
+}
+.pg-stat-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+}
+.pg-calc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pg-calc li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--pg-line);
+}
+.pg-calc li :is(b, strong) {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.pg-calc li strong {
+  font-variant-numeric: tabular-nums;
+}
+.pg-inherit .pg-check {
+  min-height: var(--pg-size);
+}
+.pg-tier-info .pg-row {
+  justify-content: space-between;
+  align-items: center;
+}
+.pg-tier-rail {
+  padding: 7px 12px 10px;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pg-tier-rail > .pg-row {
+  align-items: center;
+}
+.pg-tier-rail .pg-field {
+  flex: 0 1 115px;
+  flex-direction: row;
+  align-items: center;
+}
+.pg-tier-rail .pg-field span {
+  white-space: nowrap;
+}
+.pg-tier-rail .pg-row .pg-btn:last-child {
+  margin-left: auto;
+}
+.pg-tier-list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  position: relative;
+  padding-bottom: 2px;
+}
+.pg-tier {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 5px;
+  align-items: flex-start;
+  flex-direction: column;
+  width: 116px;
+  background: var(--bg-panel);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  padding: 6px 9px;
+}
+.pg-tier .pg-cut {
+  max-width: 100%;
+  font-size: 11px;
+}
+.pg-tier:hover {
+  background: var(--bg-hover);
+}
+.pg-tier[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pg-tier > b {
+  font-weight: 600;
+}
+.pg-local .pg-note {
+  white-space: normal;
+}
+@media (max-width: 1150px) {
+  .pg-curve {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+}
+@media (max-width: 610px) {
+  .pg-curve {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .pg-curve-totals {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pg-curve-totals strong {
+    font-size: 18px;
+  }
+  .pg-tier-rail .pg-field span {
+    display: none;
+  }
+  .pg-tier-rail .pg-field {
+    flex: 0 1 78px;
+  }
+  .pg-tier-rail {
+    padding: 6px 8px;
+  }
+  .pg-curve-controls {
+    gap: 5px;
+  }
+}
+@media (pointer: coarse) {
+  .pg-plot [data-adjust] {
+    stroke-width: 18;
+  }
+}

@@ -78,7 +78,7 @@
       e.left.innerHTML =
         head('成长资源', ib('manage', '管理成长图', 'tiles')) +
         `<div class="pg-tabs">${tabs.map(([k, v]) => tab('tab', k, v, ui.tab)).join('')}</div>
-        <label class="pg-search">${icon('search')}<input type="search" placeholder="${list ? '搜索胶囊或分组' : '跨图搜索成长项'}" aria-label="搜索成长资源" value="${esc(ui.search)}"></label>
+        <label class="pg-search">${icon('search')}<input type="search" placeholder="${list ? '搜索胶囊或分组' : ui.tab === 'levels' ? '搜索体系、曲线或规则' : '跨图搜索成长项'}" aria-label="搜索成长资源" value="${esc(ui.search)}"></label>
         <div id="pg-library"></div>`;
       const search = e.left.querySelector('input[type=search]');
       search.oninput = () => {
@@ -154,10 +154,10 @@
           ? '持有 ' + label + ' × ' + r.amount
           : e.extraConditionText?.(r) || '';
     }
-    function effectText(r) {
+    function effectText(r, level) {
       const label = targetTitle('growthEffects', r);
       return (
-        e.extraEffectText?.(r) ||
+        e.extraEffectText?.(r, level) ||
         P.effects[r.kind] + ' · ' + label + (['resource', 'grant'].includes(r.kind) ? ' × ' + r.amount : '')
       );
     }
@@ -166,15 +166,17 @@
         source = r.kind === 'item' && a.growthItems.get(r.targetId);
       const label =
         k === 'growthCosts' ? targetTitle(k, r) : k === 'growthEffects' ? effectText(r) : conditionText(r);
+      const actual = k === 'growthCosts' ? e.atValue?.(r) || r : r;
       const origin = source && source.graphId !== ui.graphId ? a.caption('growthGraphs', source.graphId) : '';
       return `<div class="pg-rule ${r.pending ? 'pg-unresolved' : ''}" data-rule="${esc(r.id)}">
         <div class="pg-row"><button class="pg-rule-label" data-pg="editRule" data-value="${esc(r.id)}" data-kind="${k}" title="${esc(label)}">${esc(label)}</button>
-          ${k === 'growthCosts' ? `<input type="number" data-field="price" aria-label="${esc(label)}成本" value="${r.amount}" data-key="${esc(r.id)}" min="0.00000001" step="any" required>` : ''}
+          ${k === 'growthCosts' ? `<input type="number" data-field="price" aria-label="${esc(label)}成本" value="${actual.error ? '' : actual.amount}" ${r.curveId || r.overrides ? 'readonly title="选择规则可编辑曲线和单级覆盖"' : ''} data-key="${esc(r.id)}" min="0.00000001" step="any" required>` : ''}
           ${source ? ib('jump', '定位前置', 'focus', source.id) : ''}
           ${ib('deleteRule', '移除' + P.labels[k], 'remove', r.id, 'pg-danger', `data-kind="${k}"`)}
         </div>
         ${origin ? note('来自 ' + origin + (e.progressText?.(source) || '')) + btn('upstream', '展开上游', 'link', source.id, 'pg-flat') : ''}
         ${r.pending ? note('来源 ' + r.pending.source + ' · ' + r.pending.key) + btn('editRule', '重新指定目标', 'link', r.id, 'pg-wide', '', `data-kind="${k}"`) : ''}
+        ${e.bindingLine?.(k, r) || ''}
         ${r.notes ? note(r.notes) : ''}
       </div>`;
     }
@@ -283,6 +285,7 @@
               : '') +
             select('art', '图标', Object.entries(P.pictures), n.art || '', n.id)
         ) +
+        (e.tierPanel?.(n) || '') +
         (e.pathPanel?.(n, e.path) ||
           select('mode', '取得方式', Object.entries(P.modes), e.path.mode, e.path.id)) +
         (e.rules?.(n, e.path) || rules(n, e.path)) +
@@ -348,6 +351,9 @@
       },
       name: (v, k) => (v.trim() ? set('growthItems', k, 'name', v.trim()) : e.render()),
       price: (v, k) => {
+        const r = e.a.growthCosts.get(k);
+        if (r?.curveId || r?.overrides) return e.render();
+        if (e.canEditTier && !e.canEditTier('costs', r.pathId)) return e.render();
         if (v > 0 && Number.isFinite(v)) set('growthCosts', k, 'amount', v);
       },
       associate: (v, k) =>
@@ -358,7 +364,8 @@
         }),
       art: (v, k) => set('growthItems', k, 'art', v),
       notes: (v, k) => set('growthItems', k, 'notes', v),
-      mode: (v, k) => set('growthPaths', k, 'mode', v)
+      mode: (v, k) =>
+        !e.canEditTier || e.canEditTier('paths', k) ? set('growthPaths', k, 'mode', v) : e.render()
     });
   });
 })();

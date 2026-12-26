@@ -107,10 +107,16 @@ async function table(b) {
   assert.equal(await rows.count(), 7);
   await p.uncheck('[name=expandPaths]');
   const first = p.locator('.pg-sheet input[data-column=name]').first();
+  const originalCell = await first.elementHandle();
   await first.fill('新研究');
   await first.press('Enter');
   await form().waitFor();
   await cancel();
+  await p.waitForSelector('dialog.map-dialog', { state: 'detached' });
+  assert(
+    await originalCell.evaluate((el) => el.isConnected),
+    'cancelling a draft keeps the paste target mounted'
+  );
   assert.deepEqual((await state()).progression, start.progression);
   const paste = () =>
     first.evaluate((el) => {

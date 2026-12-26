@@ -59,7 +59,7 @@
             );
           html += input(
             'factValue',
-            stat ? '属性增量' : '设为',
+            stat ? '属性数值' : '设为',
             r.value ?? (stat ? 1 : ''),
             stat ? 'number' : 'text',
             '',
@@ -167,6 +167,7 @@
     function pathForm(id, active = false) {
       const p = e.a.growthPaths.get(id),
         n = e.item;
+      if (!active && e.canEditTier && !e.canEditTier('paths', id)) return;
       form(
         p ? '编辑途径' : active ? '设置持续生效条件' : '添加取得途径',
         input(
@@ -184,7 +185,8 @@
         (v) => {
           if (!P.valid(v.name)) return '请填写名称';
           e.edit((d) => {
-            const r = p || P.create('growthPaths', { itemId: n.id });
+            const r =
+              p || P.create('growthPaths', { itemId: n.id, ...(!active && e.a.at ? { at: e.a.at } : {}) });
             Object.assign(r, { name: v.name.trim(), mode: v.mode || 'auto', notes: v.notes.trim() });
             if (active) r.purpose = 'active';
             else ui.pathId = r.id;
@@ -197,6 +199,7 @@
     function deletePath(id) {
       const p = e.a.growthPaths.get(id),
         active = p.purpose === 'active';
+      if (!active && e.canEditTier && !e.canEditTier('paths', id)) return;
       if (!active && e.a.paths(p.itemId).length < 2) return e.toast('请保留至少一条取得途径');
       form(
         active ? '移除持续生效条件' : '移除取得途径',
@@ -279,7 +282,7 @@
             .paths(n.id)
             .filter((p) => !focus || depth || p.id === focus)
             .map((p) => {
-              const bill = a.costs(p.id).map((r) => e.targetTitle('growthCosts', r) + ' × ' + r.amount);
+              const bill = a.costs(p.id).map((r) => e.costText(r, p.itemId));
               const children = a
                 .conditions(p.id)
                 .filter((r) => r.kind === 'item' && r.targetId)
@@ -308,11 +311,17 @@
     }
     function tryPath(id) {
       const p = e.a.growthPaths.get(id),
-        a = e.a;
+        a = P.atLevel(e.a, p.itemId, e.a.at || 1);
+      try {
+        a.costs(id);
+      } catch (err) {
+        return e.toast(err.message);
+      }
       const leaves = a.conditions(id).filter((c) => c.kind !== 'group');
       const costs = a.costs(id),
         facts = {
           levels: {},
+          ranks: {},
           balances: {},
           holdings: {},
           manual: {},
@@ -327,6 +336,7 @@
         const category =
           {
             item: 'levels',
+            rank: 'ranks',
             holding: 'holdings',
             balance: 'balances',
             quest: 'quests',
@@ -342,7 +352,9 @@
         const name = 'r' + rows.size;
         rows.set(token, { c, name, category, key, scalar });
         const label = c.targetId
-          ? a.caption('growthItems', c.targetId) + '等级'
+          ? c.kind === 'rank'
+            ? a.caption('growthTracks', c.targetId)
+            : a.caption('growthItems', c.targetId) + '等级'
           : c.capsuleId
             ? a.caption('items', c.capsuleId) + ' · ' + P.conditions[c.kind]
             : c.key || P.conditions[c.kind];

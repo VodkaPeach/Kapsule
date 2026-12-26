@@ -36,7 +36,13 @@
       },
       { id: 'scrap', title: '废金属', groupId: 'supplies', attrs: [{ key: '计量单位', value: '块' }] },
       { id: 'oxygen', title: '氧气瓶', groupId: 'gear' },
-      { id: 'suit', title: '深潜装备', groupId: 'gear' },
+      {
+        id: 'suit',
+        title: '深潜装备',
+        groupId: 'gear',
+        attrs: [{ type: 'quantity', key: '承压深度', value: '100', unit: '米' }]
+      },
+      { id: 'core', title: '稀有核心', groupId: 'supplies' },
       { id: 'cut', title: '水下切割', groupId: 'abilities' },
       { id: 'point', title: '技能点', groupId: 'supplies' },
       { id: 'gold', title: '金币', groupId: 'supplies' }
@@ -60,6 +66,68 @@
     growthZones: [
       { id: 'training', graphId: 'skills', name: '潜水专精', color: '#0b9488', notes: '按任务需要选择专精' }
     ],
+    growthCurves: [
+      {
+        id: 'xp',
+        name: '潜水员升级经验',
+        kind: 'linear',
+        start: 2,
+        count: 100,
+        base: 100,
+        step: 50,
+        unit: '经验',
+        precision: 0,
+        display: 0
+      },
+      {
+        id: 'metal-cost',
+        name: '装备强化成本',
+        kind: 'linear',
+        start: 1,
+        count: 10,
+        base: 5,
+        step: 1.5,
+        overrides: { 2: 5 },
+        unit: '块',
+        precision: 0,
+        display: 0,
+        round: 'ceil'
+      },
+      {
+        id: 'supply',
+        name: '氧气储量增益',
+        kind: 'keys',
+        points: [
+          { level: 1, value: 10 },
+          { level: 5, value: 55 },
+          { level: 10, value: 120 }
+        ],
+        interpolation: 'smooth',
+        unit: '升'
+      }
+    ],
+    growthShared: [
+      { id: 'gear-ten', name: '装备十级强化', upgrade: 'finite', owner: 'object', maxLevel: 10 }
+    ],
+    growthTracks: [
+      { id: 'diver', name: '潜水员等级', owner: 'actor', start: 1, max: 101, curveId: 'xp', xpName: '经验' },
+      { id: 'base', name: '基地研发等级', mode: 'direct', max: 5 }
+    ],
+    growthRewards: [{ id: 'points', trackId: 'diver', capsuleId: 'point', amount: 1 }],
+    growthStats: [
+      { id: 'depth', name: '承压深度', attrKey: '承压深度', capsuleId: 'suit', unit: '米' },
+      { id: 'air', name: '氧气储量', base: 60, unit: '升' }
+    ],
+    growthTiers: [
+      {
+        id: 'tank-five',
+        itemId: 'tank',
+        level: 5,
+        custom: ['conditions', 'costs'],
+        breakpoint: true,
+        notes: '稀有核心强化'
+      }
+    ],
     growthLimits: [{ id: 'speciality', graphId: 'skills', name: '潜水专精', max: 1 }],
     growthBookmarks: [
       { id: 'base', graphId: 'tech', name: '基础研究与制造', pose: { x: 60, y: 112, z: 0.85 } }
@@ -76,8 +144,26 @@
         y: 0
       },
       { id: 'get', art: 'cutter', name: '获得切割器', graphId: 'tech', capsuleId: 'cutter', x: 528, y: 0 },
-      { id: 'tank', art: 'tank', name: '氧气瓶强化', graphId: 'tech', capsuleId: 'oxygen', x: 264, y: 168 },
-      { id: 'deep', art: 'suit', name: '深潜装备升级', graphId: 'tech', capsuleId: 'suit', x: 528, y: 168 },
+      {
+        id: 'tank',
+        ruleId: 'gear-ten',
+        art: 'tank',
+        name: '氧气瓶强化',
+        graphId: 'tech',
+        capsuleId: 'oxygen',
+        x: 264,
+        y: 168
+      },
+      {
+        id: 'deep',
+        ruleId: 'gear-ten',
+        art: 'suit',
+        name: '深潜装备升级',
+        graphId: 'tech',
+        capsuleId: 'suit',
+        x: 528,
+        y: 168
+      },
       { id: 'skill', art: 'cut', name: '学会水下切割', graphId: 'skills', capsuleId: 'cut', x: 0, y: 0 },
       { id: 'hold', art: 'hold', name: '开放货舱探索', graphId: 'access', x: 0, y: 0 },
       {
@@ -125,7 +211,9 @@
       { id: 'understand', pathId: 'draft', kind: 'item', targetId: 'study' },
       { id: 'design', pathId: 'make', kind: 'item', targetId: 'blueprint' },
       { id: 'upgrade', pathId: 'improve', kind: 'item', targetId: 'study' },
-      { id: 'air', pathId: 'reinforce', kind: 'item', targetId: 'tank' },
+      { id: 'air', pathId: 'reinforce', kind: 'item', targetId: 'tank', amount: 3 },
+      { id: 'certified', pathId: 'improve', kind: 'quest', key: '深海探索认证', at: 5 },
+      { id: 'rank', pathId: 'improve', kind: 'rank', targetId: 'diver', amount: 3, at: 5 },
       { id: 'practice', pathId: 'learn', kind: 'item', targetId: 'get' },
       { id: 'explore', pathId: 'unlock', kind: 'item', targetId: 'get' },
       { id: 'shop', pathId: 'buy', kind: 'number', key: '商店等级', value: 2 },
@@ -146,8 +234,16 @@
     ],
     growthCosts: [
       { id: 'metal', pathId: 'make', capsuleId: 'scrap', amount: 10 },
-      { id: 'bottle', pathId: 'improve', capsuleId: 'scrap', amount: 5 },
-      { id: 'suit-cost', pathId: 'reinforce', capsuleId: 'scrap', amount: 12 },
+      { id: 'bottle', pathId: 'improve', capsuleId: 'scrap', amount: 5, curveId: 'metal-cost' },
+      { id: 'rare', pathId: 'improve', capsuleId: 'core', amount: 1, at: 5 },
+      {
+        id: 'suit-cost',
+        curveId: 'metal-cost',
+        parameters: { base: 12 },
+        pathId: 'reinforce',
+        capsuleId: 'scrap',
+        amount: 12
+      },
       { id: 'tuition', pathId: 'learn', capsuleId: 'point', amount: 1 },
       { id: 'money', pathId: 'buy', capsuleId: 'gold', amount: 500 }
     ],
@@ -155,6 +251,58 @@
       { id: 'tool', itemId: 'get', kind: 'grant', capsuleId: 'cutter' },
       { id: 'skill-earned', itemId: 'skill', kind: 'ability', capsuleId: 'cut' },
       { id: 'power', itemId: 'salvage', kind: 'stat', duration: 'while', key: '打捞效率', value: 10 },
+      {
+        id: 'oxygen-growth',
+        itemId: 'tank',
+        kind: 'stat',
+        key: '氧气储量',
+        value: 10,
+        curveId: 'supply',
+        unit: '升',
+        duration: 'while'
+      },
+      {
+        id: 'research-depth',
+        itemId: 'study',
+        kind: 'stat',
+        key: '承压深度',
+        value: 5,
+        statOp: 'percent',
+        unit: '%',
+        duration: 'while'
+      },
+      {
+        id: 'suit-depth',
+        itemId: 'deep',
+        kind: 'stat',
+        key: '承压深度',
+        value: 20,
+        statOp: 'add',
+        unit: '米',
+        duration: 'while'
+      },
+      {
+        id: 'cut-depth',
+        itemId: 'skill',
+        kind: 'stat',
+        key: '承压深度',
+        value: 10,
+        statOp: 'percent',
+        unit: '%',
+        duration: 'while'
+      },
+      {
+        id: 'survey-depth',
+        itemId: 'survey',
+        kind: 'stat',
+        key: '承压深度',
+        value: 150,
+        statOp: 'set',
+        unit: '米',
+        priority: 1,
+        duration: 'while'
+      },
+      { id: 'guild-award', itemId: 'salvage', kind: 'resource', capsuleId: 'point', amount: 2 },
       { id: 'hold-open', itemId: 'hold', kind: 'area', targetId: 'cargo', notes: '通行仍需在关卡中验证' }
     ],
     growthRefs: [{ kind: 'objects', id: 'cargo', name: '沉船残骸 / 货舱', source: 'kapsule-wreck' }]
@@ -192,9 +340,36 @@
           'limitIds',
           'zoneId',
           'max',
-          'duration'
+          'duration',
+          'ruleId',
+          'at',
+          'level',
+          'curveId',
+          'owner',
+          'upgrade',
+          'maxLevel',
+          'retention',
+          'stack',
+          'statOp',
+          'priority',
+          'unit',
+          'trackId',
+          'attrKey',
+          'parameters',
+          'overrides'
         ])
           if (Object.hasOwn(r, key)) v[key] = r[key];
+        if (
+          [
+            'growthCurves',
+            'growthShared',
+            'growthTracks',
+            'growthTiers',
+            'growthRewards',
+            'growthStats'
+          ].includes(k)
+        )
+          return structuredClone(r);
         return v;
       });
     }
@@ -208,6 +383,10 @@
     '同一成长项的各条取得途径分别配置条件和成本。purpose 为 active 的一条只判断持续生效，不能收费。kind 为 group 时用 operator 指定 all、any、not 或 atLeast，atLeast 的 amount 为下限。子条件以 parentId 指向同一途径上的组。',
     '数值比较 compare 用 eq、ne、gt、gte、lt、lte 或 between，区间上限 high。item、holding、balance 用 amount。playerLevel、experience 用 value。attribute、counter、quest、exploration、flag、enum、number、manual 用 key 写名称，value 为数值、布尔或枚举值，manual 仅写问题。效果 raise 用 targetId 和 amount，stat、state 用 key 和 value。可指定 duration 为 once 或 while。',
     '成长项的 limitIds 指向本图 growthLimits 的互斥组，max 是最多可选数。zoneId 指向本图 growthZones 的视觉分区。growthBookmarks 保存位置 pose 与筛选 filter。均有 id、graphId 和 name。',
+    '成长项的 upgrade 选 once、finite、unlimited、repeat，owner 选 global、actor、object。ruleId 引用 growthShared，单项同名字段覆盖。growthTiers 用 itemId、level、breakpoint 与 custom 声明单级独立的 paths、conditions、costs、effects，子记录用 at 指定该级。独立途径包含前置和成本。',
+    'growthTracks 指定起始 start、上限 max、经验类型 xpName、mode 为 experience 或 direct，overflow 选 stop、store、convert。growthRewards 以 trackId、capsuleId、amount 定义奖励，at 为 0 表示每级。体系前置 rank 和效果 experience、advance 用 targetId 和 amount。',
+    'growthCurves 设 start、count、base、step、rate、exponent。kind 可选 linear、geometric、power、exponential、logarithm、sigmoid、formula、table、keys、segments。用 formula、values、points、segments 提供对应数据。成本、属性、经验与奖励用 curveId 引用，parameters 覆盖参数，overrides 按等级写独立数值。共享定义修改影响多个使用方。',
+    'growthStats 以 name 匹配 stat 的 key。基础值可指定 base，或用 capsuleId 与 attrKey 引用胶囊原有 attrs。statOp 选 set、add、percent、multiply、lower、upper。set 先取最高 priority，同级冲突须处理。单位 unit 与计算、显示精度 precision、display 分离。',
     '已有工程用同一 source 和稳定 id。只引用胶囊时无需返回 items。禁止删除共享胶囊。缺少外部目标保留来源和名称，等待手动解析。'
   ].join('\n');
 })();

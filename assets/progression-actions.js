@@ -134,11 +134,17 @@
     function connect(source, dest) {
       const path = ui.pathId && e.a.growthPaths.get(ui.pathId)?.itemId === dest ? e.path : e.a.paths(dest)[0];
       if (!path || !e.a.growthItems.has(source) || source === dest) return e.toast('请连接两个不同的成长项');
+      if (e.canEditTier && !e.canEditTier('conditions', path.id)) return;
       if (e.a.conditions(path.id).some((c) => c.kind === 'item' && c.targetId === source && !c.parentId))
         return e.toast('这条前置条件已存在');
       e.edit((d) => {
         d.growthConditions.push(
-          P.create('growthConditions', { pathId: path.id, kind: 'item', targetId: source })
+          P.create('growthConditions', {
+            pathId: path.id,
+            kind: 'item',
+            targetId: source,
+            ...e.levelFields?.(path.id)
+          })
         );
         ui.selected = new Set([dest]);
       });
@@ -170,6 +176,7 @@
       const types = slot === 'condition' ? P.conditions : P.effects;
       const kindMap = Object.entries(types).filter(([k]) => k !== 'group');
       const pathId = original?.pathId || targetPath || p.id;
+      if (e.canEditTier && !e.canEditTier(slot + 's', pathId)) return;
       const title = (original ? '编辑' : '添加') + P.labels[k];
       const f = form(
         title,
@@ -212,7 +219,10 @@
           e.edit((d) => {
             const r = original || P.create(k, slot === 'effect' ? { itemId: n.id } : { pathId });
             delete r.pending;
-            if (original && original.kind !== kind) {
+            if (!original) Object.assign(r, e.levelFields?.(pathId));
+            for (const key of ['statOp', 'priority', 'stack', 'unit', 'parameters', 'overrides', 'curveId'])
+              delete r[key];
+            if (original && (original.kind || '') !== kind) {
               delete r.capsuleId;
               delete r.targetId;
               for (const field of [
@@ -246,7 +256,14 @@
           : '';
         if (original && slot === 'condition' && !original.parentId) {
           const destinations = e.d.growthPaths
-            .filter((p) => p.purpose !== 'active' || p.id === pathId)
+            .filter(
+              (p) =>
+                p.id === pathId ||
+                (!original.at &&
+                  !p.at &&
+                  p.purpose !== 'active' &&
+                  e.a.growthPaths.get(pathId)?.purpose !== 'active')
+            )
             .map((path) => [path.id, e.a.caption('growthItems', path.itemId) + ' / ' + path.name]);
           fields += select('dest', '后续成长项与途径', destinations, pathId);
         }
@@ -257,18 +274,34 @@
           fields += select('target', label, [['', '选择' + label], ...opts], value, '', 'required');
           if (!opts.length) fields += note('工程中还没有可选的' + label + '。');
         }
-        if (['grant', 'holding', 'resource', 'item', 'balance', 'raise'].includes(kind) || slot === 'cost')
+        if (
+          ([
+            'grant',
+            'holding',
+            'resource',
+            'item',
+            'balance',
+            'raise',
+            'rank',
+            'experience',
+            'advance'
+          ].includes(kind) &&
+            !(slot === 'condition' && kind === 'experience')) ||
+          slot === 'cost'
+        )
           fields += input(
             'amount',
-            kind === 'item' ? '要求等级' : slot === 'cost' ? '支付数量' : '数量',
+            ['item', 'rank'].includes(kind) ? '要求等级' : slot === 'cost' ? '支付数量' : '数量',
             original?.amount ?? 1,
             'number',
             '',
-            ['item', 'raise'].includes(kind)
+            ['item', 'raise', 'advance'].includes(kind)
               ? 'required min="1" step="1"'
-              : slot === 'condition'
-                ? 'required min="0" step="any"'
-                : 'required min="0.00000001" step="any"'
+              : kind === 'rank'
+                ? 'required min="0" step="1"'
+                : slot === 'condition'
+                  ? 'required min="0" step="any"'
+                  : 'required min="0.00000001" step="any"'
           );
         if (['area', 'level', 'access'].includes(kind))
           fields += note('此效果授予探索资格。关卡中的门和通路仍需单独验证。');
@@ -284,6 +317,14 @@
       const k = el.dataset.kind,
         r = e.a[k].get(id);
       if (!r) return;
+      if (
+        e.canEditTier &&
+        !e.canEditTier(
+          { growthConditions: 'conditions', growthEffects: 'effects', growthCosts: 'costs' }[k],
+          r.pathId
+        )
+      )
+        return;
       const label =
         k === 'growthConditions'
           ? e.conditionText(r)

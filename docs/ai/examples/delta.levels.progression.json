@@ -1,0 +1,15 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "diver-ranks",
+  "mode": "delta",
+  "growthCurves": [{ "id": "xp", "step": 60 }],
+  "growthTracks": [{ "id": "diver", "max": 12 }],
+  "growthRewards": [{ "id": "grant", "overrides": { "3": 2 } }],
+  "growthShared": [{ "id": "upgrade", "stack": "accumulate" }],
+  "growthItems": [{ "id": "dive", "maxLevel": 4 }],
+  "growthTiers": [{ "id": "final", "notes": "完成等级认证" }],
+  "growthStats": [{ "id": "depth", "max": 200 }],
+  "growthEffects": [{ "id": "buff", "value": 15 }]
+}

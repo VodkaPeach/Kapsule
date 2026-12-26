@@ -134,7 +134,9 @@
         ...paths.flatMap((p) => [...a.conditions(p.id), ...a.costs(p.id)]),
         ...effects
       ].some((r) => r.pending);
-      const price = costs.map((c) => e.targetTitle('growthCosts', c) + ' × ' + c.amount).join('、');
+      const price = costs
+        .map((c) => e.costText?.(c, n.id) || e.targetTitle('growthCosts', c) + ' × ' + c.amount)
+        .join('、');
       const condition =
         paths.length > 1
           ? path.name + ' · ' + (rules.length ? P.summary(a, path.id) : '无前置')
@@ -147,7 +149,7 @@
                 : '需 ' + rules.length + ' 项条件'
               : '无前置';
       const result = effects.length
-        ? e.effectText(effects[0])
+        ? e.effectText(effects[0], a.subject === n.id ? a.at : 1)
         : a.items.get(n.capsuleId)?.title || path?.name;
       return {
         warning,
@@ -344,7 +346,9 @@
           paint();
         });
     }
+    let edgeScope;
     function refresh() {
+      edgeScope = e.a.subject;
       dirty = true;
       edges = lines(e.a, e.nodes);
       e.empty.hidden = !!e.nodes.length;
@@ -376,6 +380,10 @@
       invalidate,
       lineAt,
       refreshCards: () => {
+        if (edgeScope || e.a.subject) {
+          edgeScope = e.a.subject;
+          edges = lines(e.a, e.nodes);
+        }
         dirty = true;
         invalidate();
       }

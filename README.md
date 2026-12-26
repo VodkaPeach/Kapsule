@@ -75,7 +75,9 @@
 5. 在「获得切割器」上切换制造、购买和任务奖励。用「试判条件」临时输入图纸等级和材料数量。多条前置可按住 Shift 点选连线，再按 G 编组。
 6. 切到「潜水员技能树」，查看专精互斥与持续生效条件。用「整理」预览布局，在「导航」里高亮前置或保存书签。
 7. 打开「数据表」，可逐途径查看成本。在单元格粘贴表格区域，或勾选多行批量调整，核对前后差异再应用。
-8. 点顶部「导出本图」或「JSON」交换设计。详见[成长 JSON 指南](docs/ai/progression-json.md)。
+8. 选「氧气瓶强化」并展开等级，查看第 5 级的认证和稀有核心。在「成长曲线」修改装备强化成本，先核对两件装备受影响的等级。可切到数据表逐级调整。
+9. 左栏「等级」中选「潜水员等级」，试算获得 320 经验。查看第 3 级余下的 70 经验和 2 点技能点。点「试算属性叠加」可逐步核对承压深度。
+10. 点顶部「导出本图」或「JSON」交换设计。详见[成长 JSON 指南](docs/ai/progression-json.md)。
 
 ## 数值推演
 
@@ -132,7 +134,7 @@
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)。
 
-成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)。
+成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)。
 
 [关卡设计规格](docs/specs/level-design.md)与分阶段验收记录
 

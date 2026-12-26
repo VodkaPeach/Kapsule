@@ -40,3 +40,26 @@
 - `growthEffects` 的 `raise` 用 `targetId` 指向要升级的成长项，`amount` 为等级增量。`stat` 和 `state` 用 `key`、`value` 修改属性或设置状态。`duration` 为 `once` 表示取得时发放，`while` 表示持有并生效时持续提供。
 - `growthLimits` 的 `max` 是实际取得的项数上限。`growthItems[].limitIds` 指向本图内的组。`growthZones` 的 `color` 和 `collapsed` 只管显示，成长项的 `zoneId` 用于归入分区。`growthBookmarks` 用 `pose` 记录视口的 `x`、`y`、`z`，同时保留 `filter`、`density` 与可选的 `capsuleId`。以上对象均有 `id`、`name` 和 `graphId`。
 - 让某条条件回到最外层，可在增量里写 `"unset": ["parentId"]`。只允许移除可选字段。同一行不得同时赋值和移除同一字段。删掉整组前须先移出或明确移除子条件。
+
+## 等级、曲线和效果
+
+先导入[潜水员训练](examples/minimal.levels.progression.json)，再导入[经验与奖励增量](examples/delta.levels.progression.json)。预览会列出复用「潜水员等级」的条件，请核对后决定是否更新。完整的氧气瓶、深潜装备和两套等级体系见[沉船打捞](examples/full.progression.json)。
+
+| 集合 | 生成要求 |
+| --- | --- |
+| `growthShared` | 用 `id`、`name` 定义共享升级规则。`upgrade` 选 `once`、`finite`、`unlimited` 或 `repeat`。有限等级用正整数 `maxLevel`。`owner` 选 `global`、`actor` 或 `object`。`stack` 为 `replace` 或 `accumulate` |
+| `growthItems` | `ruleId` 引用共享规则。同名字段覆盖该项的默认值。解除共享时可复制当前字段，再移除 `ruleId` |
+| `growthTiers` | `itemId` 和正整数 `level` 对应一个等级。`breakpoint` 标记突破点。`custom` 是独立设置的类别，取 `conditions`、`costs`、`effects` 或 `paths`。独立途径包括其条件与成本。没有覆盖的类别继续继承 |
+| `growthPaths`、`growthConditions`、`growthCosts`、`growthEffects` | 默认记录省略 `at`。单级记录以 `at` 指定所覆盖等级。只覆盖本级成本时，仍引用默认的 `pathId`。覆盖本级途径时，途径与其条件、成本必须使用相同的 `at`。持续生效条件单独设置 |
+| `growthTracks` | 以 `name`、`owner`、`start` 和 `max` 定义体系，`max` 为 0 表示不限。`mode` 可选 `experience` 或 `direct`。`xpName` 是经验类型，`amount` 是每级固定需求，也可引用曲线。`continuous` 允许连续升级。满级 `overflow` 选 `stop`、`store` 或 `convert`，转换时以 `overflowId` 引用奖励胶囊，`rate` 为每点可换数量 |
+| `growthRewards` | `trackId` 指向体系，`capsuleId` 指向奖励。数量用 `amount` 或曲线，`at` 为 0 表示每级发放，也可指定一个到达等级 |
+| `growthCurves` | 提供 `name`、`kind`、`start` 和 `count`。等级表示到达的目标级。`start: 2` 的第一行就是 1 升 2。`count` 指预览范围，每次最多 10000 级。`markers` 按等级记录关键解锁名称 |
+| `growthStats` | `name` 对应属性条件或效果的 `key`。基础值用 `base`，或以 `capsuleId`、`attrKey` 读取原胶囊的数值属性。`order` 用 `normal`、`bonusFirst` 或 `fixedLast`。直接设值在其他计算前生效，上下限最后应用 |
+
+- 等级前置用 `kind: "rank"`、`targetId` 和 `amount`。发放经验或直接升级用效果 `experience` 或 `advance`，`targetId` 指向体系。技能点与科技点都引用原资源胶囊。
+- `stat` 效果的 `statOp` 取 `set`、`add`、`percent`、`multiply`、`lower` 或 `upper`。百分比填 10 表示 10%，独立乘算填 1.1 表示乘以 1.1。`set` 取最大整数 `priority`，同优先级不同值需处理冲突。持续效果写 `duration: "while"`，可按效果指定 `stack`。恢复生效不会重新发放一次性奖励。
+- 曲线和属性均可定义 `unit`、`precision`、`display`、`min`、`max` 及 `round`。计算精度和显示小数位为 0 至 12，取整方式选 `nearest`、`ceil` 或 `floor`。例如 12.3 块废金属在计算精度 0、向上取整时收 13 块。
+- 成本、数值效果、升级经验和升级奖励可用 `curveId`。`parameters` 只覆盖本引用的 `base`、`step`、`rate`、`exponent` 或 `params`。`overrides` 是等级到数值的映射。优先级从高到低为本引用的单级值、曲线的单级值、带本地参数的公式。恢复某个字段用增量 `unset`。当前按完整映射修改 `overrides` 时，保留没有改动的其他等级。
+- `kind` 支持 `linear`、`geometric`、`power`、`exponential`、`logarithm`、`sigmoid` 和 `formula`。公式用 `level` 或「等级」、从 0 开始的 `i`、四个参数和 `params` 中的变量。只计算加减乘除、括号和 `min`、`max`、`pow`、`sqrt`、`log`、`exp`、`abs`、`ceil`、`floor`、`round`。缺变量、除零和无效值会报告所在等级。
+- `table` 的 `values` 依次列出各级数值。`keys` 的 `points` 按 `level` 升序提供 `value`，`interpolation` 可为 `linear`、`smooth` 或 `step`。`segments` 的同名字段按 `from`、`to` 给出闭区间，每段选上述公式类型并从 `i = 0` 重新计算。各段不能重叠。
+- 逐级对照中，累计为从起始级算起的总和，边际收益为相邻两级的收益差。每局收入固定时，预计局数等于累计需求除以每局收入后向上取整。未模拟随机产出、交易或长期供需。
