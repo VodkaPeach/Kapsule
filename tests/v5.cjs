@@ -13,6 +13,12 @@ require('../assets/economy-formula.js');
 require('../assets/economy-values.js');
 require('../assets/economy-run.js');
 require('../assets/economy-sample.js');
+require('../assets/behavior-model.js');
+require('../assets/behavior-validation.js');
+require('../assets/behavior-run.js');
+require('../assets/behavior-checks.js');
+require('../assets/behavior-layout.js');
+require('../assets/behavior-sample.js');
 require('../assets/projects.js');
 const { normalize, emptyCycle } = window.KapsuleProjects;
 const old = {

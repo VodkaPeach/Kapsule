@@ -388,7 +388,7 @@ async function fileTargets(page) {
     ['save-2', 8]
   ]);
   await page.evaluate(() => {
-    const { levelDesign, progression, economy, ...v6 } = K.projectView.get();
+    const { levelDesign, progression, economy, behavior, ...v6 } = K.projectView.get();
     v6.version = 6;
     v6.meta.title = 'v6 旧文件';
     v6.snapshots = [{ id: 'old', name: '旧工程', time: Date.now(), data: structuredClone(v6) }];
@@ -409,11 +409,11 @@ async function fileTargets(page) {
   assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 8]]);
   for (const current of [7, 8]) {
     await page.evaluate((version) => {
-      const { progression, economy, snapshots, ...legacy } = K.projectView.get();
+      const { progression, economy, behavior, snapshots, ...legacy } = K.projectView.get();
       legacy.version = 7;
       legacy.meta.title = '快照升级 ' + version;
       const raw = {...legacy, version, snapshots:[{id:'pg', name:'升级前', data:legacy}]};
-      if (version === 8) raw.progression = progression;
+      if (version === 8) Object.assign(raw, { progression, economy, behavior });
       window.showOpenFilePicker = async () => [{
         name: 'old-' + version + '.json',
         getFile: async () => new File([JSON.stringify(raw)], 'old-' + version + '.json'),
@@ -570,6 +570,21 @@ async function installed(manifestId) {
     await app.click('#ec-form button[type=submit]');
     const economy = await app.evaluate(() => K.projectView.get().economy);
     assert.equal(economy.ecBindings.at(-1).capsuleId, fish);
+    await app.click('[data-area=behavior]');
+    await app.click('#sb-empty [data-sb=sample]');
+    await app.click('#exchange [data-io=apply]');
+    await app.locator('#exchange').waitFor({ state: 'hidden' });
+    const behavior = await app.evaluate(() => K.projectView.get().behavior);
+    assert.equal(behavior.behaviorBindings[0].capsuleId, fish);
+    const combined = await app.evaluate(() => K.projectView.get());
+    assert.equal(combined.items.filter(item => item.title === '巡游鱼').length, 1);
+    assert.deepEqual(combined.economy, economy);
+    assert.deepEqual(combined.progression, growth);
+    assert.deepEqual(combined.levelDesign, design);
+    const start = '#sb-controls [data-sb=bottom][data-val=run]';
+    await app.click(start);
+    await app.click('#sb-bottom [data-sb=fire]');
+    assert.match(await app.innerText('#sb-bottom .sb-record strong'), /调查/);
     await saved(app);
     await app.close();
     await context.setOffline(true);
@@ -589,6 +604,20 @@ async function installed(manifestId) {
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);
     console.log('PASS installed offline numeric workbench, linked capsule, edit, settlement and undo');
+    await reopened.click('[data-area=behavior]');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().behavior), behavior);
+    assert(await reopened.locator('#sb-bottom').isHidden());
+    await reopened.click(start);
+    assert.match(await reopened.innerText('#sb-bottom .sb-record strong'), /巡逻/);
+    await reopened.click('#sb-bottom [data-sb=fire]');
+    assert.match(await reopened.innerText('#sb-bottom .sb-record strong'), /调查/);
+    await reopened.click('#sb-bottom [data-sb=closeBottom]');
+    await edit(reopened, '#sb-right [name=name]', '断网巡逻');
+    assert.equal(await reopened.evaluate(() => K.projectView.get().behavior.states[0].name), '断网巡逻');
+    await reopened.click('#btn-undo');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().behavior), behavior);
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
+    console.log('PASS installed PWA preserves behavior definitions, clears the temporary run and allows offline editing');
     await reopened.click('[data-area=progression]');
     await reopened.locator('.pg-node').first().waitFor();
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);

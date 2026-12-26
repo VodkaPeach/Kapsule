@@ -35,12 +35,13 @@ for (const v of [2, 3, 4, 5, 6, 7]) {
     assert.deepEqual(copy.items[0].attrs, raw.items[0].attrs);
   }
 }
-for (const k of ['behavior']) {
-  const s = ship();
-  const future = { ...s, [k]: {} };
-  assert.throws(() => P.normalize(future), /原件/);
-  assert.throws(() => P.normalize({ ...s, snapshots: [{ id: 's', name: '快照', data: future }] }), /原件/);
-}
+const complete = ship();
+const missing = structuredClone(complete);
+delete missing.behavior;
+assert.deepEqual(P.normalize(missing), complete);
+const invalid = { ...complete, behavior: { unknown: [] } };
+assert.throws(() => P.normalize(invalid), /行为/);
+assert.throws(() => P.normalize({ ...complete, snapshots: [{ id: 's', name: '快照', data: invalid }] }), /行为/);
 assert.throws(() => P.normalize({ ...ship(), economy: null }), /不兼容/);
 const s = ship(),
   before = structuredClone(s),

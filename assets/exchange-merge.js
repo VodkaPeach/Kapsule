@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const X = window.WorkspaceIO;
-  const canUnset = (k) => X.level.includes(k) || X.progression.includes(k) || X.economy.includes(k);
+  const canUnset = (k) => X.level.includes(k) || X.progression.includes(k) || X.economy.includes(k) || X.behavior.includes(k);
   const { copy, uid, kinds, check, token, labels, name, canonical, fingerprint } = X;
   const nested = ['bindings', 'scenes', 'nodes', 'combos'];
   function baseOf(r) {
@@ -87,6 +87,7 @@
   const canReplace = (d) =>
     d.mode !== 'delta' &&
     (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) :
+      d.workspace === 'behavior' ? ['all', 'behaviorPlans'].includes(d.scope) :
       d.workspace === 'progression' ? ['all', 'growthGraphs'].includes(d.scope) : d.scope !== 'selection') &&
     (d.workspace !== 'economy' || ['all', 'ecModels'].includes(d.scope));
   function conflict(ctx, t, label, before, after, options = ['保留本地', '采用外部']) {
@@ -157,9 +158,14 @@
     for (const [key, v] of Object.entries(incoming)) {
       if (key === 'id' || v === undefined) continue;
       if (prev) {
-        if ((!X.level.includes(k) && ['x', 'y'].includes(key)) || (X.level.includes(k) && key === 'node')) {
-          if (opt.layout === 'file') next[key] = v;
-          continue;
+        if ((X.behavior.includes(k) && X.behaviorLayout.includes(key)) || (!X.level.includes(k) && ['x', 'y'].includes(key)) || (X.level.includes(k) && key === 'node')) {
+          if (opt.layout !== 'file') continue;
+          if (!opt.behaviorTask) {
+            next[key] = v;
+            continue;
+          }
+          // An explicitly editable layout still has the task's original conflict baseline.
+
         }
         if (key === 'fixedRole') continue;
         if (prev[key] !== undefined && fingerprint(prev[key]) === stamp[key]) continue;
@@ -171,8 +177,10 @@
           !(key === 'data' && !prev.data)
         )
           continue;
+        // A field absent from a saved baseline can have been added on both sides.
+        const addedOnBothSides = X.behavior.includes(k) && (known || (m.same && ctx.d.baseline?.[t]));
         const diverged = baseline[key] !== undefined ? baseline[key] !== fingerprint(prev[key]) :
-          (X.progression.includes(k) || X.economy.includes(k)) && previous && prev[key] !== undefined;
+          (X.progression.includes(k) || X.economy.includes(k) || addedOnBothSides) && previous && prev[key] !== undefined;
         if (diverged && k === 'plans' && nested.includes(key) && Array.isArray(prev[key])) {
           next[key] = mergeMembers(ctx, t, title, key, prev[key], v, baseline);
           continue;
@@ -186,7 +194,7 @@
       next[key] = copy(v);
     }
     for (const key of unset) {
-      if (key === 'node' && opt.layout !== 'file') continue;
+      if ((key === 'node' || (X.behavior.includes(k) && X.behaviorLayout.includes(key))) && opt.layout !== 'file') continue;
       if (!prev || !Object.hasOwn(prev, key) || baseline[key] === stamp[key]) continue;
       if (
         baseline[key] !== fingerprint(prev[key]) &&
@@ -197,6 +205,7 @@
     }
     if (prev && canonical(next) !== canonical(prev)) {
       X.levelImpact?.(ctx, k, prev, next, users);
+      X.behaviorImpact(ctx, k, prev, users);
       X.growthImpact?.(ctx, k, prev, users);
       X.economyImpact?.(ctx, k, prev, next, users);
     }
@@ -206,7 +215,7 @@
         '更新所有使用方'
       ]);
       if (
-        (ctx.d.mode === 'full' && (!X.economy.includes(k) || X.selectEconomy.includes(k))) ||
+        (ctx.d.mode === 'full' && !X.behavior.includes(k) && (!X.economy.includes(k) || X.selectEconomy.includes(k))) ||
         (ctx.d.workspace === 'level' && k === 'items' && ctx.included.objects.size)
       )
         ctx.conflicts.at(-1).split = t;
@@ -267,7 +276,7 @@
               synced: baseOf(local)
             });
         }
-        if (['level', 'progression', 'economy'].includes(d.workspace)) {
+        if (['level', 'progression', 'economy', 'behavior'].includes(d.workspace)) {
           const local = m.original[k].find((r) => r.id === id);
           const baseline = (m.same && d.baseline?.[token(k, key)]) || m.link(k, key)?.synced;
           if (local && baseline && canonical(baseOf(local)) !== canonical(baseline)) {
@@ -294,6 +303,7 @@
         const keys = {
           graph: ['instances', 'edges', 'systems'],
           cycle: X.cycle,
+          behavior: X.behavior,
           mapping: ['plans'],
           progression: X.progression,
           economy: X.economy,
@@ -326,6 +336,7 @@
     X.removeLevelRows?.(ctx, remove);
     X.removeGrowthRows?.(ctx, remove);
     X.removeEconomyRows?.(ctx, remove);
+    X.removeBehaviorRows(ctx, remove);
     const drop = (k, r, detail = '') => {
       remove[k].add(r.id);
       ctx.changes.push({
@@ -395,6 +406,7 @@
   }
   function preview(state, raw, opt = {}) {
     const d = X.parse(raw);
+    const blocked = d.taskId || opt.behaviorTask ? window.SB.restrict(state, d, opt) : null;
     if (d.placements?.length) {
       const settings = { ...opt, created: opt.created || {} };
       const plan = window.LD.consume(window.LD.layoutFile(state, raw, settings));
@@ -462,7 +474,8 @@
     X.finishEconomy?.(ctx);
     X.finishCycle?.(ctx);
     X.finishProgression?.(ctx);
-    if (!['level', 'economy'].includes(d.workspace)) X.layout?.(ctx);
+    if (!['level', 'economy', 'behavior'].includes(d.workspace)) X.layout?.(ctx);
+    X.finishBehavior(ctx);
     for (const e of out.edges) {
       const prev = state.edges.find((a) => a.id === e.id);
       if (
@@ -518,6 +531,7 @@
           if (['phases', 'flows'].includes(k))
             link.owners = normalized.loops.filter((l) => l[k].includes(id)).map((l) => l.id);
           if (X.economy.includes(k) && row.modelId) link.owners = [row.modelId];
+          if (X.behavior.includes(k)) link.owners = X.behaviorOwners(k, row, currentById);
           if (X.level.includes(k)) link.owners = X.levelOwners(k, row, currentById);
           if (X.progression.includes(k)) link.owners = X.growthOwners(k, row, currentById);
           if (!link.synced) link.synced = fields;
@@ -553,6 +567,7 @@
       canonical(state.exchange?.pending || []) !== canonical(exchange.pending) ||
       canonical(state.exchange?.levelPending || []) !== canonical(exchange.levelPending || []);
     if (opt.guard) window.LD.guardResult(state, ctx, opt.guard);
+    if (blocked) window.SB.verify(state, ctx, blocked);
     return ctx;
   }
   Object.assign(X, { baseOf, conflict, preview, canReplace });

@@ -5,16 +5,16 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, escapeHtml, onSwitch, cycle, level, progression, economy }) {
+  window.createWorkspaces = function ({ getState, escapeHtml, onSwitch, cycle, level, progression, economy, behavior }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
     const viewport = $('#device-viewport');
     const focusButton = $('#focus-mode');
     const toggles = { left: $('#btn-toggle-pool'), right: $('#btn-toggle-inspector') };
-    const areas = { progression: $('#progression-area'), economy: $('#economy-area'), level: $('#level-area'), cycle: $('#cycle-area'), graph: $('#graph-area'), mapping: $('#mapping-area') };
+    const areas = { behavior: $('#behavior-area'), progression: $('#progression-area'), economy: $('#economy-area'), level: $('#level-area'), cycle: $('#cycle-area'), graph: $('#graph-area'), mapping: $('#mapping-area') };
     const defaults = () => ({ left: 268, right: 308, hidden: new Set(), focus: false, drawer: null });
-    const panes = { progression: defaults(), economy: { ...defaults(), left: 246, right: 292 }, level: defaults(), cycle: defaults(), graph: defaults(), mapping: defaults() };
+    const panes = { behavior: defaults(), progression: defaults(), economy: { ...defaults(), left: 246, right: 292 }, level: defaults(), cycle: defaults(), graph: defaults(), mapping: defaults() };
     let active = 'graph';
     let view = 'overview';
     let resource = 'capsules';
@@ -22,11 +22,17 @@
     let poses = {};
 
     const guide = K.createGuide(applyPanels);
+    const layoutKey = 'kapsule.behavior.panes';
+    try {
+      const saved = JSON.parse(localStorage.getItem(layoutKey));
+      if (saved && [saved.left, saved.right].every(v => v >= 245 && v <= 480))
+        panes.behavior = { ...defaults(), left: saved.left, right: saved.right, hidden: new Set(saved.hidden), focus: !!saved.focus };
+    } catch {}
 
     function applyPanels() {
       const config = panes[active];
       const area = areas[active];
-      const label = active === 'economy' ? '数值定义库' : active === 'cycle' ? '环路' : ['graph','level','progression'].includes(active) ? '胶囊库' : '映射资源';
+      const label = active === 'behavior' ? '行为资源' : active === 'economy' ? '数值定义库' : active === 'cycle' ? '环路' : ['graph','level','progression'].includes(active) ? '胶囊库' : '映射资源';
       toggles.left.title = '折叠或展开' + label;
       toggles.left.setAttribute('aria-label', toggles.left.title);
       for (const side of ['left', 'right']) {
@@ -40,6 +46,9 @@
       }
       focusButton.setAttribute('aria-pressed', String(config.focus));
       focusButton.textContent = config.focus ? '退出专注' : '专注';
+      if (active === 'behavior') {
+        try { localStorage.setItem(layoutKey, JSON.stringify({...config, hidden:[...config.hidden]})); } catch {}
+      }
     }
 
     for (const [side, button] of Object.entries(toggles)) {
@@ -124,6 +133,7 @@
     function draw() {
       guide.sync(areas[active], active !== 'mapping' ? active : view === 'touch' ? 'touch' : 'mapping');
       if (active === 'economy') return economy.draw();
+      if (active === 'behavior') return behavior.draw();
       if (active === 'level') return level.draw();
       if (active === 'progression') return progression.draw();
       if (active === 'cycle') return cycle.draw();
@@ -241,6 +251,7 @@
     new ResizeObserver(revealTab).observe(nav);
     function switchTo(area) {
       if (active === 'economy' && (area === active || !economy.leave())) return;
+      if (active === 'behavior' && area !== active) behavior.leave();
       if (active === 'level' && area !== active) level.leave();
       if (active === 'progression' && area !== active) progression.leave();
       active = area;
@@ -312,6 +323,7 @@
 
     return {
       draw,
+      switchTo,
       isGraph: () => active === 'graph',
       reveal(side) {
         panes[active].focus = false;
@@ -338,6 +350,7 @@
       },
       reset() {
         economy.reset();
+        behavior.reset();
         level.reset();
         progression.reset();
         cycle.reset();

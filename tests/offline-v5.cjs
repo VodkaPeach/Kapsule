@@ -30,6 +30,7 @@ async function run(root) {
       version: 8,
       progression: await p.evaluate(() => PG.empty()),
       economy: await p.evaluate(() => EC.empty()),
+      behavior: await p.evaluate(() => SB.empty()),
       levelDesign: await p.evaluate(() => LD.empty()),
       cycle: base.cycle || { loops: [], flows: [], phases: [] }
     });

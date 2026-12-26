@@ -50,6 +50,7 @@
       $('#io-input').oninput();
       at('check').click();
     };
+    X.openBehavior = (opt) => open('export', null, { behaviorExport: opt });
     X.openLevels = (ids) => open('export', ids);
     X.openProgression = (growth) => open('export', null, {growth});
     X.openImport = (options) => open('import', null, options);
@@ -125,6 +126,7 @@
     s.dialog.classList.remove('ld-wide-review');
     const { page, $, at, error, notice } = s;
     page(
+      (s.options?.behaviorTask ? '<p>按原任务核对回传 · ' + esc(s.options.behaviorTask.goal) + '。任务范围外的改动将单列排除。</p>' : '') +
       (s.options?.guard
         ? '<p>本次回传受「' +
           esc(window.LD.levelTasks[s.options.guard.task].name) +

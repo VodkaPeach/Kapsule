@@ -133,7 +133,7 @@
       return a;
     });
   }
-  function copyLevel(d, level, name, mode = 'full') {
+  function copyLevel(d, level, name, mode = 'full', behavior) {
     const next = { ...structuredClone(level), id: id(), name, updated: Date.now(), favorite: false };
     const subset = inside(d, level.id);
     const ids = new Map([[level.id, next.id]]);
@@ -149,6 +149,7 @@
     L.reserveIds?.(d, level, ids, mode);
     d.objects.push(...replicate(objects, ids));
     L.copyContents?.(d, level, next, ids, mode);
+    if (behavior) window.SB.copyOverrides(behavior, ids);
     return next;
   }
   function removeLevel(d, level) {

@@ -182,6 +182,7 @@
       host.commit((s) => {
         fn(s.levelDesign, s);
         L.reconcile?.(s);
+        window.SB.reconcile(s);
         if (touch && scene.level) scene.level.updated = Date.now();
       });
       sync();

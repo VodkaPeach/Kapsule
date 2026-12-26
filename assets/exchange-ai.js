@@ -2,6 +2,7 @@
 (() => {
   const examples = {
     economy: window.EC.minimal(),
+    behavior: window.SB.minimal(),
     level: window.LD.minimal(),
     progression: window.PG.minimal(),
     graph: {
@@ -55,6 +56,7 @@
   const rules = {
     progression: window.PG.aiRules,
     economy: window.EC.exchangeRules(),
+    behavior: window.SB.rules,
     level:
       'levels 需要 id、name，view 取 top 或 side，unit 默认为米，meters 为一个单位的米数。floors 用 levelId 指向关卡，layers 用 floorId 指向空间层。每张关卡至少一个空间层，每层至少一个图层。objects 每项用 id、kind、floorId、layerId。kind 可用 ' +
       Object.keys(window.LD.kinds).join('、') +
@@ -69,6 +71,7 @@
   };
   X.levelRules = rules.level;
   function context(state, w, source) {
+    if (w === 'behavior') return { source, ...window.SB.context(state, { scope: 'all' }) };
     const rows = X.rows(state),
       out = { source };
     if (w === 'progression') return window.PG.context(state, source);
@@ -176,6 +179,7 @@
       rules[w],
       ...(w === 'progression' ? ['完整示例', JSON.stringify(window.PG.ship()), '增量示例', JSON.stringify(window.PG.deltaSample())] : []),
       ...(w === 'economy' ? ['完整示例', JSON.stringify(window.EC.ship()), '增量示例', JSON.stringify(window.EC.deltaSample())] : []),
+      ...(w === 'behavior' ? ['沉船打捞示例', JSON.stringify(window.SB.ship()), '增量示例', JSON.stringify(window.SB.deltaSample())] : []),
       ...(w === 'level'
         ? [
             '完整示例',

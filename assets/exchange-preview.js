@@ -12,6 +12,7 @@
       w = c.d.workspace;
     const svg = (bounds, html) =>
       '<svg role="img" aria-label="导入后布局" viewBox="' + bounds.join(' ') + '">' + html + '</svg>';
+    if (w === 'behavior') return window.SB.previewFigure(c,svg);
     if (w === 'level') return window.LD.previewFigure(c);
     if (w === 'progression') return window.PG.previewFigure(c);
     if (w === 'economy') return X.economyFigure(c, esc);
@@ -232,7 +233,7 @@
       ...s.options,
       review: d.workspace === 'level',
       mode: 'merge',
-      layout: 'keep',
+      layout: s.options?.behaviorTask?.rights.some(r => r.fields.some(k => X.behaviorLayout.includes(k))) ? 'file' : 'keep',
       styles: 'local',
       matches: {},
       decisions: {},
@@ -244,7 +245,7 @@
       modes = Object.entries(X.modes).filter(
         ([v]) =>
           v === 'merge' ||
-          (!opt.guard && ((v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))))
+          (!opt.guard && !opt.behaviorTask && ((v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))))
       );
     const view = {};
     let generation = 0;
@@ -307,7 +308,7 @@
           : settings;
       if (d.workspace === 'level' && d.mode === 'full')
         fields += '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>';
-      if (!opt.guard && d.mode === 'full' && opt.mode === 'merge')
+      if (!opt.guard && !opt.behaviorTask && d.mode === 'full' && opt.mode === 'merge')
         fields += box('copy', '作为独立副本导入', opt.copy);
       if (d.attachments?.length)
         fields +=
@@ -316,6 +317,7 @@
           '</div>';
       let c, failed;
       try {
+        if (opt.behaviorTask && d.workspace !== 'behavior') throw Error('请提交原任务对应的行为文件');
         if (d.placements?.length) {
           page(
             '<strong>正在试排 ' +
@@ -347,6 +349,12 @@
       }
       if (c) {
         fields += '<strong>' + countText(c.counts) + '</strong>';
+        if (c.denied?.length)
+          fields += details('已排除 ' + c.denied.length + ' 项越界改动', c.denied.map(esc).join('<br>'), true)
+            + box('confirmScope', '仅接收任务范围内的改动');
+        if (c.taskChecks?.length)
+          fields += details('回传后的行为检查 · ' + c.taskChecks.length,
+            c.taskChecks.map(a => esc(a.level + ' · ' + a.message)).join('<br>'));
         if (d.levelMedia.length)
           fields +=
             '<p>关卡图片 ' +

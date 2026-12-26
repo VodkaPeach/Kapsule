@@ -265,8 +265,8 @@
                 if (!data.name.trim()) return '请填写名称';
                 let next;
                 e.edit(
-                  (d) => {
-                    next = L.copyLevel(d, l, data.name.trim(), data.mode);
+                  (d, s) => {
+                    next = L.copyLevel(d, l, data.name.trim(), data.mode, s.behavior);
                   },
                   '',
                   false

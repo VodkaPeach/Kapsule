@@ -1,0 +1,51 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "behavior",
+  "source": "patrol-demo",
+  "name": "异响调查",
+  "behaviorPlans": [
+    {
+      "id": "警戒",
+      "name": "警戒巡逻",
+      "mainId": "主图"
+    }
+  ],
+  "machines": [
+    {
+      "id": "主图",
+      "planId": "警戒",
+      "name": "警戒状态",
+      "initialId": "巡逻"
+    }
+  ],
+  "behaviorInputs": [
+    {
+      "id": "声音",
+      "planId": "警戒",
+      "name": "听见异响",
+      "kind": "event"
+    }
+  ],
+  "states": [
+    {
+      "id": "巡逻",
+      "machineId": "主图",
+      "name": "巡逻"
+    },
+    {
+      "id": "调查",
+      "machineId": "主图",
+      "name": "调查"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "前往调查",
+      "machineId": "主图",
+      "from": "巡逻",
+      "to": "调查",
+      "eventId": "声音"
+    }
+  ]
+}

@@ -10,7 +10,7 @@
   function rows(s) {
     const c = s.controls || {},
       out = {};
-    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || s.progression?.[k] || s.economy?.[k] || c[k] || []);
+    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || s.progression?.[k] || s.economy?.[k] || s.behavior?.[k] || c[k] || []);
     for (const r of out.items) if (c.colors?.[r.id]) r.mappingColor = c.colors[r.id];
     for (const s of out.systems) delete s.edgeIds;
     for (const e of out.edges)
@@ -36,6 +36,7 @@
   function stateFrom(s, out) {
     for (const k of [...X.graph, ...X.common]) s[k] = out[k];
     for (const k of X.cycle) s.cycle[k] = out[k];
+    if (s.behavior) for (const k of X.behavior) s.behavior[k] = out[k];
     if (s.levelDesign) for (const k of X.level) s.levelDesign[k] = out[k];
     if (s.progression) for (const k of X.progression) s.progression[k] = out[k];
     if (s.economy) for (const k of X.economy) s.economy[k] = out[k];
@@ -79,7 +80,7 @@
         ? ''
         : token(
             d.scope,
-            (d[d.scope] || (d.workspace === 'level' ? d.objects : d.workspace === 'progression' ? d.growthItems : d.instances)).map((r) => r.id).sort()
+            (d[d.scope] || (d.workspace === 'level' ? d.objects : d.workspace === 'progression' ? d.growthItems : d.workspace === 'behavior' ? d.states : d.instances)).map((r) => r.id).sort()
           );
     const indexed = new Map();
     for (const l of links) {
@@ -121,7 +122,8 @@
           else if (X.forkEconomy(k, r, opt, d)) id = null;
         }
         let candidates =
-          (X.level.includes(k) && k !== 'levels') || (X.progression.includes(k) && k !== 'growthGraphs') || (numeric && !X.selectEconomy.includes(k))
+          (X.level.includes(k) && k !== 'levels') || (X.progression.includes(k) && k !== 'growthGraphs') ||
+          (X.behavior.includes(k) && k !== 'behaviorPlans') || (numeric && !X.selectEconomy.includes(k))
             ? []
             : local[k].filter((a) => !a.fixedRole);
         if (k === 'items' && ('groupId' in r || d.mode === 'full')) {
@@ -141,10 +143,11 @@
           'plans',
           'levels',
           'growthGraphs',
+          'behaviorPlans',
           'media'
         ].includes(k);
         const similar = candidates.filter((a) => name(a) === name(r) && !used.has(a.id));
-        if (selectable && !fixed && !opt.copy && (!id || find(k, id))) {
+        if (selectable && !fixed && !opt.copy && !opt.behaviorTask && (!id || find(k, id))) {
           const incompatible =
             k === 'items' && local.items.some((a) => name(a) === name(r) && !candidates.includes(a));
           let suggestion = id;

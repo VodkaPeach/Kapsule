@@ -71,6 +71,7 @@
       version: window.KapsuleProjects.version,
       progression: window.PG.empty(),
       economy: window.EC.empty(),
+      behavior: window.SB.empty(),
       levelDesign: window.LD.empty(),
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
@@ -476,6 +477,17 @@
       const growth = window.PG.removal(state, { items: owners });
       lines.push(...growth.lines);
       changes.push(growth.apply);
+      for (const id of owners) {
+        const usage = window.SB.usage(state.behavior, id);
+        if (usage.length) {
+          const names = new Set(usage.map(u => window.SB.find(state.behavior.behaviorPlans, u.planId)?.name));
+          lines.push('行为引用 · ' + capsule(id)?.title + ' · ' + usage.length + ' 处 · ' + [...names].join('、'));
+        }
+      }
+      changes.push(() => {
+        window.SB.detach(state.behavior, owners);
+        window.SB.reconcile(state);
+      });
     }
     return { lines, apply: () => changes.forEach((change) => change()) };
   }
@@ -860,7 +872,8 @@
       items: state.items,
       instances: state.instances,
       edges: state.edges,
-      progression: state.progression, economy: state.economy, levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
+      progression: state.progression, economy: state.economy, behavior: state.behavior,
+      levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
     });
   }
 
@@ -885,6 +898,7 @@
     state.levelDesign = snap.levelDesign;
     state.progression = snap.progression;
     state.economy = snap.economy;
+    state.behavior = snap.behavior;
     if (snap.exchange) state.exchange = snap.exchange;
     else delete state.exchange;
     clearClosureViolation();
@@ -1862,12 +1876,14 @@
       + (item.placed
           ? '<button id="btn-cap-return" class="btn-outline" type="button">从画布移除</button>'
           : '<button id="btn-cap-place" class="btn-outline" type="button">投放到画布</button>')
+      + '<button id="to-behavior" class="btn-outline" type="button">状态与行为</button>'
       + (K.role(state,item) ? '<button id="to-mapping" class="btn-outline">操作映射</button>' : '')
       + '<button id="btn-cap-duplicate" class="btn-outline" type="button">复制</button>'
       + '<button id="btn-cap-delete" class="btn-danger-outline" type="button">彻底删除胶囊</button>'
       + '</div>';
 
     bindCapsuleInspectorEvents(item.id);
+    document.getElementById('to-behavior').onclick = () => behavior.open(ownerId(item.id));
     const link = document.getElementById('to-mapping');
     if (link) link.onclick = () => K.show('gamepad',ownerId(item.id));
   }
@@ -4055,7 +4071,7 @@
 
       if (mod && key === 's') {
         e.preventDefault();
-        if(document.activeElement.matches('#cycle-detail input, #role-tag, #level-area input, #level-area textarea, #progression-area input, #progression-area textarea'))document.activeElement.blur();
+        if(document.activeElement.matches('#cycle-detail input, #role-tag, #level-area input, #level-area textarea, #progression-area input, #progression-area textarea, #behavior-area input, #behavior-area textarea'))document.activeElement.blur();
         saveProjectJsonFile(e.shiftKey);
         return;
       }
@@ -4230,7 +4246,24 @@
     }
   });
 
+  const behavior = window.SB.createEditor({
+    get: () => state,
+    project: () => current.id,
+    switchTo: area => workspace.switchTo(area),
+    locate: locateCapsule,
+    reveal: side => workspace.reveal(side),
+    dismiss: () => workspace.dismiss(),
+    toast: showToast, undo, redo,
+    commit(next) {
+      pushHistory();
+      state.behavior = next.behavior;
+      state.items = next.items;
+      persistState();
+    }
+  });
+
   const level = window.LD.createEditor({
+    behavior: (capsuleId, objectId) => behavior.open(capsuleId, objectId),
     get: () => state,
     toast: showToast,
     locate: locateCapsule,
@@ -4277,7 +4310,7 @@
     importData: data => window.WorkspaceIO.openData(data)
   });
   const workspace = window.createWorkspaces({
-    cycle, level, progression, economy,
+    cycle, level, progression, economy, behavior,
     getState: () => state, escapeHtml,
     onSwitch() {
       ui.spacePressed = false;
@@ -4340,6 +4373,7 @@
     selection: () => [...ui.selectedNodeIds],
     level: () => level.selection(),
     progression: () => progression.selection(),
+    behavior: () => behavior.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,
     revision: () => revision,
@@ -4357,6 +4391,7 @@
         if (next === state) return;
         await window.KapsuleProjects.validateMedia([next]);
         X.check(owner === state && rev === revision, '工程已变化，请重新预览');
+        if (ctx.opt.behaviorTask) behavior.checkTask(ctx.opt.behaviorTask);
         if (fresh) {
           if (store) await addProject(next);
           else restoreProject(newRecord(next));
@@ -4375,6 +4410,8 @@
           revision++;
           report('临时会话，请另存', true);
         } else report('已自动保存');
+        if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
+        if (ctx.d.workspace === 'behavior') behavior.imported(ctx);
         document.querySelector('[data-area="' + ctx.d.workspace + '"]').click();
         if (ctx.d.workspace === 'cycle') document.querySelector('#cycle-tools [data-cmd=fit]')?.click();
         if (ctx.d.workspace === 'graph') fitView();

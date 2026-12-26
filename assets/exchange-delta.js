@@ -54,6 +54,7 @@
       window.EC.translate(k, r, id, window.EC.valueType(k, whole, rows));
       X.translateEconomyContext(r, id);
     }
+    if (X.behavior.includes(k)) window.SB.translate(k, r, id);
     if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
     return r;
   }
@@ -111,6 +112,7 @@
         const optional =
           w === 'level' ? window.LD.optionalFields[k] :
           w === 'progression' ? window.PG.optionalFields?.[k] :
+          w === 'behavior' ? X.behaviorOptional[k] :
           w === 'economy' ? window.EC.schema[k]?.optional : null;
         if (base && optional) {
           const unset = optional.filter((key) => base[key] !== undefined && !(key in row));
@@ -132,10 +134,10 @@
         if (currentIds.has(a.id)) continue;
         if (scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
-        if (['level', 'progression', 'economy'].includes(w) && ['items', 'groups', 'levelMedia'].includes(k)) continue;
+        if (['level', 'progression', 'economy', 'behavior'].includes(w) && ['items', 'groups', 'levelMedia'].includes(k)) continue;
         const key = id(k, a.id);
         (out.delete[k] ??= []).push(key);
-        if (['level', 'progression', 'economy'].includes(w)) {
+        if (['level', 'progression', 'economy', 'behavior'].includes(w)) {
           const base = old ? old.baseline[token(k, a.id)] : a.external ? { ...a.base, ...a.external } : a.base;
           if (base) out.baseline[token(k, key)] = base;
         }

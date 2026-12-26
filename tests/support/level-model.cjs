@@ -38,6 +38,12 @@ require('../../assets/economy-formula.js');
 require('../../assets/economy-values.js');
 require('../../assets/economy-run.js');
 require('../../assets/economy-sample.js');
+require('../../assets/behavior-model.js');
+require('../../assets/behavior-validation.js');
+require('../../assets/behavior-run.js');
+require('../../assets/behavior-checks.js');
+require('../../assets/behavior-layout.js');
+require('../../assets/behavior-sample.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [
@@ -51,10 +57,13 @@ for (const name of [
   'devices',
   'delta',
   'level',
-  'economy'
+  'economy',
+  'behavior'
 ])
   require('../../assets/exchange-' + name + '.js');
 require('../../assets/exchange-progression.js');
+require('../../assets/behavior-instance-task.js');
+require('../../assets/behavior-task.js');
 const { WorkspaceIO: X, LD: L, KapsuleProjects: P } = window;
 const old = (version = 6) => ({
   version,

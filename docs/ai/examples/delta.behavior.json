@@ -1,0 +1,20 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "behavior",
+  "source": "kapsule-wreck",
+  "mode": "delta",
+  "name": "缩短调查并收紧听觉范围",
+  "transitions": [
+    {
+      "id": "timeout",
+      "seconds": 2
+    }
+  ],
+  "behaviorInputs": [
+    {
+      "id": "limit",
+      "value": 4
+    }
+  ]
+}

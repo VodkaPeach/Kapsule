@@ -32,19 +32,22 @@ for (const v of [2, 3, 4, 5, 6, 7]) {
 const unconfigured = blank();
 delete unconfigured.progression;
 delete unconfigured.economy;
+delete unconfigured.behavior;
+assert.deepEqual(normalize(unconfigured).behavior, window.SB.empty());
 assert.deepEqual(normalize(unconfigured).economy, window.EC.empty());
 assert.deepEqual(normalize(unconfigured).progression, G.empty());
-for (const k of ['behavior']) {
+assert.deepEqual(normalize({ ...blank(), behavior: {} }).behavior, window.SB.empty());
+for (const k of ['behavior', 'progression', 'economy']) {
   const current = blank();
-  current[k] = {};
-  assert.throws(() => normalize(current), /保留/);
+  current[k] = null;
+  assert.throws(() => normalize(current), /行为|成长|数值|经济/);
   const nested = blank();
   nested.snapshots = [{ id: 'old', name: '另一版本', data: current }];
-  assert.throws(() => normalize(nested), /保留/);
+  assert.throws(() => normalize(nested), /行为|成长|数值|经济/);
 }
 assert.throws(() => normalize({ ...blank(), progression: null }), /成长/);
 assert.throws(() => normalize({ ...blank(), progression: { ...G.empty(), unknown: [] } }), /未知/);
-console.log('PASS v2–7 detached project and snapshot upgrade, level media, unknown workspace protection');
+console.log('PASS v2–7 detached project and snapshot upgrade, level media, invalid workspace protection');
 for (const [k, get] of Object.entries({ minimal: G.minimal, full: G.ship, delta: G.deltaSample }))
   assert.deepEqual(json(k), get());
 const file = G.ship(),

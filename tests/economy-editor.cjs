@@ -150,9 +150,10 @@ async function sample(p) {
   await clean.getByText(/已打开工程文件/).waitFor();
   await reload(clean);
   assert.deepEqual(await download(clean), exported);
-  const unsupported = structuredClone(exported);
-  unsupported.snapshots[0].data.behavior = null;
-  await upload(clean, unsupported);
+  assert.deepEqual(exported.behavior, await clean.evaluate(() => SB.empty()));
+  const invalid = structuredClone(exported);
+  invalid.snapshots[0].data.behavior = null;
+  await upload(clean, invalid);
   await clean.getByText(/工程未打开/).waitFor();
   assert.deepEqual(await download(clean), exported);
   if (process.env.LD_WEBKIT) await clean.context().setOffline(true);

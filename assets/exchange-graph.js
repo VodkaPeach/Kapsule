@@ -13,7 +13,7 @@
     else {
       delete r.appearance;
       delete r.engineRefs;
-      if (['progression', 'economy'].includes(c.d.workspace)) X.translateLevel('items', r, c.ref);
+      if (['progression', 'economy', 'behavior'].includes(c.d.workspace)) X.translateLevel('items', r, c.ref);
     }
     if (r.groupId) r.groupId = c.ref('groups', r.groupId);
     return p ? r : { groupId: null, tags: [], attrs: [], notes: '', summary: '', ...r };

@@ -261,6 +261,7 @@
                 o.capsuleId = capsuleCopies.get(key);
               }
           d.objects.push(...rows);
+          if (!newItem) window.SB.copyOverrides(s.behavior, idsMap);
           for (const link of clip.links) {
             d.passages.push({
               ...link,

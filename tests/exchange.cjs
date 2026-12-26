@@ -14,6 +14,12 @@ require('../assets/economy-formula.js');
 require('../assets/economy-values.js');
 require('../assets/economy-run.js');
 require('../assets/economy-sample.js');
+require('../assets/behavior-model.js');
+require('../assets/behavior-validation.js');
+require('../assets/behavior-run.js');
+require('../assets/behavior-checks.js');
+require('../assets/behavior-layout.js');
+require('../assets/behavior-sample.js');
 require('../assets/projects.js');
 require('../assets/exchange-format.js');
 require('../assets/exchange-match.js');
@@ -25,9 +31,12 @@ require('../assets/exchange-mapping.js');
 require('../assets/exchange-devices.js');
 require('../assets/exchange-delta.js');
 require('../assets/level-scope.js');
+require('../assets/exchange-behavior.js');
 require('../assets/exchange-level.js');
 require('../assets/exchange-progression.js');
 require('../assets/exchange-economy.js');
+require('../assets/behavior-instance-task.js');
+require('../assets/behavior-task.js');
 const X = window.WorkspaceIO;
 const example = (w, k = 'full') => structuredClone(require('../docs/ai/examples/' + k + '.' + w + '.json'));
 for (const w of Object.keys(X.names))
@@ -166,10 +175,10 @@ for (const w of Object.keys(X.names)) {
   const base = X.preview(empty(), example(w)).result;
   const next = structuredClone(base);
   next.snapshots = [{ id: 'baseline', data: base }];
-  const collection = { progression: 'growthGraphs', economy: 'ecModels', level: 'levels', cycle: 'phases', graph: 'items', mapping: 'plans' }[w];
+  const collection = { progression: 'growthGraphs', economy: 'ecModels', behavior: 'behaviorPlans', level: 'levels', cycle: 'phases', graph: 'items', mapping: 'plans' }[w];
   const obj = (s) => X.rows(s)[collection][0];
   const key = w === 'graph' ? 'title' : 'name';
-  (next[collection] || next.cycle[collection] || next.levelDesign[collection] || next.economy[collection] || next.progression[collection] ||
+  (next[collection] || next.cycle[collection] || next.levelDesign[collection] || next.economy[collection] || next.behavior[collection] || next.progression[collection] ||
     next.controls[collection])[0][key] = '新名';
   for (const opt of [{ snapshot: 'baseline' }, { origin: example(w).source }]) {
     const patch = X.delta(next, w, opt);

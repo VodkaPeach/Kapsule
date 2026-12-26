@@ -7,6 +7,9 @@
     all: '整个工作区',
     ecModels: '指定经济模型',
     ecDefinitions: '指定数值定义',
+    behaviorPlans: '指定行为方案',
+    machines: '指定状态图',
+    behaviorInputs: '指定事件或参数',
     levels: '指定关卡',
     growthGraphs: '指定成长图',
     growthItems: '指定成长项',
@@ -36,6 +39,7 @@
       a = X.rows(state);
     const opt = { scope: 'all', tree: 'only', ids: [], attachments: [], source: host.source() };
     if (s.options?.growth && s.w === 'progression') Object.assign(opt, s.options.growth);
+    if (s.w === 'behavior' && s.options?.behaviorExport) Object.assign(opt, s.options.behaviorExport);
     if (s.levelIds && s.w === 'level') {
       opt.scope = 'levels';
       opt.ids = s.levelIds;
@@ -63,7 +67,7 @@
         select(
           'scope',
           '导出范围',
-          X.scopes[w].map((k) => [k, ['level', 'progression'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
+          X.scopes[w].map((k) => [k, ['level', 'progression', 'behavior'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
           scope
         ) +
         select('basis', '内容与比较基准', bases, basis) +
@@ -104,6 +108,17 @@
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
+        if (w === 'behavior' && !basis) {
+          const omitted = a.states.length - data.states.length;
+          const offered = opt.excludeCapsules?.length ? X.exportData(state, w, {...opt, excludeCapsules: []}).items : data.items;
+          const attached = data.items.map(i => i.id);
+          if (offered.length) fields += '<details ' + (opt.expandCapsules ? 'open' : '') +
+            '><summary>随附胶囊 · ' + attached.length + ' / ' + offered.length + '</summary>' +
+            '<p>取消勾选只保留来源、标识和名称。随附胶囊的属性所引用的胶囊也会一起带上。</p>' +
+            list(offered, 'capsules', attached) + '</details>';
+          fields += '<p>省略 ' + omitted + ' 个状态。实例覆盖仅含关卡对象标识。' +
+            (scope === 'selection' ? '仅带两端均入选的转换。' : '') + '</p>';
+        }
         if (!basis && w === 'cycle') {
           const systems = a.systems.filter((t) => data.refs.some((r) => r.kind === 'system' && r.id === t.id));
           if (systems.length)
@@ -153,14 +168,22 @@
           return X.ui.export(s);
         }
         if (w === 'level' && window.LD.scopeUI.change(opt, el)) return render();
+        if (w === 'behavior' && key === 'capsules') {
+          opt.expandCapsules = true;
+          opt.excludeCapsules = Array.from(body.querySelectorAll('[name=capsules]:not(:checked)'), el => el.value);
+          return render();
+        }
         if (key === 'scope') {
+          if (w === 'behavior') opt.excludeCapsules = [];
           if (w === 'level') window.LD.scopeUI.clear(opt);
           opt.scope = el.value;
           opt.ids =
             opt.scope === 'selection'
               ? w === 'level'
                 ? host.level().ids
-                : w === 'progression' ? host.progression().ids : host.selection()
+                : w === 'progression' ? host.progression().ids
+                : w === 'behavior' ? host.behavior().ids : host.selection()
+              : w === 'behavior' && host.behavior()[opt.scope] ? [host.behavior()[opt.scope]]
               : w === 'level' && opt.scope === 'levels' && host.level().id
                 ? [host.level().id]
                 : opt.scope === 'systems' && host.system()

@@ -146,7 +146,7 @@
   const reserved = { behavior: '状态与行为', economy: '资源经济', progression: '成长与解锁' };
   function workspaces(data) {
     // A snapshot can need a newer editor even when the current design is empty.
-    const supported = { progression: window.PG, economy: window.EC };
+    const supported = { progression: window.PG, economy: window.EC, behavior: window.SB };
     for (const [field, name] of Object.entries(reserved)) {
       const model = supported[field];
       if (!model) {

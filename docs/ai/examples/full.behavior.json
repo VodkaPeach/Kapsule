@@ -1,0 +1,305 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "behavior",
+  "source": "kapsule-wreck",
+  "name": "沉船打捞 · 警戒巡逻",
+  "groups": [
+    {
+      "id": "enemy",
+      "name": "敌人",
+      "color": "#c04335"
+    },
+    {
+      "id": "parts",
+      "name": "关卡构件",
+      "color": "#506a85"
+    },
+    {
+      "id": "loot",
+      "name": "道具",
+      "fixedRole": "item",
+      "color": "#b45309"
+    },
+    {
+      "id": "actions",
+      "name": "动作",
+      "fixedRole": "action",
+      "color": "#2563eb"
+    }
+  ],
+  "items": [
+    {
+      "id": "fish",
+      "title": "巡游鱼",
+      "groupId": "enemy"
+    },
+    {
+      "id": "door",
+      "title": "水密门",
+      "groupId": "parts"
+    },
+    {
+      "id": "bait",
+      "title": "声响诱饵",
+      "groupId": "loot"
+    },
+    {
+      "id": "diver",
+      "title": "潜水员"
+    },
+    {
+      "id": "swim",
+      "title": "沿路线巡游",
+      "groupId": "actions"
+    },
+    {
+      "id": "listen",
+      "title": "游向声源",
+      "groupId": "actions"
+    },
+    {
+      "id": "follow",
+      "title": "跟随目标",
+      "groupId": "actions"
+    },
+    {
+      "id": "seek",
+      "title": "搜索附近",
+      "groupId": "actions"
+    },
+    {
+      "id": "return",
+      "title": "返回路线",
+      "groupId": "actions"
+    }
+  ],
+  "behaviorPlans": [
+    {
+      "id": "watch",
+      "name": "警戒巡逻",
+      "mainId": "main",
+      "notes": "靠近沉船的声源会引起调查。"
+    }
+  ],
+  "machines": [
+    {
+      "id": "main",
+      "name": "沉船外巡逻",
+      "planId": "watch",
+      "initialId": "patrol"
+    }
+  ],
+  "behaviorBindings": [
+    {
+      "id": "fish-watch",
+      "planId": "watch",
+      "capsuleId": "fish",
+      "primary": true
+    }
+  ],
+  "behaviorInputs": [
+    {
+      "id": "heard",
+      "name": "听见异响",
+      "planId": "watch",
+      "kind": "event",
+      "capsuleId": "bait"
+    },
+    {
+      "id": "seen",
+      "name": "发现玩家",
+      "planId": "watch",
+      "kind": "event",
+      "capsuleId": "diver"
+    },
+    {
+      "id": "lost",
+      "name": "失去目标",
+      "planId": "watch",
+      "kind": "event"
+    },
+    {
+      "id": "arrived",
+      "name": "到达路线",
+      "planId": "watch",
+      "kind": "event"
+    },
+    {
+      "id": "distance",
+      "name": "声源距离（米）",
+      "planId": "watch",
+      "kind": "number",
+      "value": 6
+    },
+    {
+      "id": "limit",
+      "name": "听觉范围（米）",
+      "planId": "watch",
+      "kind": "number",
+      "value": 10
+    }
+  ],
+  "states": [
+    {
+      "id": "patrol",
+      "machineId": "main",
+      "name": "巡逻",
+      "x": 0,
+      "y": 0,
+      "description": "沿沉船外侧巡游。"
+    },
+    {
+      "id": "investigate",
+      "machineId": "main",
+      "name": "调查",
+      "x": 325,
+      "y": 0,
+      "description": "在声源附近停留 5 秒。"
+    },
+    {
+      "id": "chase",
+      "machineId": "main",
+      "name": "追踪",
+      "x": 650,
+      "y": 0,
+      "description": "持续跟随目标。"
+    },
+    {
+      "id": "search",
+      "machineId": "main",
+      "name": "搜索",
+      "x": 650,
+      "y": 245,
+      "description": "搜索最后看到玩家的位置。"
+    },
+    {
+      "id": "back",
+      "machineId": "main",
+      "name": "返回",
+      "x": 325,
+      "y": 245,
+      "description": "回到最近的路线点。",
+      "capsuleId": "door"
+    }
+  ],
+  "transitions": [
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 1,
+      "condition": "compare",
+      "id": "investigate-noise",
+      "from": "patrol",
+      "to": "investigate",
+      "eventId": "heard",
+      "inputId": "distance",
+      "op": "lte",
+      "compareId": "limit"
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 90,
+      "order": 2,
+      "condition": "always",
+      "id": "spot",
+      "from": "investigate",
+      "to": "chase",
+      "eventId": "seen"
+    },
+    {
+      "machineId": "main",
+      "trigger": "timeout",
+      "priority": 30,
+      "order": 3,
+      "condition": "always",
+      "id": "timeout",
+      "from": "investigate",
+      "to": "back",
+      "seconds": 5
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 4,
+      "condition": "always",
+      "id": "lose",
+      "from": "chase",
+      "to": "search",
+      "eventId": "lost"
+    },
+    {
+      "machineId": "main",
+      "trigger": "timeout",
+      "priority": 50,
+      "order": 5,
+      "condition": "always",
+      "id": "return-home",
+      "from": "search",
+      "to": "back",
+      "seconds": 4
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 6,
+      "condition": "always",
+      "id": "resume",
+      "from": "back",
+      "to": "patrol",
+      "eventId": "arrived",
+      "bends": [
+        [
+          92,
+          290
+        ]
+      ]
+    }
+  ],
+  "behaviorSteps": [
+    {
+      "id": "patrol-act",
+      "stateId": "patrol",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "swim"
+    },
+    {
+      "id": "investigate-act",
+      "stateId": "investigate",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "listen"
+    },
+    {
+      "id": "chase-act",
+      "stateId": "chase",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "follow"
+    },
+    {
+      "id": "search-act",
+      "stateId": "search",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "seek"
+    },
+    {
+      "id": "back-act",
+      "stateId": "back",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "return"
+    }
+  ]
+}
