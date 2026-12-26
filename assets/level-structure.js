@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD;
   const { byId, requireValid: check, safeId, point, num, positive, obj } = L;
   const records = {};
@@ -433,6 +433,10 @@
       if (p.areaId && map.get(p.areaId)?.floorId !== p.floorId) p.areaId = '';
     }
   };
+});
+
+(() => {
+  const L = window.LD;
   L.specialExamples = {};
   L.specialExamples.structure = () => ({
     minimal: {

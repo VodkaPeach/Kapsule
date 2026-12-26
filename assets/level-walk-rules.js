@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD;
   function scalarInput(value) {
     const s = String(value).trim();
@@ -176,4 +176,4 @@
     nearestWithin,
     player: template
   });
-})();
+});

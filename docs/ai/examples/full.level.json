@@ -2500,6 +2500,29 @@
   ],
   "runs": [],
   "reviews": [],
+  "deliveries": [
+    {
+      "id": "deck-sheet",
+      "levelId": "wreck",
+      "name": "货舱与撤离路线",
+      "views": [
+        "plane",
+        "topology"
+      ],
+      "floorIds": [
+        "hold"
+      ],
+      "include": {
+        "scale": true,
+        "names": true,
+        "routes": true,
+        "legend": true,
+        "ranges": true
+      },
+      "engine": "Godot",
+      "unit": 1
+    }
+  ],
   "groups": [
     {
       "id": "enemy",
@@ -2558,6 +2581,16 @@
           "type": "quantity",
           "unit": "m/s",
           "pinned": true
+        }
+      ],
+      "engineRefs": [
+        {
+          "engine": "Godot",
+          "key": "res://salvage/patrol_fish.tscn"
+        },
+        {
+          "engine": "Unity",
+          "key": "Salvage/PatrolFish"
         }
       ]
     },

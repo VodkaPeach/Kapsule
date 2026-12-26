@@ -185,7 +185,7 @@
     return details(
       '对应对象 · ' + rows.length,
       '<div class="io-grid">' + rows.join('') + '</div>',
-      c.choices.some((a) => !a.selection && !a.pending)
+      c.choices.some((a) => !a.selection)
     );
   }
   function decisions(c) {
@@ -193,7 +193,7 @@
     return (
       '<div class="io-row"><strong>处理冲突</strong>' +
       button('local', '全部保留本地') +
-      button('remote', '全部采用外部') +
+      button('remote', c.conflicts.some((f) => f.override) ? '其余采用外部' : '全部采用外部') +
       '</div>' +
       c.conflicts
         .map(
@@ -227,6 +227,8 @@
       fresh = host.blank(),
       newSource = X.uid();
     const opt = {
+      ...s.options,
+      review: d.workspace === 'level',
       mode: 'merge',
       layout: 'keep',
       styles: 'local',
@@ -238,10 +240,14 @@
     };
     const temp = host.temporary(),
       modes = Object.entries(X.modes).filter(
-        ([v]) => v === 'merge' || (v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))
+        ([v]) =>
+          v === 'merge' ||
+          (!opt.guard && ((v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))))
       );
+    const view = {};
     let generation = 0;
-    function render() {
+    async function render() {
+      if ($('.ld-diff-rows')) view.scroll = $('.ld-diff-rows').scrollTop;
       const serial = ++generation,
         position = body.scrollTop;
       const isNew = opt.mode === 'new';
@@ -266,11 +272,19 @@
           .map((k) => X.labels[k] + ' ' + d[k].length)
           .join(' · ') +
         '</p>';
-      fields +=
+      const settings =
         '<div class="io-grid">' +
         select('mode', '导入方式', modes, opt.mode) +
         (d.workspace === 'level'
-          ? select('layout','已有拓扑与事件节点',[['keep','保留当前排布'],['file','采用文件排布']],opt.layout)
+          ? select(
+              'layout',
+              '已有拓扑与事件节点',
+              [
+                ['keep', '保留当前排布'],
+                ['file', '采用文件排布']
+              ],
+              opt.layout
+            )
           : select('layout', '布局', Object.entries(X.layouts), opt.layout)) +
         select(
           'styles',
@@ -282,8 +296,17 @@
           opt.styles
         ) +
         '</div>';
-      if (d.workspace === 'level') fields += '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>';
-      if (d.mode === 'full' && opt.mode === 'merge') fields += box('copy', '作为独立副本导入', opt.copy);
+      fields +=
+        d.workspace === 'level' && d.mode === 'delta'
+          ? details(
+              '合并设置 · ' + (opt.layout === 'file' ? '采用文件排布' : '保留拓扑和事件节点排布'),
+              settings
+            )
+          : settings;
+      if (d.workspace === 'level' && d.mode === 'full')
+        fields += '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>';
+      if (!opt.guard && d.mode === 'full' && opt.mode === 'merge')
+        fields += box('copy', '作为独立副本导入', opt.copy);
       if (d.attachments?.length)
         fields +=
           '<div class="io-list"><strong>同时写入关系画布</strong>' +
@@ -291,7 +314,32 @@
           '</div>';
       let c, failed;
       try {
-        c = X.preview(target, raw, opt);
+        if (d.placements?.length) {
+          page(
+            '<strong>正在试排 ' +
+              d.placements.reduce((n, a) => n + a.count, 0) +
+              ' 个位置</strong><p id="io-work">检查间距与占地…</p><progress id="io-progress"></progress>',
+            button('cancelLayout', '取消布置')
+          );
+          at('cancelLayout').onclick = () => {
+            generation++;
+            edit();
+          };
+          const alive = () => serial === generation && body.isConnected && dialog.open && !!$('#io-progress');
+          const plan = await window.LD.chunks(
+            window.LD.layoutFile(target, raw, opt),
+            (a) => {
+              if (!alive()) return;
+              $('#io-work').textContent = a.step + ' · ' + a.count + ' / ' + a.size;
+              $('#io-progress').max = a.size;
+              $('#io-progress').value = a.count;
+            },
+            alive
+          );
+          if (!plan || !alive()) return;
+          c = X.preview(target, plan.file, opt);
+          c.placementReport = plan.summaries;
+        } else c = X.preview(target, raw, opt);
       } catch (e) {
         failed = e;
       }
@@ -317,7 +365,43 @@
         if (c.warnings.length)
           fields += '<p class="io-warning">' + esc([...new Set(c.warnings)].join('。')) + '</p>';
         if (c.problems.length)
-          fields += '<p class="io-warning">' + esc(c.problems.slice(0, 4).join('。')) + '</p>';
+          fields +=
+            '<div class="io-row"><span class="io-warning">' +
+            esc(c.problems.slice(0, 4).join('。')) +
+            '</span>' +
+            (c.conflicts.length ? button('toConflict', '处理冲突') : '') +
+            '</div>';
+        if (c.external?.held.length)
+          fields +=
+            '<p class="io-warning">暂存 ' +
+            c.external.held.length +
+            ' 项，等待关联 ' +
+            esc(c.external.missing.map((a) => a.name).join('、')) +
+            '。可在「导入记录」中继续处理。</p>';
+        if (c.placementReport) fields += window.LD.reviewUI.placementReport(c.placementReport);
+        if (c.review) fields += window.LD.reviewUI.panels(s, c, target, view);
+        if (c.impacts?.length)
+          fields +=
+            '<div class="io-list">' +
+            c.impacts
+              .map(
+                (a) =>
+                  '<p>' +
+                  esc(
+                    a.title +
+                      ' · 当前范围 ' +
+                      a.local +
+                      ' 个实例，共 ' +
+                      a.total +
+                      ' 个。共享更新将影响 ' +
+                      a.affected +
+                      ' 个。' +
+                      (a.global.length ? ' 名称、分组、标签、说明和资源标识不能在实例上覆盖。' : '')
+                  ) +
+                  '</p>'
+              )
+              .join('') +
+            '</div>';
         fields += decisions(c) + matching(c);
         const removed = c.changes.filter((a) => a.action === '删除');
         if (removed.length) {
@@ -333,8 +417,10 @@
             button('backup', '先下载完整备份') +
             box('temporary', '临时会话关闭后会丢失修改，仍要继续') +
             '</div>';
-        fields += '<p id="io-space" class="io-warning"></p>' + figure(c) + details('逐项查看变更', changes(c));
-        if (!c.changed && !c.problems.length && !isNew) fields += '<strong>内容已是最新</strong>';
+        const pictures = c.review?.rows.length ? window.LD.previewExtra?.(c) || '' : figure(c);
+        fields += '<p id="io-space" class="io-warning"></p>' + pictures + details('逐项查看变更', changes(c));
+        if (!c.changed && !c.problems.length && !isNew)
+          fields += opt.reject?.length ? '<strong>没有可应用的变更</strong>' : '<strong>内容已是最新</strong>';
       }
       page(
         fields,
@@ -343,7 +429,19 @@
             ? button('apply', isNew ? '新建并导入' : opt.mode === 'replace' ? '确认替换' : '确认导入', true)
             : button('done', failed ? '取消' : '完成', !failed))
       );
+      dialog.classList.toggle('ld-wide-review', !!c?.review?.rows.length);
       body.scrollTop = position;
+      if (at('toConflict'))
+        at('toConflict').onclick = () => {
+          const el = $('[name^=conflict-]');
+          if (el) {
+            el.scrollIntoView({ block: 'center' });
+            el.focus({ preventScroll: true });
+          }
+        };
+      const reviewScroll = $('.ld-diff-rows');
+      if (reviewScroll && view.scroll) reviewScroll.scrollTop = view.scroll;
+      const reviewAction = c?.review && window.LD.reviewUI.reviewActions(s, c, opt, view, render);
       at('edit').onclick = () => {
         generation++;
         edit();
@@ -358,9 +456,12 @@
       body.onchange = (e) => {
         const el = e.target,
           key = el.name;
+        if (reviewAction && reviewAction(el)) return;
         if (key.startsWith('confirm') || key === 'temporary') return ready();
-        if (key.startsWith('match-')) opt.matches[c.choices[+key.slice(6)].t] = el.value;
-        else if (key.startsWith('conflict-')) {
+        if (key.startsWith('match-')) {
+          opt.matches[c.choices[+key.slice(6)].t] = el.value;
+          opt.reject = [];
+        } else if (key.startsWith('conflict-')) {
           const conflict = c.conflicts[+key.slice(9)];
           if (el.value === 'split') {
             opt.matches[conflict.split] = '@new';
@@ -372,6 +473,9 @@
         if (key === 'mode') {
           opt.matches = {};
           opt.copy = false;
+          opt.reject = [];
+          view.focus = null;
+          view.floor = null;
         }
         if (!key.startsWith('conflict-')) opt.decisions = {};
         render();
@@ -390,7 +494,7 @@
       for (const key of ['local', 'remote'])
         if (at(key))
           at(key).onclick = () => {
-            for (const f of c.conflicts) opt.decisions[f.t] = key;
+            for (const f of c.conflicts) if (key === 'local' || !f.override) opt.decisions[f.t] = key;
             render();
           };
       if (!at('apply')) return;

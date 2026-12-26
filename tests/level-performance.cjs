@@ -4,6 +4,19 @@ const { suite, open, assert } = require('./support/level.cjs');
 async function main(b) {
   const { page: p, done } = await open(b);
   console.log('browser', b.version(), await p.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]));
+  // Separate browser/power throttling from the cost of drawing the editor.
+  const empty = await p.context().newPage();
+  const baseline = await empty.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    for (let i = 0; i < 8; i++) await frame();
+    const start = await frame();
+    let now;
+    for (let i = 0; i < 72; i++) now = await frame();
+    return Math.round(720000 / (now - start)) / 10;
+  });
+  await empty.close();
+  await p.bringToFront();
+  console.log('blank page FPS', baseline);
   for (const [instances, shapes, regions, layers, dynamic, rules] of [
     [100, 200, 10, 5, 5, 10],
     [1000, 2000, 50, 20, 30, 100],

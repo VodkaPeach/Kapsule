@@ -172,6 +172,7 @@
           link: forked && range && l?.range !== range ? null : l,
           range: forked ? range : '',
           forked,
+          origin: original && find(k, original),
           local: find(k, id),
           same,
           changed: !!l && l.id !== id
@@ -190,7 +191,18 @@
       }
       return null;
     };
-    return { source, local, choices, problems, resolve, hits, link, same, range };
+    return {
+      source,
+      local,
+      choices,
+      problems,
+      resolve,
+      hits,
+      link,
+      same,
+      range,
+      bind: (k, key, id) => ids.set(token(k, key), id)
+    };
   }
   Object.assign(X, { uid, name, token, role, rows, stateFrom, match });
 })();

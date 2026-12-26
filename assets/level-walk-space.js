@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { xy, dist, placed, add, sub, rotate, around, hit } = L;
   function boundaryAllows(limit, a, b, r = 0) {
@@ -152,4 +152,4 @@
     return { visible, audio, risks };
   }
   Object.assign(L, { boundaryAllows, travelBlock, walkGeometry, playerSight, seen, visibleArea, surroundings });
-})();
+});

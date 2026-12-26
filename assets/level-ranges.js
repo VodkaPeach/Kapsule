@@ -1,33 +1,6 @@
 'use strict';
-(() => {
-  const L = window.LD,
-    { esc } = K;
-  const { btn, ib, select, field, row, note, section, primary, form, bind, dialog, check, hook } = L;
-  const rangeViews = { off: '隐藏范围', actual: '有效范围', ideal: '理论范围', both: '理论 + 有效' };
-  const scopeViews = { selected: '选中对象', all: '本层叠加' };
-  const pairsText = (ps) => (ps || []).map((p) => p.join(', ')).join('\n');
-  const textarea = (key, label, value, extra = '') =>
-    `<label class="ld-field ld-wide"><span>${esc(label)}</span><textarea name="${key}" aria-label="${esc(label)}" ${extra}>${esc(value || '')}</textarea></label>`;
-  const positions = (str) =>
-    str
-      .trim()
-      .split(/[;\n；]+/)
-      .filter((s) => s.trim())
-      .map((s) =>
-        s
-          .trim()
-          .split(/[,，\s]+/)
-          .map(Number)
-      );
-  const number = (key, label, v, extra = '') => field(key, label, v, 'number', extra);
-  const numberKeys = (v, keys) => {
-    for (const k of keys.split(' '))
-      if (k in v) {
-        if (v[k] === '') delete v[k];
-        else v[k] = Number(v[k]);
-      }
-    return v;
-  };
+window.LD.readerModule(() => {
+  const L = window.LD;
   function rangePath(shape, c) {
     const outline = L.path(shape.points.map(c.screen), true);
     return new Path2D(outline + (shape.inner ? L.path(shape.inner.map(c.screen), true) : ''));
@@ -86,6 +59,39 @@
       }
     }
   }
+  Object.assign(L, { rangePath, paintRanges });
+});
+
+(() => {
+  const L = window.LD,
+    { esc } = K;
+  const { btn, ib, select, field, row, note, section, primary, form, bind, dialog, check, hook } = L;
+  const rangeViews = { off: '隐藏范围', actual: '有效范围', ideal: '理论范围', both: '理论 + 有效' };
+  const scopeViews = { selected: '选中对象', all: '本层叠加' };
+  const pairsText = (ps) => (ps || []).map((p) => p.join(', ')).join('\n');
+  const textarea = (key, label, value, extra = '') =>
+    `<label class="ld-field ld-wide"><span>${esc(label)}</span><textarea name="${key}" aria-label="${esc(label)}" ${extra}>${esc(value || '')}</textarea></label>`;
+  const positions = (str) =>
+    str
+      .trim()
+      .split(/[;\n；]+/)
+      .filter((s) => s.trim())
+      .map((s) =>
+        s
+          .trim()
+          .split(/[,，\s]+/)
+          .map(Number)
+      );
+  const number = (key, label, v, extra = '') => field(key, label, v, 'number', extra);
+  const numberKeys = (v, keys) => {
+    for (const k of keys.split(' '))
+      if (k in v) {
+        if (v[k] === '') delete v[k];
+        else v[k] = Number(v[k]);
+      }
+    return v;
+  };
+  const { rangePath, paintRanges } = L;
   function editRange(current, title, apply) {
     const a = current || {
       id: L.id(),
@@ -357,8 +363,6 @@
     pairsText,
     number,
     numberKeys,
-    rangePath,
-    paintRanges,
     rangeViews,
     scopeViews
   });

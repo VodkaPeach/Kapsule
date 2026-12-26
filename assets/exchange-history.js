@@ -51,40 +51,58 @@
   X.historyView = ({ host, page, dialog, body }) => {
     const s = host.state(),
       records = s.exchange?.records || [];
+    const held = s.exchange?.levelPending || [];
+    const entries = held
+      .map(
+        (a, i) =>
+          '<article class="io-list"><strong>关卡 · 待解析</strong><p>' +
+          K.esc(
+            a.file.name + ' · ' + a.missing.map((r) => X.labels[r.kind] + '「' + r.name + '」').join('、')
+          ) +
+          '</p>' +
+          X.ui.button('resolve-' + i, '指定对应对象') +
+          '</article>'
+      )
+      .join('');
     page(
-      records
-        .map((r, i) => {
-          const entry = s.snapshots?.find((a) => a.id === r.snapshot);
-          return (
-            '<article class="io-list"><strong>' +
-            K.esc(r.name) +
-            ' · ' +
-            X.names[r.workspace] +
-            '</strong><p>' +
-            new Date(r.time).toLocaleString('zh-CN') +
-            ' · ' +
-            X.modes[r.mode] +
-            ' · ' +
-            X.layouts[r.layout] +
-            '</p><div class="io-row">' +
-            K.esc(
-              Object.entries(r.counts)
-                .map(([a, n]) => a + ' ' + n)
-                .join(' · ')
-            ) +
-            (entry
-              ? X.ui.button('restore-' + i, '恢复导入前快照…')
-              : r.snapshot
-                ? '快照已过期'
-                : '新建工程') +
-            '</div></article>'
-          );
-        })
-        .join('') || '<p>此工程还没有导入记录。</p>',
+      entries +
+        records
+          .map((r, i) => {
+            const entry = s.snapshots?.find((a) => a.id === r.snapshot);
+            return (
+              '<article class="io-list"><strong>' +
+              K.esc(r.name) +
+              ' · ' +
+              X.names[r.workspace] +
+              '</strong><p>' +
+              new Date(r.time).toLocaleString('zh-CN') +
+              ' · ' +
+              X.modes[r.mode] +
+              ' · ' +
+              X.layouts[r.layout] +
+              '</p><div class="io-row">' +
+              K.esc(
+                Object.entries(r.counts)
+                  .map(([a, n]) => a + ' ' + n)
+                  .join(' · ')
+              ) +
+              (entry
+                ? X.ui.button('restore-' + i, '恢复导入前快照…')
+                : r.snapshot
+                  ? '快照已过期'
+                  : '新建工程') +
+              '</div></article>'
+            );
+          })
+          .join('') || '<p>此工程还没有导入记录。</p>',
       ''
     );
     body.onclick = (e) => {
       const key = e.target.dataset.io;
+      if (key?.startsWith('resolve-')) {
+        const a = held[Number(key.slice(8))];
+        return X.openData(a.file, { revisit: a.id });
+      }
       if (!key?.startsWith('restore-')) return;
       dialog.close();
       host.restore(records[Number(key.slice(8))].snapshot);

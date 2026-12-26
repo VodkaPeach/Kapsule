@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { dist, xy, random, byId, hit, round } = L;
   const integers = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
@@ -246,4 +246,4 @@
     spawnSequence,
     fixGroups
   });
-})();
+});

@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { xy, byId, placed, round, dist } = L;
   // Generated rows are immutable batches. Reusing their arrays avoids cloning the entire map at every tick.
@@ -295,4 +295,4 @@
     }
   }
   L.Walk = Walk;
-})();
+});

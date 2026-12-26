@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { byId, num, positive, requireValid: check, requireList, register, hook } = L;
   const color = (c) => /^#[\da-f]{6}$/i.test(c);
@@ -264,7 +264,7 @@
     whole,
     nonnegative
   });
-})();
+});
 
 (() => {
   const L = window.LD;
@@ -452,7 +452,12 @@
         const f = a.floors.find((f) => f.levelId === r.levelId);
         if (f) chosen.add(f.id);
       }
-      if (!opt.only) L.references(kind, r, pick);
+      if (!opt.only)
+        L.references(kind, r, (key, id) => {
+          if (kind === 'portals' && key === 'portals') return;
+          if (key === 'routes' && opt.fullRoutes === false) return;
+          pick(key, id);
+        });
     }
     for (const f of chosen)
       if (!a.layers.some((l) => l.floorId === f && layerIds.has(l.id))) {

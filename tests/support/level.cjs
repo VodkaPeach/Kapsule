@@ -82,7 +82,10 @@ async function open(browser, settings = {}, location = url, context = null) {
   return { page, context, cmd, state, selected, sample, point, click, drag, field, prop, ok, done, errors };
 }
 async function suite(fn) {
-  const browser = process.env.LD_WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
+  const options = process.env.LD_CHROMIUM_BIN
+    ? { executablePath: process.env.LD_CHROMIUM_BIN }
+    : { channel: 'chrome' };
+  const browser = process.env.LD_WEBKIT ? await webkit.launch() : await chromium.launch(options);
   try {
     await fn(browser);
   } finally {

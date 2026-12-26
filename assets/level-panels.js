@@ -136,7 +136,7 @@
             ib('newFloor', 'add', '新增空间层') +
             '<span class="ld-fill"></span>' +
             (e.modes?.() || '') +
-            btn('outputs', '导出图纸', 'map', '', '', '导出图纸') +
+            btn('outputs', '交付资料', 'download', '', '', '交付资料') +
             ib('settings', 'sliders', '关卡设置')
           : primary('newLevel', '新建关卡', 'add'));
       empty.hidden = !!level;
@@ -146,7 +146,7 @@
       status.hidden = !level;
       opt.hidden = !level;
       if (!level) {
-        empty.innerHTML = `<strong>还没有关卡</strong>${note('新建一张关卡，就能放置胶囊库中的敌人和构件。')}${row(primary('newLevel', '新建关卡', 'add'), btn('sample', '预览沉船样本', 'map'))}`;
+        empty.innerHTML = `<strong>还没有关卡</strong>${note('新建一张关卡，就能放置胶囊库中的敌人和构件。')}${row(primary('newLevel', '新建关卡', 'add'), btn('sample', '预览沉船样本', 'map'), btn('levelTask', 'AI 新建关卡', 'json', 'create'))}`;
         touch.hidden = true;
         return;
       }
@@ -368,24 +368,7 @@
           false
         ),
       zoomReset: () => e.zoom(16 / e.sc.level.grid / e.camera().z),
-      outputs: () => {
-        const d = dialog(
-          '导出当前空间层',
-          note(e.sc.level.name + ' · ' + e.sc.floor.name) +
-            row(primary('file', '下载 PNG', '', 'png'), btn('file', '下载 SVG', '', 'svg')),
-          'ld-small'
-        );
-        bind(
-          d,
-          {
-            file: (format) => {
-              d.close();
-              actions.export(format);
-            }
-          },
-          {}
-        );
-      }
+      outputs: () => L.openDelivery(e)
     });
     Object.assign(changes, {
       filter: (v) => {

@@ -573,6 +573,17 @@ async function installed(manifestId) {
     await reopened.click('#ld-bottom [data-ld=closeDock]');
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
     console.log('PASS offline checks, assisted routing, validation and rhythm report without a design edit');
+    await reopened.click('#level-tools [data-ld=outputs]');
+    const reader = reopened.waitForEvent('download');
+    await reopened.click('.ld-delivery [data-ld=deliver]');
+    const html = await fs.readFile(await (await reader).path(), 'utf8');
+    assert(html.includes('readOnlyViewer') && html.includes('沉船残骸'));
+    await reopened.click('.ld-delivery [data-ld=closeOutput]');
+    await reopened.click('#ld-right [data-ld=levelTask]');
+    assert.match(await reopened.inputValue('.ld-task-window textarea'), /本次任务数据/);
+    await reopened.keyboard.press('Escape');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
+    console.log('PASS installed PWA builds the offline reader and AI handoff locally without modifying the design');
     await reopened.evaluate(() => {
       window.showSaveFilePicker = undefined;
     });

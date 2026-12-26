@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD;
   const rad = (deg) => (deg * Math.PI) / 180;
   const round = (x, n = 4) => Number(x.toFixed(n));
@@ -250,4 +250,4 @@
     scene,
     regionAt
   });
-})();
+});

@@ -1,0 +1,50 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "mode": "delta",
+  "scope": "areas",
+  "source": "kapsule-wreck",
+  "objects": [
+    {
+      "id": "fish-a",
+      "x": 30,
+      "y": 21,
+      "attrs": {
+        "移动速度": "0.7"
+      }
+    },
+    {
+      "id": "box-1",
+      "angle": 20
+    }
+  ],
+  "placements": [
+    {
+      "id": "cargo-bottles",
+      "capsuleId": "oxygen",
+      "areaId": "cargo",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "mode": "scatter",
+      "count": 2,
+      "seed": 7,
+      "gap": 3,
+      "avoid": true
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "deck-sheet",
+      "views": [
+        "plane",
+        "events"
+      ]
+    }
+  ],
+  "delete": {
+    "objects": [
+      "box-3"
+    ]
+  }
+}

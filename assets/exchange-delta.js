@@ -80,8 +80,17 @@
     };
     const rows = X.rows(s);
     const definitions = window.LD.byId(rows.items);
+    // A region is an object. It has no separate workspace collection to look up
+    // once one of its children has been removed.
+    const owners = new Set(
+      scope === 'areas' && w === 'level'
+        ? (current.objects || [])
+            .filter((r) => r.kind === 'area' && current.scopeInfo?.focus.objects?.includes(r.id))
+            .map((r) => r.id)
+        : (current[scope] || []).map((r) => r.id)
+    );
     for (const k of X.allowed[w]) {
-      if (w==='level' && window.LD.records[k]?.history && !opt.history && scope!==k)continue;
+      if (w === 'level' && window.LD.records[k]?.history && !opt.history && scope !== k) continue;
       if (!current[k] || (w === 'cycle' && X.graph.includes(k))) continue;
       const before = old ? old[k] || [] : links.filter((l) => l.kind === k && l.workspace === w);
       for (const row of current[k]) {
@@ -111,13 +120,18 @@
       const currentIds = new Set(rows[k].map((r) => r.id));
       for (const a of before) {
         if (currentIds.has(a.id)) continue;
-        if (scope !== 'all' && !old && !a.owners?.some((owner) => current[scope]?.some((r) => r.id === owner)))
-          continue;
+        if (scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
         if (w === 'level' && ['items', 'groups', 'levelMedia'].includes(k)) continue;
-        (out.delete[k] ??= []).push(id(k, a.id));
+        const key = id(k, a.id);
+        (out.delete[k] ??= []).push(key);
+        if (w === 'level') {
+          const base = old ? old.baseline[token(k, a.id)] : a.external ? { ...a.base, ...a.external } : a.base;
+          if (base) out.baseline[token(k, key)] = base;
+        }
       }
     }
+    if (current.scopeInfo) out.scopeInfo = window.LD.translateInfo(current.scopeInfo, id);
     if (current.refs)
       out.refs = current.refs.map((r) => ({ ...r, id: id(r.kind === 'system' ? 'systems' : 'loops', r.id) }));
     return out;

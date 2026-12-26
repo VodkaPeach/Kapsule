@@ -12,7 +12,22 @@
     graph: ['all', 'systems', 'selection'],
     cycle: ['all', 'loops'],
     mapping: ['all', 'plans'],
-    level: ['all', 'levels', 'floors', 'layers', 'areas', 'selection','routes','generators','triggers','players','journeys','cases','runs','reviews']
+    level: [
+      'all',
+      'levels',
+      'floors',
+      'layers',
+      'areas',
+      'selection',
+      'routes',
+      'generators',
+      'triggers',
+      'players',
+      'journeys',
+      'cases',
+      'runs',
+      'reviews'
+    ]
   };
   const allowed = {
     graph: [...common, ...graph],
@@ -38,7 +53,7 @@
     layers: '图层',
     objects: '关卡对象',
     levelMedia: '关卡素材',
-    ...Object.fromEntries(Object.entries(window.LD.records||{}).map(([k,v])=>[k,v.label]))
+    ...Object.fromEntries(Object.entries(window.LD.records || {}).map(([k, v]) => [k, v.label]))
   };
   const defaults = { type: 'kapsule-workspace', version: 1 };
   const copy = (v) => structuredClone(v);
@@ -114,13 +129,30 @@
           'delete',
           'refs',
           'baseline',
-          'attachments'
+          'attachments',
+          ...(w === 'level' ? ['placements', 'scopeInfo'] : [])
         ].includes(k),
         '不支持的字段 ' + k
       );
-    const hasRows = allowed[w].some((k) => Object.hasOwn(d, k));
+    const hasRows = allowed[w].some((k) => Object.hasOwn(d, k)) || (w === 'level' && d.placements?.length);
     check(hasRows || d.delete, '缺少工作区内容');
-    if (d.mode === 'full' && ['loops', 'systems', 'plans', 'levels','routes','generators','triggers','players','journeys','cases','runs','reviews'].includes(d.scope))
+    if (
+      d.mode === 'full' &&
+      [
+        'loops',
+        'systems',
+        'plans',
+        'levels',
+        'routes',
+        'generators',
+        'triggers',
+        'players',
+        'journeys',
+        'cases',
+        'runs',
+        'reviews'
+      ].includes(d.scope)
+    )
       check(d[d.scope]?.length, '指定范围缺少' + labels[d.scope]);
     if (d.mode === 'full')
       check(

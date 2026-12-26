@@ -88,7 +88,7 @@
     (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) : d.scope !== 'selection');
   function conflict(ctx, t, label, before, after, options = ['保留本地', '采用外部']) {
     const value = ctx.opt.decisions?.[t];
-    ctx.conflicts.push({ t, label, before, after, options, value });
+    ctx.conflicts.push({ t, label, before, after, options, value, owner: ctx.owner });
     if (!value) ctx.problems.push(label + ' 需要确认');
     return value === 'remote';
   }
@@ -197,7 +197,8 @@
         '保留本地',
         '更新所有使用方'
       ]);
-      if (ctx.d.mode === 'full') ctx.conflicts.at(-1).split = t;
+      if (ctx.d.mode === 'full' || (ctx.d.workspace === 'level' && k === 'items' && ctx.included.objects.size))
+        ctx.conflicts.at(-1).split = t;
       if (ctx.d.workspace === 'level' && k === 'items') {
         const f = ctx.conflicts.at(-1);
         f.override = true;
@@ -253,6 +254,24 @@
               base: baseOf(local),
               synced: baseOf(local)
             });
+        }
+        if (d.workspace === 'level') {
+          const local = m.original[k].find((r) => r.id === id);
+          const baseline = (m.same && d.baseline?.[token(k, key)]) || m.link(k, key)?.synced;
+          if (local && baseline && canonical(baseOf(local)) !== canonical(baseline)) {
+            ctx.owner = token(k, key);
+            if (
+              !conflict(
+                ctx,
+                token(ctx.owner, 'delete'),
+                labels[k] + ' · ' + name(local) + ' 在本地已修改',
+                local,
+                '删除',
+                ['保留本地', '确认删除']
+              )
+            )
+              continue;
+          }
         }
         remove[k].add(id);
       }
@@ -360,16 +379,30 @@
   }
   function preview(state, raw, opt = {}) {
     const d = X.parse(raw);
+    if (d.placements?.length) {
+      const settings = { ...opt, created: opt.created || {} };
+      const plan = window.LD.consume(window.LD.layoutFile(state, raw, settings));
+      const c = preview(state, plan.file, settings);
+      c.placementReport = plan.summaries;
+      return c;
+    }
+    if (d.workspace === 'level' && (opt.review || opt.reject?.length))
+      return window.LD.planReview(state, raw, opt);
+    if (opt.guard) window.LD.guardInput(state, d, opt);
     check(d.mode !== 'delta' || (!opt.copy && opt.mode !== 'new'), '增量只能更新已有工程');
     if (d.workspace === 'cycle' && d.attachments?.length) X.attach?.(d, opt);
     const s = copy(state),
       exchange = (s.exchange ??= { source: opt.source || uid(), links: [], records: [], pending: [] });
     for (const k of ['links', 'records', 'pending']) exchange[k] ??= [];
+    if (d.workspace === 'level') window.LD.includeInstances(s, d, opt);
     const m = X.match(s, d, opt),
       out = m.local;
     if (d.mode === 'delta' && opt.mode === 'replace') throw Error('增量只能合并到已有工程');
+    const kept = opt.omit ? window.LD.omitRows(d, m, opt) : [];
+    const external = d.workspace === 'level' ? window.LD.holdMissing(d, m, exchange, opt) : null;
     m.original = copy(out);
     const included = Object.fromEntries(kinds.map((k) => [k, new Set(d[k].map((r) => m.resolve(k, r.id)))]));
+    for (const [k, id] of kept) included[k].add(id);
     const ctx = {
       d,
       m,
@@ -380,6 +413,7 @@
       included,
       problems: m.problems,
       choices: m.choices,
+      external,
       changes: [],
       warnings: [],
       conflicts: [],
@@ -391,11 +425,18 @@
       check(target, '找不到' + labels[k] + ' · ' + id);
       return target;
     };
-    ctx.ref.maybe=(k,id)=>m.resolve(k,id);
+    ctx.ref.maybe = (k, id) => m.resolve(k, id);
     for (const k of kinds) {
       for (const r of d[k]) {
-        const prev = m.hits.get(token(k, r.id)).local;
-        const v = adapters[k] ? adapters[k](ctx, copy(r), prev) : copy(r);
+        const hit = m.hits.get(token(k, r.id)),
+          prev = hit.local;
+        ctx.owner = token(k, r.id);
+        const split = d.workspace === 'level' && k === 'items' && hit.forked && hit.origin;
+        let v = adapters[k] ? adapters[k](ctx, copy(r), split || prev) : copy(r);
+        if (split) {
+          v = { ...copy(split), ...v };
+          (ctx.forks ??= []).push([split.id, m.resolve(k, r.id)]);
+        }
         delete v.id;
         mergeRow(ctx, k, r, v);
       }
@@ -416,7 +457,7 @@
       }
     }
     X.stateFrom(s, out);
-    if (d.workspace==="level") window.LD.reconcile?.(s);
+    if (d.workspace === 'level') window.LD.reconcile?.(s);
     if (
       state.controls &&
       ['plans', 'media'].every((k) => canonical(out[k]) === canonical(m.original[k])) &&
@@ -488,7 +529,9 @@
     ctx.counts['冲突'] = ctx.conflicts.length;
     ctx.changed =
       ctx.changes.some((c) => c.action !== '复用') ||
-      canonical(state.exchange?.pending || []) !== canonical(exchange.pending);
+      canonical(state.exchange?.pending || []) !== canonical(exchange.pending) ||
+      canonical(state.exchange?.levelPending || []) !== canonical(exchange.levelPending || []);
+    if (opt.guard) window.LD.guardResult(state, ctx, opt.guard);
     return ctx;
   }
   Object.assign(X, { baseOf, conflict, preview, canReplace });

@@ -148,6 +148,7 @@
     );
     if (['selection', 'areas'].includes(scope)) check(objects.length || opt.snapshot, '请先在平面选择关卡内容');
     const included = new Set(objects.map((r) => r.id));
+    const focus = L.scopeFocus(a, scope, ids, objects);
     const selectedRecords = {};
     L.scopeRecords?.({ a, scope, ids, selectedRecords, objects, chosen, included, layerIds, opt });
     const parents = L.byId(a.objects);
@@ -181,6 +182,7 @@
       groups,
       selectedRecords
     });
+    for (const [kind, id] of opt.extend || []) if (kind === 'items') used.add(id);
     const items = L.byId(a.items);
     for (const o of objects)
       if (o.attrs)
@@ -200,11 +202,7 @@
     out.levelMedia = a.levelMedia
       .filter((r) => media.has(r.id))
       .map((r) => (opt.light ? { id: r.id, name: r.name || r.id } : r));
-    if (opt.only) {
-      out.groups = [];
-      out.items = [];
-      out.levelMedia = [];
-    }
+    L.scopeDetails(a, out, scope, focus, opt);
     return out;
   }
   function sharedFields(prev, next) {
@@ -215,7 +213,7 @@
     for (const k of Object.keys(L.defaults))
       if (next.appearance?.[k] !== prev.appearance?.[k]) style[k] = next.appearance?.[k] ?? L.defaults[k];
     L.sharedAppearance?.(prev, next, style);
-    const global = ['title', 'groupId', 'tags', 'summary', 'notes'].filter(
+    const global = ['title', 'groupId', 'tags', 'summary', 'notes', 'engineRefs'].filter(
       (k) => canonical(prev[k]) !== canonical(next[k])
     );
     return { values, style, global };
@@ -236,6 +234,15 @@
         Object.keys(values).some((k) => !Object.hasOwn(o.attrs || {}, k)) ||
         Object.keys(style).some((k) => L.affects?.(o, k, prev, next) ?? !Object.hasOwn(o, k))
     );
+    (c.impacts ??= []).push({
+      id: prev.id,
+      title: prev.title,
+      names: usage.names,
+      total: usage.rows.length,
+      affected: changed.length,
+      global,
+      local: usage.rows.filter((o) => c.included.objects.has(o.id)).length
+    });
     users.push(
       (usage.names.join('、') || '胶囊库') +
         ' · ' +
@@ -247,11 +254,23 @@
     );
   }
   function finishLevels(c) {
+    const focus = c.d.scopeInfo?.focus?.objects;
+    const chosen = focus ? new Set(focus.map((id) => c.m.resolve('objects', id))) : c.included.objects;
+    for (const [before, after] of c.forks || []) {
+      for (const o of c.out.objects)
+        if (o.capsuleId === before && o.kind === 'instance' && chosen.has(o.id) && c.included.objects.has(o.id))
+          o.capsuleId = after;
+    }
     for (const [before, after] of c.overrides || []) {
       const { values, style } = sharedFields(before, after);
       let n = 0;
       for (const o of c.out.objects)
-        if (o.capsuleId === before.id && o.kind === 'instance' && c.included.objects.has(o.id)) {
+        if (
+          o.capsuleId === before.id &&
+          o.kind === 'instance' &&
+          chosen.has(o.id) &&
+          c.included.objects.has(o.id)
+        ) {
           for (const [k, v] of Object.entries(style)) {
             if (!L.overrideAppearance?.(o, k, v, before, after) && !Object.hasOwn(o, k)) o[k] = v;
           }

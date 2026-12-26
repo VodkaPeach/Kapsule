@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { xy, round } = L;
   const eps = 1e-7;
@@ -350,7 +350,7 @@
           q.pc++;
           q.finished = q.pc >= this.journey.steps.length;
         } else if (t.kind === 'passage' || t.kind === 'portal') {
-          if (accept) this.cross(t.kind, t.id, true);
+          if (accept) this.cross(t.kind, t.id, true, t.mode);
           else {
             q.step = null;
             this.problem('未确认通行条件 · ' + t.text);
@@ -362,4 +362,4 @@
     }
   };
   Object.assign(L.Walk.prototype, methods);
-})();
+});

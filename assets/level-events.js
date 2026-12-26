@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     {
       register,
@@ -431,7 +431,7 @@
     scalar,
     table
   });
-})();
+});
 
 (() => {
   const L = window.LD;

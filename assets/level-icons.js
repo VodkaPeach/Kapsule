@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD;
   const pathIcons = {
     rhythm: 'M2 13h5l3-10 4 18 3-11 2 3h3',
@@ -99,4 +99,4 @@
         (pathIcons[name] || pathIcons.more) +
         '"/></svg>'
       : '';
-})();
+});

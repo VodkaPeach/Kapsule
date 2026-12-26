@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { esc } = K;
   const palettes = {
@@ -134,6 +134,10 @@
     );
   const labels = { text: 1, note: 1, pin: 1, dimension: 1, area: 1, room: 1 };
   function label(o, sc, z, opts) {
+    if (opts.compactNames && o.kind === 'instance' && Math.max(o.w, o.h) * z < 23 && !opts.selected?.has(o.id))
+      return null;
+    if (opts.namedOnly && !o.name && !['instance', 'dimension'].includes(o.kind)) return null;
+    if (opts.hideNames && !['text', 'note', 'dimension'].includes(o.kind)) return null;
     const required = ['text', 'note', 'dimension'].includes(o.kind);
     const show =
       required ||
@@ -437,7 +441,7 @@
     const clip = opts.clip && limit;
     const art = rows.map((o) => svgShape(o, sc, c, { ...opts, t })).join('');
     const id = 'bound-' + L.id();
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(sc.level.name + ' · ' + sc.floor.name)}" stroke-linejoin="round" stroke-linecap="round" font-family="system-ui,sans-serif"><rect width="100%" height="100%" fill="${t.bg}"/>${limit ? `<path d="${pathData}" stroke="${t.focus}" stroke-width="2" fill="none" stroke-dasharray="8 5"/>` : ''}${clip ? `<clipPath id="${id}"><path d="${pathData}"/></clipPath><g clip-path="url(#${id})">` : ''}${art}${opts.extra?.(sc, c) || ''}${clip ? '</g>' : ''}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(sc.level.name + ' · ' + sc.floor.name)}" stroke-linejoin="round" stroke-linecap="round" font-family="system-ui,sans-serif"><rect width="100%" height="100%" fill="${t.bg}"/>${limit ? `<path d="${pathData}" stroke="${t.focus}" stroke-width="2" fill="none" stroke-dasharray="8 5"/>` : ''}${clip ? `<clipPath id="${id}"><path d="${pathData}"/></clipPath><g clip-path="url(#${id})">` : ''}${opts.underlay?.(sc, c) || ''}${art}${opts.extra?.(sc, c) || ''}${clip ? '</g>' : ''}</svg>`;
   }
   function previewFigure(c) {
     const floors = new Set(c.included.floors);
@@ -476,6 +480,7 @@
   }
   Object.assign(L, {
     palette,
+    paperPalette: palettes.light,
     minScale,
     maxScale,
     fit,
@@ -490,4 +495,4 @@
     previewFigure,
     downloadImage
   });
-})();
+});

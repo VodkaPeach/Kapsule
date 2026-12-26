@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { xy, clamp, pointAt, heading } = L;
   const mod = (x, n) => ((x % n) + n) % n;
@@ -165,4 +165,4 @@
     copyRoute,
     transferPatrols
   });
-})();
+});

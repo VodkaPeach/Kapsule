@@ -342,6 +342,14 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "deliveries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -544,6 +552,22 @@
       "items": {
         "$ref": "#/$defs/reviews"
       }
+    },
+    "deliveries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deliveries"
+      }
+    },
+    "scopeInfo": {
+      "$ref": "#/$defs/scopeInfo"
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placement"
+      },
+      "minItems": 1
     }
   },
   "required": [
@@ -618,6 +642,26 @@
         },
         "appearance": {
           "$ref": "#/$defs/appearance"
+        },
+        "engineRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "engine": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "engine",
+              "key"
+            ]
+          }
         }
       },
       "required": []
@@ -4157,6 +4201,604 @@
         }
       },
       "required": []
+    },
+    "deliveries": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "plane",
+              "topology",
+              "events",
+              "world"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "include": {
+          "type": "object",
+          "properties": {
+            "grid": {
+              "type": "boolean"
+            },
+            "coords": {
+              "type": "boolean"
+            },
+            "scale": {
+              "type": "boolean"
+            },
+            "names": {
+              "type": "boolean"
+            },
+            "routes": {
+              "type": "boolean"
+            },
+            "ranges": {
+              "type": "boolean"
+            },
+            "notes": {
+              "type": "boolean"
+            },
+            "beats": {
+              "type": "boolean"
+            },
+            "checks": {
+              "type": "boolean"
+            },
+            "reports": {
+              "type": "boolean"
+            },
+            "legend": {
+              "type": "boolean"
+            },
+            "background": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "floorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "layerIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "engine": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": []
+    },
+    "scopeInfo": {
+      "type": "object",
+      "properties": {
+        "focus": {
+          "type": "object",
+          "properties": {
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "floors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "objects": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "levelMedia": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "passages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "portals": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "kits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "palettes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "bookmarks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "schemes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "versions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "routes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "patrols": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "generators": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "triggers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "players": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "journeys": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "runs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "reviews": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "deliveries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "external": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "groups",
+                  "items",
+                  "levels",
+                  "floors",
+                  "layers",
+                  "objects",
+                  "levelMedia",
+                  "passages",
+                  "portals",
+                  "kits",
+                  "palettes",
+                  "bookmarks",
+                  "schemes",
+                  "filters",
+                  "versions",
+                  "routes",
+                  "patrols",
+                  "generators",
+                  "triggers",
+                  "players",
+                  "journeys",
+                  "cases",
+                  "runs",
+                  "reviews",
+                  "deliveries"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string"
+              },
+              "floor": {
+                "type": "string"
+              },
+              "level": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "name"
+            ]
+          }
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "doorId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "initial": {
+                "type": "string"
+              },
+              "cost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "oneWay": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "from",
+              "to"
+            ]
+          }
+        }
+      },
+      "required": [
+        "focus",
+        "external"
+      ]
+    },
+    "placement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capsuleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "areaId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "portalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "routeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seed": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "angle": {
+          "type": "number"
+        },
+        "mode": {
+          "enum": [
+            "center",
+            "scatter",
+            "near",
+            "entrance",
+            "wall",
+            "path"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000
+        },
+        "avoid": {
+          "type": "boolean"
+        },
+        "face": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "capsuleId",
+        "floorId",
+        "layerId",
+        "mode",
+        "count"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "center",
+                  "scatter"
+                ]
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "areaId"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "near",
+                  "wall"
+                ]
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "targetId"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "entrance"
+                ]
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "portalId"
+                ]
+              },
+              {
+                "required": [
+                  "targetId"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "path"
+                ]
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "routeId"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "allOf": [
@@ -4212,7 +4854,8 @@
               "journeys": false,
               "cases": false,
               "runs": false,
-              "reviews": false
+              "reviews": false,
+              "deliveries": false
             }
           },
           "attachments": false,
@@ -4238,7 +4881,17 @@
           "journeys": false,
           "cases": false,
           "runs": false,
-          "reviews": false
+          "reviews": false,
+          "deliveries": false,
+          "scopeInfo": false,
+          "placements": false,
+          "items": {
+            "items": {
+              "properties": {
+                "engineRefs": false
+              }
+            }
+          }
         },
         "anyOf": [
           {
@@ -4402,7 +5055,8 @@
               "journeys": false,
               "cases": false,
               "runs": false,
-              "reviews": false
+              "reviews": false,
+              "deliveries": false
             }
           },
           "levels": false,
@@ -4426,7 +5080,17 @@
           "journeys": false,
           "cases": false,
           "runs": false,
-          "reviews": false
+          "reviews": false,
+          "deliveries": false,
+          "scopeInfo": false,
+          "placements": false,
+          "items": {
+            "items": {
+              "properties": {
+                "engineRefs": false
+              }
+            }
+          }
         },
         "anyOf": [
           {
@@ -4637,7 +5301,8 @@
               "journeys": false,
               "cases": false,
               "runs": false,
-              "reviews": false
+              "reviews": false,
+              "deliveries": false
             }
           },
           "attachments": false,
@@ -4663,7 +5328,17 @@
           "journeys": false,
           "cases": false,
           "runs": false,
-          "reviews": false
+          "reviews": false,
+          "deliveries": false,
+          "scopeInfo": false,
+          "placements": false,
+          "items": {
+            "items": {
+              "properties": {
+                "engineRefs": false
+              }
+            }
+          }
         },
         "anyOf": [
           {
@@ -4915,6 +5590,16 @@
           {
             "required": [
               "reviews"
+            ]
+          },
+          {
+            "required": [
+              "deliveries"
+            ]
+          },
+          {
+            "required": [
+              "placements"
             ]
           }
         ],
@@ -5180,6 +5865,17 @@
                   "parts",
                   "decision",
                   "time"
+                ]
+              }
+            },
+            "deliveries": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "levelId",
+                  "name",
+                  "views",
+                  "include"
                 ]
               }
             }

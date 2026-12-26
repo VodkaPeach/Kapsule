@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { placed, xy, dist, pointAt, sub, round, byId } = L;
   const eps = 1e-6;
@@ -126,7 +126,7 @@
       if (!path) return this.problem('当前位置没有这条可用通路');
       if (path.reason) return this.problem(path.name + ' · ' + path.reason);
       if (!confirmed && path.condition) {
-        this.q.pending = { kind: type, id, text: path.condition, title: path.name };
+        this.q.pending = { kind: type, id, mode, text: path.condition, title: path.name };
         this.note('question', '通行条件 · ' + path.condition);
         return;
       }
@@ -355,4 +355,4 @@
   };
   Object.assign(L.Walk.prototype, methods);
   Object.assign(L, { interactables, destinations });
-})();
+});

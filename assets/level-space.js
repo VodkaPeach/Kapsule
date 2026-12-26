@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { xy, add, sub, rotate, rad, nearest, dist, box, pad, around, hit, vertices, open, inPoly, placed } = L;
   const tau = 2 * Math.PI,
@@ -252,4 +252,4 @@
     visibility,
     overlaps
   });
-})();
+});

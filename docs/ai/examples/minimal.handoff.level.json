@@ -1,0 +1,80 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "layout-example",
+  "levels": [
+    {
+      "id": "dock",
+      "name": "码头"
+    }
+  ],
+  "items": [
+    {
+      "id": "fish",
+      "title": "巡游鱼",
+      "engineRefs": [
+        {
+          "engine": "Godot",
+          "key": "res://example/fish.tscn"
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "water",
+      "kind": "area",
+      "name": "停泊区",
+      "x": 4,
+      "y": 5,
+      "w": 12,
+      "h": 10,
+      "floorId": "f",
+      "layerId": "l"
+    }
+  ],
+  "floors": [
+    {
+      "id": "f",
+      "name": "码头",
+      "levelId": "dock"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l",
+      "name": "水面",
+      "floorId": "f"
+    }
+  ],
+  "placements": [
+    {
+      "id": "spawn",
+      "mode": "scatter",
+      "capsuleId": "fish",
+      "floorId": "f",
+      "layerId": "l",
+      "areaId": "water",
+      "seed": 23,
+      "gap": 3,
+      "count": 3,
+      "avoid": true
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "paper",
+      "levelId": "dock",
+      "name": "码头图纸",
+      "views": [
+        "plane"
+      ],
+      "include": {
+        "scale": true,
+        "names": true,
+        "legend": true
+      }
+    }
+  ]
+}

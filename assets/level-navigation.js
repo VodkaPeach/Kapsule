@@ -152,6 +152,7 @@
           row(
             btn('settings', '关卡设置', 'sliders'),
             btn('outputs', '导出图纸', 'map'),
+            btn('levelTask', 'AI 任务', 'json'),
             btn('newFloor', '空间层', 'add')
           );
       };
@@ -170,6 +171,7 @@
           back: exit('back'),
           settings: exit('settings'),
           outputs: exit('outputs'),
+          levelTask: exit('levelTask'),
           newFloor: exit('newFloor'),
           filter: exit('filterObjects'),
           bars: exit('bars'),

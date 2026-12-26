@@ -1,4 +1,45 @@
 'use strict';
+window.LD.readerModule(() => {
+  const L = window.LD;
+  const { id, requireValid: check } = L;
+  const clone = structuredClone;
+  function placeKit(sc, kit, point, layerId = '', angle = 0, scale = 1) {
+    const ids = new Map();
+    const rows = L.replicate(kit.members, ids);
+    const layers = sc.layers.filter((l) => !l.hidden && !l.locked);
+    for (const o of rows) {
+      const layer = layerId
+        ? layers.find((l) => l.id === layerId)
+        : layers.find((l) => l.name === o.layerName) || layers[0];
+      check(layer, '请先选择可见且未锁定的图层');
+      const [x, y] = L.add(point, L.rotate([o.x * scale, o.y * scale], angle));
+      const v = sc.data(o);
+      if (angle) o.angle = v.angle + angle;
+      if (scale !== 1) {
+        o.w = v.w * scale;
+        o.h = v.h * scale;
+      }
+      Object.assign(o, { x, y, floorId: sc.floor.id, layerId: layer.id });
+      if (!o.areaId && o.kind !== 'area') o.areaId = L.regionAt(sc, [x, y]);
+      delete o.node;
+      delete o.layerName;
+      delete o.hidden;
+      delete o.locked;
+      delete o.refAttrs;
+    }
+    const links = (kit.links || []).map((a) => ({
+      ...clone(a),
+      id: id(),
+      levelId: sc.level.id,
+      from: ids.get(a.from),
+      to: ids.get(a.to),
+      doorId: ids.get(a.doorId) || ''
+    }));
+    return { rows, links };
+  }
+  L.placeKit = placeKit;
+});
+
 (() => {
   const L = window.LD;
   const { id, byId, requireValid: check, inside, placed, translateExtra } = L;
@@ -38,40 +79,6 @@
       delete a.levelId;
     }
     return { id: id(), name, category, members, links };
-  }
-  function placeKit(sc, kit, point, layerId = '', angle = 0, scale = 1) {
-    const ids = new Map();
-    const rows = L.replicate(kit.members, ids);
-    const layers = sc.layers.filter((l) => !l.hidden && !l.locked);
-    for (const o of rows) {
-      const layer = layerId
-        ? layers.find((l) => l.id === layerId)
-        : layers.find((l) => l.name === o.layerName) || layers[0];
-      check(layer, '请先选择可见且未锁定的图层');
-      const [x, y] = L.add(point, L.rotate([o.x * scale, o.y * scale], angle));
-      const v = sc.data(o);
-      if (angle) o.angle = v.angle + angle;
-      if (scale !== 1) {
-        o.w = v.w * scale;
-        o.h = v.h * scale;
-      }
-      Object.assign(o, { x, y, floorId: sc.floor.id, layerId: layer.id });
-      if (!o.areaId && o.kind !== 'area') o.areaId = L.regionAt(sc, [x, y]);
-      delete o.node;
-      delete o.layerName;
-      delete o.hidden;
-      delete o.locked;
-      delete o.refAttrs;
-    }
-    const links = (kit.links || []).map((a) => ({
-      ...clone(a),
-      id: id(),
-      levelId: sc.level.id,
-      from: ids.get(a.from),
-      to: ids.get(a.to),
-      doorId: ids.get(a.doorId) || ''
-    }));
-    return { rows, links };
   }
   function portableKit(s, kit) {
     const used = new Set(),
@@ -429,7 +436,6 @@
   Object.assign(L, {
     localKinds,
     makeKit,
-    placeKit,
     portableKit,
     validateKit,
     capture,

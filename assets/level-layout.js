@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD;
   // A deterministic stream. Walkthrough checkpoints store its integer state.
   function random(seed) {
@@ -138,4 +138,4 @@
     it.return?.();
   }
   Object.assign(L, { random, pathSampler, separation, layout, consume, chunks });
-})();
+});

@@ -20,53 +20,219 @@
               actual: r.checks.map((a) => ({ id: a.expect.id, value: a.value, status: a.status }))
             });
         }
-      const options = Object.entries(L.levelTasks).map(([id, v]) => [id, v.name]);
+      const sc = e.sc,
+        a = X.rows(sc.s),
+        picked = e.picked().map((r) => r.id);
+      a.areas = a.objects.filter((o) => o.kind === 'area');
+      const options = Object.entries(L.levelTasks)
+        .filter(([k]) => sc.level || k === 'create')
+        .map(([id, v]) => [id, v.name]);
+      const primaryTask = ['analysis', 'repair', 'cases'].includes(kind);
+      const key =
+        kind ||
+        (!sc.level
+          ? 'create'
+          : picked.length === 1 && sc.raw.get(picked[0])?.kind === 'area'
+            ? 'arrange'
+            : 'custom');
       const root = dialog(
         '关卡 AI 任务',
         row(
-          select('task', '任务', options, kind),
+          select('task', '任务', options, key),
           L.field('goal', '补充要求', '', 'text', 'placeholder="可留空"')
         ) +
-          note(
-            e.sc.level.name +
-              ' · ' +
-              issues.length +
-              ' 条当前检查结果，' +
-              results.length +
-              ' 次用例结果。包含本关设计和必要定义，省略图片、走查记录、备注和快照。'
-          ) +
+          (ui.lastTask && ui.lastTask.source === X.currentSource()
+            ? row(
+                btn('resumeTask', '导入上次任务结果', 'json'),
+                note(L.levelTasks[ui.lastTask.task].name + ' · 本次会话')
+              )
+            : '') +
+          '<div class="ld-task-scope io-list"></div><div class="ld-task-manifest"></div>' +
           '<label class="ld-task-output">任务内容<textarea readonly spellcheck="false"></textarea></label>' +
-          note('仅在本机生成。检查内容后，再自行交给外部 Agent。') +
-          '<div class="ld-row ld-wrap">' +
+          note('在本机生成，核对后自行交给外部 Agent。省略图片、快照、备注、资源路径与走查记录。') +
+          '<div class="ld-row ld-wrap ld-task-actions">' +
           primary('copy', '复制任务', 'copy') +
           btn('file', '下载文本', 'download') +
           btn('apply', '粘贴返回内容', 'json') +
           '</div>',
         'ld-task-window'
       );
-      const area = root.querySelector('textarea');
-      const build = () => {
-        const { model, trip } = e.chooseRun();
-        area.value = L.makeTask(e.sc, {
-          task: root.querySelector('[name=task]').value,
-          goal: root.querySelector('[name=goal]').value,
-          source: X.currentSource(),
-          issues,
-          results,
-          playerId: ui.checkOptions?.playerId || model?.id,
-          journeyId: trip?.id,
-          seed: ui.checkOptions?.seed
-        });
+      const $ = (s) => root.querySelector(s),
+        area = $('textarea'),
+        content = $('.ld-task-scope'),
+        summary = $('.ld-task-manifest');
+      const scopeOptions = [
+        ['levels', '本关'],
+        ['areas', '指定区域'],
+        ['selection', '当前选区'],
+        ['floors', '空间层'],
+        ['layers', '图层'],
+        ['routes', '路线'],
+        ['generators', '生成器'],
+        ['triggers', '事件链'],
+        ['players', '玩家模型'],
+        ['journeys', '路线方案'],
+        ['cases', '验证用例'],
+        ['all', '关卡工作区']
+      ];
+      const initial =
+        primaryTask || !picked.length
+          ? 'levels'
+          : picked.length === 1 && sc.raw.get(picked[0])?.kind === 'area'
+            ? 'areas'
+            : 'selection';
+      const scope = { scope: initial, ids: initial === 'levels' ? [sc.level?.id] : picked };
+      const task = () => $('[name=task]').value;
+      const floors = new Set(sc.floors.map((f) => f.id));
+      const listFor = (k) =>
+        k === 'floors'
+          ? sc.floors
+          : (a[k] || []).filter((r) => (r.floorId ? floors.has(r.floorId) : r.levelId === ui.levelId));
+      let packet,
+        remove = false,
+        items = new Set(a.items.map((i) => i.id));
+      function build() {
+        const { model, trip } = sc.level ? e.chooseRun() : {};
+        try {
+          packet = L.taskPacket(sc, {
+            task: task(),
+            scope,
+            remove,
+            goal: $('[name=goal]').value,
+            source: X.currentSource(),
+            issues,
+            results,
+            playerId: ui.checkOptions?.playerId || model?.id,
+            journeyId: trip?.id,
+            seed: ui.checkOptions?.seed,
+            itemIds: [...items]
+          });
+          area.value = packet.text;
+          const data = packet.context;
+          const needsModel = task() === 'cases' && (!data.data.players?.length || !data.data.journeys?.length);
+          summary.innerHTML =
+            L.scopeUI.manifest(data.data) +
+            (needsModel ? note('生成用例需要玩家模型与方案。可将范围改为本关，或手动添加依赖。') : '') +
+            note(
+              (data.allowed.length
+                ? '可修改 · ' + data.allowed.map((k) => X.labels[k]).join('、')
+                : '仅分析，返回文字') +
+                '。' +
+                (data.issues.length ? '检查 ' + data.issues.length + ' 条。' : '') +
+                (data.results.length ? '用例结果 ' + data.results.length + ' 条。' : '') +
+                '共享胶囊只读。'
+            );
+        } catch (err) {
+          packet = null;
+          area.value = '';
+          summary.innerHTML = note(err.message);
+        }
+        for (const b of root.querySelectorAll('[data-ld=copy],[data-ld=file],[data-ld=apply]'))
+          b.disabled = !packet;
+        $('[data-ld=apply]').hidden = task() === 'analysis';
+      }
+      function draw() {
+        const type = task(),
+          k = scope.scope;
+        if (type === 'create') {
+          content.innerHTML =
+            '<details class="ld-manifest"><summary>可复用的胶囊 · ' +
+            items.size +
+            ' / ' +
+            a.items.length +
+            '</summary>' +
+            '<div class="io-row">' +
+            btn('allItems', '全选') +
+            btn('noItems', '清空') +
+            '</div><div class="io-grid ld-task-items">' +
+            a.items.map((o) => X.ui.box('taskItem', o.title, items.has(o.id), o.id)).join('') +
+            '</div></details>';
+        } else {
+          const choose = !['all', 'selection', 'levels'].includes(k);
+          const list = choose ? listFor(k) : [],
+            maps = {};
+          content.innerHTML =
+            row(
+              select('taskScope', '范围', scopeOptions, k),
+              choose
+                ? select(
+                    'target',
+                    X.scopeNames[k],
+                    list.length
+                      ? list.map((r) => [r.id, L.scopeUI.title(a, k, r, maps)])
+                      : [['', '暂无可选内容']],
+                    scope.ids[0] || ''
+                  )
+                : note(
+                    k === 'selection'
+                      ? '已选 ' + picked.length + ' 项'
+                      : k === 'all'
+                        ? '包含工程内全部关卡'
+                        : sc.level.name
+                  )
+            ) +
+            L.scopeUI.options(a, scope) +
+            (L.levelTasks[type].change.includes('objects')
+              ? X.ui.box('taskRemove', '允许提出移除对象，导入前逐项确认', remove)
+              : '');
+        }
+        build();
+      }
+      root.addEventListener('change', (ev) => {
+        const el = ev.target,
+          k = el.name;
+        if (k === 'task') {
+          remove = false;
+        } else if (k === 'taskScope') {
+          L.scopeUI.clear(scope);
+          scope.scope = el.value;
+          const id = listFor(el.value)[0]?.id;
+          scope.ids =
+            el.value === 'selection'
+              ? picked
+              : el.value === 'levels'
+                ? [ui.levelId]
+                : el.value === 'all' || !id
+                  ? []
+                  : [id];
+        } else if (k === 'target') scope.ids = [el.value];
+        else if (k === 'taskRemove') {
+          remove = el.checked;
+          return build();
+        } else if (k === 'taskItem') {
+          if (el.checked) items.add(el.value);
+          else items.delete(el.value);
+          content.querySelector('summary').textContent =
+            '可复用的胶囊 · ' + items.size + ' / ' + a.items.length;
+          return build();
+        } else if (!L.scopeUI.change(scope, el)) return;
+        draw();
+      });
+      content.onclick = (ev) => {
+        const b = ev.target.closest('[data-less]');
+        if (b) {
+          scope.extend.splice(+b.dataset.less, 1);
+          draw();
+        }
       };
-      build();
-      root.querySelector('select').onchange = build;
-      root.querySelector('input').oninput = build;
-      area.oncopy = () => X.rememberSource();
+      $('[name=goal]').oninput = build;
+      const remember = () => {
+        X.rememberSource();
+        if (packet?.guard.permitted.length) ui.lastTask = packet.guard;
+      };
+      area.oncopy = remember;
+      const selectAll = (v) => {
+        items = new Set(v ? a.items.map((i) => i.id) : []);
+        draw();
+        content.querySelector('details').open = true;
+      };
       L.bind(
         root,
         {
+          allItems: () => selectAll(true),
+          noItems: () => selectAll(false),
           copy: async () => {
-            X.rememberSource();
+            remember();
             try {
               await navigator.clipboard.writeText(area.value);
               e.toast('任务已复制');
@@ -76,17 +242,22 @@
               e.toast('内容已选中，请手动复制');
             }
           },
+          resumeTask: () => {
+            root.close();
+            X.openImport({ guard: ui.lastTask });
+          },
           file: () => {
-            X.rememberSource();
+            remember();
             K.archive.download('关卡任务.txt', new Blob([area.value], { type: 'text/plain;charset=utf-8' }));
           },
           apply: () => {
             root.close();
-            X.openImport();
+            X.openImport({ guard: packet.guard });
           }
         },
         {}
       );
+      draw();
     }
     actions.levelTask = task;
     e.analysisTask = () => btn('levelTask', 'AI 分析与修复', 'json', 'analysis');

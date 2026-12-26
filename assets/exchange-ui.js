@@ -44,26 +44,28 @@
     document.body.append(dialog);
     const $ = (s) => dialog.querySelector(s);
     const at = (k) => $('[data-io="' + k + '"]');
-    X.openData = (data) => {
-      open('import');
+    X.openData = (data, options) => {
+      open('import', null, options);
       $('#io-input').value = JSON.stringify(data, null, 2);
       $('#io-input').oninput();
       at('check').click();
     };
     X.openLevels = (ids) => open('export', ids);
-    X.openImport = () => open('import');
+    X.openImport = (options) => open('import', null, options);
     X.currentSource = host.source;
     X.rememberSource = host.rememberSource;
-    function open(tab, levelIds) {
+    function open(tab, levelIds, options) {
       const session = {
         host,
         levelIds,
+        options,
         dialog,
         $,
         at,
         tab,
         w: document.querySelector('[data-area][aria-pressed=true]').dataset.area
       };
+      dialog.classList.remove('ld-wide-review');
       dialog.innerHTML =
         '<div class="modal-header"><strong>工作区 JSON</strong>' +
         button('close', '关闭') +
@@ -119,9 +121,15 @@
     document.querySelectorAll('[data-exchange]').forEach((b) => (b.onclick = () => open(b.dataset.exchange)));
   };
   function input(s, src = '') {
+    s.dialog.classList.remove('ld-wide-review');
     const { page, $, at, error, notice } = s;
     page(
-      '<div class="io-row">' +
+      (s.options?.guard
+        ? '<p>本次回传受「' +
+          esc(window.LD.levelTasks[s.options.guard.task].name) +
+          '」范围限制。共享胶囊只读，越界修改会停止导入。</p>'
+        : '') +
+        '<div class="io-row">' +
         button('file', '选择 JSON 文件…') +
         '<input hidden type="file" accept=".json,application/json"><span id="io-size"></span></div><label>或粘贴工作区 JSON<textarea id="io-input" spellcheck="false" placeholder="支持 Markdown 中的 JSON 代码块"></textarea></label><div id="io-blocks"></div>',
       button('check', '预览导入', true)

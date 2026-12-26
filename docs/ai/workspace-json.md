@@ -15,6 +15,8 @@
 | 区域与批量布置 | [码头通路](examples/minimal.structure.level.json) | [沉船通路与组合模板](examples/full.level.json) | [局部移速与通行成本](examples/delta.structure.level.json) |
 | 感知、巡逻与生成 | [栈桥哨兵](examples/minimal.dynamics.level.json) | [交替巡逻与货舱补给](examples/full.level.json) | [快进、视野和数量](examples/delta.dynamics.level.json) |
 | 事件与走查 | [见习打捞员取零件](examples/minimal.events.level.json) | [拾取、警报和撤离](examples/full.level.json) | [延迟、等待和交互距离](examples/delta.events.level.json) |
+| 检查与验证 | [最小验证用例](examples/minimal.analysis.level.json) | [潜行与撤离](examples/full.level.json) | [修改用例](examples/delta.analysis.level.json) |
+| 局部协作与交付 | [按种子散布并保存配置](examples/minimal.handoff.level.json) | [含资源标识的沉船](examples/full.level.json) | [改货舱并调整图纸](examples/delta.handoff.level.json) |
 
 文件固定使用 `type: "kapsule-workspace"`、数字 `version: 1`，工作区 `workspace` 选 graph、cycle、mapping 或 level。新设计使用新的稳定 `source`。中英文 `id` 在同一集合中唯一。方案内部的场景、映射和控件标识各自在本方案内唯一。需要引用或以后会修改的对象应显式给出标识。可省略未引用对象的标识和新对象的位置、颜色。颜色写作 #RRGGBB。
 

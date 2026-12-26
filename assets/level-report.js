@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD;
   const valueAt = (rows, key) => rows?.find((a) => a.name === key)?.value;
   function quantities(map, before, caption) {
@@ -248,4 +248,4 @@
     });
   }
   Object.assign(L, { report, recordRun, sightIntervals, rhythm, beatTimes, valueAt });
-})();
+});

@@ -63,7 +63,8 @@
 11. 底部切到「方案」，可手绘路线或组合已有路线、通路、交互与等待。自由走查时轻点目标或用 WASD 和方向键直线移动，E 键交互。遇到文字条件由你判断。
 12. 点「检查」定位问题。切到「寻路」后点起终点，在平面选位置。可指定玩家、物品、门和巡逻时刻，对比最短距离、最短时间与低暴露路线，或计算限时内能到哪里。另存建议不会覆盖原路线。
 13. 在「用例」执行全部。查看「轻装潜行」种子 7 的报告并保存。在「方案」开头加 2 秒等待，重跑同一用例，再用「对照」比较两次记录。曲线可叠加节奏表里的手填预期。检查、修复和用例的 AI 任务都需自行复制或下载。
-14. 用「导出图纸」保存 PNG、SVG。在「JSON」里选择关卡、空间层、区域、图层、路线、生成器、事件链、玩家模型、方案、用例、走查记录、检查处理或当前选区，交给外部工具继续编辑。见[关卡 JSON](docs/ai/level-json.md)。
+14. 选中货舱，点「AI 任务 → 布置区域」。核对对象、胶囊、边界通路与外部引用后，复制或下载任务。回来点「导入上次任务结果」，在叠加图、并排图或清单里选择要保留的修改。整个过程由你传递文件。也可从「JSON」导出一个范围、完整关卡或工作区。见[关卡 JSON 与回传示例](docs/ai/level-json.md)。
+15. 点「交付资料」，选空间层、图层、视图和附表。把离线 HTML 交给同事走查，或导出图纸、表格、引擎数据。用「存为配置」留作下次使用。见[交付格式与引擎坐标](docs/level-delivery.md)。
 
 ## 关系画布
 
@@ -99,7 +100,12 @@
 
 ## 本地验证
 
-本轮见[通路、模板与批量布置验收](docs/verification/level-design-ld02.md)。此前的[关卡编辑器与工程 v7 验收](docs/verification/level-design-ld01.md)。此前的[工作区 JSON 与工程 v6 验收](docs/verification/workspace-json.md)。历史记录见[核心循环与关系画布 v5 验收](docs/verification/core-loops.md)。上一轮见[胶囊库与画布实例验收](docs/verification/canvas-instances.md)。[整体验收记录](docs/verification/acceptance.md) 包含六组测试的复现命令、验收样本和范围。[首批验收记录](docs/verification/foundation.md) 详列旧工程迁移、关系画布和离线存储的回归步骤。测试依赖独立安装，运行工作台无需安装依赖。
+[关卡设计规格](docs/specs/level-design.md)与分阶段验收记录
+
+- [LD-00 独立原型](docs/verification/level-design-ld00.md)、[LD-01 编辑器与工程 v7](docs/verification/level-design-ld01.md)、[LD-02 通路、模板与批量布置](docs/verification/level-design-ld02.md)
+- [LD-03 巡逻与生成](docs/verification/level-design-ld03.md)、[LD-04 事件与走查](docs/verification/level-design-ld04.md)、[LD-05 检查与验证](docs/verification/level-design-ld05.md)、[LD-06 局部协作与交付](docs/verification/level-design-ld06.md)
+
+历史验收见[工作区 JSON 与工程 v6](docs/verification/workspace-json.md)、[核心循环与关系画布 v5](docs/verification/core-loops.md)和[胶囊库与画布实例](docs/verification/canvas-instances.md)。[整体验收记录](docs/verification/acceptance.md) 包含六组测试的复现命令、验收样本和范围。[首批验收记录](docs/verification/foundation.md) 详列旧工程迁移、关系画布和离线存储的回归步骤。测试依赖独立安装，运行工作台无需安装依赖。
 
 ## PWA 静态部署（推荐）
 

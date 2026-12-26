@@ -1,30 +1,6 @@
 'use strict';
-(() => {
-  const L = window.LD,
-    { esc } = K;
-  const {
-    btn,
-    ib,
-    select,
-    field,
-    row,
-    note,
-    section,
-    primary,
-    form,
-    bind,
-    dialog,
-    check,
-    hook,
-    number,
-    numberKeys,
-    pairs
-  } = L;
-  L.tools.route = ['绘制路线', 'route'];
-  L.tools.spawner = ['生成器', 'tiles'];
-  L.tools.waypoints = ['路线点', 'route'];
-  L.toolGroups.splice(8, 0, ['路线', 'route'], ['生成', 'spawner']);
-  L.pointTools.add('route');
+window.LD.readerModule(() => {
+  const L = window.LD;
   function drawRoute(g, c, t, r, { handles = false, highlight = false } = {}) {
     const path = L.routePath(r),
       ps = path.map(c.screen);
@@ -63,6 +39,36 @@
     }
     g.restore();
   }
+  Object.assign(L, { drawRoute });
+});
+
+(() => {
+  const L = window.LD,
+    { esc } = K;
+  const {
+    btn,
+    ib,
+    select,
+    field,
+    row,
+    note,
+    section,
+    primary,
+    form,
+    bind,
+    dialog,
+    check,
+    hook,
+    number,
+    numberKeys,
+    pairs
+  } = L;
+  L.tools.route = ['绘制路线', 'route'];
+  L.tools.spawner = ['生成器', 'tiles'];
+  L.tools.waypoints = ['路线点', 'route'];
+  L.toolGroups.splice(8, 0, ['路线', 'route'], ['生成', 'spawner']);
+  L.pointTools.add('route');
+  const { drawRoute } = L;
   function install(e) {
     const { ui, actions } = e;
     const all = () => e.sc.d.routes.filter((a) => a.floorId === ui.floorId);
@@ -562,6 +568,5 @@
     e.patrol = job;
     L.components.patrol = ['巡逻路线', (o) => !!job(o.id)];
   }
-  L.drawRoute = drawRoute;
   L.modules.push(install);
 })();

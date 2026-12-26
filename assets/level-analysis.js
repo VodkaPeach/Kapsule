@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD;
   const {
     register,
@@ -374,7 +374,7 @@
       });
   });
   Object.assign(L, { validSetup, expectations, expectationRefs, setupNames, setupRefs, commandRefs, beatRefs });
-})();
+});
 
 (() => {
   const L = window.LD;

@@ -6,7 +6,14 @@
   const scopes = (X.scopeNames = {
     all: '整个工作区',
     levels: '指定关卡',
-    routes:'路线',generators:'生成器',triggers:'事件链',players:'玩家模型',journeys:'玩家路线方案',cases:'验证用例',runs:'走查记录',reviews:'检查处理',
+    routes: '路线',
+    generators: '生成器',
+    triggers: '事件链',
+    players: '玩家模型',
+    journeys: '玩家路线方案',
+    cases: '验证用例',
+    runs: '走查记录',
+    reviews: '检查处理',
     floors: '空间层',
     layers: '图层',
     areas: '区域',
@@ -31,6 +38,7 @@
     let data,
       basis = '';
     function render() {
+      const scroll = body.scrollTop;
       const w = s.w,
         scope = opt.scope;
       const origins = [
@@ -56,15 +64,18 @@
         select('basis', '内容与比较基准', bases, basis) +
         '</div>';
       if (w === 'level') {
-        if(scope==='cases')fields+='<p>同时带上用例所在关卡的地形、对象、通路、事件、巡逻和生成规则，供接收方重跑。</p>';
+        if (scope === 'cases')
+          fields += '<p>同时带上用例所在关卡的地形、对象、通路、事件、巡逻和生成规则，供接收方重跑。</p>';
         a.areas = a.objects.filter((o) => o.kind === 'area');
+        fields += window.LD.scopeUI.options(a, opt);
         fields += box('light', '精简图片，保留素材标识与布局', opt.light);
-        if(['all','levels'].includes(scope)&&(a.versions.length||a.runs.length))fields+=box('history','包含关卡快照、历史胶囊定义和走查记录',opt.history);
+        if (['all', 'levels'].includes(scope) && (a.versions.length || a.runs.length))
+          fields += box('history', '包含关卡快照、历史胶囊定义和走查记录', opt.history);
       }
       if (!['all', 'selection'].includes(scope))
         fields += a[scope].length
           ? list(a[scope], 'ids', opt.ids)
-          : '<p>还没有可选的' + (X.labels[scope]||scopes[scope]) + '。</p>';
+          : '<p>还没有可选的' + (X.labels[scope] || scopes[scope]) + '。</p>';
       if (scope === 'selection' && w === 'graph') fields += box('expand', '扩选到完整封闭系统', opt.expand);
       if (scope === 'loops')
         fields += select(
@@ -87,6 +98,7 @@
         opt.origin = basis.startsWith('o') ? basis.slice(1) : undefined;
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
+        if (w === 'level') fields += window.LD.scopeUI.manifest(data);
         if (!basis && w === 'cycle') {
           const systems = a.systems.filter((t) => data.refs.some((r) => r.kind === 'system' && r.id === t.id));
           if (systems.length)
@@ -120,6 +132,14 @@
           (src ? '<label>工作区 JSON v1<textarea readonly spellcheck="false"></textarea></label>' : ''),
         src ? button('copy', '复制 JSON') + button('download', '下载 JSON', true) : ''
       );
+      body.scrollTop = scroll;
+      body.onclick = (e) => {
+        const el = e.target.closest('[data-less]');
+        if (el) {
+          opt.extend.splice(+el.dataset.less, 1);
+          render();
+        }
+      };
       body.onchange = (e) => {
         const el = e.target,
           key = el.name;
@@ -127,7 +147,9 @@
           s.w = el.value;
           return X.ui.export(s);
         }
+        if (w === 'level' && window.LD.scopeUI.change(opt, el)) return render();
         if (key === 'scope') {
+          if (w === 'level') window.LD.scopeUI.clear(opt);
           opt.scope = el.value;
           opt.ids =
             opt.scope === 'selection'

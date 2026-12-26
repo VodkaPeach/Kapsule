@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.LD.readerModule(() => {
   const L = window.LD,
     { dist } = L;
   const eps = 1e-6;
@@ -121,4 +121,4 @@
     }
   };
   Object.assign(L.Walk.prototype, methods);
-})();
+});

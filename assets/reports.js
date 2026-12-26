@@ -129,7 +129,7 @@
     }
     return rows;
   }
-  function xlsx(table) {
+  function xlsx(table, sheetName = '操作说明') {
     const ns = 'http://schemas.openxmlformats.org';
     const types = ns + '/package/2006/content-types',
       rels = ns + '/package/2006/relationships',
@@ -160,9 +160,9 @@
     return archive.zip({
       '[Content_Types].xml': `<Types xmlns="${types}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
       '_rels/.rels': `<Relationships xmlns="${rels}"><Relationship Id="rId1" Type="${doc}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-      'xl/workbook.xml': `<workbook xmlns="${main}" xmlns:r="${doc}"><sheets><sheet name="操作说明" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      'xl/workbook.xml': `<workbook xmlns="${main}" xmlns:r="${doc}"><sheets><sheet name="${esc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
       'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${rels}"><Relationship Id="rId1" Type="${doc}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
-      'xl/worksheets/sheet1.xml': `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="26" width="22" customWidth="1"/></cols><sheetData>${xml}</sheetData><autoFilter ref="A1:Z${table.length}"/></worksheet>`
+      'xl/worksheets/sheet1.xml': `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="26" width="22" customWidth="1"/></cols><sheetData>${xml}</sheetData><autoFilter ref="A1:${String.fromCharCode(64 + table[0].length)}${table.length}"/></worksheet>`
     });
   }
   function report(opts) {

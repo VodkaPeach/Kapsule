@@ -492,7 +492,11 @@
       }
       const heading = divider(
         single ? L.kinds[single.kind] : sel.length ? '选中 ' + sel.length + ' 项' : '关卡设置',
-        row(sel.length ? ib('menu', 'more', '更多操作') : '', dismiss())
+        row(
+          sel.length ? btn('levelTask', 'AI 任务') : '',
+          sel.length ? ib('menu', 'more', '更多操作') : '',
+          dismiss()
+        )
       );
       const body = !l
         ? note('先新建关卡。')
@@ -503,6 +507,7 @@
             : `<div class="ld-scroll ld-padded">
         <strong>${esc(l.name)}</strong>${note((l.view === 'top' ? '俯视' : '侧视') + ' · ' + sc.floors.length + ' 个空间层 · 每格 ' + l.grid + ' ' + l.unit + (l.unit === '米' && l.meters === 1 ? '' : '（' + L.fmt(l.grid * l.meters, 5) + ' 米）'))}
         ${note(l.notes || '')}${row(btn('settings', '关卡设置', 'sliders'), btn('manage', '管理关卡', 'list'))}
+        ${row(btn('levelTask', 'AI 任务', 'json'), btn('outputs', '交付资料', 'download'))}
         ${section('空间层', row(btn('floorEdit', sc.floor.name, 'layers', sc.floor.id), ib('newFloor', 'add', '新增空间层')) + check('toggle', '叠加其他空间层', ui.overlay, 'overlay') + row(btn('background', '添加底图', 'add'), btn('image', '添加图片', 'tiles')))}
         ${section('绘制范围', note(l.boundary ? l.boundary.length + ' 个边界顶点' : '无限画布') + row(btn('tool', '矩形', 'rect', 'boundary'), btn('tool', '多边形', 'polygon', 'boundaryPath')) + (l.boundary ? check('toggle', '只看边界内', ui.clip, 'clip') : '') + check('toggle', '显示网格', ui.grid, 'grid') + check('toggle', '开启吸附', ui.snap, 'snap'))}
         ${e.idleParts?.() || ''}

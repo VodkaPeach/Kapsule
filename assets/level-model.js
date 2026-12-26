@@ -1,6 +1,12 @@
 'use strict';
-(() => {
+(function levelModel() {
   const L = (window.LD = {});
+  // Share the exact local geometry and simulation code with self-contained, read-only files.
+  L.readerModules = [levelModel];
+  L.readerModule = (factory) => {
+    L.readerModules.push(factory);
+    factory();
+  };
   const collections = ['levels', 'floors', 'layers', 'objects', 'levelMedia'];
   const empty = () => Object.fromEntries(collections.map((k) => [k, []]));
   const id = () =>
