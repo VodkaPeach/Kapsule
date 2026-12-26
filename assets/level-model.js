@@ -81,8 +81,12 @@
     formula: '简单公式'
   };
   const def = (item, color) => ({ ...defaults, ...(color ? { color } : {}), ...item?.appearance });
-  const effective = (o, item, color) =>
-    o.kind === 'instance' ? { ...def(item, color), ...o } : { w: 2, h: 2, angle: 0, color: '#58789a', ...o };
+  const effective = (o, item, color) => {
+    const value =
+      o.kind === 'instance' ? { ...def(item, color), ...o } : { w: 2, h: 2, angle: 0, color: '#58789a', ...o };
+    if (o.ranges && L.rangeList) value.ranges = L.rangeList(o, item);
+    return value;
+  };
   const attrValue = (o, a) => (Object.hasOwn(o.attrs || {}, a.key) ? o.attrs[a.key] : a.value);
   const title = (o, items) => o.name || items.get(o.capsuleId)?.title || kinds[o.kind];
   const placed = (o) => Number.isFinite(o.x) && Number.isFinite(o.y);
@@ -281,7 +285,7 @@
     for (const a of items.values()) {
       if (a.appearance) {
         requireValid(
-          Object.keys(a.appearance).every((k) => Object.hasOwn(defaults, k)),
+          Object.keys(a.appearance).every((k) => Object.hasOwn(defaults, k) || k === 'ranges'),
           '胶囊关卡表现字段无效'
         );
         checkStyle(a.appearance, levelMedia, '胶囊 ' + a.title);

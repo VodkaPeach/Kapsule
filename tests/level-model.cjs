@@ -107,10 +107,16 @@ const replace = X.exportData(source, 'level', { scope: 'levels', ids: [d.levels[
 replace.objects = replace.objects.filter((o) => o.id !== first.id);
 assert.equal(X.preview(source, replace).counts.删除, 0);
 const replaced = X.preview(source, replace, { mode: 'replace' });
-assert.equal(replaced.counts.删除, 1);
+assert.deepEqual(
+  replaced.changes.filter((a) => a.action === '删除').map((a) => a.k),
+  ['objects', 'patrols']
+);
 assert.deepEqual(L.inside(replaced.result.levelDesign, copy.id), isolated);
 const deleted = X.preview(source, { ...delta, objects: [], delete: { objects: ['fish-a'] } });
-assert.equal(deleted.counts.删除, 1);
+assert.deepEqual(
+  deleted.changes.filter((a) => a.action === '删除').map((a) => a.k),
+  ['objects', 'patrols']
+);
 assert(!X.preview(deleted.result, { ...delta, objects: [], delete: { objects: ['fish-a'] } }).changed);
 assert.deepEqual(deleted.result.items, source.items);
 const normalized = P.normalize(source);

@@ -138,7 +138,7 @@
         (o) =>
           global.length ||
           Object.keys(values).some((k) => !Object.hasOwn(o.attrs || {}, k)) ||
-          Object.keys(style).some((k) => !Object.hasOwn(o, k))
+          Object.keys(style).some((k) => L.affects?.(o, k, item, next) ?? !Object.hasOwn(o, k))
       );
       const list = affected
         .map((o) => e.sc.name(o) + ' · ' + e.sc.d.floors.find((f) => f.id === o.floorId)?.name)
@@ -234,7 +234,11 @@
       const d = dialog(
         item.title + ' · ' + rows.length + ' 个关卡实例',
         note('关系画布使用 ' + sc.s.instances.filter((n) => n.capsuleId === id).length + ' 次') +
-          row(btn('source', '源胶囊', 'link'), btn('defaults', '编辑胶囊默认值', 'sliders')) +
+          row(
+            btn('source', '源胶囊', 'link'),
+            btn('defaults', '编辑胶囊默认值', 'sliders'),
+            btn('rangeDefaults', '默认作用范围', 'eye')
+          ) +
           sc.floors
             .map((f) =>
               section(
@@ -261,6 +265,10 @@
           go: (key) => {
             d.close();
             e.locate(key);
+          },
+          rangeDefaults: () => {
+            d.close();
+            actions.rangeDefaults(id);
           },
           defaults: () => {
             d.close();

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 global.window = {};
 require('../assets/level-model.js');
 require('../assets/level-structure.js');
+require('../assets/level-dynamics.js');
 require('../assets/projects.js');
 const { normalize, emptyCycle } = window.KapsuleProjects;
 const old = {

@@ -234,7 +234,7 @@
       const make = (kind, extra = {}) => {
         drag = { kind, start: pos, pos, world, c, touch, tool: ui.tool, pointer: ev.pointerId, ...extra };
       };
-      if (ui.pan || ev.button === 1 || ui.tool === 'pan') {
+      if (ui.pan || ev.button === 1 || ui.tool === 'pan' || e.readOnly?.()) {
         make('pan');
         board.classList.add('panning');
         return;
@@ -436,13 +436,14 @@
     };
     board.oncontextmenu = (ev) => {
       ev.preventDefault();
-      if (!e.sc.level || ui.view !== 'plane') return;
+      if (!e.sc.level || ui.view !== 'plane' || e.readOnly?.()) return;
       const c = e.camera(),
         o = pick(c.world(local(ev)), c, false);
       if (o && !ui.selected.has(o.id)) choose(o, false);
       actions.menu();
     };
     board.ondblclick = (ev) => {
+      if (e.readOnly?.()) return;
       if (pointTools.has(ui.tool) && ui.points.length >= (minimum[ui.tool] || 2)) finish();
       else if (ui.tool === 'select' && !ui.multi && ui.selected.size) host.reveal('right');
     };

@@ -292,6 +292,7 @@
       if (!layers.length || rows.some((o) => sc.locked(o)))
         return host.toast('选区含锁定内容，或目标空间层没有可用图层');
       e.edit(() => {
+        L.transferPatrols?.(sc.d, ids, id);
         for (const o of rows) {
           o.floorId = id;
           for (const p of sc.d.portals)

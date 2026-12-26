@@ -2,9 +2,14 @@ const assert = require('node:assert/strict');
 global.window = {};
 require('../../assets/level-model.js');
 require('../../assets/level-structure.js');
+require('../../assets/level-dynamics.js');
 require('../../assets/level-geometry.js');
 require('../../assets/level-layout.js');
 require('../../assets/level-versions.js');
+require('../../assets/level-space.js');
+require('../../assets/level-patrol.js');
+require('../../assets/level-spawn.js');
+require('../../assets/level-spatial-checks.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

@@ -1,0 +1,105 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "dock-watch",
+  "levels": [
+    {
+      "id": "dock",
+      "name": "码头"
+    }
+  ],
+  "floors": [
+    {
+      "id": "top",
+      "name": "栈桥",
+      "levelId": "dock"
+    }
+  ],
+  "items": [
+    {
+      "id": "eye",
+      "title": "哨兵",
+      "appearance": {
+        "ranges": [
+          {
+            "id": "sight",
+            "name": "警戒视野",
+            "purpose": "视觉",
+            "shape": "sector",
+            "block": "sight",
+            "radius": 13,
+            "arc": 86,
+            "follow": true,
+            "angle": 0,
+            "dx": 0,
+            "dy": 0,
+            "color": "#d65b36",
+            "opacity": 0.22
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "eye-a",
+      "kind": "instance",
+      "capsuleId": "eye",
+      "x": 2,
+      "y": 1
+    }
+  ],
+  "routes": [
+    {
+      "id": "pier",
+      "name": "左舷",
+      "levelId": "dock",
+      "floorId": "top",
+      "speed": 2,
+      "mode": "pingpong",
+      "points": [
+        {
+          "id": "one",
+          "x": 2,
+          "y": 1,
+          "wait": 1
+        },
+        {
+          "id": "two",
+          "x": 14,
+          "y": 1,
+          "wait": 2
+        }
+      ]
+    }
+  ],
+  "patrols": [
+    {
+      "id": "guard",
+      "objectId": "eye-a",
+      "levelId": "dock",
+      "routeId": "pier"
+    }
+  ],
+  "generators": [
+    {
+      "id": "shift",
+      "name": "换班",
+      "levelId": "dock",
+      "floorId": "top",
+      "source": "point",
+      "x": 3,
+      "y": 9,
+      "trigger": "timer",
+      "delay": 8,
+      "seed": 7,
+      "pool": [
+        {
+          "type": "cap",
+          "ref": "eye"
+        }
+      ]
+    }
+  ]
+}

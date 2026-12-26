@@ -269,7 +269,7 @@
           g.restore();
         }
         e.paintExtra?.(g, c, opt);
-        if (scene.level) e.paintSelection(g, c, opt);
+        if (scene.level && !opt.readOnly) e.paintSelection(g, c, opt);
       }
       e.status?.(c);
     }

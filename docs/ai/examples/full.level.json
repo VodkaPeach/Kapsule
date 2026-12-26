@@ -1891,6 +1891,129 @@
   "schemes": [],
   "filters": [],
   "versions": [],
+  "routes": [
+    {
+      "id": "watch",
+      "name": "货舱警戒线",
+      "color": "#cc5036",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "layerId": "hold2",
+      "mode": "pingpong",
+      "style": "polyline",
+      "speed": 1.5,
+      "points": [
+        {
+          "id": "w1",
+          "x": 29,
+          "y": 22,
+          "wait": 2,
+          "angle": 68
+        },
+        {
+          "id": "w2",
+          "x": 36,
+          "y": 22,
+          "wait": 2,
+          "angle": 120
+        },
+        {
+          "id": "w3",
+          "x": 36,
+          "y": 29,
+          "wait": 1,
+          "angle": 180
+        }
+      ]
+    },
+    {
+      "id": "engine-watch",
+      "name": "引擎室巡逻",
+      "color": "#bd7430",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "layerId": "hold2",
+      "mode": "pingpong",
+      "style": "polyline",
+      "speed": 1.5,
+      "points": [
+        {
+          "id": "e1",
+          "x": 52,
+          "y": 32,
+          "wait": 2,
+          "angle": 202
+        },
+        {
+          "id": "e2",
+          "x": 45,
+          "y": 32,
+          "wait": 2,
+          "angle": 190
+        },
+        {
+          "id": "e3",
+          "x": 45,
+          "y": 26,
+          "wait": 1,
+          "angle": 0
+        }
+      ]
+    }
+  ],
+  "patrols": [
+    {
+      "id": "watch-a",
+      "levelId": "wreck",
+      "name": "货舱值守",
+      "objectId": "fish-a",
+      "routeId": "watch",
+      "speedAttr": "移动速度"
+    },
+    {
+      "id": "watch-b",
+      "levelId": "wreck",
+      "name": "引擎室值守",
+      "objectId": "fish-b",
+      "routeId": "engine-watch",
+      "offset": 3.5,
+      "delay": 0,
+      "speedAttr": "移动速度"
+    }
+  ],
+  "generators": [
+    {
+      "id": "supplies",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "name": "货舱补给",
+      "x": 25,
+      "y": 19,
+      "source": "area",
+      "areaId": "cargo",
+      "trigger": "start",
+      "pool": [
+        {
+          "type": "cap",
+          "ref": "oxygen",
+          "weight": 2
+        },
+        {
+          "type": "cap",
+          "ref": "box",
+          "weight": 1
+        }
+      ],
+      "draw": "weighted",
+      "min": 2,
+      "max": 4,
+      "gap": 4,
+      "seed": "1962",
+      "waves": 1,
+      "avoid": true,
+      "limit": 5
+    }
+  ],
   "groups": [
     {
       "id": "enemy",
@@ -1923,7 +2046,24 @@
         "w": 3.6,
         "h": 2.2,
         "footprint": false,
-        "shape": "ellipse"
+        "shape": "ellipse",
+        "ranges": [
+          {
+            "id": "sight",
+            "name": "警戒视野",
+            "purpose": "视觉",
+            "shape": "sector",
+            "block": "sight",
+            "radius": 13,
+            "arc": 86,
+            "follow": true,
+            "angle": 0,
+            "dx": 0,
+            "dy": 0,
+            "color": "#d65b36",
+            "opacity": 0.22
+          }
+        ]
       },
       "attrs": [
         {
@@ -1948,7 +2088,19 @@
         "w": 3.4,
         "h": 3.4,
         "footprint": false,
-        "shape": "ellipse"
+        "shape": "ellipse",
+        "ranges": [
+          {
+            "id": "sound",
+            "name": "水声感知",
+            "purpose": "听觉",
+            "shape": "circle",
+            "block": "none",
+            "radius": 5,
+            "color": "#9061d8",
+            "opacity": 0.13
+          }
+        ]
       },
       "attrs": [
         {

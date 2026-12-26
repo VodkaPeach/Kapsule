@@ -113,6 +113,7 @@
         body = root.querySelector('.ld-content');
       const render = () => {
         body.innerHTML =
+          (e.navExtra?.() || '') +
           row(btn('fit', '适应本层', 'fit'), btn('back', '上个位置', 'back'), btn('find', '查找', 'search')) +
           row(
             btn('filter', '筛选与批量编辑', 'sliders'),
@@ -161,6 +162,10 @@
       bind(
         body,
         {
+          quick: (key) => {
+            root.close();
+            actions[key]?.();
+          },
           find: exit('find'),
           back: exit('back'),
           settings: exit('settings'),

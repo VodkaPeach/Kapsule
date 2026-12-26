@@ -12,7 +12,7 @@
     graph: ['all', 'systems', 'selection'],
     cycle: ['all', 'loops'],
     mapping: ['all', 'plans'],
-    level: ['all', 'levels', 'floors', 'layers', 'areas', 'selection']
+    level: ['all', 'levels', 'floors', 'layers', 'areas', 'selection','routes','generators']
   };
   const allowed = {
     graph: [...common, ...graph],
@@ -120,7 +120,7 @@
       );
     const hasRows = allowed[w].some((k) => Object.hasOwn(d, k));
     check(hasRows || d.delete, '缺少工作区内容');
-    if (d.mode === 'full' && ['loops', 'systems', 'plans', 'levels'].includes(d.scope))
+    if (d.mode === 'full' && ['loops', 'systems', 'plans', 'levels','routes','generators'].includes(d.scope))
       check(d[d.scope]?.length, '指定范围缺少' + labels[d.scope]);
     if (d.mode === 'full')
       check(

@@ -9,6 +9,7 @@
     objects: [
       ...Object.keys(L.defaults),
       'node',
+      'ranges',
       'bundle',
       'attrs',
       'crop',
@@ -147,6 +148,8 @@
     );
     if (['selection', 'areas'].includes(scope)) check(objects.length || opt.snapshot, '请先在平面选择关卡内容');
     const included = new Set(objects.map((r) => r.id));
+    const selectedRecords = {};
+    L.scopeRecords?.({ a, scope, ids, selectedRecords, objects, chosen, included, layerIds, opt });
     const parents = L.byId(a.objects);
     if (!opt.only)
       for (const o of objects)
@@ -163,7 +166,21 @@
     const used = new Set([...objects, ...out.levels].map((o) => o.capsuleId).filter(Boolean));
     const media = new Set(objects.map((o) => o.imageId)),
       groups = new Set();
-    L.exportExtra?.({ a, out, scope, ids, opt, s, used, included, levels, chosen, media, groups });
+    L.exportExtra?.({
+      a,
+      out,
+      scope,
+      ids,
+      opt,
+      s,
+      used,
+      included,
+      levels,
+      chosen,
+      media,
+      groups,
+      selectedRecords
+    });
     const items = L.byId(a.items);
     for (const o of objects)
       if (o.attrs)
@@ -197,6 +214,7 @@
       if (a.value !== prev.attrs?.find((p) => p.key === a.key)?.value) values[a.key] = a.value;
     for (const k of Object.keys(L.defaults))
       if (next.appearance?.[k] !== prev.appearance?.[k]) style[k] = next.appearance?.[k] ?? L.defaults[k];
+    L.sharedAppearance?.(prev, next, style);
     const global = ['title', 'groupId', 'tags', 'summary', 'notes'].filter(
       (k) => canonical(prev[k]) !== canonical(next[k])
     );
@@ -216,7 +234,7 @@
       (o) =>
         global.length ||
         Object.keys(values).some((k) => !Object.hasOwn(o.attrs || {}, k)) ||
-        Object.keys(style).some((k) => !Object.hasOwn(o, k))
+        Object.keys(style).some((k) => L.affects?.(o, k, prev, next) ?? !Object.hasOwn(o, k))
     );
     users.push(
       (usage.names.join('、') || '胶囊库') +
@@ -234,7 +252,9 @@
       let n = 0;
       for (const o of c.out.objects)
         if (o.capsuleId === before.id && o.kind === 'instance' && c.included.objects.has(o.id)) {
-          for (const [k, v] of Object.entries(style)) if (!Object.hasOwn(o, k)) o[k] = v;
+          for (const [k, v] of Object.entries(style)) {
+            if (!L.overrideAppearance?.(o, k, v, before, after) && !Object.hasOwn(o, k)) o[k] = v;
+          }
           o.attrs = { ...values, ...o.attrs };
           n++;
         }

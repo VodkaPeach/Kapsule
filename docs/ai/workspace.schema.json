@@ -26,7 +26,9 @@
         "levels",
         "floors",
         "layers",
-        "areas"
+        "areas",
+        "routes",
+        "generators"
       ]
     },
     "mode": {
@@ -262,6 +264,30 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "patrols": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "generators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -409,6 +435,24 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/versions"
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/routes"
+      }
+    },
+    "patrols": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/patrols"
+      }
+    },
+    "generators": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/generators"
       }
     }
   },
@@ -1020,6 +1064,12 @@
         },
         "glyph": {
           "type": "string"
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/range"
+          }
         }
       },
       "required": []
@@ -1343,6 +1393,12 @@
         },
         "node": {
           "$ref": "#/$defs/point"
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/range"
+          }
         }
       },
       "required": []
@@ -1719,6 +1775,12 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "ranges": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/range"
+                }
               }
             },
             "required": [
@@ -2071,6 +2133,521 @@
         }
       },
       "required": []
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "shape": {
+          "enum": [
+            "circle",
+            "ring",
+            "sector",
+            "rect",
+            "capsule",
+            "polygon"
+          ]
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "block": {
+          "enum": [
+            "none",
+            "sight",
+            "shot",
+            "direct"
+          ]
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inner": {
+          "type": "number",
+          "minimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "arc": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 3
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "if": {
+        "properties": {
+          "disabled": {
+            "const": true
+          }
+        },
+        "required": [
+          "disabled"
+        ]
+      },
+      "else": {
+        "required": [
+          "name",
+          "shape"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "enum": [
+                    "ring"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "radius",
+                "inner"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "enum": [
+                    "circle"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "radius"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "enum": [
+                    "sector"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "radius",
+                "arc"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "enum": [
+                    "rect",
+                    "capsule"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "w",
+                "h"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "enum": [
+                    "polygon"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "points"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "waypoint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "wait": {
+          "type": "number",
+          "minimum": 0
+        },
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "behavior": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "actionId": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "x",
+        "y"
+      ]
+    },
+    "routes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layerId": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "reverse"
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mode": {
+          "enum": [
+            "once",
+            "loop",
+            "pingpong"
+          ]
+        },
+        "style": {
+          "enum": [
+            "line",
+            "polyline",
+            "smooth"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/waypoint"
+          },
+          "minItems": 2
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "patrols": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "routeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "reverse"
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "speedAttr": {
+          "type": "string"
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    },
+    "generators": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layerId": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "source": {
+          "enum": [
+            "point",
+            "area",
+            "candidates",
+            "route"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 1
+        },
+        "draw": {
+          "enum": [
+            "fixed",
+            "random",
+            "weighted",
+            "bag"
+          ]
+        },
+        "seed": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "trigger": {
+          "enum": [
+            "start",
+            "timer",
+            "event",
+            "enter"
+          ]
+        },
+        "pool": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "cap",
+                  "kit"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "ref"
+            ]
+          },
+          "minItems": 1
+        },
+        "skipAreas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "avoid": {
+          "type": "boolean"
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "areaId": {
+          "type": "string"
+        },
+        "regionId": {
+          "type": "string"
+        },
+        "routeId": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waves": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooldown": {
+          "type": "number",
+          "minimum": 0
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": []
     }
   },
   "allOf": [
@@ -2117,7 +2694,10 @@
               "bookmarks": false,
               "schemes": false,
               "filters": false,
-              "versions": false
+              "versions": false,
+              "routes": false,
+              "patrols": false,
+              "generators": false
             }
           },
           "attachments": false,
@@ -2134,7 +2714,10 @@
           "bookmarks": false,
           "schemes": false,
           "filters": false,
-          "versions": false
+          "versions": false,
+          "routes": false,
+          "patrols": false,
+          "generators": false
         },
         "anyOf": [
           {
@@ -2289,7 +2872,10 @@
               "bookmarks": false,
               "schemes": false,
               "filters": false,
-              "versions": false
+              "versions": false,
+              "routes": false,
+              "patrols": false,
+              "generators": false
             }
           },
           "levels": false,
@@ -2304,7 +2890,10 @@
           "bookmarks": false,
           "schemes": false,
           "filters": false,
-          "versions": false
+          "versions": false,
+          "routes": false,
+          "patrols": false,
+          "generators": false
         },
         "anyOf": [
           {
@@ -2506,7 +3095,10 @@
               "bookmarks": false,
               "schemes": false,
               "filters": false,
-              "versions": false
+              "versions": false,
+              "routes": false,
+              "patrols": false,
+              "generators": false
             }
           },
           "attachments": false,
@@ -2523,7 +3115,10 @@
           "bookmarks": false,
           "schemes": false,
           "filters": false,
-          "versions": false
+          "versions": false,
+          "routes": false,
+          "patrols": false,
+          "generators": false
         },
         "anyOf": [
           {
@@ -2613,7 +3208,9 @@
               "levels",
               "floors",
               "layers",
-              "areas"
+              "areas",
+              "routes",
+              "generators"
             ]
           },
           "refs": false,
@@ -2722,6 +3319,21 @@
           {
             "required": [
               "versions"
+            ]
+          },
+          {
+            "required": [
+              "routes"
+            ]
+          },
+          {
+            "required": [
+              "patrols"
+            ]
+          },
+          {
+            "required": [
+              "generators"
             ]
           }
         ],
@@ -2879,6 +3491,40 @@
                   "levelId",
                   "floorId",
                   "states"
+                ]
+              }
+            },
+            "routes": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "floorId",
+                  "points"
+                ]
+              }
+            },
+            "patrols": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "objectId",
+                  "routeId",
+                  "levelId"
+                ]
+              }
+            },
+            "generators": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId",
+                  "floorId",
+                  "x",
+                  "y",
+                  "pool"
                 ]
               }
             }

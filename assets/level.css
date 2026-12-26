@@ -1227,3 +1227,411 @@ button.ld-truncate .ld-icon {
 #ld-hotbar:not(.ld-collapsed) {
   scroll-padding-inline: 36px;
 }
+
+#ld-bottom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+  border-top: 1px solid var(--border-default);
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  isolation: isolate;
+}
+#ld-bottom[hidden] {
+  display: none;
+}
+.ld-dock-head,
+.ld-dock-head > [role='group'],
+.ld-dock-content .ld-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.ld-dock-head > [role='group'] {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ld-dock-head {
+  padding: 6px 10px 4px;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ld-dock-head :is(.ld-btn, .ld-field) {
+  flex-shrink: 0;
+}
+.ld-dock-head .ld-field,
+.ld-dock-content .ld-field {
+  margin: 0;
+}
+.ld-dock-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px;
+  scrollbar-width: thin;
+}
+.ld-split {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5px;
+  height: 11px;
+  z-index: 2;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.ld-split:after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-default);
+}
+.ld-split:is(:hover, :focus):after {
+  background: var(--accent);
+}
+.ld-dock-content .ld-toolbar {
+  flex-wrap: wrap;
+}
+.ld-dock-content .ld-toolbar .ld-field {
+  flex: 0 1 auto;
+}
+#level-tools .ld-launch {
+  font-weight: 600;
+}
+.ld-dock-content .ld-note {
+  margin: 3px 0;
+}
+.ld-dock-content .ld-field input[type='number'] {
+  width: 66px;
+}
+.ld-mono {
+  font-variant-numeric: tabular-nums;
+}
+.ld-pill-note {
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.ld-dock-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  min-width: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ld-dock-row .ld-note {
+  flex: 1;
+  min-width: min(120px, 100%);
+  overflow-wrap: anywhere;
+}
+.ld-dock-row .ld-btn {
+  max-width: 100%;
+}
+.ld-dock-row .ld-btn:not(.ld-square) {
+  white-space: normal;
+  text-align: left;
+}
+.ld-dock-row:last-child {
+  border: 0;
+}
+.ld-dock-row strong {
+  font-size: 12px;
+}
+.ld-field.ld-wide {
+  align-items: stretch;
+  flex-direction: column;
+}
+.ld-field.ld-wide textarea {
+  min-height: 70px;
+  max-width: none;
+  width: 100%;
+  padding: 8px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.ld-dialog .ld-wide {
+  width: 100%;
+}
+.ld-warning {
+  color: var(--danger);
+}
+.ld-readonly #ld-palette,
+.ld-readonly #ld-hotbar {
+  display: none !important;
+}
+@media (max-width: 1150px) {
+  #level-tools [data-ld='filterObjects'] {
+    display: none;
+  }
+}
+@media (max-width: 810px) {
+  #level-tools [data-ld='outputs'] {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  #level-tools .ld-launch {
+    padding: 4px 8px;
+    gap: 0;
+    font-size: 0;
+  }
+  .ld-dock-content {
+    padding: 6px 8px;
+  }
+  .ld-dock-head {
+    padding: 6px 6px 3px;
+    gap: 3px;
+  }
+  .ld-dock-head .ld-btn {
+    padding: 4px 6px;
+  }
+  .ld-split {
+    height: 15px;
+    top: -8px;
+  }
+  .ld-split:after {
+    top: 6px;
+    height: 4px;
+  }
+}
+@media (max-width: 400px) {
+  #level-tools .ld-solo select {
+    max-width: 68px;
+  }
+}
+@media (max-width: 360px) {
+  #level-tools .ld-solo select {
+    max-width: 59px;
+  }
+}
+@media (max-height: 510px) and (max-width: 960px) {
+  #ld-bottom:not([hidden]) .ld-dock-head {
+    padding: 3px;
+  }
+  #ld-bottom .ld-btn {
+    min-height: 28px;
+    height: auto;
+  }
+}
+
+.ld-playback {
+  display: grid;
+  grid-template-columns: auto auto minmax(54px, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+}
+.ld-playback .ld-seek {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ld-playback output,
+.ld-generated-total {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.ld-playback select {
+  max-width: 74px;
+}
+.ld-tracks {
+  overflow: auto;
+  max-height: 110px;
+  scrollbar-width: thin;
+  margin: 4px 0;
+}
+.ld-track {
+  display: grid;
+  grid-template-columns: minmax(72px, 12%) 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+  min-height: 22px;
+}
+.ld-track > div {
+  position: relative;
+  overflow: hidden;
+  background: var(--track);
+  height: 10px;
+  border-radius: 2px;
+}
+.ld-track > div:after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 clamp(0px, var(--ld-time), calc(100% - 2px));
+  width: 2px;
+  background: var(--ink-primary);
+  box-shadow: 0 0 0 1px var(--bg-panel);
+  pointer-events: none;
+}
+.ld-track button {
+  position: absolute;
+  inset-block: 0;
+  border: none;
+  border-inline: 1px solid var(--track);
+  padding: 0;
+  background: #ffffff96;
+  cursor: pointer;
+  min-width: 2px;
+}
+.ld-track button:hover,
+.ld-track button:focus-visible {
+  background: white;
+}
+.ld-dock-content .ld-toolbar :is(input[type='text'], select) {
+  width: auto;
+  max-width: 150px;
+}
+.ld-dock-content [name='previewSeed'] {
+  width: 88px !important;
+}
+.ld-dock-content .ld-toolbar .ld-field > span {
+  max-width: none;
+  flex: none;
+}
+.ld-dock-content .ld-note:empty {
+  display: none;
+}
+.ld-issue.ld-active {
+  background: var(--bg-canvas);
+}
+.ld-range-row {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 3px 0 6px;
+  margin-bottom: 6px;
+}
+.ld-range-row .ld-note {
+  flex: 1;
+}
+.ld-range-row .ld-row {
+  flex-wrap: wrap;
+}
+.ld-dialog .ld-steps,
+.ld-pool {
+  margin: 8px 0;
+}
+.ld-step {
+  border-top: 1px solid var(--border-default);
+  padding: 8px 0 0;
+}
+.ld-step > .ld-row > strong {
+  color: var(--ink-secondary);
+  font: 600 12px/1.4 system-ui;
+  min-width: 20px;
+}
+.ld-step > .ld-section {
+  margin: 2px 0;
+  padding: 0;
+  border: 0;
+}
+.ld-step > .ld-section > summary {
+  padding-block: 6px;
+  color: var(--ink-secondary);
+}
+.ld-dialog.map-dialog .ld-step > .ld-row > .ld-field {
+  min-width: 110px;
+  flex: 1 1 100px;
+}
+.ld-dialog.map-dialog .ld-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+}
+.ld-dialog.map-dialog .ld-field :is(select, input) {
+  flex: none;
+  min-height: 32px;
+}
+.ld-dialog.map-dialog .modal-footer :is([value='remove'], [value='delete']) {
+  color: var(--danger);
+  border: 1px solid var(--border-default);
+  background: var(--bg-panel);
+}
+.ld-dialog.map-dialog.ld-generator-dialog {
+  width: min(790px, 96vw);
+}
+.ld-dialog .ld-pool > .ld-row {
+  gap: 8px;
+  margin-bottom: 6px;
+  align-items: flex-end;
+}
+.ld-dialog .ld-pool .ld-field:has([name='weight']) {
+  min-width: 52px;
+  max-width: 20%;
+}
+.ld-dialog .ld-pool .ld-field:has([name='target']) {
+  min-width: 90px;
+}
+.ld-dialog input:read-only {
+  color: var(--ink-muted);
+}
+.ld-generator-dialog .ld-row > .ld-check {
+  align-self: flex-end;
+  min-height: 32px;
+}
+.ld-dialog .ld-when-candidates textarea {
+  min-height: 82px;
+}
+@media (max-width: 620px) {
+  .ld-playback {
+    gap: 4px;
+  }
+  .ld-playback .ld-btn {
+    padding-inline: 5px;
+  }
+  .ld-playback select {
+    padding-inline: 2px;
+    max-width: 68px;
+  }
+  .ld-dock-content .ld-toolbar {
+    gap: 6px;
+  }
+  .ld-dialog.map-dialog .ld-step > .ld-row > .ld-field {
+    min-width: 62px;
+    flex: 1 1 62px;
+  }
+  .ld-dialog.map-dialog .ld-step > .ld-row > .ld-btn[data-ld='up'] {
+    margin-left: auto;
+  }
+}
+@media (max-width: 375px) {
+  #level-tools .ld-solo select {
+    max-width: 55px;
+  }
+  .ld-playback .ld-primary {
+    font-size: 0;
+    gap: 0;
+    width: 34px;
+  }
+}
+@media (max-width: 800px) {
+  #level-tools [data-ld='checks'] {
+    display: none;
+  }
+}
+.ld-dialog.map-dialog .ld-start-choice,
+.ld-dialog.map-dialog .ld-job-start {
+  flex: 1;
+  min-width: min(150px, 100%);
+}
+.ld-dialog.map-dialog form label.ld-field :is(input, select, textarea) {
+  width: 100%;
+  max-width: none;
+  align-self: stretch;
+}
+.ld-dialog.map-dialog .ld-field input[type='color'] {
+  max-width: 100%;
+}

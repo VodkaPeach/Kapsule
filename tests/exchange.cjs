@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 global.window = {};
 require('../assets/level-model.js');
 require('../assets/level-structure.js');
+require('../assets/level-dynamics.js');
 require('../assets/projects.js');
 require('../assets/exchange-format.js');
 require('../assets/exchange-match.js');

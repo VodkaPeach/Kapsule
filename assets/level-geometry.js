@@ -123,31 +123,39 @@
   // World-space bins prune hit tests, snapping and rendering. Huge shapes occupy a separate list.
   class Index {
     constructor(rows, cell) {
-      this.rows = rows;
+      this.rows = [];
       this.cell = cell;
       this.bins = new Map();
       this.large = [];
-      this.boxes = rows.map(bounds);
-      this.boxes.forEach((b, i) => {
-        const [l, t, r, bt] = this.range(b);
-        if ((r - l + 1) * (bt - t + 1) > 128) {
-          this.large.push(i);
-          return;
+      this.boxes = [];
+      for (const row of rows) this.add(row);
+    }
+    add(row) {
+      const b = bounds(row),
+        i = this.rows.length;
+      this.rows.push(row);
+      this.boxes.push(b);
+      const [l, t, r, bt] = this.range(b);
+      if ((r - l + 1) * (bt - t + 1) > 128 || ![l, t, r, bt].every(Number.isSafeInteger)) {
+        this.large.push(i);
+        return;
+      }
+      for (let x = l; x <= r; x++)
+        for (let y = t; y <= bt; y++) {
+          const key = x + ',' + y;
+          if (!this.bins.has(key)) this.bins.set(key, []);
+          this.bins.get(key).push(i);
         }
-        for (let x = l; x <= r; x++)
-          for (let y = t; y <= bt; y++) {
-            const key = x + ',' + y;
-            if (!this.bins.has(key)) this.bins.set(key, []);
-            this.bins.get(key).push(i);
-          }
-      });
     }
     range(b) {
       return [b.l, b.t, b.r, b.b].map((x) => Math.floor(x / this.cell));
     }
     query(b) {
       const [l, t, r, bt] = this.range(b);
-      if ((r - l + 1) * (bt - t + 1) > Math.max(256, this.bins.size * 1.4))
+      if (
+        ![l, t, r, bt].every(Number.isSafeInteger) ||
+        (r - l + 1) * (bt - t + 1) > Math.max(256, this.bins.size * 1.4)
+      )
         return this.rows.filter((_, i) => intersects(b, this.boxes[i]));
       const ids = new Set(this.large);
       for (let x = l; x <= r; x++)

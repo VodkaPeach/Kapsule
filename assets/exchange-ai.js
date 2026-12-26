@@ -108,12 +108,35 @@
         'blockPlayer',
         'blockEnemy',
         'blockSight',
-        'blockShot'
+        'blockShot',
+        'appearance',
+        'ranges',
+        'routeId',
+        'objectId',
+        'speedAttr',
+        'mode',
+        'style',
+        'speed',
+        'offset',
+        'direction',
+        'delay',
+        'source',
+        'trigger',
+        'regionId',
+        'draw',
+        'pool',
+        'min',
+        'max',
+        'seed',
+        'skipAreas'
       );
     for (const k of [...X.common, ...X[w], ...(w === 'cycle' ? ['systems'] : [])]) {
       if (w === 'mapping' && k === 'media') continue;
+      if (w === 'level' && (k === 'levelMedia' || window.LD.records[k]?.history)) continue;
       out[k] = rows[k].map((row) => {
         const stub = Object.fromEntries(fields.filter((f) => Object.hasOwn(row, f)).map((f) => [f, row[f]]));
+        if (w === 'level' && k === 'routes') stub.points = row.points.map(({ notes, ...point }) => point);
+        if (w === 'level') window.LD.promptRow?.(stub, row, k);
         if (k === 'plans') {
           stub.scenes = row.scenes.map(({ id, name }) => ({ id, name }));
           stub.bindings = row.bindings.map(({ id, platform, base }) => ({
@@ -138,7 +161,16 @@
       '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。可省略坐标和颜色，颜色格式为 #RRGGBB。',
       rules[w],
       ...(w === 'level'
-        ? ['完整示例', JSON.stringify(window.LD.ship()), '增量示例', JSON.stringify(window.LD.deltaSample()),...Object.values(window.LD.specialExamples).flatMap(get=>['专题示例（最小内容与沉船增量）',JSON.stringify(get())])]
+        ? [
+            '完整示例',
+            JSON.stringify(window.LD.ship()),
+            '增量示例',
+            JSON.stringify(window.LD.deltaSample()),
+            ...Object.values(window.LD.specialExamples).flatMap((get) => [
+              '专题示例（最小内容与沉船增量）',
+              JSON.stringify(get())
+            ])
+          ]
         : []),
       '修改时沿用 source、id 和已有 baseline。只返回变化时用 mode 为 delta，同名数组按 id 增改。省略字段表示保留，数组字段给出完整新列表。删除只用 delete 对象按集合名列出标识，未获明确要求不得删除。不要重排已有位置。根据错误报告定位对象，只修复指出的问题。',
       '最小示例（标识仅作示范）',

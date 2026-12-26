@@ -1,0 +1,43 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "mode": "delta",
+  "source": "kapsule-wreck",
+  "patrols": [
+    {
+      "id": "watch-b",
+      "offset": 7
+    }
+  ],
+  "generators": [
+    {
+      "id": "supplies",
+      "min": 2,
+      "max": 2,
+      "seed": "new"
+    }
+  ],
+  "objects": [
+    {
+      "id": "fish-a",
+      "ranges": [
+        {
+          "id": "sight",
+          "name": "警戒视野",
+          "purpose": "视觉",
+          "shape": "sector",
+          "block": "sight",
+          "radius": 9,
+          "arc": 86,
+          "follow": true,
+          "angle": 0,
+          "dx": 0,
+          "dy": 0,
+          "color": "#d65b36",
+          "opacity": 0.22
+        }
+      ]
+    }
+  ]
+}

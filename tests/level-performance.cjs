@@ -55,6 +55,25 @@ async function main(b) {
             w: 12,
             h: 12
           });
+        for (let i = 0; i < dynamic; i++) {
+          const o = d.objects[3 * Math.floor(((i + 0.5) * instances) / dynamic)];
+          o.ranges = [{ id: 'eye', name: '视野', shape: 'sector', block: 'sight', arc: 90, radius: 9 }];
+          const route = {
+            id: 'r' + i,
+            name: '路线 ' + i,
+            levelId: l.id,
+            floorId: f.id,
+            speed: 2,
+            mode: 'pingpong',
+            points: [
+              { id: 'a', x: o.x, y: o.y, wait: 0.2 },
+              { id: 'b', x: o.x + 8, y: o.y + 4, wait: 0.6 }
+            ]
+          };
+          d.routes.push(route);
+          d.patrols.push({ id: 'p' + i, levelId: l.id, objectId: o.id, routeId: route.id, offset: i * 0.1 });
+        }
+        for (let i = 1; i < instances + shapes; i += 18) d.objects[i].blockSight = true;
         const added = LD.performanceExtras?.(s, d, dynamic, rules);
         const t = performance.now();
         e.draw();
@@ -86,7 +105,26 @@ async function main(b) {
           last = now;
         }
         const percentile = (a, v) => LD.round(a.slice().sort((a, b) => a - b)[Math.floor(a.length * v)], 2);
+        e.select([]);
+        e.openPreview();
+        await tick();
+        e.fit([]);
+        const scrub = document.querySelector('#ld-bottom [name=scrub]');
+        const playing = e.ui.preview.poses.size,
+          frames = [];
+        last = await tick();
+        for (let i = -8; i < 72; i++) {
+          scrub.value = String((i + 10) * 0.04);
+          scrub.dispatchEvent(new Event('input'));
+          const now = await tick();
+          if (i >= 0) frames.push(now - last);
+          last = now;
+        }
+        e.closeDock();
         return {
+          playing,
+          playbackFps: LD.round((1000 * frames.length) / frames.reduce((a, b) => a + b, 0), 1),
+          playbackP95Ms: percentile(frames, 0.95),
           buildMs: LD.round(build, 1),
           total: d.objects.length,
           frames: times.length,
@@ -100,11 +138,12 @@ async function main(b) {
       },
       { instances, shapes, regions, layers, dynamic, rules }
     );
+    assert.equal(result.playing, dynamic);
     assert(result.total >= instances + shapes + regions);
     console.log(instances, JSON.stringify(result));
   }
   await done();
-  console.log('PASS static level timing scenarios');
+  console.log('PASS static and patrol timing scenarios');
 }
 if (process.env.KAPSULE_LEVEL_PERF)
   suite(main).catch((e) => {

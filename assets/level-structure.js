@@ -284,8 +284,10 @@
       else if (records[k]?.project) (more[k] ??= new Set()).add(id);
     };
     for (const [k, v] of entries()) {
-      out[k] = a[k].filter((r) =>
-        v.project ? scope === 'all' : levels.has(r.levelId) && (whole || v.include?.(r, q))
+      out[k] = a[k].filter(
+        (r) =>
+          q.selectedRecords?.[k]?.has(r.id) ||
+          (v.project ? scope === 'all' : levels.has(r.levelId) && (whole || v.include?.(r, q)))
       );
       if (v.history && !opt.history) out[k] = [];
       for (const r of out[k]) references(k, r, gather);
@@ -368,6 +370,7 @@
         )
           removed[k].add(r.id);
     }
+    L.cascade?.(d, removed);
     detach(d, removed);
   }
   function clean(d, removed) {

@@ -544,6 +544,14 @@ async function installed(manifestId) {
     console.log(
       'PASS two floors, shared capsule and two local overrides survive installed PWA offline relaunch'
     );
+    await reopened.selectOption(floor, design.floors[0].id);
+    await reopened.click('#level-tools [data-ld=preview]');
+    await reopened.locator('#ld-bottom [name=scrub]').fill('5');
+    assert.equal(await reopened.locator('#ld-bottom .ld-track').count(), 2);
+    await reopened.getByText('临时生成 4 组', {exact: false}).first().waitFor();
+    await reopened.click('#ld-bottom [data-ld=closeDock]');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
+    console.log('PASS offline patrol preview, time seek and seeded generation leave initial placements intact');
     await reopened.evaluate(() => {
       window.showSaveFilePicker = undefined;
     });

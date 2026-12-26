@@ -319,8 +319,43 @@
     }
     g.restore();
   }
+  // A paused camera can reuse the static plane while actors and visibility advance independently.
+  function paintBackdrop(g, sc, c, opt) {
+    const cache = opt.backdrop;
+    const view = [
+      g.canvas.width,
+      g.canvas.height,
+      c.x,
+      c.y,
+      c.z,
+      c.w,
+      c.h,
+      opt.t,
+      opt.grid,
+      opt.solo,
+      opt.clip,
+      opt.names,
+      opt.footprints
+    ];
+    if (!cache.view || cache.scene !== sc || view.some((v, i) => v !== cache.view[i])) {
+      const canvas = (cache.canvas ??= document.createElement('canvas'));
+      canvas.width = g.canvas.width;
+      canvas.height = g.canvas.height;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(g.getTransform());
+      paint(ctx, sc, c, { ...opt, backdrop: null });
+      cache.view = view;
+      cache.scene = sc;
+    }
+    g.save();
+    g.resetTransform();
+    g.drawImage(cache.canvas, 0, 0);
+    g.restore();
+  }
   function paint(g, sc, c, opt = {}) {
     const t = (opt.t = opt.t || palette());
+    if (opt.backdrop && !opt.overlay && !sc.media.size && sc.rows.length > 1000)
+      return paintBackdrop(g, sc, c, opt);
     g.save();
     g.lineJoin = 'round';
     g.lineCap = 'round';
@@ -343,6 +378,7 @@
       g.setLineDash([]);
       if (opt.clip) g.clip(edge);
     }
+    opt.underlay?.(g, c, sc);
     const rows = sc.index.query(L.pad(c.view, 50 / c.z));
     const simplified = rows.length > 800;
     for (let o of rows) {

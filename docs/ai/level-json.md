@@ -52,3 +52,36 @@
 批量布置用一个 `objects` 数组，每个实例给独立稳定标识、胶囊、所属层和精确位置。保留未改动的实例属性。以模板布置时，为成员生成新标识，重接组内区域及显式通路。交给外部 Agent 的任务可以写成下面这样。
 
 > 在货舱内摆放两排各三个货箱，使用已有货箱胶囊。第一排从 (21, 15) 向右每 4 米一个，第二排向下偏移 3 米。增量只写六个新实例，保留所属区域和图层。若遇到墙或门，先列出冲突，不要挪动已有对象。
+
+## 感知、巡逻与生成
+
+先用[栈桥哨兵](examples/minimal.dynamics.level.json)核对每个引用。将[交替巡逻样本](examples/full.level.json)放入空工程，再导入[局部改动](examples/delta.dynamics.level.json)。只把第一只巡游鱼的警戒距离改成 9 米，第二只快进 7 秒，补给改成每波两组。预览里检查局部范围、巡逻安排和种子。保留共享定义和初始坐标。
+
+### 范围
+
+在 `items[].appearance.ranges` 定义默认范围。在 `objects[].ranges` 按范围的 `id` 覆盖，其他范围继续继承。用 `{"id":"sight","disabled":true}` 暂停这一项，删除局部项恢复默认。`unset: ["ranges"]` 恢复全部继承。增量中的数组是这次要保留的完整局部列表。跨关卡更新默认值前先核对影响。
+
+- 每个范围提供 `id`、`name` 和 `shape`。`purpose` 可填视觉、听觉等用途。`block` 取 `sight`、`shot`、`direct` 或 `none`，分别检查视线、投射物、玩家直线通行或忽略障碍。
+- `circle` 需要 `radius`，`ring` 再加小于半径的 `inner`，`sector` 再加 `arc`（0 到 360 度，不含 0）。`rect` 和 `capsule` 需要正数 `w`、`h`，`polygon` 需要至少三个相对中心的 `points` 坐标对。
+- `dx`、`dy` 是本地偏移，`angle` 为顺时针角度，向右为零度。`follow` 默认开启，关闭后偏移和朝向都按世界坐标。`color` 用六位十六进制色值，`opacity` 为 0 至 1。
+
+### 路线
+
+- `routes` 写 `id`、`name`、`levelId`、`floorId` 和 `points`。`style` 取 `line`（仅两点）、`polyline` 或 `smooth`。`mode` 取 `once`、`loop` 或 `pingpong`。`direction` 取 `forward` 或 `reverse`，`start` 是从 0 计数的路线点索引。`offset` 是快进秒数。可带本层 `layerId`。
+- 每个点有独立且稳定的 `id`、`x` 和 `y`。可写停留秒数 `wait`、到达朝向 `angle`、下一段速度 `speed`、到达行为 `behavior`、动作胶囊 `actionId`、事件名 `event` 和备注 `notes`。编辑点位要保留其他点及其标识。
+- `patrols` 用 `id`、`levelId`、`objectId`、`routeId` 把同层实例与路线关联。一个实例最多一条安排。可写 `enabled`、`follow`、出发延迟 `delay`，并覆盖路线的起点、方向和快进。速度取路线点、安排指定值、`speedAttr` 引用的实例或胶囊数值、路线速度中的首个可用值。单位为关卡单位每秒，米每秒的属性自动换算。独立预览按轨迹回放并提示穿墙，无自动绕行。
+- 局部导出可选 `scope: "routes"`。只要路线时带上坐标系、必要图层和动作胶囊。需要一同调整实例时选中实例导出，携带巡逻安排和路线。
+
+### 生成器
+
+`generators` 写 `id`、`name`、`levelId`、`floorId`、位置 `x`、`y` 和非空 `pool`。局部导出可用 `scope: "generators"`。
+
+| 设置 | 约定 |
+| --- | --- |
+| 位置 `source` | `point` 使用自身坐标，`candidates` 另写坐标对列表 `points`，`area` 引用本层 `areaId`，`route` 引用本层 `routeId`。`layerId` 指定生成图层，留空时按内容选择。 |
+| 内容与抽取 | 每项 `{"type":"cap","ref":"oxygen","weight":2}`，工程模板用 `kit`。`draw` 为 `fixed`、`random`、`weighted` 或 `bag`。权重大于零，无放回每波重置。`seed` 可用文字或数字。 |
+| 数量 | 非负整数 `min`、`max`，上限 50,000，二者相同即固定数量。一次模板抽取计一组。`limit` 按现存组数限制，0 表示不限。 |
+| 时机 | `trigger` 取 `start`、`timer`、`enter` 或 `event`。后两项另填 `regionId` 或 `event`。`delay` 为延迟，`loop` 决定重复，`interval` 为正数秒，`cooldown` 为最短冷却，`waves` 为波次数，0 不限。区域和事件重复时需要再次满足触发。 |
+| 空间 | 默认 `avoid: true`，避开阻挡敌人的物体，`skipAreas` 是本层避让区域标识列表，`gap` 是同一生成器各组中心的最小间距。未满足时显示缺额，保留阻挡物。 |
+
+生成器的临时结果不放进 `objects`。确实要固定位置时，在预览内点「转为固定」，核对组数和成员总数再确认。保留生成器配置，必要时另行停用。
