@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 global.window = {};
+require('../assets/level-model.js');
 require('../assets/projects.js');
 const { normalize, emptyCycle } = window.KapsuleProjects;
 const old = {
@@ -15,7 +16,7 @@ const old = {
 };
 const data = normalize({ ...old, snapshots: [{ id: 's', name: 'S', data: old }] });
 assert.equal(old.version, 4);
-assert.equal(data.snapshots[0].data.version, 6);
+assert.equal(data.snapshots[0].data.version, 7);
 assert.deepEqual(data.cycle, emptyCycle());
 data.cycle.phases.push({ id: 'p', name: 'stage', kind: 'normal', x: 0, y: 0, systems: [], capsules: [] });
 data.cycle.loops.push({
@@ -34,7 +35,7 @@ data.cycle.loops[0].parent = 'l';
 assert.throws(() => normalize(data), /层级/);
 console.log('PASS v4 snapshot, v5 draft and cyclic parent rejection');
 const next = normalize({ ...old, version: 5, cycle: emptyCycle() });
-assert.equal(next.version, 6);
+assert.equal(next.version, 7);
 next.exchange = { source: 'test', links: [], records: [], pending: [] };
 next.controls = {
   plans: [

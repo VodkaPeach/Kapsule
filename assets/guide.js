@@ -4,7 +4,7 @@
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const mod = mac ? '⌘' : 'Ctrl';
   const alt = mac ? 'Option' : 'Alt';
-  const labels = { common: '通用', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
+  const labels = { common: '通用', level:'关卡设计', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
 
   // Each entry contains an action, the displayed gesture, instructions and optional search terms.
   const topics = {
@@ -49,6 +49,19 @@
           ]
         ]
       ]
+    ],
+    level:[
+      ['平面编辑',[
+        ['选择与框选','V','拖入已有胶囊或先点胶囊再点画布。点击库中数量逐个定位。按 Shift 加选，拖空白处框选。'],
+        ['绘制','R / O / P / L / T','依次切换矩形、椭圆、多边形、直线和文字。连续点选顶点后按回车或点完成。选中后可拖控制柄。'],
+        ['测量','M','选取端点测距。测量工具也可查看夹角和多边形面积。'],
+        ['聚焦','F','适应所选或整关。按空格拖动平移，滚轮或双指缩放。按 '+alt+' 暂停吸附，Shift 限制方向。'],
+        ['复制关卡实例',mod+'+D','复制保留源胶囊。可用 '+mod+'+C / V 跨空间层粘贴。右键或长按可复制为新胶囊。Delete 只移除所选关卡内容。'],
+        ['编组',mod+'+G','一起移动所选对象。按 '+mod+'+Shift+G 取消编组，保留区域归属。'],
+        ['局部覆盖','','在实例属性中修改单项，用恢复继承跟随胶囊当前值。设为默认前核对涉及关卡与数量。'],
+        ['底图校准','','选中底图，点校准，再点图上两点并填写两点间的实际距离。'],
+        ['触控','','点底部的胶囊库、工具或属性。单指拖动，双指平移缩放。长按打开菜单。']
+      ]]
     ],
     cycle: [
       [

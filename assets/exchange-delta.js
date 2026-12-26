@@ -49,6 +49,7 @@
         a.parts[4] = item(a.parts[4]);
       }
     }
+    if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
     return r;
   }
   X.delta = (s, w, opt) => {
@@ -78,6 +79,7 @@
       delete: {}
     };
     const rows = X.rows(s);
+    const definitions = window.LD.byId(rows.items);
     for (const k of X.allowed[w]) {
       if (!current[k] || (w === 'cycle' && X.graph.includes(k))) continue;
       const before = old ? old[k] || [] : links.filter((l) => l.kind === k && l.workspace === w);
@@ -91,8 +93,13 @@
               Object.entries(row).filter(([key, v]) => key === 'id' || base[key] !== X.fingerprint(v))
             )
           : row;
+        if (base && w === 'level' && window.LD.optional[k]) {
+          const unset = window.LD.optional[k].filter((key) => base[key] !== undefined && !(key in row));
+          if (unset.length) changed.unset = unset;
+        }
         if (base && Object.keys(changed).length === 1) continue;
         const data = translate(k, changed, id);
+        if (k === 'objects') X.attributeRefs(data, definitions.get(row.capsuleId), id);
         if (k === 'media' && data.sameAs) {
           delete data.sameAs;
           data.data = rows.media.find((a) => a.id === row.id).data;
@@ -100,15 +107,13 @@
         (out[k] ??= []).push(data);
         if (base) out.baseline[token(k, data.id)] = old ? base : { ...link.base, ...link.external };
       }
+      const currentIds = new Set(rows[k].map((r) => r.id));
       for (const a of before) {
-        if (rows[k].some((r) => r.id === a.id)) continue;
-        if (
-          scope !== 'all' &&
-          !old &&
-          !a.owners?.some((owner) => current[scope]?.some((r) => r.id === owner))
-        )
+        if (currentIds.has(a.id)) continue;
+        if (scope !== 'all' && !old && !a.owners?.some((owner) => current[scope]?.some((r) => r.id === owner)))
           continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
+        if (w === 'level' && ['items', 'groups', 'levelMedia'].includes(k)) continue;
         (out.delete[k] ??= []).push(id(k, a.id));
       }
     }

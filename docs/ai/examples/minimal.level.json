@@ -1,0 +1,27 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "example-dock",
+  "levels": [
+    {
+      "id": "dock",
+      "name": "码头"
+    }
+  ],
+  "items": [
+    {
+      "id": "fish",
+      "title": "巡游鱼"
+    }
+  ],
+  "objects": [
+    {
+      "id": "fish-1",
+      "kind": "instance",
+      "capsuleId": "fish",
+      "x": 4,
+      "y": 2
+    }
+  ]
+}

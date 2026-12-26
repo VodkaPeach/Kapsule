@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 global.window = {};
+require('../assets/level-model.js');
 require('../assets/projects.js');
 require('../assets/exchange-format.js');
 require('../assets/exchange-match.js');
@@ -10,6 +11,7 @@ require('../assets/exchange-cycle.js');
 require('../assets/exchange-mapping.js');
 require('../assets/exchange-devices.js');
 require('../assets/exchange-delta.js');
+require('../assets/exchange-level.js');
 const X = window.WorkspaceIO;
 const example = (w, k = 'full') => structuredClone(require('../docs/ai/examples/' + k + '.' + w + '.json'));
 for (const w of Object.keys(X.names))
@@ -148,10 +150,12 @@ for (const w of Object.keys(X.names)) {
   const base = X.preview(empty(), example(w)).result;
   const next = structuredClone(base);
   next.snapshots = [{ id: 'baseline', data: base }];
-  const collection = w === 'cycle' ? 'phases' : w === 'graph' ? 'items' : 'plans';
+  const collection = w === 'level' ? 'levels' : w === 'cycle' ? 'phases' : w === 'graph' ? 'items' : 'plans';
   const obj = (s) => X.rows(s)[collection][0];
   const key = w === 'graph' ? 'title' : 'name';
-  (next[collection] || next.cycle[collection] || next.controls[collection])[0][key] = '新名';
+  (next[collection] || next.cycle[collection] || next.levelDesign[collection] || next.controls[collection])[0][
+    key
+  ] = '新名';
   for (const opt of [{ snapshot: 'baseline' }, { origin: example(w).source }]) {
     const patch = X.delta(next, w, opt);
     assert.deepEqual(patch, X.delta(next, w, opt));

@@ -134,13 +134,18 @@
     return bytes(canvas.toDataURL());
   }
   const versions = (data) => [data, ...(data.snapshots || []).map((s) => s.data)];
+  function mediaEntries(v) {
+    const refs = Object.keys(v.controls?.media || {}).map(id => [v.controls.media, id]);
+    for (const row of v.levelDesign?.levelMedia || []) if (row.data) refs.push([row, 'data']);
+    return refs;
+  }
   function pack(state) {
     const data = structuredClone(state),
       entries = { 'thumbnail.png': thumbnail(data) },
       paths = new Map();
     for (const version of versions(data)) {
-      const media = version.controls?.media || {};
-      for (const [id, url] of Object.entries(media)) {
+      for (const [media, id] of mediaEntries(version)) {
+        const url = media[id];
         if (!paths.has(url)) {
           const file = 'media/' + paths.size + '.' + url.split(';')[0].slice(11);
           paths.set(url, file);
@@ -158,8 +163,8 @@
     const { format, data } = JSON.parse(decode(entries.get('project.json')));
     if (format !== 1) throw Error('不支持此工程版本');
     for (const v of versions(data)) {
-      const media = v.controls?.media || {};
-      for (const [id, path] of Object.entries(media)) {
+      for (const [media, id] of mediaEntries(v)) {
+        const path = media[id];
         if (!entries.has(path)) throw Error('缺少素材 ' + path);
         const url = dataURL(entries.get(path), path.split('.').pop());
         const img = new Image();

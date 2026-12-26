@@ -83,7 +83,9 @@
     x: '横坐标',
     y: '纵坐标'
   };
-  const canReplace = (d) => d.mode !== 'delta' && d.scope !== 'selection';
+  const canReplace = (d) =>
+    d.mode !== 'delta' &&
+    (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) : d.scope !== 'selection');
   function conflict(ctx, t, label, before, after, options = ['保留本地', '采用外部']) {
     const value = ctx.opt.decisions?.[t];
     ctx.conflicts.push({ t, label, before, after, options, value });
@@ -102,7 +104,10 @@
     const baseline = (m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
     const title = labels[k] + ' · ' + (name(prev) || name(r)),
       next = copy(prev || { id });
+    const unset = X.level.includes(k) ? incoming.unset || [] : [];
+    if (X.level.includes(k)) delete incoming.unset;
     const stamp = baseOf(incoming);
+    for (const key of unset) stamp[key] = fingerprint(undefined);
     if (!prev && !hit.forked && (known || (m.same && ctx.d.baseline?.[t]))) {
       if (Object.keys(stamp).every((key) => baseline[key] === stamp[key])) {
         ctx.skipped[k].add(id);
@@ -149,7 +154,7 @@
     for (const [key, v] of Object.entries(incoming)) {
       if (key === 'id' || v === undefined) continue;
       if (prev) {
-        if (['x', 'y'].includes(key)) {
+        if (!X.level.includes(k) && ['x', 'y'].includes(key)) {
           if (opt.layout === 'file') next[key] = v;
           continue;
         }
@@ -176,12 +181,27 @@
       }
       next[key] = copy(v);
     }
+    for (const key of unset) {
+      if (!prev || !Object.hasOwn(prev, key) || baseline[key] === stamp[key]) continue;
+      if (
+        baseline[key] !== fingerprint(prev[key]) &&
+        !conflict(ctx, token(t, key), title + ' · ' + (fields[key] || key), prev[key], '移除覆盖')
+      )
+        continue;
+      delete next[key];
+    }
+    if (prev && canonical(next) !== canonical(prev)) X.levelImpact?.(ctx, k, prev, next, users);
     if (users.length && canonical(next) !== canonical(prev)) {
       const update = conflict(ctx, token(t, 'shared'), title + ' 也用于 ' + users.join('、'), prev, next, [
         '保留本地',
         '更新所有使用方'
       ]);
       if (ctx.d.mode === 'full') ctx.conflicts.at(-1).split = t;
+      if (ctx.d.workspace === 'level' && k === 'items') {
+        const f = ctx.conflicts.at(-1);
+        f.override = true;
+        if (f.value === 'override') (ctx.overrides ??= []).push([prev, copy(next)]);
+      }
       if (!update) {
         for (const key of Object.keys(next)) delete next[key];
         Object.assign(next, copy(prev));
@@ -206,7 +226,7 @@
       if (hash !== stamp[key]) link.external[key] = hash;
       else delete link.external[key];
     if (!prev) ctx.out[k].push(next);
-    else ctx.out[k][ctx.out[k].indexOf(prev)] = next;
+    else ctx.out[k][ctx.positions[k].get(prev.id)] = next;
     const action = !prev ? '新增' : canonical(prev) === canonical(next) ? '复用' : '更新';
     changes.push({ k, id, title, action, before: prev, after: next });
   }
@@ -239,9 +259,12 @@
     if (opt.mode === 'replace') {
       check(canReplace(d), '此文件不支持替换');
       if (d.scope === 'all') {
-        const keys = { graph: ['instances', 'edges', 'systems'], cycle: X.cycle, mapping: ['plans'] }[
-          d.workspace
-        ];
+        const keys = {
+          graph: ['instances', 'edges', 'systems'],
+          cycle: X.cycle,
+          mapping: ['plans'],
+          level: X.level.filter((k) => k !== 'levelMedia')
+        }[d.workspace];
         for (const k of keys) for (const r of out[k]) if (!included[k].has(r.id)) remove[k].add(r.id);
       } else {
         for (const r of d[d.scope]) {
@@ -266,6 +289,7 @@
                 remove[k].add(id);
         }
     }
+    X.removeLevelRows?.(ctx, remove);
     const drop = (k, r, detail = '') => {
       remove[k].add(r.id);
       ctx.changes.push({
@@ -279,8 +303,7 @@
     for (const k of kinds) {
       for (const r of out[k]) {
         if (k === 'instances' && remove.items.has(r.capsuleId)) remove[k].add(r.id);
-        if (k === 'edges' && (remove.instances.has(r.from) || remove.instances.has(r.to)))
-          remove[k].add(r.id);
+        if (k === 'edges' && (remove.instances.has(r.from) || remove.instances.has(r.to))) remove[k].add(r.id);
         if (k === 'systems' && r.nodeIds.some((id) => remove.instances.has(id))) {
           r.nodeIds = r.nodeIds.filter((id) => !remove.instances.has(id));
           if (!r.nodeIds.length) remove.systems.add(r.id);
@@ -359,6 +382,7 @@
       changes: [],
       warnings: [],
       conflicts: [],
+      positions: Object.fromEntries(kinds.map((k) => [k, new Map(out[k].map((r, i) => [r.id, i]))])),
       skipped: Object.fromEntries(kinds.map((k) => [k, new Set()]))
     };
     ctx.ref = (k, id) => {
@@ -375,8 +399,9 @@
       }
     }
     deletions(ctx);
+    X.finishLevels?.(ctx);
     X.finishCycle?.(ctx);
-    X.layout?.(ctx);
+    if (d.workspace !== 'level') X.layout?.(ctx);
     for (const e of out.edges) {
       const prev = state.edges.find((a) => a.id === e.id);
       if (
@@ -396,19 +421,31 @@
     )
       s.controls = copy(state.controls);
     ctx.result = window.KapsuleProjects.normalize(s);
+    // Normalization detaches the result. Record the final local baseline on that copy.
     const normalized = X.rows(ctx.result);
+    const linksByKey = new Map();
+    for (const link of ctx.result.exchange.links)
+      if (link.source === m.source) {
+        const key = token(link.kind, link.key);
+        if (!link.range || link.range === m.range) {
+          if (!linksByKey.has(key) || link.range) linksByKey.set(key, link);
+        }
+      }
+    const currentById = Object.fromEntries(kinds.map((k) => [k, window.LD.byId(normalized[k])]));
+    const originalById = Object.fromEntries(kinds.map((k) => [k, window.LD.byId(m.original[k])]));
+    const changed = new Map(ctx.changes.map((r) => [token(r.k, r.id), r]));
     for (const k of kinds)
       for (const r of d[k]) {
         const id = m.resolve(k, r.id),
-          row = normalized[k].find((a) => a.id === id);
+          row = currentById[k].get(id);
         if (!row) continue;
-        const old = m.original[k].find((a) => a.id === id);
-        const change = ctx.changes.find((a) => a.k === k && a.id === id);
+        const old = originalById[k].get(id);
+        const change = changed.get(token(k, id));
         if (change) {
           change.after = row;
           if (old) change.action = canonical(old) === canonical(row) ? '复用' : '更新';
         }
-        const link = m.link(k, r.id);
+        const link = linksByKey.get(token(k, r.id));
         if (link) {
           const fields = baseOf(row);
           if (['instances', 'edges'].includes(k))
@@ -417,16 +454,21 @@
               .map((s) => s.id);
           if (['phases', 'flows'].includes(k))
             link.owners = normalized.loops.filter((l) => l[k].includes(id)).map((l) => l.id);
+          if (X.level.includes(k)) link.owners = X.levelOwners(k, row, currentById);
           if (!link.synced) link.synced = fields;
           else
-            for (const key of Object.keys(r))
-              if (!old || canonical(old[key]) !== canonical(row[key])) link.synced[key] = fields[key];
+            for (const key of [...Object.keys(r), ...(X.level.includes(k) ? r.unset || [] : [])]) {
+              if (!old || canonical(old[key]) !== canonical(row[key])) {
+                if (fields[key] !== undefined) link.synced[key] = fields[key];
+                else delete link.synced[key];
+              }
+            }
         }
       }
     for (const k of kinds)
       for (const previous of m.original[k]) {
-        if (ctx.changes.some((a) => a.k === k && a.id === previous.id)) continue;
-        const current = normalized[k].find((r) => r.id === previous.id);
+        if (changed.has(token(k, previous.id))) continue;
+        const current = currentById[k].get(previous.id);
         if (canonical(current) === canonical(previous)) continue;
         ctx.changes.push({
           k,

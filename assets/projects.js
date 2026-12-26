@@ -74,7 +74,7 @@
   async function validateMedia(versions) {
     const seen = new Set();
     for (const version of versions) {
-      for (const url of Object.values(version.controls?.media || {})) {
+      for (const url of [...Object.values(version.controls?.media || {}), ...window.LD.mediaUrls(version)]) {
         if (seen.has(url)) continue;
         const image = new Image();
         image.src = url;
@@ -143,7 +143,7 @@
 
   // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
   function normalize(raw) {
-    requireValid(raw && [2, 3, 4, 5, 6].includes(raw.version), '工程版本无效或暂不支持');
+    requireValid(raw && [2, 3, 4, 5, 6, 7].includes(raw.version), '工程版本无效或暂不支持');
     const data = JSON.parse(JSON.stringify(raw));
     if (data.version === 2 && data.systems === undefined) data.systems = [];
     const groups = index(data.groups, '分组');
@@ -255,7 +255,7 @@
         const media = data.controls.media || {};
         const hasImage = (id) =>
           Object.hasOwn(media, id) ||
-          (data.version === 6 &&
+          (data.version >= 6 &&
             Object.hasOwn(data.controls.missing || {}, id) &&
             typeof data.controls.missing[id] === 'string');
         for (const bg of Object.values(plan.backgrounds || {})) {
@@ -387,7 +387,9 @@
           '待解析引用无效'
         );
     }
-    data.version = 6;
+    if (data.version < 7) data.levelDesign = window.LD.empty();
+    window.LD.validate(data);
+    data.version = 7;
     return data;
   }
 

@@ -10,7 +10,7 @@
   function rows(s) {
     const c = s.controls || {},
       out = {};
-    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || c[k] || []);
+    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || c[k] || []);
     for (const r of out.items) if (c.colors?.[r.id]) r.mappingColor = c.colors[r.id];
     for (const s of out.systems) delete s.edgeIds;
     for (const e of out.edges)
@@ -36,13 +36,12 @@
   function stateFrom(s, out) {
     for (const k of [...X.graph, ...X.common]) s[k] = out[k];
     for (const k of X.cycle) s.cycle[k] = out[k];
+    if (s.levelDesign) for (const k of X.level) s.levelDesign[k] = out[k];
     if (out.plans.length) {
       const original = s.controls || {};
       const c = (s.controls = { ...original });
       c.plans = copy(out.plans);
-      c.colors = Object.fromEntries(
-        out.items.filter((r) => r.mappingColor).map((r) => [r.id, r.mappingColor])
-      );
+      c.colors = Object.fromEntries(out.items.filter((r) => r.mappingColor).map((r) => [r.id, r.mappingColor]));
       c.media = Object.fromEntries(out.media.filter((r) => r.data).map((r) => [r.id, r.data]));
       c.missing = Object.fromEntries(out.media.filter((r) => !r.data).map((r) => [r.id, r.name || r.id]));
       c.mediaNames = Object.fromEntries(out.media.map((r) => [r.id, r.name || r.id]));
@@ -71,13 +70,22 @@
       ids = new Map(),
       hits = new Map();
     const same = source === (s.exchange?.source || opt.source);
-    const find = (k, id) => local[k].find((r) => r.id === id);
+    const keyed = Object.fromEntries(kinds.map((k) => [k, window.LD.byId(local[k])]));
+    const find = (k, id) => keyed[k].get(id);
     const range =
-      d.scope === 'all' ? '' : token(d.scope, (d[d.scope] || d.instances).map((r) => r.id).sort());
-    const link = (k, key) => {
-      const found = links.filter((l) => l.source === source && l.kind === k && l.key === key);
-      return found.find((l) => l.range === range) || found.find((l) => !l.range);
-    };
+      d.scope === 'all'
+        ? ''
+        : token(
+            d.scope,
+            (d[d.scope] || (d.workspace === 'level' ? d.objects : d.instances)).map((r) => r.id).sort()
+          );
+    const indexed = new Map();
+    for (const l of links) {
+      if (l.source !== source || (l.range && l.range !== range)) continue;
+      const key = token(l.kind, l.key);
+      if (l.range || !indexed.has(key)) indexed.set(key, l);
+    }
+    const link = (k, key) => indexed.get(token(k, key));
     const forkFlows = new Set();
     for (const k of kinds) {
       const used = new Set();
@@ -103,7 +111,7 @@
           check(g, '未知固定分组 ' + fixed);
           id = g.id;
         }
-        let candidates = local[k].filter((a) => !a.fixedRole);
+        let candidates = X.level.includes(k) && k !== 'levels' ? [] : local[k].filter((a) => !a.fixedRole);
         if (k === 'items' && ('groupId' in r || d.mode === 'full')) {
           const req = role(r, d.groups);
           candidates = candidates.filter((a) => role(a, local.groups) === req);
@@ -118,6 +126,7 @@
           'phases',
           'loops',
           'plans',
+          'levels',
           'media'
         ].includes(k);
         const similar = candidates.filter((a) => name(a) === name(r) && !used.has(a.id));
@@ -130,9 +139,7 @@
             suggestion =
               similar.length === 1 && common
                 ? similar[0].id
-                : similar.length ||
-                    incompatible ||
-                    (d.mode === 'delta' && !r.name && !r.title && k !== 'media')
+                : similar.length || incompatible || (d.mode === 'delta' && !r.name && !r.title && k !== 'media')
                   ? ''
                   : '@new';
           }
@@ -151,7 +158,9 @@
           id = selection === '@new' || !selection ? null : selection;
         }
         if (!id) {
-          id = opt.created?.[t] || uid();
+          if (k === 'levelMedia' && r.data && !opt.copy)
+            id = local[k].find((a) => a.data === r.data && !used.has(a.id))?.id;
+          id = id || opt.created?.[t] || uid();
           if (opt.created) opt.created[t] = id;
         }
         check(validId(id), '目标标识无效');
@@ -181,7 +190,7 @@
       }
       return null;
     };
-    return { source, local, choices, problems, resolve, hits, link, same };
+    return { source, local, choices, problems, resolve, hits, link, same, range };
   }
   Object.assign(X, { uid, name, token, role, rows, stateFrom, match });
 })();

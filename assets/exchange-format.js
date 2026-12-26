@@ -1,21 +1,24 @@
 'use strict';
 (() => {
   const X = (window.WorkspaceIO = {});
-  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射' };
+  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', level: '关卡设计' };
   const common = ['groups', 'items'],
     graph = ['relationTypes', 'instances', 'edges', 'systems'],
     cycle = ['phases', 'flows', 'loops'],
     mapping = ['media', 'plans'];
-  const kinds = [...common, ...graph, ...cycle, ...mapping];
+  const level = window.LD.collections;
+  const kinds = [...common, ...graph, ...cycle, ...mapping, ...level];
   const scopes = {
     graph: ['all', 'systems', 'selection'],
     cycle: ['all', 'loops'],
-    mapping: ['all', 'plans']
+    mapping: ['all', 'plans'],
+    level: ['all', 'levels', 'floors', 'layers', 'areas', 'selection']
   };
   const allowed = {
     graph: [...common, ...graph],
     cycle: [...common, ...graph, ...cycle],
-    mapping: [...common, ...mapping]
+    mapping: [...common, ...mapping],
+    level: [...common, ...level]
   };
   const labels = {
     groups: '分组',
@@ -28,7 +31,13 @@
     flows: '流转',
     loops: '环路',
     plans: '控制方案',
-    media: '素材'
+    media: '素材',
+    areas: '区域',
+    levels: '关卡',
+    floors: '空间层',
+    layers: '图层',
+    objects: '关卡对象',
+    levelMedia: '关卡素材'
   };
   const defaults = { type: 'kapsule-workspace', version: 1 };
   const copy = (v) => structuredClone(v);
@@ -84,7 +93,7 @@
     );
     check(d.version === 1, '暂不支持工作区文件版本 ' + d.version);
     const w = d.workspace;
-    check(Object.hasOwn(names, w), 'workspace 应为 graph、cycle 或 mapping');
+    check(Object.hasOwn(names, w), 'workspace 应为 graph、cycle、mapping 或 level');
     d.scope ??= 'all';
     d.mode ??= 'full';
     check(scopes[w].includes(d.scope) && ['full', 'delta'].includes(d.mode), 'scope 或 mode 无效');
@@ -110,13 +119,16 @@
       );
     const hasRows = allowed[w].some((k) => Object.hasOwn(d, k));
     check(hasRows || d.delete, '缺少工作区内容');
-    if (d.mode === 'full' && ['loops', 'systems', 'plans'].includes(d.scope))
+    if (d.mode === 'full' && ['loops', 'systems', 'plans', 'levels'].includes(d.scope))
       check(d[d.scope]?.length, '指定范围缺少' + labels[d.scope]);
     if (d.mode === 'full')
       check(
-        { cycle: ['loops', 'phases'], graph: ['instances', 'items'], mapping: ['plans'] }[w].some((k) =>
-          Object.hasOwn(d, k)
-        ),
+        {
+          cycle: ['loops', 'phases'],
+          graph: ['instances', 'items'],
+          mapping: ['plans'],
+          level: ['levels', 'objects']
+        }[w].some((k) => Object.hasOwn(d, k)),
         '缺少主体内容'
       );
     if (d.delete !== undefined) {
@@ -167,6 +179,7 @@
           return f.id;
         });
     }
+    if (w === 'level') X.prepareLevels(d);
     const ids = {};
     for (const k of kinds) {
       ids[k] = index((d[k] ??= []), k);
@@ -188,13 +201,15 @@
               phases: ['name'],
               flows: ['from', 'to'],
               loops: ['name', 'phases'],
-              plans: ['name']
+              plans: ['name'],
+              levels: ['name'],
+              floors: ['name', 'levelId'],
+              layers: ['name', 'floorId'],
+              objects: ['kind', 'floorId', 'layerId']
             }[k] || [];
-          for (const field of fields)
-            check(r[field] !== undefined && r[field] !== null, p + ' 缺少 ' + field);
+          for (const field of fields) check(r[field] !== undefined && r[field] !== null, p + ' 缺少 ' + field);
         }
-        for (const key of ['x', 'y'])
-          if (key in r) check(Number.isFinite(r[key]), p + '.' + key + ' 坐标无效');
+        for (const key of ['x', 'y']) if (key in r) check(Number.isFinite(r[key]), p + '.' + key + ' 坐标无效');
         for (const key of ['nodeIds', 'systems', 'capsules', 'phases', 'flows', 'defaults', 'media'])
           if (key in r) listIds(r[key], p + '.' + key);
         if (k === 'groups' && r.fixedRole)
@@ -210,7 +225,7 @@
         if (k === 'flows' && r.sign !== undefined)
           check(['→', '+', '−', '-', '!'].includes(r.sign), p + ' 反馈极性无效');
         if (r.sign === '-') r.sign = '−';
-        if (k === 'media' && r.data !== undefined)
+        if (['media', 'levelMedia'].includes(k) && r.data !== undefined)
           check(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(r.data), p + ' 图片格式无效');
       }
     }
@@ -257,6 +272,7 @@
     graph,
     cycle,
     mapping,
+    level,
     kinds,
     allowed,
     scopes,

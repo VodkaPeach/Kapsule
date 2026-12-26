@@ -9,6 +9,8 @@
   adapters.relationTypes = (c, r, p) =>
     p ? r : { direction: 'forward', dash: 'solid', ...color('relationTypes')(c, r, p) };
   adapters.items = (c, r, p) => {
+    if (c.d.workspace === 'level') X.translateLevel('items', r, c.ref);
+    else delete r.appearance;
     if (r.groupId) r.groupId = c.ref('groups', r.groupId);
     return p ? r : { groupId: null, tags: [], attrs: [], notes: '', summary: '', ...r };
   };
@@ -35,6 +37,7 @@
       .map((i) => {
         const item = copy(i);
         if (w !== 'mapping') delete item.mappingColor;
+        if (w !== 'level') delete item.appearance;
         return item;
       });
     const groups = new Set(out.items.map((i) => i.groupId));
@@ -58,12 +61,7 @@
       systems: a.systems.filter((s) => all || s.nodeIds.every((id) => members.has(id))),
       relationTypes: a.relationTypes.filter((t) => all || types.has(t.id))
     };
-    dependencies(
-      out,
-      a,
-      new Set(all ? a.items.map((i) => i.id) : instances.map((n) => n.capsuleId)),
-      'graph'
-    );
+    dependencies(out, a, new Set(all ? a.items.map((i) => i.id) : instances.map((n) => n.capsuleId)), 'graph');
     if (all) out.groups = a.groups;
     return out;
   }
@@ -75,6 +73,7 @@
     if (w === 'mapping' && !a.plans.length && scope === 'all')
       a.plans.push({ id: 'default-plan', name: '默认方案', scenes: [], bindings: [] });
     const part = X.exporters[w](a, scope, ids, opt, s);
+    if (w !== 'level') for (const a of part.items || []) delete a.appearance;
     const source = s.exchange?.source || opt.source;
     const baseline = {};
     for (const k of X.kinds) for (const r of part[k] || []) baseline[token(k, r.id)] = baseOf(r);

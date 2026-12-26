@@ -1,0 +1,17 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "kapsule-wreck",
+  "mode": "delta",
+  "objects": [
+    {
+      "id": "fish-a",
+      "x": 31,
+      "y": 22,
+      "attrs": {
+        "移动速度": "0.6"
+      }
+    }
+  ]
+}

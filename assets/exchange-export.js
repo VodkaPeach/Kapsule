@@ -5,6 +5,10 @@
   const { select, box, button, bytes } = X.ui;
   const scopes = (X.scopeNames = {
     all: '整个工作区',
+    levels: '指定关卡',
+    floors: '空间层',
+    layers: '图层',
+    areas: '区域',
     selection: '框选实例',
     systems: '指定封闭系统',
     loops: '指定环路',
@@ -19,6 +23,10 @@
       state = host.state(),
       a = X.rows(state);
     const opt = { scope: 'all', tree: 'only', ids: [], attachments: [], source: host.source() };
+    if (s.levelIds && s.w === 'level') {
+      opt.scope = 'levels';
+      opt.ids = s.levelIds;
+    }
     let data,
       basis = '';
     function render() {
@@ -41,16 +49,20 @@
         select(
           'scope',
           '导出范围',
-          X.scopes[w].map((k) => [k, scopes[k]]),
+          X.scopes[w].map((k) => [k, w === 'level' && k === 'selection' ? '当前选区' : scopes[k]]),
           scope
         ) +
         select('basis', '内容与比较基准', bases, basis) +
         '</div>';
+      if (w === 'level') {
+        a.areas = a.objects.filter((o) => o.kind === 'area');
+        fields += box('light', '精简图片，保留素材标识与布局', opt.light);
+      }
       if (!['all', 'selection'].includes(scope))
         fields += a[scope].length
           ? list(a[scope], 'ids', opt.ids)
           : '<p>还没有可选的' + X.labels[scope] + '。</p>';
-      if (scope === 'selection') fields += box('expand', '扩选到完整封闭系统', opt.expand);
+      if (scope === 'selection' && w === 'graph') fields += box('expand', '扩选到完整封闭系统', opt.expand);
       if (scope === 'loops')
         fields += select(
           'tree',
@@ -73,9 +85,7 @@
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
         if (!basis && w === 'cycle') {
-          const systems = a.systems.filter((t) =>
-            data.refs.some((r) => r.kind === 'system' && r.id === t.id)
-          );
+          const systems = a.systems.filter((t) => data.refs.some((r) => r.kind === 'system' && r.id === t.id));
           if (systems.length)
             fields +=
               '<div class="io-list"><strong>附带封闭系统的完整内容</strong>' +
@@ -118,10 +128,14 @@
           opt.scope = el.value;
           opt.ids =
             opt.scope === 'selection'
-              ? host.selection()
-              : opt.scope === 'systems' && host.system()
-                ? [host.system()]
-                : [];
+              ? w === 'level'
+                ? host.level().ids
+                : host.selection()
+              : w === 'level' && opt.scope === 'levels' && host.level().id
+                ? [host.level().id]
+                : opt.scope === 'systems' && host.system()
+                  ? [host.system()]
+                  : [];
           opt.attachments = [];
         } else if (key === 'basis') basis = el.value;
         else if (['ids', 'attachments'].includes(key))
@@ -139,10 +153,7 @@
       };
       at('download').onclick = () => {
         host.rememberSource();
-        K.archive.download(
-          state.meta.title + '.' + w + '.json',
-          new Blob([src], { type: 'application/json' })
-        );
+        K.archive.download(state.meta.title + '.' + w + '.json', new Blob([src], { type: 'application/json' }));
         notice.textContent = '已请求下载 ' + X.names[w] + ' JSON';
       };
     }

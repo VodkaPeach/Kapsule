@@ -101,19 +101,26 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 6);
+  assert.equal(original.version, 7);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
     legacy.items.map(({ placed, x, y, ...item }) => ({ ...item, tags: [] }))
   );
-  assert.deepEqual(original.instances.map(({ capsuleId, x, y }) => [capsuleId, x, y]),
-    legacy.items.filter(it => it.placed).map(it => [it.id, it.x, it.y]));
-  const owner = id => original.instances.find(n => n.id === id).capsuleId;
-  assert.deepEqual(original.edges.map(e => ({ ...e, from: owner(e.from), to: owner(e.to) })), legacy.edges);
-  assert.deepEqual(original.systems.map(s => ({ ...s, nodeIds: s.nodeIds.map(owner) })), legacy.systems);
-  for (const key of ['viewport', 'relationTypes'])
-    assert.deepEqual(original[key], legacy[key]);
+  assert.deepEqual(
+    original.instances.map(({ capsuleId, x, y }) => [capsuleId, x, y]),
+    legacy.items.filter((it) => it.placed).map((it) => [it.id, it.x, it.y])
+  );
+  const owner = (id) => original.instances.find((n) => n.id === id).capsuleId;
+  assert.deepEqual(
+    original.edges.map((e) => ({ ...e, from: owner(e.from), to: owner(e.to) })),
+    legacy.edges
+  );
+  assert.deepEqual(
+    original.systems.map((s) => ({ ...s, nodeIds: s.nodeIds.map(owner) })),
+    legacy.systems
+  );
+  for (const key of ['viewport', 'relationTypes']) assert.deepEqual(original[key], legacy[key]);
   assert.equal(original.groups.length, 5);
   const fixed = original.groups.find((g) => g.fixedRole === 'action').id;
   assert.notEqual(fixed, 'fixed-action');
@@ -346,7 +353,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v6 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v7 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -376,10 +383,30 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 6],
-    ['save-1', 6],
-    ['save-2', 6]
+    ['save-1', 7],
+    ['save-1', 7],
+    ['save-2', 7]
   ]);
+  await page.evaluate(() => {
+    const { levelDesign, ...v6 } = K.projectView.get();
+    v6.version = 6;
+    v6.meta.title = 'v6 旧文件';
+    v6.snapshots = [{ id: 'old', name: '旧工程', time: Date.now(), data: structuredClone(v6) }];
+    window.showOpenFilePicker = async () => [
+      {
+        name: 'old-v6.json',
+        getFile: async () => new File([JSON.stringify(v6)], 'old-v6.json'),
+        createWritable: () => window.targets.push(['old-v6.json', '禁止覆盖'])
+      }
+    ];
+  });
+  await page.click('#btn-io-menu');
+  await page.click('[data-action=import-json]');
+  await page.getByText(/old-v6.json/).waitFor();
+  assert.equal(await page.inputValue(title), 'v6 旧文件');
+  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 7);
+  await page.keyboard.press('Control+s');
+  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 7]]);
   console.log('PASS legacy file protection and per-project target isolation (mock handles)');
 }
 
@@ -483,15 +510,45 @@ async function installed(manifestId) {
     };
     const app = await launch();
     await edit(app, title, '独立窗口');
+    await app.click('[data-area=level]');
+    await app.click('[data-ld=sample]');
+    await app.click('[data-io=apply]');
+    await app.locator('#exchange').waitFor({ state: 'hidden' });
+    const ship = await app.evaluate(() => K.projectView.get());
+    const fish = ship.items.find((i) => i.title === '巡游鱼').id;
+    const floor = '#level-tools [data-bind=floor]';
+    assert.equal(ship.levelDesign.floors.length, 2);
+    for (const f of ship.levelDesign.floors) {
+      await app.selectOption(floor, f.id);
+      await app.click('#ld-left [data-ld=cap][data-val="' + fish + '"]');
+      const board = app.locator('#ld-board');
+      const { width, height } = await board.boundingBox();
+      await board.click({ position: { x: width / 2, y: height / 2 } });
+      await app.keyboard.press('Escape');
+      await edit(app, '#ld-right [data-bind=attr]', '0.75');
+    }
+    const design = await app.evaluate(() => K.projectView.get().levelDesign);
+    for (const f of design.floors) {
+      const rows = design.objects.filter((o) => o.floorId === f.id && o.capsuleId === fish);
+      assert.equal(rows.filter((o) => o.attrs?.移动速度 === '0.75').length, 1);
+    }
     await saved(app);
     await app.close();
     await context.setOffline(true);
     const reopened = await launch();
     assert.equal(await reopened.inputValue(title), '独立窗口');
+    await reopened.click('[data-area=level]');
+    await reopened.selectOption(floor, design.floors[1].id);
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
+    assert.equal(await reopened.locator('#ld-left [data-ld=cap][data-val="' + fish + '"]').count(), 1);
+    console.log(
+      'PASS two floors, shared capsule and two local overrides survive installed PWA offline relaunch'
+    );
     await reopened.evaluate(() => {
       window.showSaveFilePicker = undefined;
     });
     await writeFailures(reopened);
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
     console.log('PASS installed standalone PWA offline launch, edits, error states and recovery');
   } finally {
     try {

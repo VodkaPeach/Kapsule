@@ -1,0 +1,35 @@
+const assert = require('node:assert/strict');
+global.window = {};
+require('../../assets/level-model.js');
+require('../../assets/level-geometry.js');
+require('../../assets/projects.js');
+require('../../assets/level-sample.js');
+for (const name of [
+  'format',
+  'match',
+  'merge',
+  'history',
+  'graph',
+  'cycle',
+  'mapping',
+  'devices',
+  'delta',
+  'level'
+])
+  require('../../assets/exchange-' + name + '.js');
+const { WorkspaceIO: X, LD: L, KapsuleProjects: P } = window;
+const old = (version = 6) => ({
+  version,
+  meta: { title: '升级样本', updatedAt: '2020-01-01T00:00:00Z' },
+  viewport: { x: 0, y: 0, zoom: 1 },
+  groups: [],
+  items: [],
+  edges: [],
+  instances: [],
+  systems: [],
+  cycle: P.emptyCycle(),
+  relationTypes: [{ id: 'r', name: '依赖', color: '#115599' }]
+});
+const blank = () => P.normalize(old());
+const ship = () => X.preview(blank(), L.ship()).result;
+module.exports = { X, L, P, assert, old, blank, ship };

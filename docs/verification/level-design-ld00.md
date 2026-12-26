@@ -33,7 +33,7 @@
 - 胶囊库、几何变换、图层、搜索、快捷栏、拓扑排布、撤销与重做使用页面内的实际编辑数据。示例只有一张关卡，船壳、仪表与管线为参考图形。组合模板、图层、工具与组件只展示代表性操作。未接入其余工作区。
 - 时间轴按示例路线匀速循环。感知扇形只代表理论范围。走查按点击位置或方向键直线移动，示例规则处理拾取、关门、警报与撤离。节奏表使用手填样例，检查只核对重合中心、缺失的路线引用和走查目标。未实现完整遮挡、碰撞、寻路、资源与事件推演。
 - JSON 入口显示当前空间层的只读摘录。未进行真实工程读写、v7 迁移、工作区交换或 AI 发送。正式阶段再按 Q66、Q68 和 Q71 验证，原型没有中大型性能达标结论。
-- 已测浏览器触控模拟，未在实体手机、平板或系统 Safari 中验收。尚待用户确认实际交互，未发布，未部署。
+- 已测浏览器触控模拟，未在实体手机、平板或系统 Safari 中验收。原型未发布，未部署。
 
 ## 本地验证
 
@@ -72,5 +72,5 @@ done
 
 ## 用户评审与后续阶段
 
-- [ ] 用户已实际操作并确认 LD-00 交互方向。确认结论留在 [#63](https://github.com/VodkaPeach/Kapsule/issues/63)，确认前保持该任务打开。
+- [x] 2026-12-26 用户确认「LD-00 通过，继续开发。」评审版本 `5fccb29`，已记录并关闭 [#63](https://github.com/VodkaPeach/Kapsule/issues/63#issuecomment-8096424348)。
 - 正式阶段按 GitHub 原生依赖逐个解锁。[LD-01](https://github.com/VodkaPeach/Kapsule/issues/64) → [LD-02](https://github.com/VodkaPeach/Kapsule/issues/65) → [LD-03](https://github.com/VodkaPeach/Kapsule/issues/66) → [LD-04](https://github.com/VodkaPeach/Kapsule/issues/67) → [LD-05](https://github.com/VodkaPeach/Kapsule/issues/68) → [LD-06](https://github.com/VodkaPeach/Kapsule/issues/69)。各阶段同步交付新增对象的完整内容、增量变更、生成规范、最小及完整示例、导入预览和冲突保护。

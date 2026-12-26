@@ -68,7 +68,8 @@
   // ==================== State ====================
   function createInitialState() {
     return {
-      version: 6,
+      version: 7,
+      levelDesign: window.LD.empty(),
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
         title: '未命名工程',
@@ -465,6 +466,11 @@
     const name = (id) => state.cycle.phases.find((p) => p.id === id)?.name || '？';
     for (const f of state.cycle.flows)
       inspect(f, 'media', owners, '流转 ' + name(f.from) + ' → ' + name(f.to) + ' ' + f.label);
+    if (owners.size) {
+      const impact = window.LD.removal(state, owners);
+      lines.push(...impact.lines);
+      changes.push(impact.apply);
+    }
     return { lines, apply: () => changes.forEach((change) => change()) };
   }
   function prepareRemoval(systems, prompt = '') {
@@ -759,17 +765,17 @@
       await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
       if (state !== owner) return;
       // Opening a legacy file never makes it the implicit save target.
-      const target = raw.version === 6 ? handle : null;
+      const target = raw.version === 7 ? handle : null;
       if (!store) {
         if (revision !== committed && !confirm('当前临时工程未保存，仍要打开其他文件吗？')) return;
         restoreProject(newRecord(data), target);
-        archive.reset(raw.version === 6 ? bundle : null);
+        archive.reset(raw.version === 7 ? bundle : null);
         report('临时会话，请另存', true);
         return;
       }
       projectCommand(async () => {
         await addProject(data, target);
-        archive.reset(raw.version === 6 ? bundle : null);
+        archive.reset(raw.version === 7 ? bundle : null);
         showToast('已打开工程文件：' + fileName);
       });
     } catch (error) {
@@ -847,7 +853,7 @@
       items: state.items,
       instances: state.instances,
       edges: state.edges,
-      exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
+      levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
     });
   }
 
@@ -866,8 +872,10 @@
     state.instances = snap.instances;
     state.edges = snap.edges;
     state.systems = snap.systems;
-    state.controls = snap.controls;
+    if (snap.controls) state.controls = snap.controls;
+    else delete state.controls;
     state.cycle = snap.cycle;
+    state.levelDesign = snap.levelDesign;
     if (snap.exchange) state.exchange = snap.exchange;
     else delete state.exchange;
     clearClosureViolation();
@@ -3997,7 +4005,7 @@
 
       if (mod && key === 's') {
         e.preventDefault();
-        if(document.activeElement.matches('#cycle-detail input, #role-tag'))document.activeElement.blur();
+        if(document.activeElement.matches('#cycle-detail input, #role-tag, #level-area input, #level-area textarea'))document.activeElement.blur();
         saveProjectJsonFile(e.shiftKey);
         return;
       }
@@ -4172,8 +4180,23 @@
     }
   });
 
+  const level = window.LD.createEditor({
+    get: () => state,
+    toast: showToast,
+    locate: locateCapsule,
+    reveal: side => workspace.reveal(side),
+    dismiss: () => workspace.dismiss(),
+    undo, redo,
+    commit(change) {
+      pushHistory();
+      change(state);
+      persistState();
+    },
+    importData: (data) => window.WorkspaceIO.openData(data),
+    exportData: (ids) => window.WorkspaceIO.openLevels(ids)
+  });
   const workspace = window.createWorkspaces({
-    cycle,
+    cycle, level,
     getState: () => state, escapeHtml,
     onSwitch() {
       ui.spacePressed = false;
@@ -4181,10 +4204,8 @@
       hideContextMenu();
       hideIoMenu();
       if (workspace.isGraph()) {
+        renderAll();
         applyViewportTransform();
-        renderCanvasNodes();
-        renderCanvasSystems();
-        renderCanvasEdges();
       }
     }
   });
@@ -4236,6 +4257,7 @@
       }
     },
     selection: () => [...ui.selectedNodeIds],
+    level: () => level.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,
     revision: () => revision,

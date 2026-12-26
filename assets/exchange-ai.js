@@ -1,6 +1,7 @@
 'use strict';
 (() => {
   const examples = {
+    level: window.LD.minimal(),
     graph: {
       type: 'kapsule-workspace',
       version: 1,
@@ -50,6 +51,11 @@
   };
   const X = window.WorkspaceIO;
   const rules = {
+    level:
+      'levels 需要 id、name，view 取 top 或 side，unit 默认为米，meters 为一个单位的米数。floors 用 levelId 指向关卡，layers 用 floorId 指向空间层。每张关卡至少一个空间层，每层至少一个图层。objects 每项用 id、kind、floorId、layerId。kind 可用 ' +
+      Object.keys(window.LD.kinds).join('、') +
+      '。完整文件仅一层时可省略 floorId 与 layerId。instance 必须用 capsuleId 引用已有胶囊或随附 items 中的 id。位置 x、y 为中心，右下为正，w、h 为实际宽高，angle 是顺时针角度。缺坐标的对象留待布置。points 用相对中心的宽高比例点对，通常为 -0.5 至 0.5。areaId 指向同层区域。blockPlayer、blockEnemy、blockSight、blockShot 分别控制四类阻挡。局部属性 attrs 用属性名到文本值的对象，恢复单项属性继承请提交移除对应键后的完整 attrs。清除宽度覆盖写 unset: ["w"]，不能同时提供 w。要修改某次放置只写 objects，禁止改写共享胶囊。' +
+      (window.LD.aiRules || ''),
     graph:
       'items 每项需要 title，可用 groupId 引用 groups。instances 用 capsuleId 指向胶囊，roleTag 为局部角色。relationTypes 需要 name，direction 可用 forward、both、none。edges 需要 from、to（不同实例）和 relationTypeId，可用 label 表示动词，方向还可用 backward。systems 需要 name 和非空 nodeIds。一个实例最多属于一个系统，禁止跨边界关系。分组 shape 可用 capsule、event、resource、place。',
     cycle:
@@ -80,6 +86,30 @@
       'capsules',
       'media'
     ];
+    if (w === 'level')
+      fields.push(
+        'levelId',
+        'floorId',
+        'layerId',
+        'areaId',
+        'view',
+        'unit',
+        'meters',
+        'grid',
+        'kind',
+        'x',
+        'y',
+        'w',
+        'h',
+        'angle',
+        'points',
+        'attrs',
+        'use',
+        'blockPlayer',
+        'blockEnemy',
+        'blockSight',
+        'blockShot'
+      );
     for (const k of [...X.common, ...X[w], ...(w === 'cycle' ? ['systems'] : [])]) {
       if (w === 'mapping' && k === 'media') continue;
       out[k] = rows[k].map((row) => {
@@ -107,6 +137,9 @@
         '。',
       '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。可省略坐标和颜色，颜色格式为 #RRGGBB。',
       rules[w],
+      ...(w === 'level'
+        ? ['完整示例', JSON.stringify(window.LD.ship()), '增量示例', JSON.stringify(window.LD.deltaSample())]
+        : []),
       '修改时沿用 source、id 和已有 baseline。只返回变化时用 mode 为 delta，同名数组按 id 增改。省略字段表示保留，数组字段给出完整新列表。删除只用 delete 对象按集合名列出标识，未获明确要求不得删除。不要重排已有位置。根据错误报告定位对象，只修复指出的问题。',
       '最小示例（标识仅作示范）',
       JSON.stringify(examples[w], null, 2),

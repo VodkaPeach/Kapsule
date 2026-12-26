@@ -12,6 +12,7 @@
       w = c.d.workspace;
     const svg = (bounds, html) =>
       '<svg role="img" aria-label="导入后布局" viewBox="' + bounds.join(' ') + '">' + html + '</svg>';
+    if (w === 'level') return window.LD.previewFigure(c);
     if (w === 'cycle') {
       if (!state.cycle.phases.length) return '';
       const { html, bounds } = K.cyclePicture(state);
@@ -205,6 +206,7 @@
                 ['', '请选择'],
                 ['local', f.options[0]],
                 ['remote', f.options[1]],
+                ...(f.override ? [['override', '仅覆盖本次关卡实例']] : []),
                 ...(f.split ? [['split', '新建副本，只改接本次范围']] : [])
               ],
               f.value
@@ -226,7 +228,7 @@
       newSource = X.uid();
     const opt = {
       mode: 'merge',
-      layout: 'keep',
+      layout: d.workspace === 'level' ? 'file' : 'keep',
       styles: 'local',
       matches: {},
       decisions: {},
@@ -267,7 +269,9 @@
       fields +=
         '<div class="io-grid">' +
         select('mode', '导入方式', modes, opt.mode) +
-        select('layout', '布局', Object.entries(X.layouts), opt.layout) +
+        (d.workspace === 'level'
+          ? '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>'
+          : select('layout', '布局', Object.entries(X.layouts), opt.layout)) +
         select(
           'styles',
           '复用同名对象时',
@@ -292,6 +296,13 @@
       }
       if (c) {
         fields += '<strong>' + countText(c.counts) + '</strong>';
+        if (d.levelMedia.length)
+          fields +=
+            '<p>关卡图片 ' +
+            bytes(d.levelMedia.map((r) => r.data || '').join('')) +
+            ' · 缺图 ' +
+            c.result.levelDesign.levelMedia.filter((m) => !m.data).length +
+            '</p>';
         if (d.media.length)
           fields +=
             '<p>内嵌图片 ' +
@@ -321,8 +332,7 @@
             button('backup', '先下载完整备份') +
             box('temporary', '临时会话关闭后会丢失修改，仍要继续') +
             '</div>';
-        fields +=
-          '<p id="io-space" class="io-warning"></p>' + figure(c) + details('逐项查看变更', changes(c));
+        fields += '<p id="io-space" class="io-warning"></p>' + figure(c) + details('逐项查看变更', changes(c));
         if (!c.changed && !c.problems.length && !isNew) fields += '<strong>内容已是最新</strong>';
       }
       page(
@@ -342,9 +352,7 @@
       function ready() {
         if (!at('apply')) return;
         at('apply').disabled =
-          reading ||
-          !!c.problems.length ||
-          !!$('[name^=confirm]:not(:checked),[name=temporary]:not(:checked)');
+          reading || !!c.problems.length || !!$('[name^=confirm]:not(:checked),[name=temporary]:not(:checked)');
       }
       body.onchange = (e) => {
         const el = e.target,
@@ -385,7 +393,7 @@
             render();
           };
       if (!at('apply')) return;
-      const images = d.media.filter((r) => r.data);
+      const images = [...d.media, ...d.levelMedia].filter((r) => r.data);
       if (images.length) {
         reading = true;
         window.KapsuleProjects.validateMedia([{ controls: { media: images.map((r) => r.data) } }])

@@ -25,12 +25,12 @@ async function run() {
         }
       });
     });
-    const apply = () =>
+    const apply = (file = input) =>
       p.evaluate(async (data) => {
         const s = host.state(),
           ctx = WorkspaceIO.preview(s, data, { source: host.source() });
         await host.apply(ctx, s, host.revision());
-      }, input);
+      }, file);
     const state = () => p.evaluate(() => host.state());
     const original = await state();
     await p.evaluate(() => {
@@ -43,6 +43,9 @@ async function run() {
       };
     });
     await assert.rejects(apply(), /容量不足/);
+    assert.deepEqual(await state(), original);
+    await assert.rejects(apply(require('../docs/ai/examples/full.level.json')), /容量不足/);
+    console.log('PASS failed level import preserves shared capsules, geometry and history');
     assert.deepEqual(await state(), original);
     await p.evaluate(() => reset());
     await apply();

@@ -12,7 +12,8 @@
       "enum": [
         "graph",
         "cycle",
-        "mapping"
+        "mapping",
+        "level"
       ]
     },
     "scope": {
@@ -21,7 +22,11 @@
         "loops",
         "plans",
         "systems",
-        "selection"
+        "selection",
+        "levels",
+        "floors",
+        "layers",
+        "areas"
       ]
     },
     "mode": {
@@ -153,6 +158,46 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "floors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "levelMedia": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -222,6 +267,36 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/media"
+      }
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/levels"
+      }
+    },
+    "floors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/floors"
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layers"
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/objects"
+      }
+    },
+    "levelMedia": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/levelMedia"
       }
     }
   },
@@ -294,6 +369,9 @@
             "string",
             "null"
           ]
+        },
+        "appearance": {
+          "$ref": "#/$defs/appearance"
         }
       },
       "required": []
@@ -742,6 +820,431 @@
         "keys",
         "targets"
       ]
+    },
+    "point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "appearance": {
+      "type": "object",
+      "properties": {
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "angle": {
+          "type": "number"
+        },
+        "blockPlayer": {
+          "type": "boolean"
+        },
+        "blockEnemy": {
+          "type": "boolean"
+        },
+        "blockSight": {
+          "type": "boolean"
+        },
+        "blockShot": {
+          "type": "boolean"
+        },
+        "footprint": {
+          "type": "boolean"
+        },
+        "shape": {
+          "enum": [
+            "rect",
+            "ellipse",
+            "capsule",
+            "diamond"
+          ]
+        },
+        "label": {
+          "enum": [
+            "always",
+            "auto",
+            "selected",
+            "never"
+          ]
+        },
+        "display": {
+          "enum": [
+            "image",
+            "shape",
+            "capsule",
+            "icon"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "use": {
+          "enum": [
+            "普通",
+            "可通行空间",
+            "阻挡物",
+            "墙体",
+            "平台",
+            "遮蔽物",
+            "特殊地形",
+            "触发区域",
+            "危险区域"
+          ]
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "glyph": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "levels": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "view": {
+          "enum": [
+            "top",
+            "side"
+          ]
+        },
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "meters": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "boundary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 3
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "favorite": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    },
+    "floors": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": []
+    },
+    "layers": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "order": {
+          "type": "number"
+        },
+        "group": {
+          "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    },
+    "objects": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "angle": {
+          "type": "number"
+        },
+        "blockPlayer": {
+          "type": "boolean"
+        },
+        "blockEnemy": {
+          "type": "boolean"
+        },
+        "blockSight": {
+          "type": "boolean"
+        },
+        "blockShot": {
+          "type": "boolean"
+        },
+        "footprint": {
+          "type": "boolean"
+        },
+        "shape": {
+          "enum": [
+            "rect",
+            "ellipse",
+            "capsule",
+            "diamond"
+          ]
+        },
+        "label": {
+          "enum": [
+            "always",
+            "auto",
+            "selected",
+            "never"
+          ]
+        },
+        "display": {
+          "enum": [
+            "image",
+            "shape",
+            "capsule",
+            "icon"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "use": {
+          "enum": [
+            "普通",
+            "可通行空间",
+            "阻挡物",
+            "墙体",
+            "平台",
+            "遮蔽物",
+            "特殊地形",
+            "触发区域",
+            "危险区域"
+          ]
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "areaId": {
+          "type": "string"
+        },
+        "bundle": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "instance",
+            "area",
+            "room",
+            "wall",
+            "rect",
+            "ellipse",
+            "polygon",
+            "line",
+            "polyline",
+            "curve",
+            "pen",
+            "arrow",
+            "text",
+            "note",
+            "dimension",
+            "image",
+            "pin",
+            "background"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 2
+        },
+        "flipX": {
+          "type": "boolean"
+        },
+        "flipY": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "dashed": {
+          "type": "boolean"
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fillOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "crop": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": []
+    },
+    "levelMedia": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string",
+          "pattern": "^data:image/(png|jpeg|webp);base64,"
+        }
+      },
+      "required": []
     }
   },
   "allOf": [
@@ -775,11 +1278,21 @@
               "flows": false,
               "loops": false,
               "plans": false,
-              "media": false
+              "media": false,
+              "levels": false,
+              "floors": false,
+              "layers": false,
+              "objects": false,
+              "levelMedia": false
             }
           },
           "attachments": false,
-          "refs": false
+          "refs": false,
+          "levels": false,
+          "floors": false,
+          "layers": false,
+          "objects": false,
+          "levelMedia": false
         },
         "anyOf": [
           {
@@ -921,9 +1434,19 @@
               "edges": false,
               "systems": false,
               "plans": false,
-              "media": false
+              "media": false,
+              "levels": false,
+              "floors": false,
+              "layers": false,
+              "objects": false,
+              "levelMedia": false
             }
-          }
+          },
+          "levels": false,
+          "floors": false,
+          "layers": false,
+          "objects": false,
+          "levelMedia": false
         },
         "anyOf": [
           {
@@ -1112,11 +1635,21 @@
               "systems": false,
               "phases": false,
               "flows": false,
-              "loops": false
+              "loops": false,
+              "levels": false,
+              "floors": false,
+              "layers": false,
+              "objects": false,
+              "levelMedia": false
             }
           },
           "attachments": false,
-          "refs": false
+          "refs": false,
+          "levels": false,
+          "floors": false,
+          "layers": false,
+          "objects": false,
+          "levelMedia": false
         },
         "anyOf": [
           {
@@ -1182,6 +1715,170 @@
               "items": {
                 "required": [
                   "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "workspace": {
+            "const": "level"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "enum": [
+              "all",
+              "selection",
+              "levels",
+              "floors",
+              "layers",
+              "areas"
+            ]
+          },
+          "refs": false,
+          "attachments": false,
+          "relationTypes": false,
+          "instances": false,
+          "edges": false,
+          "systems": false,
+          "phases": false,
+          "flows": false,
+          "loops": false,
+          "plans": false,
+          "media": false,
+          "delete": {
+            "properties": {
+              "relationTypes": false,
+              "instances": false,
+              "edges": false,
+              "systems": false,
+              "phases": false,
+              "flows": false,
+              "loops": false,
+              "plans": false,
+              "media": false,
+              "items": false,
+              "groups": false
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "groups"
+            ]
+          },
+          {
+            "required": [
+              "items"
+            ]
+          },
+          {
+            "required": [
+              "delete"
+            ]
+          },
+          {
+            "required": [
+              "levels"
+            ]
+          },
+          {
+            "required": [
+              "floors"
+            ]
+          },
+          {
+            "required": [
+              "layers"
+            ]
+          },
+          {
+            "required": [
+              "objects"
+            ]
+          },
+          {
+            "required": [
+              "levelMedia"
+            ]
+          }
+        ],
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "full"
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "levels"
+              ]
+            },
+            {
+              "required": [
+                "objects"
+              ]
+            }
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "title"
+                ]
+              }
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "floors": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "levelId"
+                ]
+              }
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "floorId"
+                ]
+              }
+            },
+            "objects": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "kind"
                 ]
               }
             }

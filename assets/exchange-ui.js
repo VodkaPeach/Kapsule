@@ -44,9 +44,17 @@
     document.body.append(dialog);
     const $ = (s) => dialog.querySelector(s);
     const at = (k) => $('[data-io="' + k + '"]');
-    function open(tab) {
+    X.openData = (data) => {
+      open('import');
+      $('#io-input').value = JSON.stringify(data, null, 2);
+      $('#io-input').oninput();
+      at('check').click();
+    };
+    X.openLevels = (ids) => open('export', ids);
+    function open(tab, levelIds) {
       const session = {
         host,
+        levelIds,
         dialog,
         $,
         at,
@@ -146,10 +154,7 @@
         $('#io-blocks').innerHTML = select(
           'block',
           '选择要导入的代码块',
-          [
-            ['', '请选择'],
-            ...choices.map((v, i) => [String(i), '第 ' + (i + 1) + ' 段 · ' + v.slice(0, 52)])
-          ],
+          [['', '请选择'], ...choices.map((v, i) => [String(i), '第 ' + (i + 1) + ' 段 · ' + v.slice(0, 52)])],
           ''
         );
         $('[name=block]').onchange = (e) => {
