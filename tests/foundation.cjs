@@ -388,7 +388,7 @@ async function fileTargets(page) {
     ['save-2', 8]
   ]);
   await page.evaluate(() => {
-    const { levelDesign, progression, ...v6 } = K.projectView.get();
+    const { levelDesign, progression, economy, ...v6 } = K.projectView.get();
     v6.version = 6;
     v6.meta.title = 'v6 旧文件';
     v6.snapshots = [{ id: 'old', name: '旧工程', time: Date.now(), data: structuredClone(v6) }];
@@ -409,7 +409,7 @@ async function fileTargets(page) {
   assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 8]]);
   for (const current of [7, 8]) {
     await page.evaluate((version) => {
-      const { progression, snapshots, ...legacy } = K.projectView.get();
+      const { progression, economy, snapshots, ...legacy } = K.projectView.get();
       legacy.version = 7;
       legacy.meta.title = '快照升级 ' + version;
       const raw = {...legacy, version, snapshots:[{id:'pg', name:'升级前', data:legacy}]};
@@ -559,11 +559,36 @@ async function installed(manifestId) {
     await app.locator('#pg-board').click({position:{x:85,y:110}});
     const growth = await app.evaluate(() => K.projectView.get().progression);
     assert.equal(growth.growthItems[0].capsuleId, fish);
+    await app.click('[data-area=economy]');
+    await app.click('#economy-tools [data-ec=example]');
+    await app.click('[data-io=apply]');
+    await app.waitForSelector('.ec-node');
+    await app.locator('#ec-list [data-id="' + fish + '"][data-ec=pick]').click();
+    await app.click('#ec-right [data-ec=promote]');
+    await app.fill('#ec-form [name=newName]', '巡游速度');
+    await app.fill('#ec-form [name=newUnit]', '米/秒');
+    await app.click('#ec-form button[type=submit]');
+    const economy = await app.evaluate(() => K.projectView.get().economy);
+    assert.equal(economy.ecBindings.at(-1).capsuleId, fish);
     await saved(app);
     await app.close();
     await context.setOffline(true);
     const reopened = await launch();
     assert.equal(await reopened.inputValue(title), '独立窗口');
+    await reopened.click('[data-area=economy]');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
+    await reopened.click('#ec-bar [data-ec=run]');
+    assert.match(await reopened.innerText('.ec-summary'), /655 金币/);
+    await reopened.click('#ec-bar [data-id=values]');
+    await reopened.locator('#ec-content button').filter({hasText:'补给费用'}).first().click();
+    await reopened.fill('#ec-form [name=value]', '110');
+    await reopened.click('#ec-form button[type=submit]');
+    await reopened.click('#ec-bar [data-ec=run]');
+    assert.match(await reopened.innerText('.ec-summary'), /645 金币/);
+    await reopened.click('#btn-undo');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);
+    console.log('PASS installed offline numeric workbench, linked capsule, edit, settlement and undo');
     await reopened.click('[data-area=progression]');
     await reopened.locator('.pg-node').first().waitFor();
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);

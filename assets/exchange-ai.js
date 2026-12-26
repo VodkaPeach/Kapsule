@@ -1,6 +1,7 @@
 'use strict';
 (() => {
   const examples = {
+    economy: window.EC.minimal(),
     level: window.LD.minimal(),
     progression: window.PG.minimal(),
     graph: {
@@ -53,6 +54,7 @@
   const X = window.WorkspaceIO;
   const rules = {
     progression: window.PG.aiRules,
+    economy: window.EC.exchangeRules(),
     level:
       'levels 需要 id、name，view 取 top 或 side，unit 默认为米，meters 为一个单位的米数。floors 用 levelId 指向关卡，layers 用 floorId 指向空间层。每张关卡至少一个空间层，每层至少一个图层。objects 每项用 id、kind、floorId、layerId。kind 可用 ' +
       Object.keys(window.LD.kinds).join('、') +
@@ -141,6 +143,13 @@
         const stub = Object.fromEntries(fields.filter((f) => Object.hasOwn(row, f)).map((f) => [f, row[f]]));
         if (w === 'level' && k === 'routes') stub.points = row.points.map(({ notes, ...point }) => point);
         if (w === 'level') window.LD.promptRow?.(stub, row, k);
+        if (w === 'economy') {
+          if (k === 'items') stub.attrs = (row.attrs || []).map(({ key, type }) => ({ key, type }));
+          if (X.economy.includes(k)) {
+            for (const f of ['modelId', 'resourceId', 'key', 'type', 'role', 'kind', 'unit', 'definitionId', 'bindingId', 'stockId', 'ruleId'])
+              if (Object.hasOwn(row, f)) stub[f] = row[f];
+          }
+        }
         if (k === 'plans') {
           stub.scenes = row.scenes.map(({ id, name }) => ({ id, name }));
           stub.bindings = row.bindings.map(({ id, platform, base }) => ({
@@ -162,9 +171,11 @@
         ' JSON 对象。type 固定为 kapsule-workspace，version 为数字 1，workspace 为 ' +
         w +
         '。',
-      '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。可省略坐标和颜色，颜色格式为 #RRGGBB。',
+      '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。' +
+        (w === 'economy' ? '可省略整个 ecNodes 数组，由工作台排列展示。' : '可省略坐标和颜色，颜色格式为 #RRGGBB。'),
       rules[w],
       ...(w === 'progression' ? ['完整示例', JSON.stringify(window.PG.ship()), '增量示例', JSON.stringify(window.PG.deltaSample())] : []),
+      ...(w === 'economy' ? ['完整示例', JSON.stringify(window.EC.ship()), '增量示例', JSON.stringify(window.EC.deltaSample())] : []),
       ...(w === 'level'
         ? [
             '完整示例',

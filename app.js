@@ -70,6 +70,7 @@
     return {
       version: window.KapsuleProjects.version,
       progression: window.PG.empty(),
+      economy: window.EC.empty(),
       levelDesign: window.LD.empty(),
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
@@ -859,7 +860,7 @@
       items: state.items,
       instances: state.instances,
       edges: state.edges,
-      progression: state.progression, levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
+      progression: state.progression, economy: state.economy, levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
     });
   }
 
@@ -883,6 +884,7 @@
     state.cycle = snap.cycle;
     state.levelDesign = snap.levelDesign;
     state.progression = snap.progression;
+    state.economy = snap.economy;
     if (snap.exchange) state.exchange = snap.exchange;
     else delete state.exchange;
     clearClosureViolation();
@@ -1950,9 +1952,36 @@
       if (rows.length) rows[rows.length - 1].focus();
     });
 
+    const bindings = state.economy.ecBindings.filter(b => b.capsuleId === item.id);
     dom.paneProps.querySelectorAll('.attr-row').forEach(function (row) {
       const idx = Number(row.dataset.attrIdx);
-      row.querySelector('.attr-key-input').addEventListener('input', function (e) {
+      // Check the full name on blur so a prefix shared with a linked key can still be typed.
+      row.querySelector('.attr-key-input').addEventListener(bindings.length ? 'change' : 'input', function (e) {
+        const old = item.attrs[idx].key;
+        const next = e.target.value.trim();
+        const linked = bindings.filter(b => b.key === old);
+        if (!linked.length && bindings.some(b => b.key === next)) {
+          e.target.value = old;
+          showToast('该名称已有数值关联，请使用其他属性名');
+          return;
+        }
+        if (linked.length) {
+          const local = state.levelDesign.objects.filter(o => o.capsuleId === item.id && Object.hasOwn(o.attrs || {}, old));
+          if (!next || item.attrs.some((a, i) => i !== idx && a.key === next) ||
+              (old !== next && local.some(o => Object.hasOwn(o.attrs, next)))) {
+            e.target.value = old;
+            showToast('关联属性的名称不能为空或与已有属性重复');
+            return;
+          }
+          if (old === next) return;
+          ensureEditHistory();
+          for (const b of linked) b.key = next;
+          for (const o of local) {
+            const { [old]: value, ...rest } = o.attrs;
+            o.attrs = { ...rest, [next]: value };
+          }
+          e.target.value = next;
+        }
         ensureEditHistory();
         item.attrs[idx].key = e.target.value;
         persistState();
@@ -1986,6 +2015,10 @@
     dom.paneProps.querySelectorAll('[data-attr-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const idx = Number(btn.dataset.attrDel);
+        if (bindings.some(b => b.key === item.attrs[idx].key)) {
+          showToast('此属性用于数值推演，请先解除属性关联');
+          return;
+        }
         pushHistory();
         item.attrs.splice(idx, 1);
         persistState();
@@ -2579,6 +2612,13 @@
   function deleteItems(ids) {
     const owners = new Set(ownerIds(ids));
     const removed=new Set(state.instances.filter(n=>owners.has(n.capsuleId)).map(n=>n.id));
+    const refs = window.EC.capsuleUsage(state.economy, owners);
+    if (refs.length) {
+      const m = window.EC.byId(state);
+      alert('这些胶囊仍用于数值推演，请先在数值推演中解除引用。\n' +
+        refs.map(([k, row]) => window.EC.labels[k] + ' · ' + window.EC.display(m, k, row)).join('\n'));
+      return;
+    }
     const impact=referenceImpact(lostSystems(removed),owners);
     if (!owners.size || !K.beforeChange(state, [...owners], undefined, pushHistory,impact.lines)) return;
     impact.apply();
@@ -4223,8 +4263,21 @@
       persistState();
     }
   });
+  const economy = window.EC.createEditor({
+    get: () => state,
+    toast: showToast,
+    locate: locateCapsule,
+    reveal: side => workspace.reveal(side),
+    dismiss: () => workspace.dismiss(),
+    commit(change) {
+      pushHistory();
+      change(state);
+      persistState();
+    },
+    importData: data => window.WorkspaceIO.openData(data)
+  });
   const workspace = window.createWorkspaces({
-    cycle, level, progression,
+    cycle, level, progression, economy,
     getState: () => state, escapeHtml,
     onSwitch() {
       ui.spacePressed = false;
@@ -4326,6 +4379,7 @@
         if (ctx.d.workspace === 'cycle') document.querySelector('#cycle-tools [data-cmd=fit]')?.click();
         if (ctx.d.workspace === 'graph') fitView();
         if (ctx.d.workspace === 'progression') progression.afterImport(ctx);
+        if (ctx.d.workspace === 'economy') economy.imported(ctx);
       } finally {
         app.inert = false;
       }

@@ -10,7 +10,7 @@
   function rows(s) {
     const c = s.controls || {},
       out = {};
-    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || s.progression?.[k] || c[k] || []);
+    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || s.progression?.[k] || s.economy?.[k] || c[k] || []);
     for (const r of out.items) if (c.colors?.[r.id]) r.mappingColor = c.colors[r.id];
     for (const s of out.systems) delete s.edgeIds;
     for (const e of out.edges)
@@ -38,6 +38,7 @@
     for (const k of X.cycle) s.cycle[k] = out[k];
     if (s.levelDesign) for (const k of X.level) s.levelDesign[k] = out[k];
     if (s.progression) for (const k of X.progression) s.progression[k] = out[k];
+    if (s.economy) for (const k of X.economy) s.economy[k] = out[k];
     if (out.plans.length) {
       const original = s.controls || {};
       const c = (s.controls = { ...original });
@@ -112,7 +113,17 @@
           check(g, '未知固定分组 ' + fixed);
           id = g.id;
         }
-        let candidates = (X.level.includes(k) && k !== 'levels') || (X.progression.includes(k) && k !== 'growthGraphs') ? [] : local[k].filter((a) => !a.fixedRole);
+        const numeric = X.economy.includes(k);
+        if (numeric && !opt.copy) {
+          const mapped = (kind, key) => ids.get(token(kind, key)) || link(kind, key)?.id || (same ? key : null);
+          const shared = X.matchEconomy(local, k, r, mapped);
+          if (shared) id = shared.id;
+          else if (X.forkEconomy(k, r, opt, d)) id = null;
+        }
+        let candidates =
+          (X.level.includes(k) && k !== 'levels') || (X.progression.includes(k) && k !== 'growthGraphs') || (numeric && !X.selectEconomy.includes(k))
+            ? []
+            : local[k].filter((a) => !a.fixedRole);
         if (k === 'items' && ('groupId' in r || d.mode === 'full')) {
           const req = role(r, d.groups);
           candidates = candidates.filter((a) => role(a, local.groups) === req);
@@ -120,6 +131,7 @@
         if (k === 'media' && !id && !opt.copy && r.data)
           id = local.media.find((a) => a.data === r.data && !used.has(a.id))?.id;
         const selectable = [
+          ...X.selectEconomy,
           'groups',
           'items',
           'relationTypes',
@@ -137,7 +149,7 @@
             k === 'items' && local.items.some((a) => name(a) === name(r) && !candidates.includes(a));
           let suggestion = id;
           if (!id) {
-            const common = ['items', 'groups', 'relationTypes'].includes(k);
+            const common = ['items', 'groups', 'relationTypes', 'ecUnits'].includes(k);
             suggestion =
               similar.length === 1 && common
                 ? similar[0].id
@@ -169,7 +181,7 @@
         if (used.has(id)) problems.push(labels[k] + '「' + name(r) + '」与另一项指向同一对象，请分别选择');
         used.add(id);
         ids.set(t, id);
-        const forked = !!original && (opt.matches?.[t] === '@new' || forkFlows.has(t));
+        const forked = !!original && (opt.matches?.[t] === '@new' || forkFlows.has(t) || (numeric && original !== id));
         hits.set(t, {
           link: forked && range && l?.range !== range ? null : l,
           range: forked ? range : '',

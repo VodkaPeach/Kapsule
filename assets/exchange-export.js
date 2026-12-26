@@ -5,6 +5,8 @@
   const { select, box, button, bytes } = X.ui;
   const scopes = (X.scopeNames = {
     all: '整个工作区',
+    ecModels: '指定经济模型',
+    ecDefinitions: '指定数值定义',
     levels: '指定关卡',
     growthGraphs: '指定成长图',
     growthItems: '指定成长项',

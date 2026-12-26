@@ -1,0 +1,49 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "ec-empty-tank",
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "氧气"
+    }
+  ],
+  "ecModels": [
+    {
+      "id": "dive",
+      "name": "潜水"
+    }
+  ],
+  "ecResources": [
+    {
+      "id": "air",
+      "capsuleId": "oxygen",
+      "unit": "点"
+    }
+  ],
+  "ecStocks": [
+    {
+      "id": "tank",
+      "modelId": "dive",
+      "resourceId": "air",
+      "name": "随身氧气瓶",
+      "initial": 80,
+      "capacity": 120
+    }
+  ],
+  "ecRules": [
+    {
+      "id": "consume",
+      "modelId": "dive",
+      "name": "潜水耗氧",
+      "kind": "consume",
+      "inputs": [
+        {
+          "stockId": "tank",
+          "amount": 35
+        }
+      ]
+    }
+  ]
+}

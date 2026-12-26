@@ -31,8 +31,10 @@ for (const v of [2, 3, 4, 5, 6, 7]) {
 }
 const unconfigured = blank();
 delete unconfigured.progression;
+delete unconfigured.economy;
+assert.deepEqual(normalize(unconfigured).economy, window.EC.empty());
 assert.deepEqual(normalize(unconfigured).progression, G.empty());
-for (const k of ['behavior', 'economy']) {
+for (const k of ['behavior']) {
   const current = blank();
   current[k] = {};
   assert.throws(() => normalize(current), /保留/);

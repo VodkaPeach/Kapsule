@@ -14,6 +14,7 @@
       '<svg role="img" aria-label="导入后布局" viewBox="' + bounds.join(' ') + '">' + html + '</svg>';
     if (w === 'level') return window.LD.previewFigure(c);
     if (w === 'progression') return window.PG.previewFigure(c);
+    if (w === 'economy') return X.economyFigure(c, esc);
     if (w === 'cycle') {
       if (!state.cycle.phases.length) return '';
       const { html, bounds } = K.cyclePicture(state);
@@ -207,7 +208,7 @@
                 ['', '请选择'],
                 ['local', f.options[0]],
                 ['remote', f.options[1]],
-                ...(f.override ? [['override', '仅覆盖本次关卡实例']] : []),
+                ...(f.override ? [['override', f.overrideLabel || '仅覆盖本次关卡实例']] : []),
                 ...(f.split ? [['split', '新建副本，只改接本次范围']] : [])
               ],
               f.value
@@ -276,10 +277,10 @@
       const settings =
         '<div class="io-grid">' +
         select('mode', '导入方式', modes, opt.mode) +
-        (d.workspace === 'level'
+        (['level', 'economy'].includes(d.workspace)
           ? select(
               'layout',
-              '已有拓扑与事件节点',
+              d.workspace === 'economy' ? '已有流向图节点' : '已有拓扑与事件节点',
               [
                 ['keep', '保留当前排布'],
                 ['file', '采用文件排布']

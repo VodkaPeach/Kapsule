@@ -1,12 +1,13 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v16';
+const CACHE_NAME = 'capsule-board-static-v17';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './defaults.js',
   './assets/level.css',
+  './assets/economy.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -15,6 +16,11 @@ const CORE_ASSETS = [
   './assets/level-handoff.js',
   './assets/progression-model.js',
   './assets/progression-rules.js',
+  './assets/economy-model.js',
+  './assets/economy-formula.js',
+  './assets/economy-values.js',
+  './assets/economy-run.js',
+  './assets/economy-sample.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -137,6 +143,11 @@ const CORE_ASSETS = [
   './assets/progression-navigation.js',
   './assets/progression-table.js',
   './assets/progression-input.js',
+  './assets/exchange-economy.js',
+  './assets/economy-view.js',
+  './assets/economy-diagram.js',
+  './assets/economy-forms.js',
+  './assets/economy-editor.js',
   './assets/exchange-ai.js',
   './app.js',
   './manifest.webmanifest',

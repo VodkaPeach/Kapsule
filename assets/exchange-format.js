@@ -1,15 +1,17 @@
 'use strict';
 (() => {
   const X = (window.WorkspaceIO = {});
-  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', level: '关卡设计', progression: '成长与解锁' };
+  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', level: '关卡设计', progression: '成长与解锁', economy: '数值推演' };
   const common = ['groups', 'items'],
     graph = ['relationTypes', 'instances', 'edges', 'systems'],
     cycle = ['phases', 'flows', 'loops'],
     mapping = ['media', 'plans'];
   const level = window.LD.collections;
   const progression = window.PG.collections;
-  const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression];
+  const economy = window.EC.collections;
+  const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy];
   const scopes = {
+    economy: ['all', 'ecModels', 'ecDefinitions'],
     graph: ['all', 'systems', 'selection'],
     progression: ['all', 'growthGraphs', 'growthItems', 'selection'],
     cycle: ['all', 'loops'],
@@ -36,9 +38,11 @@
     cycle: [...common, ...graph, ...cycle],
     mapping: [...common, ...mapping],
     progression: [...common, ...progression],
+    economy: [...common, ...economy],
     level: [...common, ...level]
   };
   const labels = {
+    ...window.EC.labels,
     ...window.PG.labels,
     groups: '分组',
     items: '胶囊',
@@ -144,6 +148,8 @@
     if (
       d.mode === 'full' &&
       [
+        'ecModels',
+        'ecDefinitions',
         'loops',
         'systems',
         'plans',
@@ -162,6 +168,7 @@
     if (d.mode === 'full')
       check(
         {
+          economy,
           cycle: ['loops', 'phases'],
           graph: ['instances', 'items'],
           mapping: ['plans'],
@@ -220,11 +227,15 @@
     }
     if (w === 'level') X.prepareLevels(d);
     if (w === 'progression') X.prepareProgression(d);
+    if (w === 'economy')
+      check(!d.delete?.items?.length && !d.delete?.groups?.length, '数值推演不能删除共享胶囊或分组');
+    const placeEconomy = w === 'economy' && d.mode === 'full' && !Object.hasOwn(d, 'ecNodes');
     const ids = {};
     for (const k of kinds) {
       ids[k] = index((d[k] ??= []), k);
       for (const r of d[k]) {
         let p = k + '[' + r.id + ']';
+        if (economy.includes(k)) window.EC.validateRow(k, r, d.mode === 'delta');
         check(Object.keys(r).every(validId), p + ' 字段名无效');
         check(!d.delete?.[k]?.includes(r.id), p + ' 同时更新和删除');
         for (const key of ['name', 'title', 'label', 'notes', 'summary', 'roleTag'])
@@ -303,6 +314,7 @@
         check(owners.get(e.from) === owners.get(e.to), 'edges[' + e.id + '] 跨系统关系');
       }
     }
+    if (placeEconomy) d.ecNodes = window.EC.startLayout(d);
     return d;
   }
   Object.assign(X, {
@@ -314,6 +326,7 @@
     mapping,
     level,
     progression,
+    economy,
     kinds,
     allowed,
     scopes,

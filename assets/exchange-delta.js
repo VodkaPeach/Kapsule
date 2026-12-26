@@ -3,7 +3,7 @@
   const X = window.WorkspaceIO;
   const { token, check, copy } = X;
   // Translate references, never captions, notes, scene-local keys or control IDs.
-  function translate(k, row, id) {
+  function translate(k, row, id, whole, rows) {
     const r = copy(row);
     r.id = id(k, r.id);
     function one(key, kind) {
@@ -50,6 +50,10 @@
       }
     }
     if (X.progression.includes(k)) X.translateGrowth(k, r, id, row);
+    if (X.economy.includes(k)) {
+      window.EC.translate(k, r, id, window.EC.valueType(k, whole, rows));
+      X.translateEconomyContext(r, id);
+    }
     if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
     return r;
   }
@@ -104,17 +108,17 @@
               Object.entries(row).filter(([key, v]) => key === 'id' || base[key] !== X.fingerprint(v))
             )
           : row;
-        if (base && w === 'level' && window.LD.optionalFields[k]) {
-          const unset = window.LD.optionalFields[k].filter((key) => base[key] !== undefined && !(key in row));
-          if (unset.length) changed.unset = unset;
-        }
-        if (base && w === 'progression' && window.PG.optionalFields?.[k]) {
-          const unset = window.PG.optionalFields[k].filter((key) => base[key] !== undefined && !(key in row));
+        const optional =
+          w === 'level' ? window.LD.optionalFields[k] :
+          w === 'progression' ? window.PG.optionalFields?.[k] :
+          w === 'economy' ? window.EC.schema[k]?.optional : null;
+        if (base && optional) {
+          const unset = optional.filter((key) => base[key] !== undefined && !(key in row));
           if (unset.length) changed.unset = unset;
         }
         if (base && Object.keys(changed).length === 1) continue;
         if (X.progression.includes(k) && ('targetId' in changed || 'capsuleId' in changed) && row.kind) changed.kind = row.kind;
-        const data = translate(k, changed, id);
+        const data = translate(k, changed, id, row, rows);
         if (k === 'objects') X.attributeRefs(data, definitions.get(row.capsuleId), id);
         if (k === 'media' && data.sameAs) {
           delete data.sameAs;
@@ -128,10 +132,10 @@
         if (currentIds.has(a.id)) continue;
         if (scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
-        if ((w === 'level' || w === 'progression') && ['items', 'groups', 'levelMedia'].includes(k)) continue;
+        if (['level', 'progression', 'economy'].includes(w) && ['items', 'groups', 'levelMedia'].includes(k)) continue;
         const key = id(k, a.id);
         (out.delete[k] ??= []).push(key);
-        if (w === 'level' || w === 'progression') {
+        if (['level', 'progression', 'economy'].includes(w)) {
           const base = old ? old.baseline[token(k, a.id)] : a.external ? { ...a.base, ...a.external } : a.base;
           if (base) out.baseline[token(k, key)] = base;
         }

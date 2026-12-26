@@ -8,6 +8,11 @@ require('../assets/level-analysis.js');
 require('../assets/level-handoff.js');
 require('../assets/progression-model.js');
 require('../assets/progression-rules.js');
+require('../assets/economy-model.js');
+require('../assets/economy-formula.js');
+require('../assets/economy-values.js');
+require('../assets/economy-run.js');
+require('../assets/economy-sample.js');
 require('../assets/projects.js');
 const { normalize, emptyCycle } = window.KapsuleProjects;
 const old = {

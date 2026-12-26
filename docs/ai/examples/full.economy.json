@@ -1,0 +1,390 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "kapsule-economy-wreck",
+  "name": "沉船打捞",
+  "ecUnits": [],
+  "ecDefinitions": [
+    {
+      "id": "cost",
+      "name": "补给费用",
+      "unit": "金币",
+      "role": "parameter",
+      "type": "integer",
+      "value": 100,
+      "min": 0
+    },
+    {
+      "id": "fillQty",
+      "name": "补氧量",
+      "unit": "点",
+      "role": "parameter",
+      "type": "number",
+      "value": 40,
+      "min": 0
+    },
+    {
+      "id": "time",
+      "name": "潜水时间",
+      "unit": "秒",
+      "role": "parameter",
+      "type": "duration",
+      "value": 35,
+      "min": 0
+    },
+    {
+      "id": "speed",
+      "name": "基础耗氧",
+      "unit": "点/秒",
+      "role": "parameter",
+      "type": "number",
+      "value": 1,
+      "min": 0
+    },
+    {
+      "id": "rate",
+      "name": "回收率",
+      "unit": "%",
+      "role": "parameter",
+      "type": "percent",
+      "value": 85,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "qty",
+      "name": "打捞数量",
+      "unit": "件",
+      "role": "parameter",
+      "type": "integer",
+      "value": 1,
+      "min": 0
+    },
+    {
+      "id": "capacity",
+      "name": "最大氧气容量",
+      "unit": "点",
+      "role": "attribute",
+      "type": "number",
+      "value": 120,
+      "min": 0
+    },
+    {
+      "id": "price",
+      "name": "遗物单价",
+      "unit": "金币/件",
+      "role": "attribute",
+      "type": "number",
+      "value": 300,
+      "min": 0
+    },
+    {
+      "id": "need",
+      "role": "result",
+      "name": "耗氧需求",
+      "unit": "点",
+      "formula": "[def:time] * [def:speed]"
+    },
+    {
+      "id": "estimate",
+      "role": "result",
+      "name": "背包估值",
+      "unit": "金币"
+    },
+    {
+      "id": "payout",
+      "role": "result",
+      "name": "可售收入",
+      "unit": "金币",
+      "formula": "[def:estimate] * [def:rate]"
+    }
+  ],
+  "ecResources": [
+    {
+      "id": "air",
+      "capsuleId": "oxygen",
+      "unit": "点"
+    },
+    {
+      "id": "coins",
+      "capsuleId": "gold",
+      "unit": "金币",
+      "integer": true
+    },
+    {
+      "id": "loot",
+      "capsuleId": "relic",
+      "unit": "件",
+      "integer": true
+    }
+  ],
+  "ecBindings": [
+    {
+      "id": "tankCapacity",
+      "definitionId": "capacity",
+      "capsuleId": "bottle",
+      "key": "最大容量"
+    },
+    {
+      "id": "relicPrice",
+      "definitionId": "price",
+      "capsuleId": "relic",
+      "key": "基础价值"
+    }
+  ],
+  "ecModels": [
+    {
+      "id": "wreck",
+      "name": "沉船打捞",
+      "walletId": "wallet",
+      "outcome": "success"
+    }
+  ],
+  "ecOverrides": [
+    {
+      "id": "bagValue",
+      "modelId": "wreck",
+      "definitionId": "estimate",
+      "formula": "[stock:bag] * [attr:relicPrice]"
+    }
+  ],
+  "ecStocks": [
+    {
+      "id": "base",
+      "name": "基地储气罐",
+      "modelId": "wreck",
+      "resourceId": "air",
+      "initial": 500,
+      "capacity": 600
+    },
+    {
+      "id": "tank",
+      "name": "随身氧气瓶",
+      "modelId": "wreck",
+      "resourceId": "air",
+      "initial": 80,
+      "ownerId": "bottle",
+      "capacity": "[attr:tankCapacity]"
+    },
+    {
+      "id": "wallet",
+      "name": "玩家钱包",
+      "modelId": "wreck",
+      "resourceId": "coins",
+      "initial": 500
+    },
+    {
+      "id": "bag",
+      "name": "打捞背包",
+      "modelId": "wreck",
+      "resourceId": "loot",
+      "initial": 0,
+      "capacity": 10,
+      "price": "[attr:relicPrice]"
+    }
+  ],
+  "ecRules": [
+    {
+      "id": "buy",
+      "name": "购买补给",
+      "kind": "consume",
+      "order": 1,
+      "modelId": "wreck",
+      "inputs": [
+        {
+          "stockId": "wallet",
+          "amount": "[def:cost]"
+        }
+      ],
+      "external": "补给站",
+      "onFailure": "stop",
+      "event": "purchase"
+    },
+    {
+      "id": "fill",
+      "name": "出发补氧",
+      "kind": "transfer",
+      "order": 2,
+      "modelId": "wreck",
+      "inputs": [
+        {
+          "stockId": "base",
+          "amount": "[def:fillQty]"
+        }
+      ],
+      "outputs": [
+        {
+          "stockId": "tank",
+          "amount": "[def:fillQty]"
+        }
+      ]
+    },
+    {
+      "id": "dive",
+      "name": "潜水耗氧",
+      "kind": "consume",
+      "order": 3,
+      "modelId": "wreck",
+      "inputs": [
+        {
+          "stockId": "tank",
+          "amount": "[def:need]"
+        }
+      ],
+      "duration": "[def:time]",
+      "shortage": "drain",
+      "onFailure": "fail"
+    },
+    {
+      "id": "find",
+      "name": "打捞遗物",
+      "kind": "produce",
+      "order": 4,
+      "modelId": "wreck",
+      "outputs": [
+        {
+          "stockId": "bag",
+          "amount": "[def:qty]"
+        }
+      ],
+      "external": "沉船货舱"
+    },
+    {
+      "id": "exit",
+      "name": "撤离判定",
+      "kind": "exit",
+      "order": 5,
+      "modelId": "wreck",
+      "lossIds": [
+        "bag"
+      ]
+    },
+    {
+      "id": "sell",
+      "name": "出售遗物",
+      "kind": "trade",
+      "order": 6,
+      "modelId": "wreck",
+      "inputs": [
+        {
+          "stockId": "bag",
+          "amount": "[stock:bag]"
+        }
+      ],
+      "outputs": [
+        {
+          "stockId": "wallet",
+          "amount": "[def:payout]"
+        }
+      ],
+      "when": "success",
+      "rounding": "floor",
+      "event": "sale"
+    }
+  ],
+  "ecNodes": [
+    {
+      "id": "node-base",
+      "modelId": "wreck",
+      "stockId": "base",
+      "x": 32,
+      "y": 36
+    },
+    {
+      "id": "node-fill",
+      "modelId": "wreck",
+      "ruleId": "fill",
+      "x": 280,
+      "y": 36
+    },
+    {
+      "id": "node-tank",
+      "modelId": "wreck",
+      "stockId": "tank",
+      "x": 528,
+      "y": 36
+    },
+    {
+      "id": "node-dive",
+      "modelId": "wreck",
+      "ruleId": "dive",
+      "x": 776,
+      "y": 36
+    },
+    {
+      "id": "node-find",
+      "modelId": "wreck",
+      "ruleId": "find",
+      "x": 280,
+      "y": 208
+    },
+    {
+      "id": "node-bag",
+      "modelId": "wreck",
+      "stockId": "bag",
+      "x": 528,
+      "y": 208
+    },
+    {
+      "id": "node-sell",
+      "modelId": "wreck",
+      "ruleId": "sell",
+      "x": 776,
+      "y": 208
+    },
+    {
+      "id": "node-buy",
+      "modelId": "wreck",
+      "ruleId": "buy",
+      "x": 280,
+      "y": 380
+    },
+    {
+      "id": "node-wallet",
+      "modelId": "wreck",
+      "stockId": "wallet",
+      "x": 528,
+      "y": 380
+    },
+    {
+      "id": "node-exit",
+      "modelId": "wreck",
+      "ruleId": "exit",
+      "x": 776,
+      "y": 380
+    }
+  ],
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "氧气"
+    },
+    {
+      "id": "gold",
+      "title": "金币"
+    },
+    {
+      "id": "bottle",
+      "title": "标准氧气瓶",
+      "attrs": [
+        {
+          "key": "最大容量",
+          "value": "120",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "relic",
+      "title": "打捞遗物",
+      "attrs": [
+        {
+          "key": "基础价值",
+          "value": "300",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

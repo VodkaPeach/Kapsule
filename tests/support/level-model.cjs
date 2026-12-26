@@ -33,6 +33,11 @@ require('../../assets/level-engine.js');
 require('../../assets/level-sheets.js');
 require('../../assets/progression-model.js');
 require('../../assets/progression-rules.js');
+require('../../assets/economy-model.js');
+require('../../assets/economy-formula.js');
+require('../../assets/economy-values.js');
+require('../../assets/economy-run.js');
+require('../../assets/economy-sample.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [
@@ -45,7 +50,8 @@ for (const name of [
   'mapping',
   'devices',
   'delta',
-  'level'
+  'level',
+  'economy'
 ])
   require('../../assets/exchange-' + name + '.js');
 require('../../assets/exchange-progression.js');
