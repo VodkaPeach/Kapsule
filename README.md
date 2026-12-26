@@ -53,7 +53,10 @@
 1. 进入 **关卡设计**，新建关卡。要用独立样本体验，可预览「沉船打捞」，在导入时选新工程。样本和编辑器都能离线使用。
 2. 把已有敌人从胶囊库拖到平面。也可以点胶囊后连续点画布，按 Esc 结束。库里的数字能定位本关的每次放置。选中敌人，在右栏修改移动速度或占地，点回转箭头可恢复继承。修改胶囊默认值会先列出影响。
 3. 在顶部切换空间层。可画房间、墙体和区域，给图形设置通行与阻挡。用「添加底图」放入图片，点图上两处并填写实际距离即可校准。按 F 聚焦选中内容，清空选择后按 F 查看整层。
-4. 用「导出图纸」保存 PNG、SVG。在「JSON」里选择关卡、空间层、区域、图层或当前选区，交给外部工具继续编辑。见[关卡 JSON](docs/ai/level-json.md)。
+4. 顶部切换「拓扑」建立通路，拖动节点独立排版。在「世界」中连接不同关卡的出入口。单击导航书签可记住位置，Cmd/Ctrl+K 可查找后跳转。
+5. 在「模板」中放置货舱掩体，或多选内容保存为组合模板。数字 1–9 切换快捷栏。放置工具可切换笔刷、直线、矩阵、沿路径和区域散布。先预览，确认后整批生成。
+6. 在「层级」筛选跨层内容，批量修改或替换。图层面板可保存显示方案。改动较大时，在导航里创建关卡快照，之后可以对照或单独恢复。
+7. 用「导出图纸」保存 PNG、SVG。在「JSON」里选择关卡、空间层、区域、图层或当前选区，交给外部工具继续编辑。见[关卡 JSON](docs/ai/level-json.md)。
 
 ## 关系画布
 
@@ -89,7 +92,7 @@
 
 ## 本地验证
 
-本轮见[关卡编辑器与工程 v7 验收](docs/verification/level-design-ld01.md)。此前的[工作区 JSON 与工程 v6 验收](docs/verification/workspace-json.md)。历史记录见[核心循环与关系画布 v5 验收](docs/verification/core-loops.md)。上一轮见[胶囊库与画布实例验收](docs/verification/canvas-instances.md)。[整体验收记录](docs/verification/acceptance.md) 包含六组测试的复现命令、验收样本和范围。[首批验收记录](docs/verification/foundation.md) 详列旧工程迁移、关系画布和离线存储的回归步骤。测试依赖独立安装，运行工作台无需安装依赖。
+本轮见[通路、模板与批量布置验收](docs/verification/level-design-ld02.md)。此前的[关卡编辑器与工程 v7 验收](docs/verification/level-design-ld01.md)。此前的[工作区 JSON 与工程 v6 验收](docs/verification/workspace-json.md)。历史记录见[核心循环与关系画布 v5 验收](docs/verification/core-loops.md)。上一轮见[胶囊库与画布实例验收](docs/verification/canvas-instances.md)。[整体验收记录](docs/verification/acceptance.md) 包含六组测试的复现命令、验收样本和范围。[首批验收记录](docs/verification/foundation.md) 详列旧工程迁移、关系画布和离线存储的回归步骤。测试依赖独立安装，运行工作台无需安装依赖。
 
 ## PWA 静态部署（推荐）
 

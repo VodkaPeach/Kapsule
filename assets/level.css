@@ -914,3 +914,316 @@ button.ld-truncate .ld-icon {
     flex: 1 1 100%;
   }
 }
+
+#level-area:not([data-view='plane']) #ld-palette,
+#level-area:not([data-view='plane']) #ld-status [data-ld='toggle'],
+#level-tools:not([data-view='plane']) :is([data-ld='newFloor'], label:has([data-bind='floor'])) {
+  display: none;
+}
+#level-area:not([data-view='plane']) #ld-board {
+  cursor: grab;
+}
+#level-tools [data-bind='view'] {
+  background: var(--bg-panel);
+  font-weight: 600;
+}
+.ld-dialog .ld-wide-btn,
+#ld-right .ld-wide-btn {
+  justify-content: flex-start;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+@media (max-width: 720px) {
+  #level-tools :is([data-ld='newFloor'], [data-ld='settings']) {
+    display: none;
+  }
+  #level-tools .ld-solo select {
+    max-width: 82px;
+  }
+}
+@media (max-width: 420px) {
+  #level-tools [data-ld='outputs'] {
+    display: none;
+  }
+  #level-tools .ld-solo select {
+    max-width: 78px;
+  }
+}
+@media (max-width: 360px) {
+  #level-tools .ld-solo select {
+    max-width: 69px;
+  }
+}
+
+@media (max-width: 960px) {
+  #level-area:not([data-view='plane']) #ld-options [data-ld='view'][data-val='plane'] {
+    display: none;
+  }
+}
+
+.ld-tabs .ld-btn {
+  padding: 0 4px;
+}
+.ld-kit {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ld-kit > button {
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: none;
+  display: grid;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--ink-primary);
+}
+.ld-kit > button:hover {
+  color: var(--accent);
+}
+.ld-kit strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ld-kit .ld-row {
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.ld-kit svg[role='img'],
+.ld-compare svg,
+.ld-dialog svg[role='img'] {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--ld-grid);
+  border-radius: 6px;
+}
+.ld-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ld-content [role='alert'] {
+  color: var(--danger);
+}
+.ld-kit .ld-square {
+  width: 28px;
+  min-width: 26px;
+}
+@media (max-width: 600px) {
+  .ld-compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ld-bottom-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-subtle);
+}
+
+#ld-hotbar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 4px;
+  max-width: calc(100% - 22px);
+  overflow: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 9px;
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-sm);
+  scrollbar-width: none;
+}
+#ld-hotbar[hidden],
+#ld-mini[hidden] {
+  display: none;
+}
+#ld-hotbar .ld-slot {
+  position: relative;
+  padding: 5px 5px 2px 9px;
+  width: 40px;
+  height: 38px;
+  flex: 0 0 40px;
+  background-color: var(--bg-subtle);
+}
+#ld-hotbar .ld-slot.is-on {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+.ld-slot small {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  font-size: 9px;
+  color: var(--ink-muted);
+}
+#ld-hotbar.ld-collapsed {
+  bottom: 7px;
+  right: 8px;
+  left: auto;
+  transform: none;
+  padding: 0;
+}
+#ld-hotbar .ld-square {
+  flex-shrink: 0;
+}
+#ld-hotbar button:hover {
+  border-color: var(--accent);
+}
+#ld-hotbar.ld-sorting {
+  border-color: var(--accent);
+}
+#ld-slots,
+.ld-filters {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+#ld-slots .ld-field {
+  margin: 0;
+}
+.ld-batch-actions {
+  padding-block: 6px;
+  border-block: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 48px;
+  background-color: var(--bg-panel);
+  z-index: 1;
+}
+.ld-batch-list > .ld-row {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-block: 4px;
+}
+.ld-batch-list .ld-check {
+  flex: 1;
+}
+@media (max-width: 620px) {
+  .ld-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ld-dialog .ld-filters .ld-field {
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+#ld-mini {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: min(var(--map-size), 45%);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  overflow: clip;
+  box-shadow: var(--shadow-sm);
+}
+#ld-mini canvas:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.6;
+  touch-action: none;
+  cursor: crosshair;
+}
+#ld-mini > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1px;
+}
+#ld-mini:not(.ld-collapsed) > div {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  border-radius: 5px;
+  background: var(--bg-panel);
+}
+#ld-mini:not(.ld-collapsed):is(:hover, :focus-within) > div {
+  opacity: 1;
+}
+#ld-mini.ld-collapsed {
+  width: auto;
+}
+#ld-mini:not(.ld-collapsed) .ld-btn {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+.ld-results {
+  display: grid;
+  gap: 5px;
+  padding-block: 10px;
+}
+@media (hover: none) {
+  #ld-mini:not(.ld-collapsed) > div {
+    opacity: 0.93;
+  }
+  #ld-mini:not(.ld-collapsed) .ld-btn {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-width: 920px) {
+  #level-tools :is([data-ld='find'], [data-ld='filterObjects']) {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  #ld-mini {
+    top: 7px;
+    right: 8px;
+  }
+  #ld-hotbar:not(.ld-collapsed) {
+    bottom: 6px;
+    max-width: calc(100% - 16px);
+    left: 8px;
+    transform: none;
+  }
+}
+
+.ld-plan-preview {
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.ld-plan-preview summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.ld-plan-preview ul {
+  margin: 5px 0;
+  max-height: 170px;
+  overflow: auto;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+#ld-hotbar:not(.ld-collapsed) > .ld-square {
+  position: sticky;
+  background: var(--bg-panel);
+  z-index: 1;
+}
+#ld-hotbar [data-ld='barToggle'] {
+  left: 0;
+}
+#ld-hotbar [data-ld='bars'] {
+  right: 0;
+}
+#ld-hotbar:not(.ld-collapsed) {
+  scroll-padding-inline: 36px;
+}

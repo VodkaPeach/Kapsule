@@ -200,7 +200,14 @@
       const sc = e.sc;
       const rows = idsWithContents(ui.selected, true).map((id) => sc.raw.get(id));
       if (!rows.length) return;
-      ui.clipboard = { rows: structuredClone(rows), layers: structuredClone(sc.layers), origin: sc.floor.id };
+      const ids = new Set(rows.map((r) => r.id));
+      const links = sc.d.passages.filter((p) => ids.has(p.from) && ids.has(p.to));
+      ui.clipboard = {
+        rows: structuredClone(rows),
+        layers: structuredClone(sc.layers),
+        origin: sc.floor.id,
+        links: structuredClone(links)
+      };
       return ui.clipboard;
     }
     function paste(clip, duplicate = false, newItem = false) {
@@ -212,7 +219,9 @@
       if (clip.rows.some((r) => r.imageId && !sc.d.levelMedia.some((m) => m.id === r.imageId)))
         return host.toast('剪贴板中的图片已不在工程中');
       const same = clip.origin === ui.floorId;
-      const rows = L.replicate(clip.rows, new Map(), same);
+      const idsMap = new Map();
+      const rows = L.replicate(clip.rows, idsMap, same);
+      for (const o of rows) if (o.node) o.node = L.add(o.node, [3, 6]);
       const ids = new Set(rows.map((r) => r.id));
       for (const o of rows) {
         const layerName = clip.layers.find((l) => l.id === o.layerId)?.name;
@@ -250,6 +259,16 @@
                 o.capsuleId = capsuleCopies.get(key);
               }
           d.objects.push(...rows);
+          for (const link of clip.links) {
+            d.passages.push({
+              ...link,
+              id: L.id(),
+              levelId: ui.levelId,
+              from: idsMap.get(link.from),
+              to: idsMap.get(link.to),
+              doorId: idsMap.get(link.doorId) || ''
+            });
+          }
         },
         newItem ? '已创建独立胶囊并放置' : (duplicate ? '已复制 ' : '已粘贴 ') + rows.length + ' 项'
       );
@@ -275,6 +294,8 @@
       e.edit(() => {
         for (const o of rows) {
           o.floorId = id;
+          for (const p of sc.d.portals)
+            if (p.objectId === o.id || (ids.has(p.objectId) && p.areaId === o.id)) p.floorId = id;
           o.layerId = (layers.find((l) => l.name === sc.layerMap.get(o.layerId).name) || layers[0]).id;
           if (!ids.has(o.areaId)) o.areaId = '';
         }

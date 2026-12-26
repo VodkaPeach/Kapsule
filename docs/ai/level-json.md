@@ -35,3 +35,20 @@
 要恢复一项属性继承，请提交删去该键后的完整 `attrs`。要移除直接覆盖可写 `"unset": ["w","angle"]`，同一字段不能同时赋值。删除对象用 `"delete": {"objects": ["fish-a"]}`，应用前要确认删除。关卡文件不能彻底删除胶囊或分组。保留其他使用方时优先只写实例。涉及共享胶囊的变更须核对影响数，再决定保留本地、仅为本次实例覆盖、在完整导入中创建独立胶囊，或更新所有使用方。名称和分组只属于胶囊本身。
 
 工作台先校验并生成预览。选择冲突处理方式后才能应用。合并前自动保留工程快照，单次导入可以整体撤销。
+
+## 区域与批量布置
+
+[只有拓扑的码头](examples/minimal.structure.level.json)可在空工程中预览。导入后切到区域拓扑，选择舱口或货舱即可到平面布置。另在[完整沉船](examples/full.level.json)中应用[通路与两只敌人增量](examples/delta.structure.level.json)，核对进舱门的成本和两只巡游鱼的局部速度。第三只沿用原值。节点布局、通路与胶囊覆盖可同批撤销。
+
+| 集合 | 写入与引用约定 |
+| --- | --- |
+| `levels`、`objects` | 关卡及 `kind: "area"` 的区域可写拓扑中心 `node: [x,y]`，独立于平面。缺少平面坐标的区域等待放置。用 `unset` 移除 `node` 可恢复自动位置。 |
+| `passages` | `id`、`name`、`levelId`、`from`、`to`。起点与终点为同一关卡的不同区域，允许跨空间层。通路需要显式给出。`oneWay` 指定单向，`initial` 可为 `open`、`closed`、`locked`，`cost` 是非负成本，`doorId` 可关联门实例，`capsuleId` 可关联胶囊，`condition` 记录条件。 |
+| `portals` | `id`、`name`、`levelId`、`floorId`、`x`、`y`。`objectId` 可锚定本层对象，`areaId` 表示区域，`targetId` 指向其他关卡的入口。可写 `enabled`、`returnable`、`condition` 和 `mode`。目标缺失时保留 `unresolved` 与目标名，连接停用。 |
+| `kits`、`palettes` | 工程模板有 `id`、`name`、`category`、`members` 和 `links`。成员位置相对中心，区域和通路引用模板内部标识。每套快捷栏有名称及最多九个 `slots`，空位写 `null`，其余写 `{"type":"cap","ref":"fish"}` 或 `{"type":"kit","ref":"store"}`。工程模板和栏位随整个工作区交换。个人模板文件另用 `.level-kit.json`。 |
+| `filters`、`bookmarks`、`schemes` | 均需所属 `levelId`。常用条件可以组合 `capsuleId`、`groupId`、`tag`、`areaId`、`floorId`、`layerId`、`attribute`、`value`、`component` 和 `override`。书签用 `floorId`、`x`、`y`、`z` 保存视口。图层方案用 `floorId` 和 `states` 保存每层的 `id`、`hidden`、`opacity`。 |
+| `versions` | 仅明确选择携带快照时导出。`saved` 保留单关内容和历史定义，`aliases` 记录与当前工程的引用对应。不要改写历史或嵌套快照。历史图片从工程素材按标识读取。 |
+
+批量布置用一个 `objects` 数组，每个实例给独立稳定标识、胶囊、所属层和精确位置。保留未改动的实例属性。以模板布置时，为成员生成新标识，重接组内区域及显式通路。交给外部 Agent 的任务可以写成下面这样。
+
+> 在货舱内摆放两排各三个货箱，使用已有货箱胶囊。第一排从 (21, 15) 向右每 4 米一个，第二排向下偏移 3 米。增量只写六个新实例，保留所属区域和图层。若遇到墙或门，先列出冲突，不要挪动已有对象。

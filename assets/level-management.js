@@ -150,7 +150,7 @@
             words.join(' ').toLowerCase().includes(q.toLowerCase())
           );
         });
-        body.innerHTML = `<div class="ld-row ld-wrap"><input id="ld-level-search" type="search" class="field-input" placeholder="搜索关卡、目录或标签" value="${esc(q)}">${select('type', '关卡筛选', [['', '所有分类和状态'], ...choices], type, '', true)}${ib('fav', 'star', '只看收藏', '', on(fav))}${ib('layout', tiles ? 'list' : 'tiles', '列表或缩略图')}${primary('create', '新建关卡', 'add')}${btn('sample', '沉船样本', 'map')}${btn('batch', '导出所选 ' + selected.size, 'json', '', '', '', selected.size ? '' : 'disabled')}</div>
+        body.innerHTML = `<div class="ld-row ld-wrap"><input id="ld-level-search" type="search" class="field-input" placeholder="搜索关卡、目录或标签" value="${esc(q)}">${select('type', '关卡筛选', [['', '所有分类和状态'], ...choices], type, '', true)}${ib('fav', 'star', '只看收藏', '', on(fav))}${ib('layout', tiles ? 'list' : 'tiles', '列表或缩略图')}${primary('create', '新建关卡', 'add')}${data.kits.length ? btn('kitLevel', '从模板新建', 'tiles') : ''}${e.sc.level ? btn('versions', '关卡快照', 'copy') : ''}${btn('sample', '沉船样本', 'map')}${btn('batch', '导出所选 ' + selected.size, 'json', '', '', '', selected.size ? '' : 'disabled')}</div>
         <div class="ld-manage ${tiles ? 'ld-mosaic' : ''}">${
           list
             .map((l) => {
@@ -232,6 +232,14 @@
           sample: () => {
             d.close();
             actions.sample();
+          },
+          kitLevel: () => {
+            d.close();
+            actions.kitLevel();
+          },
+          versions: () => {
+            d.close();
+            actions.versions();
           },
           batch: () => {
             d.close();
@@ -317,6 +325,10 @@
             const count = e.sc.d.objects.filter((o) => o.floorId === f.id).length;
             if (!confirm('删除空间层「' + f.name + '」和其中 ' + count + ' 个对象？')) return '已保留空间层';
             e.edit((d) => {
+              L.clean(d, {
+                layers: new Set(d.layers.filter((r) => r.floorId === f.id).map((r) => r.id)),
+                objects: new Set(d.objects.filter((r) => r.floorId === f.id).map((r) => r.id))
+              });
               d.floors = d.floors.filter((r) => r !== f);
               for (const k of ['layers', 'objects']) d[k] = d[k].filter((r) => r.floorId !== f.id);
               L.removeFloorExtra?.(d, f);
@@ -359,6 +371,7 @@
             if (purge && !confirm('一并删除图层内 ' + content.length + ' 项内容？')) return '图层未删除';
             e.edit((d) => {
               d.layers = d.layers.filter((a) => a !== l);
+              L.clean(d, { layers: new Set([l.id]) });
               if (purge) e.erase(d, new Set(content.map((o) => o.id)));
               else for (const o of content) o.layerId = data.target;
             });
@@ -450,6 +463,7 @@
             )
           )
           .join('') +
+        (e.treeExtras?.() || '') +
         (missing.length
           ? section('待布置', missing.map((o) => btn('locate', sc.name(o), 'pin', o.id)).join(''))
           : '') +

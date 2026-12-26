@@ -37,7 +37,8 @@
     floors: '空间层',
     layers: '图层',
     objects: '关卡对象',
-    levelMedia: '关卡素材'
+    levelMedia: '关卡素材',
+    ...Object.fromEntries(Object.entries(window.LD.records||{}).map(([k,v])=>[k,v.label]))
   };
   const defaults = { type: 'kapsule-workspace', version: 1 };
   const copy = (v) => structuredClone(v);

@@ -57,11 +57,12 @@
       if (w === 'level') {
         a.areas = a.objects.filter((o) => o.kind === 'area');
         fields += box('light', '精简图片，保留素材标识与布局', opt.light);
+        if(['all','levels'].includes(scope)&&a.versions.length)fields+=box('history','包含关卡快照和历史胶囊定义',opt.history);
       }
       if (!['all', 'selection'].includes(scope))
         fields += a[scope].length
           ? list(a[scope], 'ids', opt.ids)
-          : '<p>还没有可选的' + X.labels[scope] + '。</p>';
+          : '<p>还没有可选的' + (X.labels[scope]||scopes[scope]) + '。</p>';
       if (scope === 'selection' && w === 'graph') fields += box('expand', '扩选到完整封闭系统', opt.expand);
       if (scope === 'loops')
         fields += select(

@@ -138,7 +138,7 @@
       '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。可省略坐标和颜色，颜色格式为 #RRGGBB。',
       rules[w],
       ...(w === 'level'
-        ? ['完整示例', JSON.stringify(window.LD.ship()), '增量示例', JSON.stringify(window.LD.deltaSample())]
+        ? ['完整示例', JSON.stringify(window.LD.ship()), '增量示例', JSON.stringify(window.LD.deltaSample()),...Object.values(window.LD.specialExamples).flatMap(get=>['专题示例（最小内容与沉船增量）',JSON.stringify(get())])]
         : []),
       '修改时沿用 source、id 和已有 baseline。只返回变化时用 mode 为 delta，同名数组按 id 增改。省略字段表示保留，数组字段给出完整新列表。删除只用 delete 对象按集合名列出标识，未获明确要求不得删除。不要重排已有位置。根据错误报告定位对象，只修复指出的问题。',
       '最小示例（标识仅作示范）',

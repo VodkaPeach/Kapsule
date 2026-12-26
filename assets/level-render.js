@@ -407,15 +407,17 @@
     const floors = new Set(c.included.floors);
     for (const o of c.out.objects) if (c.included.objects.has(o.id)) floors.add(o.floorId);
     if (!floors.size) for (const f of c.out.floors) if (c.included.levels.has(f.levelId)) floors.add(f.id);
-    return c.result.levelDesign.floors
+    const sketches = c.result.levelDesign.floors
       .filter((f) => floors.has(f.id))
       .map((f) => {
         const sc = L.scene(c.result, f.levelId, f.id);
+        if (!sc.visible.length) return '';
         return (
           '<strong>' + esc(sc.level.name + ' · ' + f.name) + '</strong>' + boardSVG(sc, { w: 760, h: 400 })
         );
       })
       .join('');
+    return (L.previewExtra?.(c) || '') + sketches;
   }
   async function downloadImage(sc, format, opts = {}) {
     const name = sc.level.name + '-' + sc.floor.name + '.' + format;

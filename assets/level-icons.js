@@ -2,6 +2,7 @@
 (() => {
   const L = window.LD;
   const pathIcons = {
+    download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
     close: 'M5 5l14 14M19 5 5 19',
     add: 'M5 12h14M12 5v14',
     minus: 'M5 12h14',

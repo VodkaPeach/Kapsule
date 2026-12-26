@@ -477,7 +477,7 @@
         sel = e.picked(),
         single = sel.length === 1 ? sel[0] : null,
         l = sc.level;
-      const extra = e.viewRight?.();
+      const extra = l && e.viewRight?.();
       if (extra) {
         L.preserve(right, extra);
         return;
@@ -497,6 +497,7 @@
         ${note(l.notes || '')}${row(btn('settings', '关卡设置', 'sliders'), btn('manage', '管理关卡', 'list'))}
         ${section('空间层', row(btn('floorEdit', sc.floor.name, 'layers', sc.floor.id), ib('newFloor', 'add', '新增空间层')) + check('toggle', '叠加其他空间层', ui.overlay, 'overlay') + row(btn('background', '添加底图', 'add'), btn('image', '添加图片', 'tiles')))}
         ${section('绘制范围', note(l.boundary ? l.boundary.length + ' 个边界顶点' : '无限画布') + row(btn('tool', '矩形', 'rect', 'boundary'), btn('tool', '多边形', 'polygon', 'boundaryPath')) + (l.boundary ? check('toggle', '只看边界内', ui.clip, 'clip') : '') + check('toggle', '显示网格', ui.grid, 'grid') + check('toggle', '开启吸附', ui.snap, 'snap'))}
+        ${e.idleParts?.() || ''}
         ${note('将胶囊拖到画布，或选绘图工具。按 ? 查看快捷键。')}</div>`;
       const footer = sel.length
         ? row(

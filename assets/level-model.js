@@ -136,6 +136,7 @@
       (o) =>
         mode !== 'terrain' || (o.kind !== 'instance' && !['note', 'text', 'pin', 'dimension'].includes(o.kind))
     );
+    L.reserveIds?.(d, level, ids, mode);
     d.objects.push(...replicate(objects, ids));
     L.copyContents?.(d, level, next, ids, mode);
     return next;
@@ -262,6 +263,7 @@
     for (const k of ['recent', 'favorites'])
       if (k in d) requireValid(Array.isArray(d[k]) && d[k].every(safeId), '胶囊列表无效');
     for (const k of collections) {
+      if (L.records?.[k] && !(k in d)) d[k] = [];
       requireValid(Array.isArray(d[k]) && d[k].every((r) => obj(r) && safeId(r.id)), '关卡设计缺少有效的 ' + k);
       maps[k] = byId(d[k]);
       requireValid(maps[k].size === d[k].length, k + ' 标识重复');
@@ -387,6 +389,7 @@
     removeLevel,
     usage,
     removal,
+    checkStyle,
     validate,
     requireValid,
     num,

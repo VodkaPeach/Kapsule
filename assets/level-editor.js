@@ -24,6 +24,7 @@
   function form(title, body, accept, submit = '确定') {
     const f = K.form(title, body, accept, typeof submit === 'string' ? [['ok', submit]] : submit);
     f.closest('dialog').classList.add('ld-dialog');
+    for (const el of f.querySelectorAll('[data-bind][type=checkbox]:not([name])')) el.name = el.dataset.bind;
     return f;
   }
   function request(title, label, value, callback, type = 'text', help = '') {
@@ -117,15 +118,21 @@
     let pending = 0,
       frame = 0,
       scene;
-    const pose = () => ui.poses.get(ui.floorId);
+    const poseKey = () =>
+      ui.view === 'plane' ? ui.floorId : JSON.stringify([ui.view, ui.view === 'world' ? '' : ui.levelId]);
+    const pose = () => ui.poses.get(poseKey());
     function camera() {
       const w = stage.clientWidth,
         h = stage.clientHeight;
-      if (!pose()) ui.poses.set(ui.floorId, L.fit(scene.visible, w, h, compact() ? 26 : 64, scene.level?.grid));
+      if (!pose())
+        ui.poses.set(
+          poseKey(),
+          e.defaultCamera?.(w, h) || L.fit(scene.visible, w, h, compact() ? 26 : 64, scene.level?.grid)
+        );
       return L.camera(pose(), w, h);
     }
     function setPose(p) {
-      ui.poses.set(ui.floorId, p);
+      ui.poses.set(poseKey(), p);
       invalidate();
     }
     function zoom(k, p) {
@@ -145,6 +152,7 @@
     const editable = () => picked(true).filter((o) => !scene.locked(o));
     function fit(rows = picked()) {
       const c = camera();
+      if (ui.view !== 'plane' && e.defaultCamera) return setPose(e.defaultCamera(c.w, c.h));
       const targets = rows.filter(L.placed);
       const next = L.fit(
         targets.length ? targets : scene.visible,
@@ -159,6 +167,7 @@
     function sync() {
       scene = e.sc = L.scene(host.get(), ui.levelId, ui.floorId);
       ui.levelId = scene.level?.id;
+      if (!scene.level) ui.view = 'plane';
       ui.floorId = scene.floor?.id;
       if (!scene.layerMap.has(ui.layerId)) ui.layerId = '';
       if (!scene.layerMap.has(ui.solo)) ui.solo = '';
@@ -172,21 +181,28 @@
     function edit(fn, message = '', touch = true) {
       host.commit((s) => {
         fn(s.levelDesign, s);
+        L.reconcile?.(s);
         if (touch && scene.level) scene.level.updated = Date.now();
       });
       sync();
       render();
       if (message) host.toast(message);
     }
-    function go(levelId, floorId, ids = [], remember = false) {
-      if (remember && ui.levelId)
+    function rememberPosition() {
+      if (ui.levelId)
         ui.pastViews.push({
           levelId: ui.levelId,
           floorId: ui.floorId,
           ids: [...ui.selected],
           pose: pose(),
-          view: ui.view
+          view: ui.view,
+          graphId: ui.graphId
         });
+      if (ui.pastViews.length > 80) ui.pastViews.shift();
+    }
+    function go(levelId, floorId, ids = [], remember = false) {
+      if (remember) rememberPosition();
+      e.beforeGo?.(levelId, floorId);
       e.cancel?.(true);
       ui.levelId = levelId;
       ui.floorId = floorId;
@@ -216,8 +232,9 @@
       const p = ui.pastViews.pop();
       if (!p) return;
       go(p.levelId, p.floorId, p.ids);
-      if (p.pose) setPose(p.pose);
       ui.view = p.view;
+      ui.graphId = p.graphId;
+      if (p.pose) setPose(p.pose);
       render();
     }
     function paint() {
@@ -306,6 +323,7 @@
     }
     Object.assign(e, {
       camera,
+      rememberPosition,
       setPose,
       zoom,
       select,

@@ -2102,6 +2102,7 @@
         if (grp.fixedRole) return;
         pushHistory();
         state.groups = state.groups.filter(function (g) { return g.id !== gid; });
+        window.LD.clean(state.levelDesign, { groups: new Set([gid]) });
         state.items.forEach(function (it) {
           if (it.groupId === gid) it.groupId = null;
         });

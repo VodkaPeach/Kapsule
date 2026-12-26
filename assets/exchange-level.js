@@ -4,9 +4,11 @@
     L = window.LD;
   const { check, copy, canonical } = X;
   L.optional = {
-    levels: ['boundary', 'capsuleId'],
+    ...Object.fromEntries(Object.entries(L.records).map(([k, spec]) => [k, spec.optional || []])),
+    levels: ['boundary', 'capsuleId', 'node'],
     objects: [
       ...Object.keys(L.defaults),
+      'node',
       'bundle',
       'attrs',
       'crop',
@@ -159,7 +161,9 @@
     const levels = new Set(out.floors.map((f) => f.levelId));
     out.levels = a.levels.filter((l) => levels.has(l.id));
     const used = new Set([...objects, ...out.levels].map((o) => o.capsuleId).filter(Boolean));
-    L.exportExtra?.({ a, out, scope, ids, opt, s, used, included, levels, chosen });
+    const media = new Set(objects.map((o) => o.imageId)),
+      groups = new Set();
+    L.exportExtra?.({ a, out, scope, ids, opt, s, used, included, levels, chosen, media, groups });
     const items = L.byId(a.items);
     for (const o of objects)
       if (o.attrs)
@@ -171,7 +175,11 @@
       for (const attr of items.get(id)?.attrs || [])
         if (attr.type === 'capsule' && attr.value) used.add(attr.value);
     X.dependencies(out, a, used, 'level');
-    const media = new Set([...objects.map((o) => o.imageId), ...out.items.map((r) => r.appearance?.imageId)]);
+    if (groups.size) {
+      for (const g of out.groups) groups.add(g.id);
+      out.groups = a.groups.filter((g) => groups.has(g.id));
+    }
+    for (const item of out.items) if (item.appearance?.imageId) media.add(item.appearance.imageId);
     out.levelMedia = a.levelMedia
       .filter((r) => media.has(r.id))
       .map((r) => (opt.light ? { id: r.id, name: r.name || r.id } : r));

@@ -390,6 +390,7 @@
       check(target, '找不到' + labels[k] + ' · ' + id);
       return target;
     };
+    ctx.ref.maybe=(k,id)=>m.resolve(k,id);
     for (const k of kinds) {
       for (const r of d[k]) {
         const prev = m.hits.get(token(k, r.id)).local;
@@ -414,6 +415,7 @@
       }
     }
     X.stateFrom(s, out);
+    if (d.workspace==="level") window.LD.reconcile?.(s);
     if (
       state.controls &&
       ['plans', 'media'].every((k) => canonical(out[k]) === canonical(m.original[k])) &&

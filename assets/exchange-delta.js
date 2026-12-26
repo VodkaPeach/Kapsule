@@ -81,6 +81,7 @@
     const rows = X.rows(s);
     const definitions = window.LD.byId(rows.items);
     for (const k of X.allowed[w]) {
+      if (w==='level' && window.LD.records[k]?.history && !opt.history)continue;
       if (!current[k] || (w === 'cycle' && X.graph.includes(k))) continue;
       const before = old ? old[k] || [] : links.filter((l) => l.kind === k && l.workspace === w);
       for (const row of current[k]) {

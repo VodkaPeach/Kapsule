@@ -141,6 +141,8 @@
           : primary('newLevel', '新建关卡', 'add'));
       empty.hidden = !!level;
       palette.hidden = !level;
+      e.area.dataset.view = ui.view;
+      e.bar.dataset.view = ui.view;
       status.hidden = !level;
       opt.hidden = !level;
       if (!level) {
@@ -210,7 +212,7 @@
           ib('background', 'layers', '添加底图') +
           ib('settings', 'sliders', '关卡设置');
       if (ui.pastViews.length) controls = ib('back', 'back', '返回上个位置') + controls;
-      opt.innerHTML = e.viewOptions?.() || controls;
+      opt.innerHTML = e.viewOptions?.() || controls + (e.extraControls?.() || '');
       status.innerHTML =
         ib('zoom', 'minus', '缩小', 1 / 1.2) +
         '<button data-ld="zoomReset" class="ld-btn ld-numeric" title="重置缩放" id="ld-percent"></button>' +
@@ -234,7 +236,12 @@
         const set = (el, txt) => {
           if (el.textContent !== txt) el.textContent = txt;
         };
-        set($('#ld-percent'), Math.round(((c.z * level.grid) / 16) * 100) + '%');
+        set($('#ld-percent'), Math.round(((c.z * (ui.view === 'plane' ? level.grid : 1)) / 16) * 100) + '%');
+        if (ui.view !== 'plane') {
+          set(p, '');
+          set($('#ld-size'), e.viewStatus?.() || '');
+          return;
+        }
         set(p, 'X ' + L.fmt(point[0]) + '  Y ' + L.fmt(point[1]) + ' ' + level.unit);
         set(
           $('#ld-size'),
@@ -312,6 +319,7 @@
           .map(([k, v]) => btn('tab', v, '', k, on(ui.tab === k)))
           .join('')}${dismiss()}</div>${content || ''}`
       );
+      e.afterLeft?.();
       const search = $('#ld-search');
       if (search)
         search.oninput = () => {

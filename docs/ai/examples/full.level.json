@@ -622,7 +622,11 @@
       "color": "#49769e",
       "fillOpacity": 0.06,
       "dashed": true,
-      "label": "always"
+      "label": "always",
+      "node": [
+        0,
+        0
+      ]
     },
     {
       "id": "cargo",
@@ -637,7 +641,11 @@
       "color": "#257b99",
       "fillOpacity": 0.06,
       "dashed": true,
-      "label": "always"
+      "label": "always",
+      "node": [
+        14,
+        0
+      ]
     },
     {
       "id": "bridge",
@@ -652,7 +660,11 @@
       "color": "#5b75a4",
       "fillOpacity": 0.06,
       "dashed": true,
-      "label": "always"
+      "label": "always",
+      "node": [
+        28,
+        -5
+      ]
     },
     {
       "id": "engine",
@@ -667,7 +679,11 @@
       "color": "#986930",
       "fillOpacity": 0.06,
       "dashed": true,
-      "label": "always"
+      "label": "always",
+      "node": [
+        28,
+        5
+      ]
     },
     {
       "id": "wall-1",
@@ -1626,7 +1642,11 @@
       "color": "#49769e",
       "fillOpacity": 0.06,
       "dashed": true,
-      "label": "always"
+      "label": "always",
+      "node": [
+        0,
+        13
+      ]
     },
     {
       "id": "bow",
@@ -1641,7 +1661,11 @@
       "color": "#257b99",
       "fillOpacity": 0.06,
       "dashed": true,
-      "label": "always"
+      "label": "always",
+      "node": [
+        14,
+        13
+      ]
     },
     {
       "id": "fish-c",
@@ -1717,6 +1741,156 @@
     }
   ],
   "levelMedia": [],
+  "passages": [
+    {
+      "id": "access",
+      "name": "进舱门",
+      "levelId": "wreck",
+      "from": "entrance",
+      "to": "cargo",
+      "doorId": "door-a",
+      "type": "水密门",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "bridgeDoor",
+      "name": "驾驶室门",
+      "levelId": "wreck",
+      "from": "cargo",
+      "to": "bridge",
+      "doorId": "door-b",
+      "type": "水密门",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "engineDoor",
+      "name": "引擎室门",
+      "levelId": "wreck",
+      "from": "cargo",
+      "to": "engine",
+      "doorId": "door-c",
+      "type": "水密门",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "steps",
+      "name": "后舷梯",
+      "levelId": "wreck",
+      "from": "entrance",
+      "to": "stern",
+      "doorId": "stair-a",
+      "type": "舷梯",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "deckPath",
+      "name": "甲板走道",
+      "levelId": "wreck",
+      "from": "stern",
+      "to": "bow",
+      "doorId": "",
+      "type": "走道",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    }
+  ],
+  "portals": [
+    {
+      "id": "escape",
+      "name": "备用通道",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "x": 61,
+      "y": 26,
+      "objectId": "exit-a",
+      "enabled": false,
+      "returnable": false,
+      "mode": "撤离"
+    }
+  ],
+  "kits": [
+    {
+      "id": "store",
+      "name": "货舱掩体",
+      "category": "沉船",
+      "members": [
+        {
+          "id": "a",
+          "kind": "instance",
+          "capsuleId": "box",
+          "x": -2,
+          "y": -2,
+          "layerName": "障碍物"
+        },
+        {
+          "id": "b",
+          "kind": "instance",
+          "capsuleId": "box",
+          "x": 2,
+          "y": -2,
+          "layerName": "障碍物"
+        },
+        {
+          "id": "c",
+          "kind": "instance",
+          "capsuleId": "rock",
+          "x": 0,
+          "y": 2,
+          "layerName": "障碍物"
+        }
+      ],
+      "links": []
+    }
+  ],
+  "palettes": [
+    {
+      "id": "utility",
+      "name": "沉船打捞",
+      "slots": [
+        {
+          "ref": "fish",
+          "type": "cap"
+        },
+        {
+          "ref": "ray",
+          "type": "cap"
+        },
+        {
+          "ref": "rock",
+          "type": "cap"
+        },
+        {
+          "ref": "box",
+          "type": "cap"
+        },
+        {
+          "ref": "door",
+          "type": "cap"
+        },
+        {
+          "ref": "oxygen",
+          "type": "cap"
+        },
+        {
+          "ref": "store",
+          "type": "kit"
+        }
+      ]
+    }
+  ],
+  "bookmarks": [],
+  "schemes": [],
+  "filters": [],
+  "versions": [],
   "groups": [
     {
       "id": "enemy",

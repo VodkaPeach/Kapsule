@@ -1,0 +1,42 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "warehouse",
+  "levels": [
+    {
+      "id": "dock",
+      "name": "码头"
+    }
+  ],
+  "objects": [
+    {
+      "id": "a",
+      "name": "舱口",
+      "kind": "area",
+      "node": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "b",
+      "name": "货舱",
+      "kind": "area",
+      "node": [
+        14,
+        0
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "id": "gate",
+      "levelId": "dock",
+      "name": "正门",
+      "from": "a",
+      "to": "b",
+      "initial": "closed"
+    }
+  ]
+}

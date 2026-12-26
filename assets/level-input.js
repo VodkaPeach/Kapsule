@@ -47,6 +47,7 @@
     };
     const tool = (key) => {
       if (!e.sc.level) return;
+      if (ui.view !== 'plane') e.switchView('plane');
       if (['image', 'background'].includes(key)) return e.loadImage(key);
       cancel(true);
       if (e.startTool?.(key)) return;
@@ -319,7 +320,7 @@
       }
       if (drag.kind === 'draw') {
         drag.last = snap(world, ev, drag.first);
-        if (drag.tool === 'pen' && dist(drag.ps.at(-1), world) * c.z > 2) drag.ps.push(world);
+        if (['pen', 'brush'].includes(drag.tool) && dist(drag.ps.at(-1), world) * c.z > 2) drag.ps.push(world);
       }
       if (drag.kind === 'move') {
         const dest = snap(add(xy(o), sub(world, drag.world)), ev, xy(o), drag.ids);
@@ -379,6 +380,7 @@
       ui.guides = [];
       e.invalidate();
       if (d.kind === 'pan') return;
+      if (e.drawSpecial?.(d, ev)) return;
       if (d.kind === 'draw') {
         const p = d.first;
         if (d.tool === 'place') return e.place(ui.cap, d.moved ? d.last : p);
@@ -423,6 +425,7 @@
     board.onpointerup = up;
     board.onpointercancel = () => {
       clearDrag();
+      e.pointerSpecial?.('cancel');
       e.invalidate();
     };
     board.onpointerleave = () => {
@@ -433,7 +436,7 @@
     };
     board.oncontextmenu = (ev) => {
       ev.preventDefault();
-      if (!e.sc.level) return;
+      if (!e.sc.level || ui.view !== 'plane') return;
       const c = e.camera(),
         o = pick(c.world(local(ev)), c, false);
       if (o && !ui.selected.has(o.id)) choose(o, false);
@@ -451,11 +454,12 @@
     };
     board.ondragover = (ev) => {
       ev.preventDefault();
-      ev.dataTransfer.dropEffect = 'copy';
+      ev.dataTransfer.dropEffect = ev.dataTransfer.effectAllowed === 'move' ? 'move' : 'copy';
     };
     board.ondrop = (ev) => {
       ev.preventDefault();
       if (!e.sc.level) return;
+      if (ui.view !== 'plane' || e.busy?.()) return;
       const raw = ev.dataTransfer.getData('application/x-kapsule'),
         p = snap(e.camera().world(local(ev)), ev);
       ui.guides = [];
