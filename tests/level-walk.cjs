@@ -400,3 +400,55 @@ console.log('PASS choice retry, custom step kept manual, finite guard on recursi
     'PASS graph layout preference independent of spatial edits, concurrent rule protection and playable minimal file'
   );
 }
+
+{
+  const world = ship(),
+    d = world.levelDesign;
+  d.versions.push(L.capture(world, d.levels[0].id, '警报'));
+  const imported = X.preview(blank(), X.exportData(world, 'level', { history: true })).result;
+  const restored = L.trial(imported, (x) => L.materialize(x, imported.levelDesign.versions[0])).state;
+  const fork = L.trial(imported, (x) =>
+    L.materialize(x, imported.levelDesign.versions[0], {}, true, '复制警报')
+  ).state;
+  for (const design of [world, imported, restored, fork]) {
+    const plan = design.levelDesign.journeys.at(-1),
+      levelId = plan.levelId;
+    P.normalize(design);
+    const same = (w) => {
+      const replay = new L.Walk(design, { levelId, playerId: w.model.id, journeyId: plan.id, seed: w.q.seed });
+      for (const { action } of w.pastInputs()) replay.perform(action);
+      assert.equal(replay.q.pc, w.q.pc);
+      assert.equal(replay.q.exited, w.q.exited);
+      assert.equal(replay.q.t, w.q.t);
+      assert.deepEqual(replay.q.items, w.q.items);
+      assert.deepEqual(replay.q.doors, w.q.doors);
+      assert.deepEqual(replay.q.resources, w.q.resources);
+      assert.deepEqual(replay.q.generators, w.q.generators);
+    };
+    for (const player of design.levelDesign.players.filter((a) => a.levelId === levelId)) {
+      for (const seed of [0, 7, 917, '海潮']) {
+        const w = new L.Walk(design, { levelId, playerId: player.id, journeyId: plan.id, seed });
+        let guard = 0;
+        while (w.canAuto && guard++ < 1000) {
+          if (seed === 0) w.advance(0.1, { auto: true });
+          else if (seed === 7) w.until();
+          else w.advance(60, { auto: true });
+        }
+        const access = w.d.passages.find((a) => a.levelId === levelId && a.name === '进舱门');
+        assert(w.q.exited, w.q.block);
+        assert.equal(w.q.paths.get(access.id), 'closed');
+        same(w);
+        const at = w.frames.findIndex((f) => f.q.pc === 6);
+        const old = w.q;
+        w.restore(at);
+        same(w);
+        w.advance(100, { auto: true });
+        assert(w.q.exited && old.t === w.q.t);
+        same(w);
+      }
+    }
+  }
+  console.log(
+    'PASS 32 deterministic walks across original, import, restore and fork, including zero-time exit and partial-command retry'
+  );
+}

@@ -36,6 +36,10 @@ async function route(b) {
   const run = (k, v) => cmd('walk' + k, v, '#ld-bottom');
   await cmd('walk');
   await shot(p, 'walk-start');
+  assert(await p.isDisabled('#btn-undo'));
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Meta+Shift+z');
+  assert.deepEqual((await state()).levelDesign, d);
   const before = await get(p);
   assert.equal(before.mode, 'route');
   assert.equal(before.t, 0);
@@ -104,6 +108,7 @@ async function route(b) {
   await p.click('dialog[open] [type=submit]');
   assert.equal(await p.evaluate(() => editor.ui.walk.w.q.seed), '重试样本');
   await cmd('closeDock');
+  assert(await p.isEnabled('#btn-undo'));
   assert.deepEqual((await state()).levelDesign, d);
   console.log(
     'PASS walk playback, four views, exact rollback before and after delayed alarm, time scrub, marks, branch, seed, model and restart'

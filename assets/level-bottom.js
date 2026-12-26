@@ -77,6 +77,7 @@
       delete ui.dock;
       root.hidden = true;
       old?.leave?.();
+      e.host.pauseHistory(false);
       if (renderNow) e.render();
     }
     function open(key) {
@@ -93,6 +94,7 @@
           return;
         }
       }
+      e.host.pauseHistory(!!e.readOnly?.());
       e.render();
     }
     Object.assign(e, { openDock: open, closeDock: close, renderDock: render });

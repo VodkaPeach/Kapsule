@@ -102,6 +102,7 @@
 
   let state = createInitialState();
   const history = { past: [], future: [] };
+  let historyPaused = false;
 
   const ui = createUi();
   function createUi() {
@@ -885,6 +886,7 @@
   }
 
   function undo() {
+    if (historyPaused) return;
     if (history.past.length === 0) return;
     history.future.push(snapshotData());
     restoreSnapshot(history.past.pop());
@@ -892,6 +894,7 @@
   }
 
   function redo() {
+    if (historyPaused) return;
     if (history.future.length === 0) return;
     history.past.push(snapshotData());
     restoreSnapshot(history.future.pop());
@@ -899,8 +902,8 @@
   }
 
   function updateHistoryButtons() {
-    dom.btnUndo.disabled = history.past.length === 0;
-    dom.btnRedo.disabled = history.future.length === 0;
+    dom.btnUndo.disabled = historyPaused || history.past.length === 0;
+    dom.btnRedo.disabled = historyPaused || history.future.length === 0;
   }
 
   function sanitizeUiSelection() {
@@ -4188,6 +4191,10 @@
     reveal: side => workspace.reveal(side),
     dismiss: () => workspace.dismiss(),
     undo, redo,
+    pauseHistory(paused) {
+      historyPaused = paused;
+      updateHistoryButtons();
+    },
     commit(change) {
       pushHistory();
       change(state);

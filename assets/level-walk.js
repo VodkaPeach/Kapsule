@@ -102,6 +102,7 @@
       this.cursor = -1;
       this.log = [];
       this.inputs = [];
+      this.inputTick = 0;
       this.checkpoints = [];
       this.version++;
       for (const o of this.d.objects) if (o.enabled === false) q.disabled.add(o.id);
@@ -196,14 +197,28 @@
       this.q.block = msg;
       return false;
     }
+    // Elapsed time alone cannot identify which zero-duration operations have run.
+    // Only truncate a command when the chosen frame actually splits it.
+    pastInputs() {
+      const list = this.inputs.slice(0, this.q.inputEnd);
+      if (list.length && this.frames[this.cursor + 1]?.q.inputEnd === this.q.inputEnd) {
+        const { at, action } = list.at(-1);
+        const seconds = Math.max(0, this.q.t - at);
+        list[list.length - 1] = {
+          at,
+          action:
+            action.type === 'advance'
+              ? { ...action, seconds, horizon: action.horizon ?? action.seconds, ticks: this.inputTick }
+              : { ...action, limit: seconds }
+        };
+      }
+      return list;
+    }
     branch() {
       if (this.atEnd) return;
+      this.inputs = this.pastInputs();
       this.frames.length = this.cursor + 1;
       this.log.length = this.q.logEnd;
-      this.inputs.length = this.q.inputEnd;
-      const last = this.inputs.at(-1);
-      if (last?.action.type === 'advance')
-        last.action.seconds = Math.min(last.action.seconds, Math.max(0, this.q.t - last.at));
       this.checkpoints = this.checkpoints.filter((a) => a.index <= this.cursor);
     }
     store(label, operation = false) {
@@ -212,7 +227,15 @@
       const event = !prev || prev.q.eventCount !== q.eventCount || prev.q.logEnd !== q.logEnd;
       const view = this.observe();
       const exposure = view.risks.map((o) => o.id);
-      const frame = { t: q.t, q: save(q), operation, event, exposure, label: label || (event ? q.last : '') };
+      const frame = {
+        t: q.t,
+        inputTick: this.inputTick || 0,
+        q: save(q),
+        operation,
+        event,
+        exposure,
+        label: label || (event ? q.last : '')
+      };
       if (this.vision) frame.sight = L.visibleArea(this.geometry().world, q, this.model);
       this.frames.push(frame);
       this.cursor++;
@@ -222,6 +245,7 @@
       if (!this.frames[index]) return false;
       this.cursor = index;
       this.q = save(this.frames[index].q);
+      this.inputTick = this.frames[index].inputTick;
       this.version++;
       return true;
     }
@@ -257,6 +281,7 @@
       return a;
     }
     record(action) {
+      this.inputTick = 0;
       this.inputs.push({ at: this.q.t, action: structuredClone(action) });
       this.q.inputEnd = this.inputs.length;
     }

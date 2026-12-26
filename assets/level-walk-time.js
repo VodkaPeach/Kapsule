@@ -19,20 +19,25 @@
         return false;
       this.branch();
       const q = this.q,
-        end = q.t + seconds,
-        pc = q.pc,
-        origin = this.cursor;
-      const record = { type: 'advance', seconds, ...input };
+        end = q.t + (input.horizon ?? seconds),
+        pc = q.pc;
+      const record = { ...input, type: 'advance', seconds, ...(until ? { until } : {}) };
       if (!input.internal) this.record(record);
       q.block = '';
       let budget = 0,
         instant = 0;
-      while (q.t < end - eps && this.ready && !q.block && (!input.auto || !q.finished)) {
+      while (
+        (input.ticks == null ? q.t < end - eps : this.inputTick < input.ticks) &&
+        this.ready &&
+        !q.block &&
+        (!input.auto || !q.finished)
+      ) {
         if (input.dest && dist(q.pos, input.dest) < eps && !q.activity) break;
         const before = q.t,
           marker = q.logEnd,
           step = q.pc;
-        this.tick(this.nextSlice(end - q.t), input);
+        this.inputTick++;
+        this.tick(this.nextSlice(Math.max(0, end - q.t)), input);
         const checkpoint = this.frames[this.cursor];
         const event = marker !== q.logEnd;
         if (event || q.pending || q.pc !== step || q.t - checkpoint.t >= 0.25 - eps)
@@ -50,8 +55,6 @@
           break;
         }
       }
-      const actual = q.t - this.frames[origin].t;
-      if (!input.internal) this.inputs.at(-1).action.seconds = actual;
       const last = this.frames[this.cursor];
       if (last.t !== q.t || last.q.logEnd !== q.logEnd || last.q.inputEnd !== q.inputEnd || last.q.pc !== q.pc)
         this.store('', q.pc !== last.q.pc);
@@ -69,7 +72,7 @@
       const index = this.cursor;
       q.block = '';
       const k = action.type;
-      if (k === 'advance') return this.advance(action.seconds, action);
+      if (k === 'advance') return this.advance(action.seconds, action, action.until);
       if (k === 'wait' || k === 'move') {
         const move = k === 'move';
         this.advance(
@@ -89,7 +92,7 @@
         } else this.problem('无法执行该操作');
         this.drain();
         if (q.activity && this.ready && !q.block)
-          this.advance(q.activity.remaining + eps, { internal: true }, 'activity');
+          this.advance(action.limit ?? q.activity.remaining + eps, { internal: true }, 'activity');
       }
       if (
         q.step &&
