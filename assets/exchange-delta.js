@@ -108,8 +108,12 @@
           const unset = window.LD.optionalFields[k].filter((key) => base[key] !== undefined && !(key in row));
           if (unset.length) changed.unset = unset;
         }
+        if (base && w === 'progression' && window.PG.optionalFields?.[k]) {
+          const unset = window.PG.optionalFields[k].filter((key) => base[key] !== undefined && !(key in row));
+          if (unset.length) changed.unset = unset;
+        }
         if (base && Object.keys(changed).length === 1) continue;
-        if (X.progression.includes(k) && 'targetId' in changed && row.kind) changed.kind = row.kind;
+        if (X.progression.includes(k) && ('targetId' in changed || 'capsuleId' in changed) && row.kind) changed.kind = row.kind;
         const data = translate(k, changed, id);
         if (k === 'objects') X.attributeRefs(data, definitions.get(row.capsuleId), id);
         if (k === 'media' && data.sameAs) {

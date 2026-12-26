@@ -106,7 +106,7 @@ const one = X.exportData(s, 'progression', { scope: 'selection', ids: [linked[1]
 assert(!X.canReplace(one));
 const local = X.preview(blank(), one);
 assert(local.result.progression.growthConditions.some((r) => r.pending));
-assert.equal(local.result.progression.growthCosts.length, 1);
+assert.equal(local.result.progression.growthCosts.length, 2);
 assert.throws(() => X.preview(s, { ...patch, delete: { items: [cutter.id] } }), /不能删除/);
 const other = copy(s);
 other.progression.growthItems[1].x = 1487;

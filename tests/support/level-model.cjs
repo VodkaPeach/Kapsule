@@ -32,6 +32,7 @@ require('../../assets/level-delivery.js');
 require('../../assets/level-engine.js');
 require('../../assets/level-sheets.js');
 require('../../assets/progression-model.js');
+require('../../assets/progression-rules.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

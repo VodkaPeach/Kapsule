@@ -105,8 +105,9 @@
     const baseline = (m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
     const title = labels[k] + ' · ' + (name(prev) || name(r)),
       next = copy(prev || { id });
-    const unset = X.level.includes(k) ? incoming.unset || [] : [];
-    if (X.level.includes(k)) delete incoming.unset;
+    const canUnset = X.level.includes(k) || X.progression.includes(k);
+    const unset = canUnset ? incoming.unset || [] : [];
+    if (canUnset) delete incoming.unset;
     const stamp = baseOf(incoming);
     for (const key of unset) stamp[key] = fingerprint(undefined);
     if (!prev && !hit.forked && (known || (m.same && ctx.d.baseline?.[t]))) {

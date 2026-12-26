@@ -124,7 +124,7 @@
         if (!table.has(r[key])) table.set(r[key], []);
         table.get(r[key]).push({ k, r, key, kind, item: owner(k, r) });
       }
-    return {
+    const idx = {
       ...m,
       d,
       owner,
@@ -138,6 +138,8 @@
       conditions: group(d.growthConditions, 'pathId'),
       effects: group(d.growthEffects, 'itemId')
     };
+    for (const init of P.indexers) init(idx, s);
+    return idx;
   }
   function check(ok, message) {
     if (!ok) throw Error('成长与解锁 · ' + message);
@@ -207,7 +209,10 @@
         if (k === 'growthConditions') check(Object.hasOwn(conditions, r.kind), p + ' 判断内容无效');
         if (k === 'growthEffects') check(Object.hasOwn(effects, r.kind), p + ' 效果类型无效');
         if (k === 'growthCosts' || ['item', 'holding', 'resource', 'grant'].includes(r.kind)) {
-          check(Number.isFinite(r.amount) && r.amount > 0, p + ' 数量应为正数');
+          check(
+            Number.isFinite(r.amount) && (r.kind === 'holding' ? r.amount >= 0 : r.amount > 0),
+            p + ' 数量应为正数或有效的持有要求'
+          );
           if (r.kind === 'item') check(Number.isSafeInteger(r.amount), p + ' 等级应为整数');
         }
       }
@@ -276,6 +281,14 @@
     removal,
     dependents,
     validators: [],
+    indexers: [],
+    register(k, label, make, owner) {
+      labels[k] = label;
+      defaults[k] = make;
+      if (owner) owners[k] = owner;
+      collections.push(k);
+      P.optional.add(k);
+    },
     optional: new Set(),
     modules: []
   });

@@ -1,0 +1,9 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "source": "two-ways",
+  "workspace": "progression",
+  "mode": "delta",
+  "growthConditions": [{ "id": "allow", "operator": "atLeast", "amount": 2 }],
+  "growthLimits": [{ "id": "first", "max": 2 }]
+}

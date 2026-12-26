@@ -92,6 +92,8 @@
       active: () => !area.hidden,
       toast: host.toast,
       views: { graph: '成长图' },
+      view: {},
+      tabContent: {},
       extras: [],
       tabs: { capsules: '胶囊库', items: '成长项' },
       left: $('#pg-left'),
@@ -139,8 +141,12 @@
     function focus(ids, center = false) {
       ui.selected = new Set(ids);
       pick();
-      if (center && e.item) e.center(e.item);
+      if (center && e.item) {
+        ui.revealed = e.item.zoneId;
+        e.center(e.item);
+      }
       e.onSelection?.();
+      e.refreshCards();
       render();
     }
     function open(id, selected = [], center = false) {
@@ -148,11 +154,15 @@
         ui.placing = ui.link = ui.search = '';
         ui.tool = 'select';
       }
+      if (ui.view === 'graph') board.hidden = false;
       ui.graphId = id;
       ui.selected = new Set(selected);
       host.dismiss();
       sync();
-      if (center && e.item) e.center(e.item);
+      if (center && e.item) {
+        ui.revealed = e.item.zoneId;
+        e.center(e.item);
+      }
       render();
     }
     function jump(key) {
@@ -187,6 +197,7 @@
         el.scrollLeft,
         el.scrollTop
       ]);
+      e.captureSelection?.();
       e.chrome();
       e.library();
       e.inspector();
@@ -235,12 +246,20 @@
         if (!old || !e.a.growthGraphs.has(old.id)) return render();
         ui.poses.set(old.id, old.pose);
         ui.view = old.view;
+        if (Object.hasOwn(old, 'filter')) {
+          ui.filter = old.filter;
+          ui.density = old.density;
+        }
         open(old.id, old.selected);
       },
       view: (k) => {
         e.cancel();
         ui.view = k;
         render();
+        if (k === 'graph' && e.item) {
+          ui.revealed = e.item.zoneId;
+          e.center(e.item);
+        }
       },
       sample: () => window.WorkspaceIO.openData(P.ship()),
       json: () =>

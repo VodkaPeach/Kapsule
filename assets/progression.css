@@ -888,3 +888,334 @@
     top: auto;
   }
 }
+
+/* Routes and conditional prerequisites */
+.pg-rule-group,
+.pg-branch,
+.pg-nest-group {
+  min-width: 0;
+  border-left: 2px solid var(--accent);
+  padding-left: 9px;
+  margin: 5px 0;
+}
+.pg-rule-group summary,
+.pg-branch summary {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  padding: 5px 0;
+}
+.pg-branch .pg-btn {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+}
+.pg-branch {
+  overflow-wrap: anywhere;
+}
+.pg-branch details {
+  padding-left: 6px;
+}
+.pg-branch .pg-branch {
+  margin-left: 4px;
+}
+.pg-group-dialog,
+.pg-route {
+  width: min(640px, 95vw);
+}
+.pg-group-dialog .modal-body,
+.pg-move,
+.pg-diffs {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pg-nest,
+.pg-diffs {
+  max-height: 42dvh;
+  overflow: auto;
+}
+.pg-nest-group,
+.pg-leaf {
+  padding: 8px 10px;
+  cursor: grab;
+}
+.pg-nest-group {
+  background: var(--bg-canvas);
+  border-radius: 0 6px 6px 0;
+}
+.pg-nest .pg-field {
+  max-width: 92px;
+}
+.pg-leaf:hover,
+.pg-nest-group:has(> .pg-row:hover) {
+  background: var(--accent-soft);
+}
+.pg-rule-fields .pg-field[hidden],
+.pg-zone-bar[hidden],
+.pg-overview[hidden],
+#pg-actions[hidden] {
+  display: none;
+}
+.pg-summary,
+.pg-trial {
+  background: var(--bg-canvas);
+  border-radius: 7px;
+  padding: 10px;
+}
+.pg-summary .pg-heading,
+.pg-trial .pg-heading {
+  margin: 0 0 5px;
+}
+.pg-preview-layout .pg-mini {
+  height: min(38dvh, 340px);
+}
+.pg-group-line {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 6px;
+}
+.pg-group-line .pg-btn {
+  padding-inline: 4px;
+}
+.pg-zone-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  gap: 0;
+  touch-action: none;
+}
+.pg-zone-bar .pg-btn {
+  min-height: 26px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  justify-content: flex-start;
+}
+.pg-zone-bar .pg-btn:first-child {
+  cursor: grab;
+  font-weight: 600;
+}
+.pg-zone-bar .pg-icon {
+  border: 0;
+  flex: none;
+}
+.pg-overview {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: min(33%, 180px);
+  height: min(25%, 112px);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 2;
+}
+.pg-diffs > div {
+  padding: 9px 3px;
+  border-bottom: 1px solid var(--border-default);
+  overflow-wrap: anywhere;
+}
+.pg-diffs .pg-row {
+  margin-top: 5px;
+}
+.pg-diffs ins,
+.pg-diffs del {
+  flex: 1;
+  min-width: 0;
+}
+.pg-diffs ins {
+  text-decoration: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.pg-diffs del {
+  color: var(--ink-muted);
+}
+#pg-other:has(.pg-sheet) {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+#pg-other[hidden] {
+  display: none !important;
+}
+.pg-sheet-tools {
+  padding: 9px;
+  border-bottom: 1px solid var(--border-default);
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.pg-sheet-tools > * {
+  flex-shrink: 0;
+}
+#pg-other .pg-sheet-tools input[type='search'] {
+  width: 136px;
+}
+.pg-sheet-scroll {
+  overflow: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+.pg-sheet {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  text-align: left;
+}
+.pg-sheet :is(th, td) {
+  box-sizing: border-box;
+  min-width: 140px;
+  max-width: 250px;
+  background: var(--bg-panel);
+  padding: 3px 5px;
+  border-bottom: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-subtle);
+}
+.pg-sheet th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-canvas);
+  font-weight: 600;
+}
+.pg-sheet th .pg-btn {
+  background: transparent;
+}
+.pg-sheet :is(th, td):first-child {
+  width: 100px;
+  min-width: 100px;
+  max-width: 100px;
+  white-space: nowrap;
+  text-align: center;
+}
+.pg-sheet.is-frozen :is(th, td):is(:first-child, :nth-child(2)) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.pg-sheet.is-frozen :is(th, td):nth-child(2) {
+  left: 100px;
+  box-shadow: 2px 0 2px var(--border-subtle);
+}
+.pg-sheet.is-frozen th:is(:first-child, :nth-child(2)) {
+  z-index: 3;
+}
+.pg-sheet td:first-child .pg-check {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.pg-sheet .pg-icon {
+  --pg-size: 25px;
+  vertical-align: middle;
+  border: 0;
+  background: transparent;
+}
+.pg-sheet tr:is(:hover, [aria-selected='true']) td {
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+}
+.pg-sheet [data-key='name'] {
+  min-width: 178px;
+}
+.pg-sheet [data-key='conditions'],
+.pg-sheet [data-key='effects'] {
+  min-width: 210px;
+}
+.pg-sheet [data-key='amount'] {
+  min-width: 110px;
+  width: 110px;
+}
+#progression-area .pg-sheet :is(select, input[data-cell]) {
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+}
+#progression-area .pg-sheet :is(select, input[data-cell]):focus {
+  background: var(--bg-panel);
+  border-color: var(--accent);
+}
+.pg-sheet td .pg-wide {
+  padding-inline: 6px;
+}
+.pg-sheet-scroll > .pg-note {
+  padding: 14px;
+}
+@media (max-width: 1100px) {
+  #progression-tools [data-pg='ai'],
+  #progression-tools [data-pg='import'],
+  #progression-tools [data-pg='json'] {
+    font-size: 0;
+    gap: 0;
+  }
+  #progression-tools .pg-btn {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 960px) {
+  .pg-overview {
+    top: 12px;
+    bottom: auto;
+    right: 12px;
+  }
+}
+@media (max-width: 610px) {
+  .pg-sheet.is-frozen :is(th, td):nth-child(2) {
+    left: auto;
+    box-shadow: none;
+  }
+  .pg-sheet-tools {
+    padding: 6px;
+  }
+  .pg-sheet-tools > input[type='search'] {
+    width: 96px;
+  }
+  .pg-branch {
+    padding-left: 5px;
+  }
+  .pg-branch details {
+    padding-left: 0;
+  }
+}
+
+.pg-limit-mark {
+  flex: none;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (min-width: 481px) and (max-height: 450px) {
+  #pg-actions {
+    left: 9px;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 34px));
+  }
+  #pg-actions .pg-primary {
+    font-size: 0;
+    gap: 0;
+  }
+  #pg-actions > i,
+  #pg-actions:empty {
+    display: none;
+  }
+  .pg-preview-layout .pg-mini {
+    height: 90px;
+  }
+  .pg-zone-bar .pg-btn {
+    min-height: 22px;
+  }
+}

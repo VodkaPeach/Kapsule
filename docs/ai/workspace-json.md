@@ -12,6 +12,7 @@
 | 核心循环 | [搜索到撤离](examples/minimal.cycle.json) | [系统引用与共享胶囊](examples/full.cycle.json) | [修改阶段名称](examples/delta.cycle.json) |
 | 操作映射 | [键盘下潜](examples/minimal.mapping.json) | [三端输入和场景停用](examples/full.mapping.json) | [修改方案名称](examples/delta.mapping.json) |
 | 成长与解锁 | [基础工程学与图纸](examples/minimal.progression.json) | [沉船打捞三张成长图](examples/full.progression.json) | [将制造成本改为 12](examples/delta.progression.json) |
+| 成长途径与条件 | [两项潜水专精](examples/minimal.paths.progression.json) | [三种取得切割器的途径](examples/full.progression.json) | [前置下限与专精上限](examples/delta.paths.progression.json) |
 | 关卡设计 | [码头一只巡游鱼](examples/minimal.level.json) | [两层沉船打捞](examples/full.level.json) | [只调整一只巡游鱼](examples/delta.level.json) |
 | 区域与批量布置 | [码头通路](examples/minimal.structure.level.json) | [沉船通路与组合模板](examples/full.level.json) | [局部移速与通行成本](examples/delta.structure.level.json) |
 | 感知、巡逻与生成 | [栈桥哨兵](examples/minimal.dynamics.level.json) | [交替巡逻与货舱补给](examples/full.level.json) | [快进、视野和数量](examples/delta.dynamics.level.json) |

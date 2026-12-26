@@ -7,6 +7,7 @@ require('../assets/level-events.js');
 require('../assets/level-analysis.js');
 require('../assets/level-handoff.js');
 require('../assets/progression-model.js');
+require('../assets/progression-rules.js');
 require('../assets/projects.js');
 const { normalize, emptyCycle } = window.KapsuleProjects;
 const old = {

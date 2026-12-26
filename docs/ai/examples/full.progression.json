@@ -67,6 +67,11 @@
       "id": "point",
       "title": "技能点",
       "groupId": "supplies"
+    },
+    {
+      "id": "gold",
+      "title": "金币",
+      "groupId": "supplies"
     }
   ],
   "growthGraphs": [
@@ -89,6 +94,35 @@
       "name": "沉船区域解锁",
       "description": "取得探索资格后，在关卡设计中检查实际通行。",
       "folder": "沉船打捞"
+    }
+  ],
+  "growthZones": [
+    {
+      "id": "training",
+      "graphId": "skills",
+      "name": "潜水专精",
+      "color": "#0b9488",
+      "notes": "按任务需要选择专精"
+    }
+  ],
+  "growthLimits": [
+    {
+      "id": "speciality",
+      "graphId": "skills",
+      "name": "潜水专精",
+      "max": 1
+    }
+  ],
+  "growthBookmarks": [
+    {
+      "id": "base",
+      "graphId": "tech",
+      "name": "基础研究与制造",
+      "pose": {
+        "x": 60,
+        "y": 112,
+        "z": 0.85
+      }
     }
   ],
   "growthItems": [
@@ -152,6 +186,30 @@
       "graphId": "access",
       "x": 0,
       "y": 0
+    },
+    {
+      "id": "salvage",
+      "graphId": "skills",
+      "name": "打捞专精",
+      "zoneId": "training",
+      "limitIds": [
+        "speciality"
+      ],
+      "x": 330,
+      "y": -92,
+      "art": "basics"
+    },
+    {
+      "id": "survey",
+      "graphId": "skills",
+      "name": "勘探专精",
+      "zoneId": "training",
+      "limitIds": [
+        "speciality"
+      ],
+      "x": 330,
+      "y": 100,
+      "art": "suit"
     }
   ],
   "growthPaths": [
@@ -169,6 +227,35 @@
       "id": "make",
       "itemId": "get",
       "name": "自行制造"
+    },
+    {
+      "id": "buy",
+      "itemId": "get",
+      "name": "商店购买",
+      "notes": "商店达到 2 级后出售"
+    },
+    {
+      "id": "rescue",
+      "itemId": "get",
+      "name": "任务奖励",
+      "mode": "external",
+      "notes": "完成救援后，由船长授予切割器"
+    },
+    {
+      "id": "salvage",
+      "itemId": "salvage",
+      "name": "选择打捞专精"
+    },
+    {
+      "id": "survey",
+      "itemId": "survey",
+      "name": "选择勘探专精"
+    },
+    {
+      "id": "renown",
+      "itemId": "salvage",
+      "name": "协会特权",
+      "purpose": "active"
     },
     {
       "id": "improve",
@@ -228,6 +315,60 @@
       "pathId": "unlock",
       "kind": "item",
       "targetId": "get"
+    },
+    {
+      "id": "shop",
+      "pathId": "buy",
+      "kind": "number",
+      "key": "商店等级",
+      "value": 2
+    },
+    {
+      "id": "rescued",
+      "pathId": "rescue",
+      "kind": "quest",
+      "key": "救援任务",
+      "value": true
+    },
+    {
+      "id": "restore",
+      "pathId": "renown",
+      "kind": "attribute",
+      "key": "协会声望",
+      "value": 50
+    },
+    {
+      "id": "know-how",
+      "pathId": "salvage",
+      "kind": "item",
+      "targetId": "skill"
+    },
+    {
+      "id": "licence",
+      "pathId": "salvage",
+      "kind": "group",
+      "operator": "any"
+    },
+    {
+      "id": "rescue-history",
+      "pathId": "salvage",
+      "parentId": "licence",
+      "kind": "quest",
+      "key": "救援任务",
+      "value": true
+    },
+    {
+      "id": "trust",
+      "pathId": "salvage",
+      "parentId": "licence",
+      "kind": "manual",
+      "key": "获得船长信任"
+    },
+    {
+      "id": "sonar",
+      "pathId": "survey",
+      "kind": "item",
+      "targetId": "skill"
     }
   ],
   "growthCosts": [
@@ -254,6 +395,12 @@
       "pathId": "learn",
       "capsuleId": "point",
       "amount": 1
+    },
+    {
+      "id": "money",
+      "pathId": "buy",
+      "capsuleId": "gold",
+      "amount": 500
     }
   ],
   "growthEffects": [
@@ -268,6 +415,14 @@
       "itemId": "skill",
       "kind": "ability",
       "capsuleId": "cut"
+    },
+    {
+      "id": "power",
+      "itemId": "salvage",
+      "kind": "stat",
+      "duration": "while",
+      "key": "打捞效率",
+      "value": 10
     },
     {
       "id": "hold-open",

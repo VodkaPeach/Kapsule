@@ -3,13 +3,16 @@
   const P = window.PG,
     { esc, form, select, pairs, input, btn, row, note, check, memo, dialog, bind, heading, narrow } = P.ui;
   const X = window.WorkspaceIO;
-  function copyRows(d, ids) {
+  function copyRows(d, ids, graphId) {
     const members = P.dependents(d, { growthItems: new Set(ids) });
-    return Object.fromEntries(
+    const rows = Object.fromEntries(
       P.collections.map((k) => [k, structuredClone(d[k].filter((r) => members[k]?.has(r.id)))])
     );
+    P.copyExtras?.(d, rows, graphId);
+    return rows;
   }
   function pasteRows(s, source, graphId, opt = {}) {
+    source = P.beforePaste?.(s, source, graphId, opt) || source;
     const d = s.progression,
       ids = Object.fromEntries(P.collections.map((k) => [k, new Map(source[k].map((r) => [r.id, P.id()]))]));
     const names = new Map(),
@@ -35,14 +38,16 @@
           r.pending = { source: s.meta.title || '本工程', name: r[t[0]], key: r[t[0]] };
           r[t[0]] = '';
         }
+        if (P.owners[k]?.[1] === 'growthGraphs') r.graphId = graphId;
+        if (k === 'growthLimits' && opt.rename !== false) r.name += ' 副本';
         if (k === 'growthItems') {
-          r.graphId = graphId;
           r.x += opt.dx ?? 40;
           r.y += opt.dy ?? 132;
           if (opt.rename !== false) r.name += ' 副本';
           if (names.has(r.capsuleId)) r.capsuleId = names.get(r.capsuleId);
           inserted.push(r);
         }
+        if (t?.[1] === 'items' && names.has(r[t[0]])) r[t[0]] = names.get(r[t[0]]);
         X.translateGrowth(k, r, ref);
         r.id = ids[k].get(r.id);
         d[k].push(r);
@@ -145,7 +150,7 @@
           e.a.caption(kind, r.id)
       ]);
     }
-    function rule(slot, original = null, cap = '', pref = '') {
+    function rule(slot, original = null, cap = '', pref = '', targetPath = '') {
       const k = { condition: 'growthConditions', cost: 'growthCosts', effect: 'growthEffects' }[slot];
       const n = e.item,
         p = e.path;
@@ -163,8 +168,8 @@
               : 'grant'
             : '');
       const types = slot === 'condition' ? P.conditions : P.effects;
-      const kindMap = Object.entries(types);
-      const pathId = original?.pathId || p.id;
+      const kindMap = Object.entries(types).filter(([k]) => k !== 'group');
+      const pathId = original?.pathId || targetPath || p.id;
       const title = (original ? '编辑' : '添加') + P.labels[k];
       const f = form(
         title,
@@ -183,7 +188,11 @@
           }
           if (v.amount !== undefined) {
             props.amount = Number(v.amount);
-            if (!(props.amount > 0) || !Number.isFinite(props.amount)) return '请输入大于零的数量';
+            if (
+              !Number.isFinite(props.amount) ||
+              (slot === 'condition' && kind !== 'item' ? props.amount < 0 : props.amount <= 0)
+            )
+              return '请检查数量范围';
           }
           if (v.notes !== undefined) props.notes = v.notes;
           if (v.dest) props.pathId = v.dest;
@@ -206,6 +215,18 @@
             if (original && original.kind !== kind) {
               delete r.capsuleId;
               delete r.targetId;
+              for (const field of [
+                'key',
+                'high',
+                'compare',
+                'value',
+                'amount',
+                'duration',
+                'unit',
+                'operation'
+              ])
+                delete r[field];
+              r.amount = 1;
             }
             Object.assign(r, props);
             if (!original) d[k].push(r);
@@ -224,10 +245,9 @@
           ? note('待解析 · ' + original.pending.name + ' · ' + original.pending.source, 'pg-warning')
           : '';
         if (original && slot === 'condition' && !original.parentId) {
-          const destinations = e.d.growthPaths.map((path) => [
-            path.id,
-            e.a.caption('growthItems', path.itemId) + ' / ' + path.name
-          ]);
+          const destinations = e.d.growthPaths
+            .filter((p) => p.purpose !== 'active' || p.id === pathId)
+            .map((path) => [path.id, e.a.caption('growthItems', path.itemId) + ' / ' + path.name]);
           fields += select('dest', '后续成长项与途径', destinations, pathId);
         }
         if (t) {
@@ -237,20 +257,25 @@
           fields += select('target', label, [['', '选择' + label], ...opts], value, '', 'required');
           if (!opts.length) fields += note('工程中还没有可选的' + label + '。');
         }
-        if (['grant', 'holding', 'resource', 'item'].includes(kind) || slot === 'cost')
+        if (['grant', 'holding', 'resource', 'item', 'balance', 'raise'].includes(kind) || slot === 'cost')
           fields += input(
             'amount',
-            kind === 'item' ? '最低等级' : slot === 'cost' ? '支付数量' : '数量',
-            original?.amount || 1,
+            kind === 'item' ? '要求等级' : slot === 'cost' ? '支付数量' : '数量',
+            original?.amount ?? 1,
             'number',
             '',
-            kind === 'item' ? 'required min="1" step="1"' : 'required min="0.00000001" step="any"'
+            ['item', 'raise'].includes(kind)
+              ? 'required min="1" step="1"'
+              : slot === 'condition'
+                ? 'required min="0" step="any"'
+                : 'required min="0.00000001" step="any"'
           );
         if (['area', 'level', 'access'].includes(kind))
           fields += note('此效果授予探索资格。关卡中的门和通路仍需单独验证。');
         fields += e.ruleFields?.(k, kind, original) || '';
         fields += memo('notes', '说明', original?.notes || '', 2);
         f.querySelector('.pg-rule-fields').innerHTML = fields;
+        e.mountRule?.(f, k, kind);
       };
       if (f.elements.kind) f.elements.kind.onchange = redraw;
       redraw();

@@ -1,0 +1,23 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "source": "two-ways",
+  "workspace": "progression",
+  "growthGraphs": [{ "id": "study", "name": "潜水专精" }],
+  "growthItems": [
+    { "id": "repair", "name": "维修", "limitIds": ["first"], "zoneId": "training" },
+    { "id": "survey", "name": "勘探", "limitIds": ["first"], "zoneId": "training" }
+  ],
+  "growthPaths": [
+    { "id": "learn", "itemId": "repair", "name": "报名学习" },
+    { "id": "award", "itemId": "repair", "name": "导师授予", "mode": "external" }
+  ],
+  "growthConditions": [
+    { "id": "allow", "pathId": "learn", "kind": "group", "operator": "any" },
+    { "id": "test", "pathId": "learn", "parentId": "allow", "kind": "quest", "key": "通过考核" },
+    { "id": "reputation", "pathId": "learn", "parentId": "allow", "kind": "attribute", "key": "声望", "value": 50 },
+    { "id": "trust", "pathId": "award", "kind": "manual", "key": "导师同意" }
+  ],
+  "growthZones": [{ "id": "training", "graphId": "study", "name": "实习" }],
+  "growthLimits": [{ "id": "first", "graphId": "study", "name": "首选专精", "max": 1 }]
+}

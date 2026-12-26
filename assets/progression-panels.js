@@ -146,6 +146,7 @@
       return r.pending ? '待解析 · ' + r.pending.name : t ? e.a.caption(t[1], r[t[0]]) : '';
     }
     function conditionText(r) {
+      if (P.conditionText) return P.conditionText(e.a, r);
       const label = targetTitle('growthConditions', r);
       return r.kind === 'item'
         ? label + (r.amount > 1 ? ' ≥ ' + r.amount + ' 级' : '')
@@ -172,7 +173,7 @@
           ${source ? ib('jump', '定位前置', 'focus', source.id) : ''}
           ${ib('deleteRule', '移除' + P.labels[k], 'remove', r.id, 'pg-danger', `data-kind="${k}"`)}
         </div>
-        ${origin ? note('来自 ' + origin) : ''}
+        ${origin ? note('来自 ' + origin + (e.progressText?.(source) || '')) + btn('upstream', '展开上游', 'link', source.id, 'pg-flat') : ''}
         ${r.pending ? note('来源 ' + r.pending.source + ' · ' + r.pending.key) + btn('editRule', '重新指定目标', 'link', r.id, 'pg-wide', '', `data-kind="${k}"`) : ''}
         ${r.notes ? note(r.notes) : ''}
       </div>`;
@@ -183,14 +184,15 @@
         costs = a.costs(p.id),
         effects = a.effects(n.id);
       return (
-        drop(
-          'condition',
-          '前置条件',
-          conditions.length
-            ? conditions.map((r) => ruleLine('growthConditions', r)).join('')
-            : note('无前置。拖入胶囊可要求持有。'),
-          add('condition', '前置条件')
-        ) +
+        (e.conditionList?.(p) ||
+          drop(
+            'condition',
+            '前置条件',
+            conditions.length
+              ? conditions.map((r) => ruleLine('growthConditions', r)).join('')
+              : note('无前置。拖入胶囊可要求持有。'),
+            add('condition', '前置条件')
+          )) +
         drop(
           'cost',
           '资源成本',
@@ -284,6 +286,7 @@
         (e.pathPanel?.(n, e.path) ||
           select('mode', '取得方式', Object.entries(P.modes), e.path.mode, e.path.id)) +
         (e.rules?.(n, e.path) || rules(n, e.path)) +
+        (e.activationPanel?.(n) || '') +
         e.sections.map((fn) => fn(n)).join('') +
         memo('notes', '备注', n.notes, 2, n.id) +
         btn('lock', n.locked ? '解除位置锁定' : '锁定位置', n.locked ? 'check' : 'pin', n.id, 'pg-wide');

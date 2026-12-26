@@ -67,8 +67,13 @@
     function fitBox(rows) {
       const b = bounds(rows),
         [w, h] = size();
-      const z = clamp(Math.min((w - 52) / b.w, (h - 110) / b.h), 0.02, 1.12);
-      return { x: (w - b.w * z) / 2 - b.x * z, y: (h - b.h * z) / 2 - b.y * z + 5, z };
+      const short = w > 480 && h < 300;
+      const z = clamp(Math.min((w - (short ? 138 : 52)) / b.w, (h - (short ? 60 : 110)) / b.h), 0.02, 1.12);
+      return {
+        x: (w - b.w * z) / 2 - b.x * z + (short ? 42 : 0),
+        y: (h - b.h * z) / 2 - b.y * z + (short ? 14 : 5),
+        z
+      };
     }
     function pose() {
       if (!ui.poses.has(ui.graphId))
@@ -117,22 +122,30 @@
     function describe(n) {
       const a = e.a,
         paths = a.paths(n.id),
-        rules = paths.flatMap((p) => a.conditions(p.id));
+        path = paths.find((p) => p.id === ui.pathId) || paths[0],
+        rules = a.roots(path.id);
       const foreign = rules.filter(
         (c) => c.kind === 'item' && a.growthItems.get(c.targetId)?.graphId !== n.graphId
       );
-      const path = paths[0],
-        costs = a.costs(path?.id),
+      const costs = a.costs(path?.id),
         effects = a.effects(n.id);
-      const warning = [n, ...rules, ...costs, ...effects].some((r) => r.pending);
+      const warning = [
+        n,
+        ...paths.flatMap((p) => [...a.conditions(p.id), ...a.costs(p.id)]),
+        ...effects
+      ].some((r) => r.pending);
       const price = costs.map((c) => e.targetTitle('growthCosts', c) + ' × ' + c.amount).join('、');
-      const condition = foreign.length
-        ? '来自 ' + (a.growthGraphs.get(a.growthItems.get(foreign[0].targetId)?.graphId)?.name || '其他图')
-        : rules.length
-          ? rules.length === 1
-            ? '需 ' + e.conditionText(rules[0])
-            : '需 ' + rules.length + ' 项条件'
-          : '无前置';
+      const condition =
+        paths.length > 1
+          ? path.name + ' · ' + (rules.length ? P.summary(a, path.id) : '无前置')
+          : foreign.length
+            ? '来自 ' +
+              (a.growthGraphs.get(a.growthItems.get(foreign[0].targetId)?.graphId)?.name || '其他图')
+            : rules.length
+              ? rules.length === 1
+                ? '需 ' + e.conditionText(rules[0])
+                : '需 ' + rules.length + ' 项条件'
+              : '无前置';
       const result = effects.length
         ? e.effectText(effects[0])
         : a.items.get(n.capsuleId)?.title || path?.name;
@@ -145,7 +158,7 @@
       };
     }
     function card(n, density) {
-      const info = describe(n),
+      const info = { ...describe(n), ...e.cardInfo?.(n) },
         state = e.nodeState?.(n),
         el = document.createElement('div');
       el.className = 'pg-node';
@@ -154,7 +167,15 @@
       el.tabIndex = 0;
       el.setAttribute('aria-label', n.name);
       el.title = [n.name, info.condition, info.price, info.result, state?.text].filter(Boolean).join('\n');
-      const extra = e.nodeLevel?.(n) || '';
+      const extra =
+        (e.nodeLevel?.(n) || '') +
+        (n.limitIds?.length && density !== 'compact'
+          ? '<span class="pg-limit-mark" title="' +
+            esc(n.limitIds.map((id) => e.a.growthLimits.get(id)?.name).join('、')) +
+            '">限选 ' +
+            e.a.growthLimits.get(n.limitIds[0]).max +
+            '</span>'
+          : '');
       el.innerHTML = `<span class="pg-port pg-in"></span>
         <div class="pg-title">${P.art(n, e.a, density === 'compact' ? 30 : 36)}<div><b>${esc(n.name)}</b>
           ${density !== 'compact' ? '<small>' + esc(info.condition) + '</small>' : ''}</div>${extra}</div>
@@ -236,6 +257,7 @@
       const [left, top] = at(-100, -100),
         [right, bottom] = at(w + 100, h + 100);
       for (const link of edges) {
+        if (e.hidden?.(link.from) || e.hidden?.(link.to)) continue;
         const { from, to, c } = link,
           a = point(from),
           b = point(to);
@@ -249,7 +271,7 @@
         const [x, y] = screen(a.x + width, a.y + height / 2),
           [x2, y2] = screen(b.x, b.y + height / 2);
         const active = ui.selected.has(from.id) || ui.selected.has(to.id) || e.highlightEdge?.(link);
-        const stroke = active ? accent : border;
+        const stroke = ui.edges?.has(c.id) ? '#c57610' : active ? accent : border;
         if (overview) {
           g.strokeStyle = stroke;
           g.lineWidth = active ? 1.8 : 0.65;

@@ -23,11 +23,22 @@
         refs.add(token(r.kind, r.id));
       }
     }
-    for (const k of keys) X.index((d[k] ??= []), k);
+    for (const k of keys) {
+      X.index((d[k] ??= []), k);
+      for (const r of d[k])
+        if (Object.hasOwn(r, 'unset')) {
+          check(
+            d.mode === 'delta' &&
+              Array.isArray(r.unset) &&
+              r.unset.every((f) => P.optionalFields?.[k]?.includes(f) && !Object.hasOwn(r, f)),
+            '只能在增量中移除未同时赋值的可选字段'
+          );
+        }
+    }
     if (d.mode === 'full') {
       if (d.scope !== 'all' && d.scope !== 'selection')
         check(d[d.scope].length, '请选择' + P.labels[d.scope]);
-      const paths = new Set(d.growthPaths.map((p) => p.itemId));
+      const paths = new Set(d.growthPaths.filter((p) => p.purpose !== 'active').map((p) => p.itemId));
       for (const n of d.growthItems) {
         if (!n.graphId && d.growthGraphs.length === 1) n.graphId = d.growthGraphs[0].id;
         if (!paths.has(n.id)) d.growthPaths.push({ id: n.id, itemId: n.id });
@@ -177,6 +188,7 @@
       for (const n of a.growthItems) if (nodes.has(n.id)) graphIds.add(n.graphId);
     }
     included.growthGraphs = graphIds;
+    if (scope === 'growthGraphs') P.dependents(a, included);
     for (const k of keys) out[k] = a[k].filter((r) => scope === 'all' || included[k]?.has(r.id));
     P.exportExtra?.(a, scope, ids, opt, s, out);
     const index = P.index(a),

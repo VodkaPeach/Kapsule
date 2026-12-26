@@ -28,3 +28,15 @@
 - 已建立的来源对应优先。找不到外部目标时保留 `pending` 的 `source`、`key`、`name`，到对应规则选择实际目标。仅有同名区域时仍需确认。授予资格不会改变关卡里的障碍或通路。
 - 局部修改用 `mode: "delta"`，保留导出的 `source`、`id` 和 `baseline`。只写改变的字段，删项显式列在 `delete`。若本地也改了同一字段，在预览里处理冲突。新建成长项时在增量中显式附上取得途径。
 - 完整工程、历史快照、素材与所有工作区一同备份请用 `.kapsule`。工作区 JSON 的结构见 [Schema](workspace.schema.json)。
+
+## 取得途径、条件组合与选择限制
+
+可直接导入[维修和勘探两项专精](examples/minimal.paths.progression.json)，再试[同时调整前置下限与专精上限](examples/delta.paths.progression.json)。[沉船打捞完整版](examples/full.progression.json)另有三条切割器取得途径、跨图前置和协会声望变化。
+
+- 一个成长项可有多条 `growthPaths`。各自独立判断条件和资源成本，任一完成即可取得该项。自动途径含支付时仍需主动确认。`purpose: "active"` 的一条专门维护持续生效条件，不能代替取得途径或收取成本。
+- 一条途径最外层的条件默认全部满足。用 `kind: "group"` 增加条件组。`operator` 选 `all`、`any`、`not` 或 `atLeast`，分别表示全部、任一、对全部结果取反或至少满足 `amount` 项。子项的 `parentId` 指向同一途径中的组，可以继续嵌套。未配置的组标为待确认。
+- `item`、`holding`、`balance` 分别检查成长项等级、持有量、余额，比较值写 `amount`。`playerLevel` 和 `experience` 用 `value`。`attribute`、`counter`、`number`、`quest`、`exploration`、`flag`、`enum` 分别检查属性、累计次数、数值变量、任务、探索、布尔变量、枚举，名称写 `key`，要求写 `value`。`manual` 的 `key` 是交由策划判断的问题。
+- 数值 `compare` 选 `eq`、`ne`、`gt`、`gte`、`lt`、`lte` 或 `between`，区间包含两端，上限写 `high`。布尔和枚举仅用 `eq` 或 `ne`。任一条件已满足时，同组内尚未确认的其他分支不会阻止判断。
+- `growthEffects` 的 `raise` 用 `targetId` 指向要升级的成长项，`amount` 为等级增量。`stat` 和 `state` 用 `key`、`value` 修改属性或设置状态。`duration` 为 `once` 表示取得时发放，`while` 表示持有并生效时持续提供。
+- `growthLimits` 的 `max` 是实际取得的项数上限。`growthItems[].limitIds` 指向本图内的组。`growthZones` 的 `color` 和 `collapsed` 只管显示，成长项的 `zoneId` 用于归入分区。`growthBookmarks` 用 `pose` 记录视口的 `x`、`y`、`z`，同时保留 `filter`、`density` 与可选的 `capsuleId`。以上对象均有 `id`、`name` 和 `graphId`。
+- 让某条条件回到最外层，可在增量里写 `"unset": ["parentId"]`。只允许移除可选字段。同一行不得同时赋值和移除同一字段。删掉整组前须先移出或明确移除子条件。

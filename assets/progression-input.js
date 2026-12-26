@@ -79,6 +79,7 @@
       e.focus([n.id]);
       const attach = (v) => {
         if (v === 'associate') e.fields.associate(cap, n.id);
+        else if (v === 'active') e.rule('condition', null, cap, '', e.a.activePath(n.id).id);
         else e.rule(v, null, cap);
       };
       if (slot) attach(slot);
@@ -311,7 +312,7 @@
       if (d.moved) {
         if (d.mode === 'move' && moved?.size) {
           e.edit(() => {
-            for (const [id, p] of moved) Object.assign(e.a.growthItems.get(id), p);
+            for (const [id, p] of moved) Object.assign(e.a.growthItems.get(id), p, { manual: true });
             ui.selected = d.ids;
           });
         } else if (d.mode === 'wire') {
@@ -334,6 +335,8 @@
       if (ui.placing) return dropCap(ui.placing, x, y, board);
       const link = e.lineAt(x, y);
       if (link) {
+        if (d.multi && e.selectEdge) return e.selectEdge(link);
+        ui.pathId = link.path.id;
         e.focus([link.to.id]);
         e.rule('condition', link.c);
         return;

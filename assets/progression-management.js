@@ -152,14 +152,12 @@
             growthConditions:
               v.layout === 'free'
                 ? []
-                : nodes
-                    .slice(1)
-                    .map((n, i) => ({
-                      id: P.id(),
-                      kind: 'item',
-                      pathId: n.id,
-                      targetId: nodes[v.layout === 'fan' ? 0 : i].id
-                    }))
+                : nodes.slice(1).map((n, i) => ({
+                    id: P.id(),
+                    kind: 'item',
+                    pathId: n.id,
+                    targetId: nodes[v.layout === 'fan' ? 0 : i].id
+                  }))
           };
           window.WorkspaceIO.openData(file);
         },
@@ -302,7 +300,8 @@
             const g = find(id),
               source = P.copyRows(
                 e.d,
-                e.a.nodes(id).map((n) => n.id)
+                e.a.nodes(id).map((n) => n.id),
+                id
               );
             const f = form(
               '复制成长图',
