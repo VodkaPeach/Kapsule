@@ -292,9 +292,12 @@
               )
             )
               return;
-            e.edit((data) => L.removeLevel(data, level), '已删除关卡，可撤销', false);
-            selected.delete(id);
-            render();
+            const targets = {levels: new Set([id]), objects: new Set(info.objects.map(o => o.id))};
+            window.PG.protect(e.sc.s, targets, (apply) => {
+              e.edit((data) => { apply(); L.removeLevel(data, level); }, '已删除关卡，可撤销', false);
+              selected.delete(id);
+              render();
+            });
           }
         },
         {
@@ -324,15 +327,17 @@
           if (action === 'remove') {
             const count = e.sc.d.objects.filter((o) => o.floorId === f.id).length;
             if (!confirm('删除空间层「' + f.name + '」和其中 ' + count + ' 个对象？')) return '已保留空间层';
-            e.edit((d) => {
+            const objects = new Set(e.sc.d.objects.filter(r => r.floorId === f.id).map(r => r.id));
+            window.PG.protect(e.sc.s, {objects}, (apply) => e.edit((d) => {
+              apply();
               L.clean(d, {
                 layers: new Set(d.layers.filter((r) => r.floorId === f.id).map((r) => r.id)),
-                objects: new Set(d.objects.filter((r) => r.floorId === f.id).map((r) => r.id))
+                objects
               });
               d.floors = d.floors.filter((r) => r !== f);
               for (const k of ['layers', 'objects']) d[k] = d[k].filter((r) => r.floorId !== f.id);
               L.removeFloorExtra?.(d, f);
-            });
+            }));
             return;
           }
           if (!name.trim() || !L.num(+height)) return '请填写名称和有效的高度';
@@ -369,12 +374,14 @@
           if (action === 'remove') {
             const purge = data.target === '@remove';
             if (purge && !confirm('一并删除图层内 ' + content.length + ' 项内容？')) return '图层未删除';
-            e.edit((d) => {
+            const objects = new Set(purge ? content.map(o => o.id) : []);
+            window.PG.protect(e.sc.s, {objects}, (apply) => e.edit((d) => {
+              apply();
               d.layers = d.layers.filter((a) => a !== l);
               L.clean(d, { layers: new Set([l.id]) });
               if (purge) e.erase(d, new Set(content.map((o) => o.id)));
               else for (const o of content) o.layerId = data.target;
-            });
+            }));
             return;
           }
           if (!data.name.trim()) return '请填写图层名';

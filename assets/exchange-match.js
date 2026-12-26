@@ -10,7 +10,7 @@
   function rows(s) {
     const c = s.controls || {},
       out = {};
-    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || c[k] || []);
+    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || s.progression?.[k] || c[k] || []);
     for (const r of out.items) if (c.colors?.[r.id]) r.mappingColor = c.colors[r.id];
     for (const s of out.systems) delete s.edgeIds;
     for (const e of out.edges)
@@ -37,6 +37,7 @@
     for (const k of [...X.graph, ...X.common]) s[k] = out[k];
     for (const k of X.cycle) s.cycle[k] = out[k];
     if (s.levelDesign) for (const k of X.level) s.levelDesign[k] = out[k];
+    if (s.progression) for (const k of X.progression) s.progression[k] = out[k];
     if (out.plans.length) {
       const original = s.controls || {};
       const c = (s.controls = { ...original });
@@ -77,7 +78,7 @@
         ? ''
         : token(
             d.scope,
-            (d[d.scope] || (d.workspace === 'level' ? d.objects : d.instances)).map((r) => r.id).sort()
+            (d[d.scope] || (d.workspace === 'level' ? d.objects : d.workspace === 'progression' ? d.growthItems : d.instances)).map((r) => r.id).sort()
           );
     const indexed = new Map();
     for (const l of links) {
@@ -111,7 +112,7 @@
           check(g, '未知固定分组 ' + fixed);
           id = g.id;
         }
-        let candidates = X.level.includes(k) && k !== 'levels' ? [] : local[k].filter((a) => !a.fixedRole);
+        let candidates = (X.level.includes(k) && k !== 'levels') || (X.progression.includes(k) && k !== 'growthGraphs') ? [] : local[k].filter((a) => !a.fixedRole);
         if (k === 'items' && ('groupId' in r || d.mode === 'full')) {
           const req = role(r, d.groups);
           candidates = candidates.filter((a) => role(a, local.groups) === req);
@@ -127,6 +128,7 @@
           'loops',
           'plans',
           'levels',
+          'growthGraphs',
           'media'
         ].includes(k);
         const similar = candidates.filter((a) => name(a) === name(r) && !used.has(a.id));

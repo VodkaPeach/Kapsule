@@ -142,12 +142,24 @@
           '<span role="alert"></span></div>';
       };
       const install = (fresh, name) => {
+        if (fresh || !s.progression.growthEffects.length) return restore(s, fresh, name);
+        const live = L.lookup(active);
+        const past = new Set(active.saved.objects.filter(o => o.kind === 'area').map(o => live('objects', o.id)));
+        const lost = L.inside(s.levelDesign,level.id).objects.filter(o => o.kind === 'area' && !past.has(o.id));
+        if (!lost.length) return restore(s, fresh, name);
+        const draft = structuredClone(s);
+        window.PG.protect(draft, {objects:new Set(lost.map(o=>o.id))}, (apply) => {
+          apply();
+          restore(draft, fresh, name);
+        });
+      };
+      const restore = (original, fresh, name) => {
         try {
           const changed = L.differences(s, active).changed;
           const answers = Object.fromEntries(
             changed.map(({ saved }, i) => [saved.id, body.querySelector('[name=history' + i + ']').value])
           );
-          const { state, value } = L.trial(s, (copy) => L.materialize(copy, active, answers, fresh, name));
+          const { state, value } = L.trial(original, (copy) => L.materialize(copy, active, answers, fresh, name));
           e.edit(
             (d, owner) => Object.assign(owner, state),
             fresh ? '已从快照创建关卡' : '已恢复本关，原版本已存为快照',

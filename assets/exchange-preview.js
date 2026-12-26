@@ -13,6 +13,7 @@
     const svg = (bounds, html) =>
       '<svg role="img" aria-label="导入后布局" viewBox="' + bounds.join(' ') + '">' + html + '</svg>';
     if (w === 'level') return window.LD.previewFigure(c);
+    if (w === 'progression') return window.PG.previewFigure(c);
     if (w === 'cycle') {
       if (!state.cycle.phases.length) return '';
       const { html, bounds } = K.cyclePicture(state);

@@ -49,6 +49,7 @@
         a.parts[4] = item(a.parts[4]);
       }
     }
+    if (X.progression.includes(k)) X.translateGrowth(k, r, id, row);
     if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
     return r;
   }
@@ -108,6 +109,7 @@
           if (unset.length) changed.unset = unset;
         }
         if (base && Object.keys(changed).length === 1) continue;
+        if (X.progression.includes(k) && 'targetId' in changed && row.kind) changed.kind = row.kind;
         const data = translate(k, changed, id);
         if (k === 'objects') X.attributeRefs(data, definitions.get(row.capsuleId), id);
         if (k === 'media' && data.sameAs) {
@@ -122,15 +124,16 @@
         if (currentIds.has(a.id)) continue;
         if (scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
-        if (w === 'level' && ['items', 'groups', 'levelMedia'].includes(k)) continue;
+        if ((w === 'level' || w === 'progression') && ['items', 'groups', 'levelMedia'].includes(k)) continue;
         const key = id(k, a.id);
         (out.delete[k] ??= []).push(key);
-        if (w === 'level') {
+        if (w === 'level' || w === 'progression') {
           const base = old ? old.baseline[token(k, a.id)] : a.external ? { ...a.base, ...a.external } : a.base;
           if (base) out.baseline[token(k, key)] = base;
         }
       }
     }
+    if (current.growthRefs) out.growthRefs = current.growthRefs.map(r => ({...r, id:id(r.kind,r.id)}));
     if (current.scopeInfo) out.scopeInfo = window.LD.translateInfo(current.scopeInfo, id);
     if (current.refs)
       out.refs = current.refs.map((r) => ({ ...r, id: id(r.kind === 'system' ? 'systems' : 'loops', r.id) }));

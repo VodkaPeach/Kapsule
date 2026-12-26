@@ -4,7 +4,7 @@
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const mod = mac ? '⌘' : 'Ctrl';
   const alt = mac ? 'Option' : 'Alt';
-  const labels = { common: '通用', level:'关卡设计', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
+  const labels = { common: '通用', level:'关卡设计', progression:'成长与解锁', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
 
   // Each entry contains an action, the displayed gesture, instructions and optional search terms.
   const topics = {
@@ -49,6 +49,16 @@
           ]
         ]
       ]
+    ],
+    progression:[
+      ['成长图', [
+        ['建立成长项','双击空白处','从胶囊库拖入或点选后放置。每次放置都有独立的前置、成本和效果，共用胶囊原有属性。'],
+        ['添加前置条件','L','从已有成长项右端拖线至后续项，或先后点选两端。点连线可改接或移除。'],
+        ['编辑成本和效果','','把胶囊拖到右栏对应位置。点选已有成长项再拖入胶囊可选择用途。区域解锁只授予探索资格。'],
+        ['选择与平移','V / 空格','拖动空白处框选，按 Shift 加选。按住空格拖动画布，滚轮或双指缩放。按 F 显示选区或整图。'],
+        ['复制成长项',mod+'+D','按 '+mod+'+C 或 '+mod+'+V 可跨图复制粘贴。移除成长项保留原胶囊。'],
+        ['批量建立成长项','','点「批量添加」逐行输入名称，或从已有胶囊生成科技树。可先预览再写入。']
+      ]]
     ],
     level:[
       ['平面编辑',[

@@ -2,6 +2,7 @@
 (() => {
   const examples = {
     level: window.LD.minimal(),
+    progression: window.PG.minimal(),
     graph: {
       type: 'kapsule-workspace',
       version: 1,
@@ -51,6 +52,7 @@
   };
   const X = window.WorkspaceIO;
   const rules = {
+    progression: window.PG.aiRules,
     level:
       'levels 需要 id、name，view 取 top 或 side，unit 默认为米，meters 为一个单位的米数。floors 用 levelId 指向关卡，layers 用 floorId 指向空间层。每张关卡至少一个空间层，每层至少一个图层。objects 每项用 id、kind、floorId、layerId。kind 可用 ' +
       Object.keys(window.LD.kinds).join('、') +
@@ -67,6 +69,7 @@
   function context(state, w, source) {
     const rows = X.rows(state),
       out = { source };
+    if (w === 'progression') return window.PG.context(state, source);
     const fields = [
       'id',
       'name',
@@ -161,6 +164,7 @@
         '。',
       '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。可省略坐标和颜色，颜色格式为 #RRGGBB。',
       rules[w],
+      ...(w === 'progression' ? ['完整示例', JSON.stringify(window.PG.ship()), '增量示例', JSON.stringify(window.PG.deltaSample())] : []),
       ...(w === 'level'
         ? [
             '完整示例',

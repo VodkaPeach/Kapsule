@@ -1,0 +1,13 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "kapsule-wreck-growth",
+  "mode": "delta",
+  "growthCosts": [
+    {
+      "id": "metal",
+      "amount": 12
+    }
+  ]
+}

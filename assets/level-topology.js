@@ -129,8 +129,11 @@
         )
       )
         return '区域已保留';
-      ui.graphId = '';
-      e.edit((d) => e.erase(d, new Set([o.id])), '已移除区域');
+      const ids = new Set([o.id]);
+      window.PG.protect(e.sc.s, {objects: ids}, (apply) => {
+        ui.graphId = '';
+        e.edit((d) => { apply(); e.erase(d, ids); }, '已移除区域');
+      });
     }
     function editArea(id) {
       const o = areas().find((a) => a.id === id);

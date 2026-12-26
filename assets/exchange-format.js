@@ -1,15 +1,17 @@
 'use strict';
 (() => {
   const X = (window.WorkspaceIO = {});
-  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', level: '关卡设计' };
+  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', level: '关卡设计', progression: '成长与解锁' };
   const common = ['groups', 'items'],
     graph = ['relationTypes', 'instances', 'edges', 'systems'],
     cycle = ['phases', 'flows', 'loops'],
     mapping = ['media', 'plans'];
   const level = window.LD.collections;
-  const kinds = [...common, ...graph, ...cycle, ...mapping, ...level];
+  const progression = window.PG.collections;
+  const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression];
   const scopes = {
     graph: ['all', 'systems', 'selection'],
+    progression: ['all', 'growthGraphs', 'growthItems', 'selection'],
     cycle: ['all', 'loops'],
     mapping: ['all', 'plans'],
     level: [
@@ -33,9 +35,11 @@
     graph: [...common, ...graph],
     cycle: [...common, ...graph, ...cycle],
     mapping: [...common, ...mapping],
+    progression: [...common, ...progression],
     level: [...common, ...level]
   };
   const labels = {
+    ...window.PG.labels,
     groups: '分组',
     items: '胶囊',
     relationTypes: '关系种类',
@@ -109,7 +113,7 @@
     );
     check(d.version === 1, '暂不支持工作区文件版本 ' + d.version);
     const w = d.workspace;
-    check(Object.hasOwn(names, w), 'workspace 应为 graph、cycle、mapping 或 level');
+    check(Object.hasOwn(names, w), 'workspace 应为 ' + Object.keys(names).join('、'));
     d.scope ??= 'all';
     d.mode ??= 'full';
     check(scopes[w].includes(d.scope) && ['full', 'delta'].includes(d.mode), 'scope 或 mode 无效');
@@ -130,6 +134,7 @@
           'refs',
           'baseline',
           'attachments',
+          ...(w === 'progression' ? ['growthRefs'] : []),
           ...(w === 'level' ? ['placements', 'scopeInfo'] : [])
         ].includes(k),
         '不支持的字段 ' + k
@@ -160,6 +165,7 @@
           cycle: ['loops', 'phases'],
           graph: ['instances', 'items'],
           mapping: ['plans'],
+          progression,
           level: ['levels', 'objects']
         }[w].some((k) => Object.hasOwn(d, k)),
         '缺少主体内容'
@@ -213,6 +219,7 @@
         });
     }
     if (w === 'level') X.prepareLevels(d);
+    if (w === 'progression') X.prepareProgression(d);
     const ids = {};
     for (const k of kinds) {
       ids[k] = index((d[k] ??= []), k);
@@ -306,6 +313,7 @@
     cycle,
     mapping,
     level,
+    progression,
     kinds,
     allowed,
     scopes,

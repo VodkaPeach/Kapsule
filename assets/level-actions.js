@@ -193,8 +193,10 @@
       )
         return;
       if (e.beforeRemove && !e.beforeRemove(ids)) return;
-      e.select([], false);
-      e.edit((d) => erase(d, ids), '已移除 ' + ids.size + ' 项关卡内容');
+      window.PG.protect(e.sc.s, {objects: ids}, (apply) => {
+        e.select([], false);
+        e.edit((d) => { apply(); erase(d, ids); }, '已移除 ' + ids.size + ' 项关卡内容');
+      });
     }
     function copy() {
       const sc = e.sc;

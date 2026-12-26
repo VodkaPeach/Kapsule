@@ -51,6 +51,7 @@
       at('check').click();
     };
     X.openLevels = (ids) => open('export', ids);
+    X.openProgression = (growth) => open('export', null, {growth});
     X.openImport = (options) => open('import', null, options);
     X.currentSource = host.source;
     X.rememberSource = host.rememberSource;

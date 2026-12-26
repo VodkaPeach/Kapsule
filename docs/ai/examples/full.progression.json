@@ -1,0 +1,288 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "kapsule-wreck-growth",
+  "name": "沉船打捞",
+  "scope": "all",
+  "mode": "full",
+  "groups": [
+    {
+      "id": "gear",
+      "name": "潜水装备",
+      "color": "#197ab3"
+    },
+    {
+      "id": "supplies",
+      "name": "物资",
+      "color": "#ab6116"
+    },
+    {
+      "id": "abilities",
+      "name": "作业能力",
+      "color": "#187b64"
+    }
+  ],
+  "items": [
+    {
+      "id": "cutter",
+      "title": "切割器",
+      "groupId": "gear",
+      "attrs": [
+        {
+          "key": "切割深度",
+          "value": "4",
+          "type": "quantity",
+          "unit": "厘米"
+        }
+      ]
+    },
+    {
+      "id": "scrap",
+      "title": "废金属",
+      "groupId": "supplies",
+      "attrs": [
+        {
+          "key": "计量单位",
+          "value": "块"
+        }
+      ]
+    },
+    {
+      "id": "oxygen",
+      "title": "氧气瓶",
+      "groupId": "gear"
+    },
+    {
+      "id": "suit",
+      "title": "深潜装备",
+      "groupId": "gear"
+    },
+    {
+      "id": "cut",
+      "title": "水下切割",
+      "groupId": "abilities"
+    },
+    {
+      "id": "point",
+      "title": "技能点",
+      "groupId": "supplies"
+    }
+  ],
+  "growthGraphs": [
+    {
+      "id": "tech",
+      "name": "装备科技树",
+      "description": "研究制造图纸，准备进入沉船的装备。",
+      "tags": [
+        "下潜准备"
+      ],
+      "folder": "沉船打捞"
+    },
+    {
+      "id": "skills",
+      "name": "潜水员技能树",
+      "folder": "沉船打捞"
+    },
+    {
+      "id": "access",
+      "name": "沉船区域解锁",
+      "description": "取得探索资格后，在关卡设计中检查实际通行。",
+      "folder": "沉船打捞"
+    }
+  ],
+  "growthItems": [
+    {
+      "id": "study",
+      "art": "basics",
+      "name": "基础工程学",
+      "graphId": "tech",
+      "x": 0,
+      "y": 80
+    },
+    {
+      "id": "blueprint",
+      "art": "basics",
+      "name": "解锁切割器图纸",
+      "graphId": "tech",
+      "capsuleId": "cutter",
+      "x": 264,
+      "y": 0
+    },
+    {
+      "id": "get",
+      "art": "cutter",
+      "name": "获得切割器",
+      "graphId": "tech",
+      "capsuleId": "cutter",
+      "x": 528,
+      "y": 0
+    },
+    {
+      "id": "tank",
+      "art": "tank",
+      "name": "氧气瓶强化",
+      "graphId": "tech",
+      "capsuleId": "oxygen",
+      "x": 264,
+      "y": 168
+    },
+    {
+      "id": "deep",
+      "art": "suit",
+      "name": "深潜装备升级",
+      "graphId": "tech",
+      "capsuleId": "suit",
+      "x": 528,
+      "y": 168
+    },
+    {
+      "id": "skill",
+      "art": "cut",
+      "name": "学会水下切割",
+      "graphId": "skills",
+      "capsuleId": "cut",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "hold",
+      "art": "hold",
+      "name": "开放货舱探索",
+      "graphId": "access",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "growthPaths": [
+    {
+      "id": "research",
+      "itemId": "study",
+      "name": "完成研究"
+    },
+    {
+      "id": "draft",
+      "itemId": "blueprint",
+      "name": "绘制图纸"
+    },
+    {
+      "id": "make",
+      "itemId": "get",
+      "name": "自行制造"
+    },
+    {
+      "id": "improve",
+      "itemId": "tank",
+      "name": "扩容"
+    },
+    {
+      "id": "reinforce",
+      "itemId": "deep",
+      "name": "耐压强化"
+    },
+    {
+      "id": "learn",
+      "itemId": "skill",
+      "name": "学习技能"
+    },
+    {
+      "id": "unlock",
+      "itemId": "hold",
+      "name": "准备就绪",
+      "mode": "auto"
+    }
+  ],
+  "growthConditions": [
+    {
+      "id": "understand",
+      "pathId": "draft",
+      "kind": "item",
+      "targetId": "study"
+    },
+    {
+      "id": "design",
+      "pathId": "make",
+      "kind": "item",
+      "targetId": "blueprint"
+    },
+    {
+      "id": "upgrade",
+      "pathId": "improve",
+      "kind": "item",
+      "targetId": "study"
+    },
+    {
+      "id": "air",
+      "pathId": "reinforce",
+      "kind": "item",
+      "targetId": "tank"
+    },
+    {
+      "id": "practice",
+      "pathId": "learn",
+      "kind": "item",
+      "targetId": "get"
+    },
+    {
+      "id": "explore",
+      "pathId": "unlock",
+      "kind": "item",
+      "targetId": "get"
+    }
+  ],
+  "growthCosts": [
+    {
+      "id": "metal",
+      "pathId": "make",
+      "capsuleId": "scrap",
+      "amount": 10
+    },
+    {
+      "id": "bottle",
+      "pathId": "improve",
+      "capsuleId": "scrap",
+      "amount": 5
+    },
+    {
+      "id": "suit-cost",
+      "pathId": "reinforce",
+      "capsuleId": "scrap",
+      "amount": 12
+    },
+    {
+      "id": "tuition",
+      "pathId": "learn",
+      "capsuleId": "point",
+      "amount": 1
+    }
+  ],
+  "growthEffects": [
+    {
+      "id": "tool",
+      "itemId": "get",
+      "kind": "grant",
+      "capsuleId": "cutter"
+    },
+    {
+      "id": "skill-earned",
+      "itemId": "skill",
+      "kind": "ability",
+      "capsuleId": "cut"
+    },
+    {
+      "id": "hold-open",
+      "itemId": "hold",
+      "kind": "area",
+      "targetId": "cargo",
+      "notes": "通行仍需在关卡中验证"
+    }
+  ],
+  "growthRefs": [
+    {
+      "kind": "objects",
+      "id": "cargo",
+      "name": "沉船残骸 / 货舱",
+      "source": "kapsule-wreck"
+    }
+  ]
+}

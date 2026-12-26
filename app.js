@@ -68,7 +68,8 @@
   // ==================== State ====================
   function createInitialState() {
     return {
-      version: 7,
+      version: window.KapsuleProjects.version,
+      progression: window.PG.empty(),
       levelDesign: window.LD.empty(),
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
@@ -471,6 +472,9 @@
       const impact = window.LD.removal(state, owners);
       lines.push(...impact.lines);
       changes.push(impact.apply);
+      const growth = window.PG.removal(state, { items: owners });
+      lines.push(...growth.lines);
+      changes.push(growth.apply);
     }
     return { lines, apply: () => changes.forEach((change) => change()) };
   }
@@ -766,18 +770,19 @@
       await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
       if (state !== owner) return;
       // Opening a legacy file never makes it the implicit save target.
-      const target = raw.version === 7 ? handle : null;
+      const upgrade = window.KapsuleProjects.needsUpgrade(raw);
+      const target = upgrade ? null : handle;
       if (!store) {
         if (revision !== committed && !confirm('当前临时工程未保存，仍要打开其他文件吗？')) return;
         restoreProject(newRecord(data), target);
-        archive.reset(raw.version === 7 ? bundle : null);
+        archive.reset(upgrade ? null : bundle);
         report('临时会话，请另存', true);
         return;
       }
       projectCommand(async () => {
         await addProject(data, target);
-        archive.reset(raw.version === 7 ? bundle : null);
-        showToast('已打开工程文件：' + fileName);
+        archive.reset(upgrade ? null : bundle);
+        showToast('已打开工程文件：' + fileName + (upgrade ? ' · 已升级副本，保存时请另存' : ''));
       });
     } catch (error) {
       showToast('工程未打开：' + error.message);
@@ -854,7 +859,7 @@
       items: state.items,
       instances: state.instances,
       edges: state.edges,
-      levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
+      progression: state.progression, levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
     });
   }
 
@@ -877,6 +882,7 @@
     else delete state.controls;
     state.cycle = snap.cycle;
     state.levelDesign = snap.levelDesign;
+    state.progression = snap.progression;
     if (snap.exchange) state.exchange = snap.exchange;
     else delete state.exchange;
     clearClosureViolation();
@@ -4009,7 +4015,7 @@
 
       if (mod && key === 's') {
         e.preventDefault();
-        if(document.activeElement.matches('#cycle-detail input, #role-tag, #level-area input, #level-area textarea'))document.activeElement.blur();
+        if(document.activeElement.matches('#cycle-detail input, #role-tag, #level-area input, #level-area textarea, #progression-area input, #progression-area textarea'))document.activeElement.blur();
         saveProjectJsonFile(e.shiftKey);
         return;
       }
@@ -4203,8 +4209,22 @@
     importData: (data) => window.WorkspaceIO.openData(data),
     exportData: (ids) => window.WorkspaceIO.openLevels(ids)
   });
+  const progression = window.PG.createEditor({
+    get: () => state,
+    reveal: (side) => workspace.reveal(side),
+    dismiss: () => workspace.dismiss(),
+    locate: locateCapsule,
+    toast: showToast,
+    undo, redo,
+    source: () => state.exchange?.source || current.id,
+    commit(change) {
+      pushHistory();
+      change(state);
+      persistState();
+    }
+  });
   const workspace = window.createWorkspaces({
-    cycle, level,
+    cycle, level, progression,
     getState: () => state, escapeHtml,
     onSwitch() {
       ui.spacePressed = false;
@@ -4266,6 +4286,7 @@
     },
     selection: () => [...ui.selectedNodeIds],
     level: () => level.selection(),
+    progression: () => progression.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,
     revision: () => revision,
@@ -4304,6 +4325,7 @@
         document.querySelector('[data-area="' + ctx.d.workspace + '"]').click();
         if (ctx.d.workspace === 'cycle') document.querySelector('#cycle-tools [data-cmd=fit]')?.click();
         if (ctx.d.workspace === 'graph') fitView();
+        if (ctx.d.workspace === 'progression') progression.afterImport(ctx);
       } finally {
         app.inert = false;
       }

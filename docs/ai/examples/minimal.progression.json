@@ -1,0 +1,30 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "basic-study",
+  "growthGraphs": [
+    {
+      "id": "tech",
+      "name": "科技树"
+    }
+  ],
+  "growthItems": [
+    {
+      "id": "study",
+      "art": "basics",
+      "name": "基础工程学"
+    },
+    {
+      "id": "plan",
+      "name": "切割器图纸"
+    }
+  ],
+  "growthConditions": [
+    {
+      "id": "requires-study",
+      "pathId": "plan",
+      "targetId": "study"
+    }
+  ]
+}

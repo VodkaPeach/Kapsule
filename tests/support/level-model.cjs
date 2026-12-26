@@ -31,6 +31,7 @@ require('../../assets/level-review.js');
 require('../../assets/level-delivery.js');
 require('../../assets/level-engine.js');
 require('../../assets/level-sheets.js');
+require('../../assets/progression-model.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [
@@ -46,6 +47,7 @@ for (const name of [
   'level'
 ])
   require('../../assets/exchange-' + name + '.js');
+require('../../assets/exchange-progression.js');
 const { WorkspaceIO: X, LD: L, KapsuleProjects: P } = window;
 const old = (version = 6) => ({
   version,

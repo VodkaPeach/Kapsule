@@ -11,6 +11,7 @@
 | 关系画布 | [胶囊和实例](examples/minimal.graph.json) | [系统内消耗关系](examples/full.graph.json) | [修改源胶囊标题](examples/delta.graph.json) |
 | 核心循环 | [搜索到撤离](examples/minimal.cycle.json) | [系统引用与共享胶囊](examples/full.cycle.json) | [修改阶段名称](examples/delta.cycle.json) |
 | 操作映射 | [键盘下潜](examples/minimal.mapping.json) | [三端输入和场景停用](examples/full.mapping.json) | [修改方案名称](examples/delta.mapping.json) |
+| 成长与解锁 | [基础工程学与图纸](examples/minimal.progression.json) | [沉船打捞三张成长图](examples/full.progression.json) | [将制造成本改为 12](examples/delta.progression.json) |
 | 关卡设计 | [码头一只巡游鱼](examples/minimal.level.json) | [两层沉船打捞](examples/full.level.json) | [只调整一只巡游鱼](examples/delta.level.json) |
 | 区域与批量布置 | [码头通路](examples/minimal.structure.level.json) | [沉船通路与组合模板](examples/full.level.json) | [局部移速与通行成本](examples/delta.structure.level.json) |
 | 感知、巡逻与生成 | [栈桥哨兵](examples/minimal.dynamics.level.json) | [交替巡逻与货舱补给](examples/full.level.json) | [快进、视野和数量](examples/delta.dynamics.level.json) |
@@ -18,12 +19,14 @@
 | 检查与验证 | [最小验证用例](examples/minimal.analysis.level.json) | [潜行与撤离](examples/full.level.json) | [修改用例](examples/delta.analysis.level.json) |
 | 局部协作与交付 | [按种子散布并保存配置](examples/minimal.handoff.level.json) | [含资源标识的沉船](examples/full.level.json) | [改货舱并调整图纸](examples/delta.handoff.level.json) |
 
-文件固定使用 `type: "kapsule-workspace"`、数字 `version: 1`，工作区 `workspace` 选 graph、cycle、mapping 或 level。新设计使用新的稳定 `source`。中英文 `id` 在同一集合中唯一。方案内部的场景、映射和控件标识各自在本方案内唯一。需要引用或以后会修改的对象应显式给出标识。可省略未引用对象的标识和新对象的位置、颜色。颜色写作 #RRGGBB。
+文件固定使用 `type: "kapsule-workspace"`、数字 `version: 1`，工作区 `workspace` 选 graph、cycle、mapping、level 或 progression。新设计使用新的稳定 `source`。中英文 `id` 在同一集合中唯一。方案内部的场景、映射和控件标识各自在本方案内唯一。需要引用或以后会修改的对象应显式给出标识。可省略未引用对象的标识和新对象的位置、颜色。颜色写作 #RRGGBB。
 
 - 关系画布用 items 的 title 定义胶囊，instances 的 capsuleId 引用它，roleTag 只描述当前实例。groups 和 relationTypes 需要 name。关系 edges 的 from、to 是两个不同实例，relationTypeId 引用关系种类，label 写具体动词。方向可用 forward、backward、both、none。系统 systems 的 nodeIds 不能为空，每个实例只能属于一个系统。关系不得跨系统边界。
 - 核心循环的 phases 需要 name，kind 用 normal、choice 或 exit。loops 用 name、phases 定义环路，start 属于本环。level 可用微、中、外，parent 不得形成祖先循环。flows 可以在环内写对象，也可以在顶层定义后按标识引用。from、to 都在本环，label 写条件，sign 选 →、+、−、!，media 最多引用两枚胶囊。defaults 列出默认流转。仅引用系统时使用阶段的 systems 和顶层 refs。缺少的系统或父环路可以稍后关联。
 - 操作映射 plans 需要 name。bindings 的 platform 选 keyboard、gamepad、touch，base.keys 列出输入位，如 E、A 或本方案控件标识。base.targets 引用 fixed-action 动作或 fixed-item 道具，可各取一个。trigger 默认单击。scene 为空表示通用，changes 按场景标识覆盖，null 表示停用。触屏 nodes 以及 backgrounds 引用 media 的标识，精简文件可不带图片 data。完整文件接受 PNG、JPEG 或 WebP 数据地址。
 - 关卡设计用 levels、floors、layers 区分关卡、空间层和图层，objects 中的实例引用 items。坐标与朝向参与设计合并。用 cases 验证当下设计，runs 只保留走查时的事实。见[关卡 JSON 的字段、覆盖和示例](level-json.md)和[验证用例](examples/minimal.analysis.level.json)。
+
+- 成长与解锁用 growthGraphs、growthItems、growthPaths 表示成长图、成长项和取得途径。条件和成本属于途径，效果属于成长项。跨图和区域引用按身份解析。见[成长 JSON 指南](progression-json.md)。
 
 ## 修改已有设计
 

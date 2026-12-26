@@ -5,16 +5,16 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, escapeHtml, onSwitch, cycle, level }) {
+  window.createWorkspaces = function ({ getState, escapeHtml, onSwitch, cycle, level, progression }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
     const viewport = $('#device-viewport');
     const focusButton = $('#focus-mode');
     const toggles = { left: $('#btn-toggle-pool'), right: $('#btn-toggle-inspector') };
-    const areas = { level: $('#level-area'), cycle: $('#cycle-area'), graph: $('#graph-area'), mapping: $('#mapping-area') };
+    const areas = { progression: $('#progression-area'), level: $('#level-area'), cycle: $('#cycle-area'), graph: $('#graph-area'), mapping: $('#mapping-area') };
     const defaults = () => ({ left: 268, right: 308, hidden: new Set(), focus: false, drawer: null });
-    const panes = { level: defaults(), cycle: defaults(), graph: defaults(), mapping: defaults() };
+    const panes = { progression: defaults(), level: defaults(), cycle: defaults(), graph: defaults(), mapping: defaults() };
     let active = 'graph';
     let view = 'overview';
     let resource = 'capsules';
@@ -26,7 +26,7 @@
     function applyPanels() {
       const config = panes[active];
       const area = areas[active];
-      const label = active === 'cycle' ? '环路' : ['graph','level'].includes(active) ? '胶囊库' : '映射资源';
+      const label = active === 'cycle' ? '环路' : ['graph','level','progression'].includes(active) ? '胶囊库' : '映射资源';
       toggles.left.title = '折叠或展开' + label;
       toggles.left.setAttribute('aria-label', toggles.left.title);
       for (const side of ['left', 'right']) {
@@ -124,6 +124,7 @@
     function draw() {
       guide.sync(areas[active], active !== 'mapping' ? active : view === 'touch' ? 'touch' : 'mapping');
       if (active === 'level') return level.draw();
+      if (active === 'progression') return progression.draw();
       if (active === 'cycle') return cycle.draw();
       if (active !== 'mapping') return;
       const { groups, items } = getState();
@@ -232,6 +233,7 @@
 
     function switchTo(area) {
       if (active === 'level' && area !== active) level.leave();
+      if (active === 'progression' && area !== active) progression.leave();
       active = area;
       for (const [id, elem] of Object.entries(areas)) {
         elem.hidden = id !== active;
@@ -239,6 +241,9 @@
         $('[data-area="' + id + '"]').setAttribute('aria-pressed', String(!elem.hidden));
       }
       applyPanels();
+      const nav = $('.workspace-nav');
+      const tab = $('[data-area="' + active + '"]');
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
       draw();
       onSwitch();
     }
@@ -326,6 +331,7 @@
       },
       reset() {
         level.reset();
+        progression.reset();
         cycle.reset();
         K.reset();
         selected = null;

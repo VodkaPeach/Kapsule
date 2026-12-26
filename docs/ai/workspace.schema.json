@@ -13,7 +13,8 @@
         "graph",
         "cycle",
         "mapping",
-        "level"
+        "level",
+        "progression"
       ]
     },
     "scope": {
@@ -34,7 +35,9 @@
         "journeys",
         "cases",
         "runs",
-        "reviews"
+        "reviews",
+        "growthGraphs",
+        "growthItems"
       ]
     },
     "mode": {
@@ -350,6 +353,48 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "growthGraphs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthItems": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthPaths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthConditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthCosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "growthEffects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [],
@@ -568,6 +613,81 @@
         "$ref": "#/$defs/placement"
       },
       "minItems": 1
+    },
+    "growthGraphs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthGraphs"
+      }
+    },
+    "growthItems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthItems"
+      }
+    },
+    "growthPaths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthPaths"
+      }
+    },
+    "growthConditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthConditions"
+      }
+    },
+    "growthCosts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthCosts"
+      }
+    },
+    "growthEffects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthEffects"
+      }
+    },
+    "growthRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "items",
+              "objects",
+              "levels",
+              "growthGraphs",
+              "growthItems",
+              "growthPaths",
+              "growthConditions",
+              "growthCosts",
+              "growthEffects"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -4799,6 +4919,310 @@
           }
         }
       ]
+    },
+    "growthGraphs": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "review",
+            "ready"
+          ]
+        },
+        "updated": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthItems": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "graphId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "art": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthPaths": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "enum": [
+            "manual",
+            "auto",
+            "external"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthConditions": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "pathId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "item",
+            "holding"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthCosts": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "pathId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "growthEffects": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "grant",
+            "ability",
+            "resource",
+            "level",
+            "area",
+            "access"
+          ]
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "capsuleId": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pending": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "key",
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -4855,7 +5279,13 @@
               "cases": false,
               "runs": false,
               "reviews": false,
-              "deliveries": false
+              "deliveries": false,
+              "growthGraphs": false,
+              "growthItems": false,
+              "growthPaths": false,
+              "growthConditions": false,
+              "growthCosts": false,
+              "growthEffects": false
             }
           },
           "attachments": false,
@@ -4891,7 +5321,14 @@
                 "engineRefs": false
               }
             }
-          }
+          },
+          "growthRefs": false,
+          "growthGraphs": false,
+          "growthItems": false,
+          "growthPaths": false,
+          "growthConditions": false,
+          "growthCosts": false,
+          "growthEffects": false
         },
         "anyOf": [
           {
@@ -5056,7 +5493,13 @@
               "cases": false,
               "runs": false,
               "reviews": false,
-              "deliveries": false
+              "deliveries": false,
+              "growthGraphs": false,
+              "growthItems": false,
+              "growthPaths": false,
+              "growthConditions": false,
+              "growthCosts": false,
+              "growthEffects": false
             }
           },
           "levels": false,
@@ -5090,7 +5533,14 @@
                 "engineRefs": false
               }
             }
-          }
+          },
+          "growthRefs": false,
+          "growthGraphs": false,
+          "growthItems": false,
+          "growthPaths": false,
+          "growthConditions": false,
+          "growthCosts": false,
+          "growthEffects": false
         },
         "anyOf": [
           {
@@ -5302,7 +5752,13 @@
               "cases": false,
               "runs": false,
               "reviews": false,
-              "deliveries": false
+              "deliveries": false,
+              "growthGraphs": false,
+              "growthItems": false,
+              "growthPaths": false,
+              "growthConditions": false,
+              "growthCosts": false,
+              "growthEffects": false
             }
           },
           "attachments": false,
@@ -5338,7 +5794,14 @@
                 "engineRefs": false
               }
             }
-          }
+          },
+          "growthRefs": false,
+          "growthGraphs": false,
+          "growthItems": false,
+          "growthPaths": false,
+          "growthConditions": false,
+          "growthCosts": false,
+          "growthEffects": false
         },
         "anyOf": [
           {
@@ -5462,9 +5925,22 @@
               "plans": false,
               "media": false,
               "items": false,
-              "groups": false
+              "groups": false,
+              "growthGraphs": false,
+              "growthItems": false,
+              "growthPaths": false,
+              "growthConditions": false,
+              "growthCosts": false,
+              "growthEffects": false
             }
-          }
+          },
+          "growthRefs": false,
+          "growthGraphs": false,
+          "growthItems": false,
+          "growthPaths": false,
+          "growthConditions": false,
+          "growthCosts": false,
+          "growthEffects": false
         },
         "anyOf": [
           {
@@ -5876,6 +6352,233 @@
                   "name",
                   "views",
                   "include"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "workspace": {
+            "const": "progression"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "enum": [
+              "all",
+              "growthGraphs",
+              "growthItems",
+              "selection"
+            ]
+          },
+          "refs": false,
+          "attachments": false,
+          "scopeInfo": false,
+          "placements": false,
+          "relationTypes": false,
+          "instances": false,
+          "edges": false,
+          "systems": false,
+          "phases": false,
+          "flows": false,
+          "loops": false,
+          "plans": false,
+          "media": false,
+          "levels": false,
+          "floors": false,
+          "layers": false,
+          "objects": false,
+          "levelMedia": false,
+          "passages": false,
+          "portals": false,
+          "kits": false,
+          "palettes": false,
+          "bookmarks": false,
+          "schemes": false,
+          "filters": false,
+          "versions": false,
+          "routes": false,
+          "patrols": false,
+          "generators": false,
+          "triggers": false,
+          "players": false,
+          "journeys": false,
+          "cases": false,
+          "runs": false,
+          "reviews": false,
+          "deliveries": false,
+          "delete": {
+            "properties": {
+              "relationTypes": false,
+              "instances": false,
+              "edges": false,
+              "systems": false,
+              "phases": false,
+              "flows": false,
+              "loops": false,
+              "plans": false,
+              "media": false,
+              "levels": false,
+              "floors": false,
+              "layers": false,
+              "objects": false,
+              "levelMedia": false,
+              "passages": false,
+              "portals": false,
+              "kits": false,
+              "palettes": false,
+              "bookmarks": false,
+              "schemes": false,
+              "filters": false,
+              "versions": false,
+              "routes": false,
+              "patrols": false,
+              "generators": false,
+              "triggers": false,
+              "players": false,
+              "journeys": false,
+              "cases": false,
+              "runs": false,
+              "reviews": false,
+              "deliveries": false,
+              "groups": false,
+              "items": false
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "groups"
+            ]
+          },
+          {
+            "required": [
+              "items"
+            ]
+          },
+          {
+            "required": [
+              "growthGraphs"
+            ]
+          },
+          {
+            "required": [
+              "growthItems"
+            ]
+          },
+          {
+            "required": [
+              "growthPaths"
+            ]
+          },
+          {
+            "required": [
+              "growthConditions"
+            ]
+          },
+          {
+            "required": [
+              "growthCosts"
+            ]
+          },
+          {
+            "required": [
+              "growthEffects"
+            ]
+          },
+          {
+            "required": [
+              "delete"
+            ]
+          }
+        ],
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "full"
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "growthGraphs"
+              ]
+            },
+            {
+              "required": [
+                "growthItems"
+              ]
+            },
+            {
+              "required": [
+                "growthPaths"
+              ]
+            },
+            {
+              "required": [
+                "growthConditions"
+              ]
+            },
+            {
+              "required": [
+                "growthCosts"
+              ]
+            },
+            {
+              "required": [
+                "growthEffects"
+              ]
+            }
+          ],
+          "properties": {
+            "growthGraphs": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthItems": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "growthPaths": {
+              "items": {
+                "required": [
+                  "itemId"
+                ]
+              }
+            },
+            "growthConditions": {
+              "items": {
+                "required": [
+                  "pathId"
+                ]
+              }
+            },
+            "growthCosts": {
+              "items": {
+                "required": [
+                  "pathId"
+                ]
+              }
+            },
+            "growthEffects": {
+              "items": {
+                "required": [
+                  "itemId"
                 ]
               }
             }

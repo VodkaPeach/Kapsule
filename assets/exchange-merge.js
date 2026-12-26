@@ -85,7 +85,8 @@
   };
   const canReplace = (d) =>
     d.mode !== 'delta' &&
-    (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) : d.scope !== 'selection');
+    (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) :
+      d.workspace === 'progression' ? ['all', 'growthGraphs'].includes(d.scope) : d.scope !== 'selection');
   function conflict(ctx, t, label, before, after, options = ['保留本地', '采用外部']) {
     const value = ctx.opt.decisions?.[t];
     ctx.conflicts.push({ t, label, before, after, options, value, owner: ctx.owner });
@@ -168,7 +169,8 @@
           !(key === 'data' && !prev.data)
         )
           continue;
-        const diverged = baseline[key] !== undefined && baseline[key] !== fingerprint(prev[key]);
+        const diverged = baseline[key] !== undefined ? baseline[key] !== fingerprint(prev[key]) :
+          X.progression.includes(k) && previous && prev[key] !== undefined;
         if (diverged && k === 'plans' && nested.includes(key) && Array.isArray(prev[key])) {
           next[key] = mergeMembers(ctx, t, title, key, prev[key], v, baseline);
           continue;
@@ -191,7 +193,10 @@
         continue;
       delete next[key];
     }
-    if (prev && canonical(next) !== canonical(prev)) X.levelImpact?.(ctx, k, prev, next, users);
+    if (prev && canonical(next) !== canonical(prev)) {
+      X.levelImpact?.(ctx, k, prev, next, users);
+      X.growthImpact?.(ctx, k, prev, users);
+    }
     if (users.length && canonical(next) !== canonical(prev)) {
       const update = conflict(ctx, token(t, 'shared'), title + ' 也用于 ' + users.join('、'), prev, next, [
         '保留本地',
@@ -255,7 +260,7 @@
               synced: baseOf(local)
             });
         }
-        if (d.workspace === 'level') {
+        if (d.workspace === 'level' || d.workspace === 'progression') {
           const local = m.original[k].find((r) => r.id === id);
           const baseline = (m.same && d.baseline?.[token(k, key)]) || m.link(k, key)?.synced;
           if (local && baseline && canonical(baseOf(local)) !== canonical(baseline)) {
@@ -283,6 +288,7 @@
           graph: ['instances', 'edges', 'systems'],
           cycle: X.cycle,
           mapping: ['plans'],
+          progression: X.progression,
           level: X.level.filter((k) => k !== 'levelMedia')
         }[d.workspace];
         for (const k of keys) for (const r of out[k]) if (!included[k].has(r.id)) remove[k].add(r.id);
@@ -310,6 +316,7 @@
         }
     }
     X.removeLevelRows?.(ctx, remove);
+    X.removeGrowthRows?.(ctx, remove);
     const drop = (k, r, detail = '') => {
       remove[k].add(r.id);
       ctx.changes.push({
@@ -444,6 +451,7 @@
     deletions(ctx);
     X.finishLevels?.(ctx);
     X.finishCycle?.(ctx);
+    X.finishProgression?.(ctx);
     if (d.workspace !== 'level') X.layout?.(ctx);
     for (const e of out.edges) {
       const prev = state.edges.find((a) => a.id === e.id);
@@ -499,6 +507,7 @@
           if (['phases', 'flows'].includes(k))
             link.owners = normalized.loops.filter((l) => l[k].includes(id)).map((l) => l.id);
           if (X.level.includes(k)) link.owners = X.levelOwners(k, row, currentById);
+          if (X.progression.includes(k)) link.owners = X.growthOwners(k, row, currentById);
           if (!link.synced) link.synced = fields;
           else
             for (const key of [...Object.keys(r), ...(X.level.includes(k) ? r.unset || [] : [])]) {

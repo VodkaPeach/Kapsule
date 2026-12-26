@@ -101,7 +101,7 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 7);
+  assert.equal(original.version, 8);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
@@ -353,7 +353,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v7 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v8 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -383,12 +383,12 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 7],
-    ['save-1', 7],
-    ['save-2', 7]
+    ['save-1', 8],
+    ['save-1', 8],
+    ['save-2', 8]
   ]);
   await page.evaluate(() => {
-    const { levelDesign, ...v6 } = K.projectView.get();
+    const { levelDesign, progression, ...v6 } = K.projectView.get();
     v6.version = 6;
     v6.meta.title = 'v6 旧文件';
     v6.snapshots = [{ id: 'old', name: '旧工程', time: Date.now(), data: structuredClone(v6) }];
@@ -404,10 +404,29 @@ async function fileTargets(page) {
   await page.click('[data-action=import-json]');
   await page.getByText(/old-v6.json/).waitFor();
   assert.equal(await page.inputValue(title), 'v6 旧文件');
-  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 7);
+  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 8);
   await page.keyboard.press('Control+s');
-  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 7]]);
-  console.log('PASS legacy file protection and per-project target isolation (mock handles)');
+  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 8]]);
+  for (const current of [7, 8]) {
+    await page.evaluate((version) => {
+      const { progression, snapshots, ...legacy } = K.projectView.get();
+      legacy.version = 7;
+      legacy.meta.title = '快照升级 ' + version;
+      const raw = {...legacy, version, snapshots:[{id:'pg', name:'升级前', data:legacy}]};
+      if (version === 8) raw.progression = progression;
+      window.showOpenFilePicker = async () => [{
+        name: 'old-' + version + '.json',
+        getFile: async () => new File([JSON.stringify(raw)], 'old-' + version + '.json'),
+        createWritable: () => window.targets.push(['old-file', '禁止覆盖'])
+      }];
+    }, current);
+    await page.click('#btn-io-menu');
+    await page.click('[data-action=import-json]');
+    await page.getByText('已打开工程文件：old-' + current + '.json', {exact:false}).waitFor();
+    await page.keyboard.press('Control+s');
+    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 8]);
+  }
+  console.log('PASS legacy file protection including v7 snapshots and per-project target isolation (mock handles)');
 }
 
 async function writeFailures(page) {
@@ -532,11 +551,27 @@ async function installed(manifestId) {
       const rows = design.objects.filter((o) => o.floorId === f.id && o.capsuleId === fish);
       assert.equal(rows.filter((o) => o.attrs?.移动速度 === '0.75').length, 1);
     }
+    await app.click('[data-area=progression]');
+    await app.click('#pg-empty [data-pg=new]');
+    await app.fill('.pg-dialog [name=name]', '离线打捞');
+    await app.click('.pg-dialog button[type=submit]');
+    await app.locator('#pg-left [data-cap="' + fish + '"]').click();
+    await app.locator('#pg-board').click({position:{x:85,y:110}});
+    const growth = await app.evaluate(() => K.projectView.get().progression);
+    assert.equal(growth.growthItems[0].capsuleId, fish);
     await saved(app);
     await app.close();
     await context.setOffline(true);
     const reopened = await launch();
     assert.equal(await reopened.inputValue(title), '独立窗口');
+    await reopened.click('[data-area=progression]');
+    await reopened.locator('.pg-node').first().waitFor();
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);
+    await reopened.click('.pg-node');
+    await edit(reopened,'#pg-right [data-field=name]','断网后修改');
+    await reopened.click('#btn-undo');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);
+    console.log('PASS installed PWA reopens and edits growth data without a connection');
     await reopened.click('[data-area=level]');
     await reopened.selectOption(floor, design.floors[1].id);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);

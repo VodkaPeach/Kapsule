@@ -6,6 +6,8 @@
   const scopes = (X.scopeNames = {
     all: '整个工作区',
     levels: '指定关卡',
+    growthGraphs: '指定成长图',
+    growthItems: '指定成长项',
     routes: '路线',
     generators: '生成器',
     triggers: '事件链',
@@ -31,6 +33,7 @@
       state = host.state(),
       a = X.rows(state);
     const opt = { scope: 'all', tree: 'only', ids: [], attachments: [], source: host.source() };
+    if (s.options?.growth && s.w === 'progression') Object.assign(opt, s.options.growth);
     if (s.levelIds && s.w === 'level') {
       opt.scope = 'levels';
       opt.ids = s.levelIds;
@@ -58,7 +61,7 @@
         select(
           'scope',
           '导出范围',
-          X.scopes[w].map((k) => [k, w === 'level' && k === 'selection' ? '当前选区' : scopes[k]]),
+          X.scopes[w].map((k) => [k, ['level', 'progression'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
           scope
         ) +
         select('basis', '内容与比较基准', bases, basis) +
@@ -155,7 +158,7 @@
             opt.scope === 'selection'
               ? w === 'level'
                 ? host.level().ids
-                : host.selection()
+                : w === 'progression' ? host.progression().ids : host.selection()
               : w === 'level' && opt.scope === 'levels' && host.level().id
                 ? [host.level().id]
                 : opt.scope === 'systems' && host.system()
