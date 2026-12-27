@@ -937,8 +937,8 @@
     actions['sim-records'] = fetchRecords;
     actions['sim-resume'] = async (id) => {
       const activeProject = host.project(),
-        record = st.records.find((a) => a.id === id);
-      if (!record) return;
+        record = await E.records.meta(id);
+      E.check(record?.kind === 'checkpoint' && record.project === activeProject, '存档不在当前工程中');
       const data = await E.records.load(id);
       if (activeProject !== host.project() || !active()) return;
       E.check(data.version === 1, '存档版本不受支持，请保留原记录');

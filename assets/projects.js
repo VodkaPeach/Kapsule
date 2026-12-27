@@ -463,6 +463,7 @@
         try {
           const first = initial();
           first.revision = 1;
+          first.savedAt = Date.now();
           projects.add(first);
           settings.put(first.id, 'active');
           done(first);
@@ -492,7 +493,7 @@
         }
         function write() {
           if (remove) projects.delete(remove.id);
-          const saved = { ...record, revision: record.revision + 1 };
+          const saved = { ...record, revision: record.revision + 1, savedAt: Date.now() };
           if (!activate && record.revision) saved.lastOpenedAt = openedAt;
           projects.put(saved);
           if (activate) settings.put(saved.id, 'active');

@@ -102,11 +102,44 @@
       };
     }
   }
+
+  // Keep scope defaults local to the editor that initiated the export.
+  X.localRange = (host,w,rows) => {
+    const valid = (kind,ids) => {
+      if (!ids?.length) return [];
+      const set = new Set(ids);
+      return (rows[kind] || []).filter(r=>set.has(r.id)).map(r=>r.id);
+    };
+    const one = (scope,id) => id && valid(scope,[id]).length ? {scope,ids:[id]} : {};
+    const selection = (ids,fallback={}) => ids.length ? {scope:'selection',ids} : fallback;
+    if (w==='graph') return selection(valid('instances',host.selection()),one('systems',host.system()));
+    if (w==='cycle') return one('loops',host.cycle());
+    if (w==='mapping') return one('plans',host.mapping());
+    if (w==='level') {
+      const a=host.level();
+      return selection(valid('objects',a.ids),one('levels',a.id));
+    }
+    if (w==='progression') {
+      const a=host.progression();
+      return selection(valid('growthItems',a.ids),one('growthGraphs',a.id));
+    }
+    if (w==='behavior') {
+      const a=host.behavior();
+      return selection(a.ids,one('behaviorPlans',a.behaviorPlans));
+    }
+    if (w==='economy') return selection(host.economy());
+    return {};
+  };
   X.ui.export = (s) => {
     const { host, page, body, at, notice, clipboard, $ } = s,
       state = host.state(),
       a = X.rows(state);
     const opt = { scope: 'all', tree: 'only', ids: [], attachments: [], source: host.source() };
+    if (s.options?.local) Object.assign(opt, X.localRange(host, s.w, a));
+    if (s.options?.transfer?.area === s.w) {
+      const {scope, ids} = s.options.transfer;
+      if (scope) Object.assign(opt, {scope, ids:ids || []});
+    }
     if (s.options?.economy && s.w === 'economy') Object.assign(opt, s.options.economy);
     if (s.options?.growth && s.w === 'progression') Object.assign(opt, s.options.growth);
     if (s.w === 'behavior' && s.options?.behaviorExport) Object.assign(opt, s.options.behaviorExport);
@@ -275,6 +308,8 @@
           key = el.name;
         if (key === 'workspace') {
           s.w = el.value;
+          s.options = undefined;
+          s.levelIds = undefined;
           return X.ui.export(s);
         }
         if (w === 'progression' && window.PG.scopeChange(body, opt, el)) return render();

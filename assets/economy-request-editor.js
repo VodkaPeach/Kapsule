@@ -143,6 +143,10 @@
       showChanges();
     }
     S.bindAuthor(L, { ...api, store, select });
+    E.openTask = id => {
+      L.go('studies');
+      return id ? actions['request-open'](id) : actions['study-request']();
+    };
     actions['request-open'] = async (id) => {
       const st = current(),
         project = host.project();
@@ -266,6 +270,7 @@
       st.draft = content.querySelector('[name=reply]').value.trim();
       st.page = 0;
       inspect(v, st);
+      if (st.proposal) K.taskJournal.write(host.project(),'economy',st.request.id,{status:'review'});
       showChanges();
     };
     const revise = (fn) => {
@@ -330,6 +335,7 @@
         (o.decisions ??= {})[p.conflicts[el.dataset.conflict].t] = el.value;
       });
     async function latest(st) {
+      await K.taskJournal.check(host.project(),'economy',st.request.id);
       const meta = await R.meta(st.request.id);
       check(
         st === current() && meta?.project === host.project() && meta.revision === st.request.revision,
@@ -379,6 +385,13 @@
         '已保存采纳前快照，可整次撤销',
         { exchange: true }
       );
+      const p = st.proposal, index = E.byId(next);
+      const changes = (p.local || p.chosen).map(a => {
+        const row = index[a.k]?.get(a.id);
+        return { ...a, title: row ? E.display(index, a.k, row) : a.id };
+      });
+      await K.taskJournal.finish(host.project(), 'economy', p.task.id, changes,
+        p.chosen.length < p.operations.length);
       st.applied = true;
       show('request', true);
     };

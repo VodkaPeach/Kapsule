@@ -14,6 +14,72 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <!-- A failed script must not let the remaining editors open a partial project. -->
+  <script>
+    (() => {
+      const { kapsuleRetry, ...previous } = history.state || {};
+      let failed = false;
+      async function recover(url) {
+        if (failed || !url.startsWith(new URL('./', location.href).href)) return;
+        failed = true;
+        window.stop();
+        // WebKit may retain an interrupted script across reloads. Refresh just that file first.
+        async function retry() {
+          if (location.protocol !== 'file:') {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 4000);
+            try {
+              const res = await fetch(url, { cache: 'reload', signal: controller.signal });
+              if (!res.ok) return false;
+              await res.arrayBuffer();
+            } catch {
+              return false;
+            } finally {
+              clearTimeout(timer);
+            }
+          }
+          location.reload();
+          return true;
+        }
+        if (!kapsuleRetry) {
+          try {
+            history.replaceState({ ...previous, kapsuleRetry: true }, '');
+            if (await retry()) return;
+          } catch {}
+        }
+        const error = document.createElement('dialog');
+        error.id = 'startup-error';
+        error.setAttribute('aria-label', '工作台未能打开');
+        error.innerHTML = '<h2 class="modal-header">工作台未能打开</h2><p class="modal-body"></p>' +
+          '<div class="modal-footer"><button class="primary-sm-btn" type="button">重新打开</button></div>';
+        const message = error.querySelector('p'), button = error.querySelector('button');
+        const action = location.protocol === 'file:' ? '请检查本地文件夹。' : '请检查网络后重试。';
+        const description = '无法载入 ' + url.split('/').pop() + '。' + action;
+        message.textContent = description;
+        button.onclick = async () => {
+          button.disabled = true;
+          message.textContent = '正在重新载入…';
+          if (!await retry()) {
+            message.textContent = description;
+            button.disabled = false;
+          }
+        };
+        error.oncancel = event => event.preventDefault();
+        if (!document.body) document.documentElement.append(document.createElement('body'));
+        document.body.append(error);
+        error.showModal();
+      }
+      function onError(event) {
+        if (event.target instanceof HTMLScriptElement && event.target.src) recover(event.target.src);
+        if (event.target instanceof HTMLLinkElement && event.target.rel === 'stylesheet') recover(event.target.href);
+      }
+      addEventListener('error', onError, true);
+      addEventListener('DOMContentLoaded', () => {
+        removeEventListener('error', onError, true);
+        if (!failed && kapsuleRetry) history.replaceState(previous, '');
+      }, { once: true });
+    })();
+  </script>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./assets/level.css">
   <link rel="stylesheet" href="./assets/progression.css">
@@ -44,7 +110,7 @@
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
           </button>
           <button class="text-btn" type="button" id="ia-drafts" hidden></button>
-          <span id="save-indicator" class="save-indicator" aria-live="polite">正在打开…</span>
+          <button type="button" id="save-indicator" class="save-indicator" aria-haspopup="dialog" aria-live="polite">正在打开…</button>
         </div>
       </div>
       <nav aria-label="工作区" class="workspace-nav">
@@ -779,8 +845,13 @@
       <button type="button" id="ia-close" class="icon-btn" aria-label="关闭">×</button></header>
     <div id="ia-body"></div>
   </dialog>
+  <script src="./assets/project-status.js"></script>
   <script src="./assets/project-images.js"></script>
   <script src="./assets/project-templates.js"></script>
+  <script src="./assets/project-timeline.js"></script>
+  <script src="./assets/project-exchange.js"></script>
+  <script src="./assets/task-journal.js"></script>
+  <script src="./assets/project-tasks.js"></script>
   <script src="./assets/project-tools.js"></script>
   <script src="./assets/local-drafts.js"></script>
   <script src="./assets/navigation-history.js"></script>

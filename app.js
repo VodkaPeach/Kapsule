@@ -570,15 +570,15 @@
     return newRecord(legacy === null ? createInitialState() : normalizeState(JSON.parse(legacy)));
   }
 
-  function report(message, failed = false) {
+  function report(message, failed = false, detail = '') {
     dom.saveIndicator.textContent = message;
     dom.saveIndicator.classList.toggle('save-error', failed);
-    dom.saveIndicator.title = message;
+    saves.report(detail);
   }
 
   function saveFailure(error) {
     const message = error.name === 'QuotaExceededError' ? '空间不足' : '本地保存失败';
-    report(message + '，请另存', true);
+    report(message + '，请另存', true, error.message);
     showToast(message + ' · ' + error.message + '。请另存 JSON');
   }
 
@@ -649,6 +649,7 @@
           const saving = revision;
           const result = await store.commit({ ...current, data: clone(state) });
           current.revision = result.revision;
+          current.savedAt = result.savedAt;
           committed = saving;
         }
         report('已自动保存');
@@ -666,7 +667,7 @@
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
   window.addEventListener('beforeunload', e => {
-    if (revision !== committed) { flush(); e.preventDefault(); e.returnValue = ''; }
+    if (revision !== committed || K.taskJournal.saving) { flush(); e.preventDefault(); e.returnValue = ''; }
   });
 
   // Serialize switches with writes. No delayed edit can land on the new project.
@@ -769,6 +770,7 @@
             if (active) {
               pushHistory();
               current.revision = saved.revision;
+              current.savedAt = saved.savedAt;
               state.meta = data.meta;
               renderTopbarControls();
             }
@@ -785,6 +787,8 @@
               await store.remove(record, current.id);
             }
             drafts.forget(record.id);
+            saves.forget(record.id);
+            K.taskJournal.forget(record.id).catch(() => showToast('部分本机任务记录未清理，请检查浏览器存储'));
             await refreshProjects();
           }
         }
@@ -854,6 +858,7 @@
     const slug = (state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board') + (audio ? '' : '-仅录音引用');
     const content = JSON.stringify(audio ? state : window.GW.withoutAudio(state), null, 2);
     if (!audio) forceSaveAs = true;
+    const recorded = audio ? saves.begin(state, '工程 JSON') : () => {};
 
     if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
       try {
@@ -870,6 +875,7 @@
         const writable = await handle.createWritable();
         await writable.write(content);
         await writable.close();
+        recorded(handle.name, false);
         if (current === owner) {
           if (audio) currentFileHandle = handle;
           showToast('已保存工程文件：' + handle.name);
@@ -884,6 +890,7 @@
     }
 
     downloadFile(slug + '.json', content, 'application/json;charset=utf-8');
+    recorded(slug + '.json', true);
     if (current === owner) showToast('已请求下载工程 JSON');
   }
 
@@ -4349,6 +4356,7 @@
     }
   });
   const drafts = K.createDrafts({ toast: showToast });
+  const saves = K.createSaveStatus({ current:()=>current, getState:()=>state, drafts, flush, canSave:()=>!!store });
   const economy = window.EC.createEditor({
     drafts,
     resume: visit => workspace.switchTo('economy', { visit, reveal: 'right' }),
@@ -4410,6 +4418,7 @@
     'selectedNodeIds selectedEdgeId selectedSystemId activeTab collapsed locations snapToGrid activeRelationTypeId',
     'poolGroupFilter poolSearch canvasGroupFilter canvasRelationFilter');
   const workspace = window.createWorkspaces({
+    saves, useSnapshot,
     editProject(patch, local) {
       if (historyPaused) {
         alert('请先结束关卡走查，再修改工程。');
@@ -4483,20 +4492,43 @@
   });
 
   const archive = K.archive.init({
+    backup: saves.begin,
     get:()=>state,
     load:(raw,name,handle)=>loadProjectJsonText(raw,name,null,handle),
-    snapshot(id,name){
-      const {snapshots=[],...data}=state;
-      const saved = snapshots.find(s=>s.id===id);
-      const entry={id:uid('snapshot'),name:saved?'恢复前 · '+state.meta.title:name,time:Date.now(),data:clone(data)};
-      if (saved) {
-        const next=normalizeState(saved.data);
-        restoreProject({...current,data:{...next,snapshots:[entry,...snapshots]}});
-      } else state.snapshots=[entry,...snapshots];
+    snapshot(id, name) {
+      if (id) {
+        useSnapshot(id);
+        return;
+      }
+      const { snapshots = [], ...data } = state;
+      state.snapshots = [{id:uid('snapshot'),name,time:Date.now(),data:clone(data)}, ...snapshots];
       persistState();
-      showToast(saved?'已恢复，原版本可从快照找回':'已创建快照');
+      showToast('已创建快照');
     }
   });
+  function useSnapshot(id, title) {
+    if (!workspace.prepareReplace()) return;
+    const owner = current.id;
+    projectCommand(async () => {
+      const { snapshots = [], ...data } = state;
+      const point = snapshots.find(r => r.id === id);
+      if (owner !== current.id || !point) throw Error('快照已更改，请重新打开历史与版本');
+      const next = normalizeState(clone(point.data));
+      next.meta.updatedAt = new Date().toISOString();
+      if (title) {
+        next.meta.title = title;
+        await addProject(next);
+        return showToast('已从快照新建工程，原工程保留在工程库');
+      }
+      const before = {id:uid('snapshot'),name:'恢复前 · ' + state.meta.title,time:Date.now(),data:clone(data)};
+      next.snapshots = [before,...snapshots];
+      // Store the backup and replacement together. A failed write leaves the current editor intact.
+      const saved = await store.commit({...current, data:next});
+      restoreProject(saved);
+      showToast('已恢复，原版本可从快照找回');
+    });
+  }
+
   K.init({
     ...workspace, toast:showToast,
     commit(change) {
@@ -4513,6 +4545,7 @@
 
   const exchangeHost = {
     state: () => state,
+    project: () => current.id,
     blank: createInitialState,
     source: () => state.exchange?.source || current.id,
     rememberSource() {
@@ -4522,6 +4555,8 @@
       }
     },
     selection: () => [...ui.selectedNodeIds],
+    cycle: () => cycle.capture().loop,
+    mapping: () => K.ui.plan,
     level: () => level.selection(),
     progression: () => progression.selection(),
     economy: () => economy.selection(),
@@ -4546,6 +4581,8 @@
         if (next === state) return;
         await window.KapsuleProjects.validateMedia([next]);
         X.check(owner === state && rev === revision, '工程已变化，请重新预览');
+        await K.taskJournal.checkExchange(ctx.opt);
+        X.check(owner === state && rev === revision, '工程已变化，请重新预览');
         if (ctx.opt.behaviorTask) behavior.checkTask(ctx.opt.behaviorTask);
         if (ctx.d.workspace === 'writing') window.GW.verifyGrant?.(ctx.d, ctx.opt, state);
         if (fresh) {
@@ -4568,6 +4605,7 @@
           report('临时会话，请另存', true);
         } else report('已自动保存');
         if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
+        await K.taskJournal.commit(ctx);
         workspace.switchTo(ctx.d.workspace);
         if (ctx.d.workspace === 'writing') {
           writingEditor.imported(ctx);

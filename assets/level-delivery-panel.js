@@ -97,12 +97,12 @@
     );
   }
   const assign = (array, key, on) => (on ? [...new Set([...array, key])] : array.filter((id) => id !== key));
-  function openDelivery(e) {
+  function openDelivery(e, initialFormat = 'html') {
     const root = dialog('交付资料', '', 'ld-delivery');
     const main = root.querySelector('.ld-content');
     let id = '',
       opt = L.deliveryOptions(e.sc),
-      format = 'html',
+      format = initialFormat,
       busy = false,
       approved = false,
       cancelled = false;

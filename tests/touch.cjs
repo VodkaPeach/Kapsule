@@ -1,6 +1,6 @@
 const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
-const { open, download, reload, upload, errors, library, command } = require('./foundation.cjs');
+const { open, download, restoreSnapshot, reload, upload, errors, library, command } = require('./foundation.cjs');
 const { action, change, view, capsule, create, dialog } = require('./mapping.cjs');
 const field = (k) => 'dialog[open] [name="' + k + '"]';
 const submit = (p) => p.click('dialog[open] [value=ok]');
@@ -237,10 +237,10 @@ async function archive(p, ids) {
   await p.click('dialog[open] [value=create]');
   await p.fill(title, '后续修改');
   await io(p, 'snapshots');
-  await p.click('dialog[open] [value=restore]');
+  await restoreSnapshot(p);
   assert.equal(await p.inputValue(title), name);
   await io(p, 'snapshots');
-  await p.click('dialog[open] [value=restore]');
+  await restoreSnapshot(p);
   assert.equal(await p.inputValue(title), '后续修改');
   const original = await download(p);
   const pending = p.waitForEvent('download');

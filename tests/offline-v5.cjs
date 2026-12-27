@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs/promises'),
   assert = require('node:assert/strict');
-const { open, errors, upload, download, reload } = require('./foundation.cjs');
+const { open, errors, upload, download, restoreSnapshot, reload } = require('./foundation.cjs');
 async function run(root) {
   const [json, zip] = await Promise.all(['.json', '.kapsule'].map((ext) => fs.readFile(root + ext)));
   const base = JSON.parse(json),
@@ -144,7 +144,7 @@ async function run(root) {
     await reopened.click('#btn-workspace');
     await reopened.click('#exchange [data-io=history]');
     await reopened.click('#exchange [data-io=restore-0]');
-    await reopened.click('dialog[open] [value=restore]');
+    await restoreSnapshot(reopened);
     assert.deepEqual((await download(reopened)).exchange, changed.exchange);
     console.log(
       'PASS workspace v1 shared phase, manual layout, scoped export, delta, repeated input and offline recovery'

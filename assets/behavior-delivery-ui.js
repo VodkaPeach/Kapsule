@@ -16,7 +16,7 @@
     '<div class="sb-delivery-list">' +
     items.map((r) => check(key, caption(r), !ids || ids.includes(r.id), r.id)).join('') +
     '</div>';
-  function deliver(e) {
+  function deliver(e,format) {
     const s = e.s,
       design = e.d;
     const selection = [...(e.view ? e.v.ids : e.ui.ids)];
@@ -28,6 +28,7 @@
     if (selection.length) scopes.push(['selection', '当前选区 · ' + selection.length + ' 项']);
     const o = {
       ...B.deliveryDefaults,
+      ...(format ? {format} : {}),
       ids: [e.plan.id],
       name: '',
       source: window.WorkspaceIO.currentSource(),
@@ -357,6 +358,7 @@
     draw();
   }
   B.modules.push((e) => {
+    B.deliverFromProject = format => deliver(e,format);
     e.actions.deliver = () => deliver(e);
   });
 })();

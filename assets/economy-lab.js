@@ -205,6 +205,12 @@
       }
       return state.contexts.get(key);
     }
+    E.openRun = record => {
+      const single = record.kind === 'checkpoint', batch = record.engine === 'experiments';
+      go(single ? 'simulation' : batch ? 'experiments' : 'studies');
+      const action = single ? 'sim-resume' : batch ? 'batch-result' : 'study-result';
+      return actions[action](record.id);
+    };
     function go(view, key) {
       pause();
       if (view === 'flow' && !v.sc.model && v.d.ecDefinitions.length) view = 'values';

@@ -54,17 +54,33 @@ browserTest(async (p, browser) => {
     await p.click('#btn-io-menu');
     await p.click('[data-action=' + cmd + ']');
     await p.locator('.gw-dialog[aria-label="工程备份中的录音"]').waitFor();
-    if (!withFiles) await snapshot(p, 'backup');
+    if (!withFiles) {
+      await snapshot(p, 'backup');
+      await p.setViewportSize({ width: 390, height: 844 });
+      await snapshot(p, 'backup-mobile');
+      await p.setViewportSize({ width: 1440, height: 900 });
+    }
     await form(p, withFiles ? 'submit' : 'skip-audio');
     return fs.readFile(await (await downloading).path());
   };
+  const record = () =>
+    p.evaluate(() => JSON.parse(localStorage.getItem('kapsule.backup.v1.' + WorkspaceIO.currentProject())));
   const archive = await save('archive-as', true);
+  const originalRecord = await record();
+  assert.equal(originalRecord.format, '.kapsule');
   const lean = await save('archive-as', false);
   assert(archive.length > lean.length + sample.buffer.length * 0.99);
   const noAudio = JSON.parse(await save('export-json', false));
   assert(!noAudio.writing.audioFiles.length);
+  assert.deepEqual(await record(), originalRecord);
+  await p.click('#save-indicator');
+  const status = await p.innerText('#ia-save-detail');
+  assert.match(status, /已请求下载.*kapsule/);
+  assert.doesNotMatch(status, /仅录音引用/);
+  await p.click('#ia-close');
   const original = JSON.parse(await save('export-json', true));
   assert.equal(original.writing.audioFiles.length, 1);
+  assert.equal((await record()).format, '工程 JSON');
   assert.equal((await book(p)).audioFiles.length, 1);
   const fromBundle = async (buffer, ok) => {
     const other = await open(browser);

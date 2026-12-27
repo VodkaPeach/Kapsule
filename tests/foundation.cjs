@@ -68,6 +68,12 @@ async function activate(page, area) {
 const ready = (page) => page.waitForSelector('#app:not([inert])');
 const saved = (page) =>
   page.waitForFunction(() => document.querySelector('#save-indicator').textContent === '已自动保存');
+async function restoreSnapshot(page) {
+  await page.click('dialog[open] button[value=restore]');
+  // The dialog closes before the project and its safety copy finish committing.
+  await ready(page);
+  await page.locator('#toast:text-is("已恢复，原版本可从快照找回")').waitFor();
+}
 async function reload(page) {
   await saved(page);
   await page.reload();
@@ -812,7 +818,7 @@ async function installed(manifestId) {
   }
 }
 
-async function offline(browser) {
+async function serve(use, interrupt) {
   const mime = {
     '.html': 'text/html',
     '.js': 'text/javascript',
@@ -826,6 +832,7 @@ async function offline(browser) {
     const asset = req.url === '/Kapsule/' ? 'index.html' : req.url.replace(/^\/Kapsule\//, '');
     try {
       if (!/^(assets\/)?[\w.-]+$/.test(asset) || !mime[path.extname(asset)]) throw new Error();
+      if (interrupt?.(asset)) return res.writeHead(503, { 'Cache-Control': 'no-store' }).end();
       const content = await fs.readFile(path.join(root, asset));
       res.writeHead(200, { 'Content-Type': mime[path.extname(asset)] }).end(content);
     } catch {
@@ -835,6 +842,14 @@ async function offline(browser) {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const url = 'http://127.0.0.1:' + server.address().port + '/Kapsule/';
+    await use(url);
+  } finally {
+    server.close();
+  }
+}
+
+async function offline(browser) {
+  await serve(async url => {
     if (process.env.KAPSULE_PWA_TEST) await installed(url);
     const page = await open(browser, url);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -896,9 +911,7 @@ async function offline(browser) {
     await writeFailures(page);
     await page.context().close();
     console.log('PASS offline Service Worker reload, offline edit, quota warning, export and recovery');
-  } finally {
-    server.close();
-  }
+  });
 }
 
 async function main() {
@@ -926,4 +939,4 @@ if (require.main === module)
     console.error(error);
     process.exitCode = 1;
   });
-module.exports = { open, activate, ready, saved, reload, download, upload, library, command, errors, edit, pool, node };
+module.exports = { serve, open, activate, ready, saved, restoreSnapshot, reload, download, upload, library, command, errors, edit, pool, node };
