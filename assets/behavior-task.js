@@ -63,6 +63,15 @@
     }
     return out;
   }
+  // A field used as a reference in a case can identify the owner of a different record.
+  function fixedOwner(k, f) {
+    return (
+      ['sceneId', 'caseId', 'planId', 'machineId'].includes(f) ||
+      (k === 'behaviorCells' && ['rowId', 'columnId'].includes(f)) ||
+      (k === 'behaviorSteps' && ['stateId', 'transitionId'].includes(f)) ||
+      (k === 'behaviorArgs' && ['stateId', 'nodeId', 'stepId', 'portId'].includes(f))
+    );
+  }
   function ownership(index, k, r) {
     const own = [index.plan(k, r), index.chart(k, r), r.stateId, r.transitionId];
     if (r.sceneId) own.push(r.sceneId);
@@ -141,8 +150,7 @@
                   ? allowed.has(f)
                   : categories.includes('rules')
                 : allowed.has(f)) &&
-              f !== 'sceneId' &&
-              f !== 'caseId' &&
+              !fixedOwner(k, f) &&
               !(k === 'machines' && f === 'kind') &&
               !(k === 'behaviorInputs' && f === 'kind') &&
               !(k === 'behaviorMarks' && f === 'kind')
@@ -234,7 +242,9 @@
     if (!fresh && task.scope !== 'instance')
       check(fingerprint(users(s, task.planId)) === task.users, '方案使用方已变化，请复核共享范围并重新发起任务');
     const denied = [],
-      rights = new Map(task.rights.map((r) => [token(r.k, r.id), new Set(r.fields)]));
+      rights = new Map(
+        task.rights.map((r) => [token(r.k, r.id), new Set(r.fields.filter((f) => !fixedOwner(r.k, f)))])
+      );
     const maps = Object.fromEntries(X.allowed.behavior.map((k) => [k, B.byId(s.behavior[k] || s[k])]));
     for (const [k, list] of Object.entries(d.delete || {}))
       for (const id of list) denied.push('删除 ' + X.labels[k] + ' · ' + id);
@@ -324,7 +334,7 @@
         for (const f of new Set([...Object.keys(before), ...Object.keys(after)]))
           if (X.canonical(before[f]) !== X.canonical(after[f]))
             check(
-              allowed.includes(f) ||
+              (allowed.includes(f) && !fixedOwner(k, f)) ||
                 (f === 'ownFields' &&
                   before.baseId &&
                   (after.ownFields || []).every(

@@ -208,6 +208,18 @@ console.log('PASS typed chart exports, scoped tasks, idempotent import and seman
     ],
     behaviorNodes: [{ id: process.id, name: '越界修改' }]
   };
+  const right = record.rights.find((r) => r.k === 'behaviorCells' && r.id === target.id);
+  assert(!right.fields.includes('rowId'));
+  const all = B.task(workspace, {
+    scope: 'behaviorPlans',
+    planId: row.planId || design.behaviorPlans[0].id,
+    source: workspace.exchange.source,
+    goal: '检查可改规则'
+  }).record;
+  assert(all.rights.some((r) => r.k === 'behaviorSteps'));
+  assert(all.rights.every((r) => r.k !== 'behaviorSteps' || !r.fields.includes('transitionId')));
+  // Receiving a response to an older task must enforce the same ownership constraints.
+  right.fields.push('rowId');
   const limit = X.preview(workspace, delta, { behaviorTask: record });
   assert.equal(limit.denied.length, 3);
   assert.equal(B.find(limit.result.behavior.behaviorCells, target.id).literal, '未解锁');
