@@ -16,6 +16,9 @@ suite(async (browser) => {
     other = design.states[2];
   await p.click('#btn-workspace');
   const exported = () => p.locator('#exchange textarea[readonly]').inputValue().then(JSON.parse);
+  assert.equal(await p.inputValue('#exchange [name=scope]'), 'selection');
+  assert.equal((await exported()).states.length, 1);
+  await p.selectOption('#exchange [name=scope]', 'all');
   const full = await exported();
   assert.equal(full.workspace, 'behavior');
   assert.equal(full.states.length, 5);

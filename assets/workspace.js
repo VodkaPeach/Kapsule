@@ -5,7 +5,7 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, editProject, revision, escapeHtml, project, toast, graph, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor }) {
+  window.createWorkspaces = function ({ getState, editProject, saves, useSnapshot, revision, escapeHtml, project, toast, graph, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
@@ -284,7 +284,7 @@
       return ok;
     }
     const navigation = K.createNavigation({
-      project, getState, editProject, revision, guide, toast, switchTo, navigate, capture: trail.capture, active: () => active, reveal
+      project, getState, editProject, saves, useSnapshot, revision, guide, toast, switchTo, navigate, capture: trail.capture, active: () => active, reveal
     });
     function switchTo(area, options = {}) {
       if (!Object.hasOwn(areas, area)) return false;
@@ -372,6 +372,7 @@
       navigate,
       remember: trail.remember,
       checkpoint: trail.checkpoint,
+      prepareReplace: () => active !== 'economy' || economy.leave(),
       isGraph: () => active === 'graph',
       reveal,
       dismiss() {

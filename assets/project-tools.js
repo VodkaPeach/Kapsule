@@ -11,9 +11,10 @@
     const links = () => `<section class="ia-tools"><h3>工程</h3>${Object.entries(titles).map(([id, label]) =>
       `<button data-tool="${id}">${label}</button>`).join('')}</section>`;
     const run = (key, label) => `<button data-run="${key}">${label}</button>`;
+    $('#save-indicator').onclick = () => open('status');
     function open(id) {
       const home = id === 'project';
-      $('#ia-heading').textContent = home ? '工程管理面板' : titles[id];
+      $('#ia-heading').textContent = home ? '工程管理面板' : id === 'status' ? '保存状态' : titles[id];
       $('#ia-query').hidden = true;
       $('#ia-home').hidden = home;
       const state = getState();
@@ -22,7 +23,10 @@
       if (home) {
         body.insertAdjacentHTML('beforeend', `<div class="ia-home">${links()}</div>
           <div class="ia-row"><button data-command-local="library">打开工程库</button>
+          <button data-tool="status">保存状态</button>
           ${run('archive-save', '保存完整工程')}${run('export-json', '保存工程 JSON')}</div>`);
+      } else if (id === 'status') {
+        host.saves.mount(body,run);
       } else if (id === 'capsules') {
         capsules(state);
       } else if (id === 'media') {
@@ -30,20 +34,11 @@
       } else if (id === 'templates') {
         K.showTemplateLibrary(host);
       } else if (id === 'timeline') {
-        body.insertAdjacentHTML('beforeend', `<div class="ia-options">${run('snapshots', '工程快照 · ' + (state.snapshots || []).length)}
-          ${run('workspace-history', '工作区导入记录')}</div>`);
+        K.showTimeline({ ...host, run });
       } else if (id === 'tasks') {
-        body.insertAdjacentHTML('beforeend', `<div class="ia-options">${run('workspace-ai', '复制 AI 生成规范')}
-          ${run('workspace-import', '导入工作区 JSON 并预览差异')}</div>`);
+        K.showTasks(host);
       } else if (id === 'exchange') {
-        const groups = new Map();
-        for (const c of commands()) {
-          if (['clear-board', 'batch-add', 'snapshots'].includes(c.action)) continue;
-          if (!groups.has(c.scope)) groups.set(c.scope, []);
-          groups.get(c.scope).push(run(c.action, esc(c.title)));
-        }
-        body.insertAdjacentHTML('beforeend', `<div class="ia-domains">${[...groups].map(([label, rows]) =>
-          `<section><h3>${esc(label)}</h3>${rows.join('')}</section>`).join('')}</div>`);
+        K.showTransfers({ ...host, run });
       }
       body.scrollTop = 0;
       if (!panel.open) panel.showModal();

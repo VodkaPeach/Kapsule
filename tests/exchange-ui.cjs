@@ -1,4 +1,4 @@
-const { open, download, errors, reload } = require('./foundation.cjs');
+const { open, download, restoreSnapshot, errors, reload } = require('./foundation.cjs');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const fs = require('node:fs/promises');
@@ -93,7 +93,7 @@ async function main() {
     );
     await p.click(btn('history'));
     await p.click(btn('restore-0'));
-    await p.click('dialog[open] [value=restore]');
+    await restoreSnapshot(p);
     await p.waitForSelector('dialog[open]', { state: 'hidden' });
     assert.equal((await download(p)).exchange.records.length, 2);
     const corrupt = example('mapping', 'full');

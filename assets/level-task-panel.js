@@ -44,7 +44,7 @@
           (ui.lastTask && ui.lastTask.source === X.currentSource()
             ? row(
                 btn('resumeTask', '导入上次任务结果', 'json'),
-                note(L.levelTasks[ui.lastTask.task].name + ' · 本次会话')
+                note(L.levelTasks[ui.lastTask.task].name + ' · 更多记录见工程 AI 任务')
               )
             : '') +
           '<div class="ld-task-scope io-list"></div><div class="ld-task-manifest"></div>' +
@@ -217,8 +217,11 @@
       };
       $('[name=goal]').oninput = build;
       const remember = () => {
+        if (!packet) return;
         X.rememberSource();
-        if (packet?.guard.permitted.length) ui.lastTask = packet.guard;
+        const saved=K.taskJournal.level(packet,$('[name=goal]').value);
+        if (packet.guard.permitted.length) ui.lastTask = packet.guard;
+        return saved;
       };
       area.oncopy = remember;
       const selectAll = (v) => {
@@ -246,11 +249,13 @@
             root.close();
             X.openImport({ guard: ui.lastTask });
           },
-          file: () => {
-            remember();
-            K.archive.download('关卡任务.txt', new Blob([area.value], { type: 'text/plain;charset=utf-8' }));
+          file: async () => {
+            const text = area.value;
+            await remember();
+            K.archive.download('关卡任务.txt', new Blob([text], { type: 'text/plain;charset=utf-8' }));
           },
           apply: () => {
+            remember();
             root.close();
             X.openImport({ guard: packet.guard });
           }
@@ -259,6 +264,7 @@
       );
       draw();
     }
+    L.openTask = task;
     actions.levelTask = task;
     e.analysisTask = () => btn('levelTask', 'AI 分析与修复', 'json', 'analysis');
     e.caseTask = () => btn('levelTask', 'AI 生成用例', 'json', 'cases');

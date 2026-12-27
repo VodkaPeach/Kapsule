@@ -190,7 +190,7 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
-  function init({ get, load, snapshot }) {
+  function init({ get, load, snapshot, backup }) {
     let target;
     const picker = document.createElement('input');
     picker.type = 'file';
@@ -227,6 +227,7 @@
       const owner = get(),
         name = owner.meta.title + '.kapsule';
       const data = structuredClone(owner);
+      const recorded = backup(data, '.kapsule');
       let blob;
       try {
         if (window.showSaveFilePicker) {
@@ -235,6 +236,7 @@
           const stream = await handle.createWritable();
           await stream.write(blob);
           await stream.close();
+          recorded(handle.name,false);
           if (get() === owner) {
             target = handle;
             K.toast('已保存 ' + handle.name);
@@ -246,6 +248,7 @@
       }
       try {
         download(name, blob || pack(data));
+        recorded(name,true);
         K.toast('已请求下载完整工程');
       } catch (e) {
         K.toast(e.message);
@@ -259,8 +262,11 @@
           (list.length
             ? K.choice(
                 'restore',
-                '恢复时自动保留当前版本',
-                list.map((s) => [s.id, s.name + ' · ' + new Date(s.time).toLocaleString()]),
+                '恢复所有工作区，自动保留当前版本',
+                list.map((s) => [
+                  s.id,
+                  s.name + ' · ' + (Number.isFinite(s.time) && s.time > 0 ? new Date(s.time).toLocaleString() : '未记录时间')
+                ]),
                 selected
               )
             : ''),

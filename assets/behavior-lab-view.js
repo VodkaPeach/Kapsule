@@ -617,6 +617,10 @@
       e.lab = new Lab(e, key);
       return e.lab;
     };
+    B.openRun = (id,result) => {
+      const lab = e.actions.lab();
+      lab?.actions[result ? 'openResult' : 'recall'](id);
+    };
     e.actions.salvage = () => window.WorkspaceIO.openData(B.salvage());
     e.actions.testSample = () => window.WorkspaceIO.openData(B.testSample());
     e.actions.labSample = () => window.WorkspaceIO.openData(B.labSample());

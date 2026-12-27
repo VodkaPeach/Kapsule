@@ -387,6 +387,7 @@
         '保存'
       );
     }
+    P.openRun = showRecord;
     function showRecord(id) {
       const r = e.a.growthRuns.get(id);
       if (!r) return;

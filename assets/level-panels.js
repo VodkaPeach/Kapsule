@@ -115,6 +115,7 @@
   }
   function install(e) {
     const { ui, actions, changes } = e;
+    L.deliverFromProject = format => L.openDelivery(e,format);
     const left = $('#ld-left'),
       touch = $('#ld-touch'),
       empty = $('#ld-empty'),

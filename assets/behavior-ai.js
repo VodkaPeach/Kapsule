@@ -416,6 +416,7 @@
           return false;
         }
         X.rememberSource();
+        K.taskJournal.write(project(),'behavior',a.id,{}, {text:draft.text});
         report('任务已保存在本机。');
         return true;
       }
@@ -513,6 +514,7 @@
           }
           try {
             B.deleteTask(a.id);
+            K.taskJournal.remove(project(),'behavior',a.id).catch(()=>host.toast('任务文本未清理，请检查本机存储'));
             records();
           } catch {
             report('无法删除本机记录');
@@ -537,6 +539,7 @@
     e.completeTask = (a) => {
       if (!save(a, 'applied')) host.toast('已导入。无法更新本机任务状态，请手动核对。');
     };
+    B.openTask = task;
     A.task = task;
   }
   B.modules.push(install);

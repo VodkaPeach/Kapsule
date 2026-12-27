@@ -309,3 +309,64 @@
 #ia-template-library .ia-preview p { line-height: 1.7; margin: 5px 0 14px; }
 #ia-body #ia-template-use { background: var(--accent-soft); color: var(--accent); padding: 5px 12px; }
 .ia-kit-preview svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+
+#save-indicator { border: 0; border-radius: 5px; padding: 2px 4px; background: transparent; flex: none; min-height: 28px; }
+#save-indicator:hover { background: var(--bg-hover); color: var(--ink-primary); }
+#ia-save-detail { padding-inline: 8px; overflow-wrap: anywhere; }
+#ia-body #ia-save-detail h3 { margin-inline: 0; font-size: 13px; }
+#ia-save-detail h3:not(:first-child) { border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 14px; }
+#ia-save-detail .ia-row { flex-wrap: wrap; }
+#ia-body #ia-save-detail button { color: var(--accent); }
+@media (max-width: 960px) {
+  .topbar #save-indicator { font-size: 0; display: inline-flex; align-items: center; }
+  #save-indicator::after { content: attr(data-brief); font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .topbar-left .brand { display: none; }
+  .topbar-left .brand-block { gap: 2px; }
+  .topbar-left #board-title-input { padding-inline: 1px; font-size: 12px; text-overflow: ellipsis; }
+}
+
+.ia-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 14px; }
+.ia-filters :is(.field-input,label) { width: auto; min-width: 0; flex: 1 1 140px; }
+.ia-filters label { display: flex; gap: 6px; align-items: center; color: var(--ink-secondary); }
+.ia-filters input[type=date] { width: 0; flex: 1; min-height: 34px; background: transparent; color: inherit; border: 1px solid var(--border-subtle); border-radius: 6px; }
+.ia-record-view { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; overflow-wrap: anywhere; }
+#ia-records, #ia-task-list { max-height: 40vh; overflow: auto; overscroll-behavior: contain; }
+#ia-body :is([data-record],[data-task]) { align-items: flex-start; width: 100%; flex-direction: column; padding: 9px; gap: 4px; }
+#ia-records small, #ia-task-list small { color: var(--ink-secondary); }
+#ia-body :is([data-record],[data-task])[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); }
+#ia-record, #ia-task-detail { padding: 10px; border-left: 1px solid var(--border-subtle); }
+#ia-body :is(#ia-record,#ia-task-detail) h3 { margin: 0 0 10px; }
+#ia-record .ia-row, #ia-timeline > .ia-row { flex-wrap: wrap; }
+#ia-body :is(#ia-record,#ia-task-detail) button { color: var(--accent); }
+@media (max-width:600px) {
+  .ia-record-view { grid-template-columns: minmax(0,1fr); }
+  #ia-record, #ia-task-detail { border: 0; border-top: 1px solid var(--border-subtle); }
+  #ia-records, #ia-task-list { max-height: 28vh; }
+}
+
+#ia-transfer .ia-filters label { flex: 1 1 255px; white-space: nowrap; }
+#ia-transfer .ia-filters select { flex: 1; min-height: 36px; }
+@media (min-width: 700px) {
+  #ia-purposes { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #ia-timeline .ia-filters > :is(.field-input,label) { flex: 1 1 105px; }
+  #ia-timeline .ia-filters > label { min-width: 132px; }
+}
+#ia-purposes p { font-size: 12px; margin: 0 8px 8px; line-height: 1.6; color: var(--ink-secondary); }
+#ia-purposes button { padding-block: 6px; line-height: 1.5; }
+
+
+#ia-tasks .ia-row { flex-wrap: wrap; }
+#ia-tasks .ia-row select { width: auto; flex: 1; min-width: 108px; }
+#ia-task-help, #ia-task-message { color: var(--ink-secondary); margin: 6px 8px; }
+#ia-task-detail { padding-right: 0; }
+#ia-task-detail p, #ia-task-detail details { margin: 8px 0; line-height: 1.6; }
+#ia-task-detail summary { cursor: pointer; padding-block: 4px; }
+@media (pointer: coarse) {
+  #ia-task-detail summary { min-height: 34px; padding-top: 6px; }
+}
+#ia-task-detail ul { padding-left: 20px; max-height: 25vh; overflow: auto; }
+#ia-task-detail textarea { width: 100%; height: 150px; color: inherit; background: transparent; }
+#ia-body #ia-tasks [data-task-action=delete] { color: var(--ink-muted); }
+#ia-body #ia-tasks [data-task-action=new], #ia-body #ia-tasks [data-task-action=receive] { background: var(--accent-soft); color: var(--accent); }

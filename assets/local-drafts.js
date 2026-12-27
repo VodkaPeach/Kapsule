@@ -134,6 +134,7 @@
     });
     return {
       open, put, remove, flush, show, forget, get: id => records.get(id),
+      list: () => [...records.values()].map(r=>({workspace:providers.get(r.area).name,title:r.title})),
       register: (id, provider) => providers.set(id, provider)
     };
   };

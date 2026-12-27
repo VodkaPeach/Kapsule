@@ -6,16 +6,16 @@
   const scopes = P.kitScopes.filter((k) => k !== 'selection');
   async function lookupTask(id, source) {
     const task = await P.shelf('tasks', 'get', id);
-    P.check(task && task.source === source, '此浏览器找不到本工程的原任务，请回到生成任务的工程审阅。');
+    P.check(task && task.source === source && (!task.project || task.project === X.currentProject()), '此浏览器找不到本工程的原任务，请回到生成任务的工程审阅。');
     return task;
   }
   P.lookupTask = lookupTask;
   P.modules.push((e) => {
-    e.actions.task = () => {
+    P.openTask = e.actions.task = () => {
       const d = dialog('成长 AI 任务', '', 'pg-growth-task');
       const root = d.querySelector('.pg-content');
       const a = e.a.root || e.a;
-      const source = X.currentSource();
+      const source = X.currentSource(), project = X.currentProject();
       let history = [],
         selected,
         failed = '';
@@ -154,7 +154,7 @@
               from: +v.from,
               to: +v.to
             });
-            const task = { ...record, text };
+            const task = { ...record, text, project };
             f.querySelector('[type=submit]').disabled = true;
             await P.shelf('tasks', 'put', task);
             history.unshift(task);
@@ -254,7 +254,7 @@
       P.shelf('tasks')
         .then(
           (entries) => {
-            history = entries.filter((t) => t.source === source).sort((a, b) => b.time - a.time);
+            history = entries.filter((t) => t.source === source && (!t.project || t.project === project)).sort((a, b) => b.time - a.time);
           },
           (err) => {
             failed = '本机任务记录不可用 · ' + err.message;

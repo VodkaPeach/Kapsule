@@ -549,6 +549,11 @@
   function install(e) {
     const { actions: A } = e;
     B.openPersonal = entry => restore(e,entry,true);
+    B.openVersion = (v, action) => {
+      if (action === 'restore') return restore(e,v,false,null,()=>e.draw());
+      const diff = B.versionDiff(e.s,v);
+      previewDiff(e,v.name + ' · 版本对照',diff.changes,B.expandBlueprint(v.data),v.name);
+    };
     function originBar(k, r) {
       const n = r.ownFields?.length || 0;
       return (
@@ -650,8 +655,7 @@
           '创建'
         );
       if (cmd === 'compare') {
-        const diff = B.versionDiff(e.s, v);
-        previewDiff(e, v.name + ' · 版本对照', diff.changes, B.expandBlueprint(v.data), v.name);
+        B.openVersion(v, 'compare');
       }
       if (['restore', 'insert'].includes(cmd)) restore(e, v, lib, root, done);
       if (['save', 'saveLocal', 'replaceLocal'].includes(cmd)) {
