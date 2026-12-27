@@ -84,9 +84,7 @@
       Object.assign(s, { sheet: c.sheet.id, plan: c.scheme.id, game: c.game?.id || '' });
       d = U.screen(c);
       mapping = K.context(state, { ...s, scene: c.scene, model: K.ui.model || 'Xbox' });
-      rows = U.visibleNodes(c)
-        .map((n, i) => ({ n, i, id: U.viewId(c, n), a: U.project(c, n, d) }))
-        .sort((a, b) => (a.a.z ?? a.i) - (b.a.z ?? b.i));
+      rows = U.compose(c, d);
       const index = new Map(rows.map((r) => [r.id, r]));
       s.selected = s.selected.filter((id) => index.has(id));
       Object.assign(E, { c, d, rows, index, mapping });
@@ -265,8 +263,12 @@
         !a.hud && s.hits && !s.player
           ? `<g transform="translate(${a.dx} ${a.dy})" fill="#1cf59522" stroke="#22db99" stroke-dasharray="6 3">${T.shape(a, true)}</g>`
           : '';
-      return `<g data-ui-node="${esc(E.key(n))}" data-kind="${esc(n.type)}" data-w="${a.w}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})"
-        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''}>${U.graphic(a, mapping, i, s.wire && !s.player)}${hit}</g>`;
+      return U.clipSVG(
+        a,
+        'ui-clip-' + i,
+        `<g data-ui-node="${esc(E.key(n))}" data-kind="${esc(n.type)}" data-w="${a.w}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})"
+        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''}>${U.graphic(a, mapping, i, s.wire && !s.player)}${hit}</g>`
+      );
     }
     function paint() {
       const b = U.background(c, true);
@@ -321,6 +323,10 @@
     }
     U.panels(E);
     U.commands(E);
+    const fragments = new Map();
+    E.extend = (part, fn) => fragments.set(part, [...(fragments.get(part) || []), fn]);
+    E.section = (part, ...args) => (fragments.get(part) || []).map((fn) => fn(...args)).join('');
+    for (const setup of U.editors) setup(E);
     U.gestures(E);
     new ResizeObserver(fitBoard).observe(stage);
     return { draw, reset, leave, fromMapping, selection: () => ({ uiPlans: [s.sheet].filter(Boolean) }) };

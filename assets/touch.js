@@ -133,7 +133,7 @@
       .sort((a, b) => (a.z ?? a.order) - (b.z ?? b.order));
     return `<svg xmlns="http://www.w3.org/2000/svg" data-screen="1" viewBox="-6 -6 ${w + 12} ${h + 12}">
       ${rect(0, 0, w, h, device.round ?? 34, 'shell')}${T.background(c, device)}
-      ${T.guides(c, device)}${all.map((n) => node(c, n)).join('')}
+      ${T.guides(c, device)}${all.map((n,i) => U.clipSVG(n,'touch-clip-'+i,node(c,n))).join('')}
       <g data-overlay="1">${T.overlay(c, all, device)}</g>
       ${c.settings.editing && c.settings.view === 'touch' ? T.frames(c, all) : ''}
       ${!all.length && c.settings.editing ? text(w / 2, h / 2, '拖入动作或道具，或添加控件', 20) : ''}

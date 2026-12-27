@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v36';
+const CACHE_NAME = 'capsule-board-static-v37';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -154,6 +154,10 @@ const CORE_ASSETS = [
   './assets/ui-model.js',
   './assets/ui-layout.js',
   './assets/ui-relations.js',
+  './assets/ui-library.js',
+  './assets/ui-arrange.js',
+  './assets/ui-audit.js',
+  './assets/ui-resources.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -353,12 +357,16 @@ const CORE_ASSETS = [
   './assets/economy-wire-path.js',
   './assets/economy-editor.js',
   './assets/ui-symbols.js',
+  './assets/ui-images.js',
   './assets/ui-wreck.js',
   './assets/ui-sample.js',
   './assets/ui-artwork.js',
   './assets/ui-panels.js',
   './assets/ui-commands.js',
   './assets/ui-management.js',
+  './assets/ui-studio.js',
+  './assets/ui-batch.js',
+  './assets/ui-media.js',
   './assets/ui-gestures.js',
   './assets/ui-editor.js',
   './assets/behavior-editor.js',

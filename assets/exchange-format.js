@@ -48,6 +48,7 @@
     level: [...common, ...level]
   };
   const labels = {
+    ...Object.fromEntries(Object.entries(window.UID.records||{}).map(([key,r])=>[key,r.label])),
     ...window.EC.labels,
     ...window.PG.labels,
     ...window.SB.labels,

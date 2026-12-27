@@ -3,9 +3,13 @@
   const U = window.UID;
   const { check, uid, nodes, find, localId, plans, context, project, screen, nodeOwner } = U;
   const usage = (state, ids) =>
-    [...plans(state), ...state.uiDesign.uiPlans].flatMap((p) =>
-      (p.nodes || []).filter((n) => ids.has(n.capsuleId))
-    );
+    [...plans(state), ...state.uiDesign.uiPlans]
+      .flatMap((p) => (p.nodes || []).filter((n) => ids.has(n.capsuleId)))
+      .concat(
+        (state.uiDesign.uiComponents || []).flatMap((def) =>
+          def.parts.map((p) => p.node).filter((n) => ids.has(n.capsuleId))
+        )
+      );
   function mediaIds(state) {
     const ids = new Set();
     for (const p of [...plans(state), ...state.uiDesign.uiPlans]) {
@@ -13,6 +17,14 @@
       for (const n of p.nodes || []) if (n.icon) ids.add(n.icon);
     }
     for (const r of state.uiDesign.uiLayouts) if (r.values.icon) ids.add(r.values.icon);
+    for (const k of Object.keys(U.records || {}))
+      U.references(
+        state.uiDesign[k],
+        (kind, id) => {
+          if (kind === 'media') ids.add(id);
+        },
+        true
+      );
     return ids;
   }
   function renameGame(state, game, name) {

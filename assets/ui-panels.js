@@ -16,8 +16,12 @@
   const part = (title, content, tools = '') =>
     `<section class="ui-block">${title ? heading(title, tools) : ''}${content}</section>`;
   const pair = (text, body) => `<div class="ui-pair"><span>${esc(text)}</span>${body}</div>`;
-  const categories = { layers: '图层', library: '胶囊库', pieces: '组件' };
+  const categories = { layers: '图层', library: '胶囊库', pieces: '组件', assets: '资源' };
   const fieldNames = {
+    imageMode: '图片呈现',
+    variant: '组件变体',
+    assetId: '图片素材',
+    fontId: '字体素材',
     x: '中心 X',
     y: '中心 Y',
     w: '宽度',
@@ -206,7 +210,8 @@
       );
     }
     function left() {
-      if (s.tab === 'pieces') return pieces();
+      if (s.tab === 'pieces') return E.section('pieces') + pieces();
+      if (s.tab === 'assets') return E.section('assets');
       if (s.tab === 'library')
         return `<div class="ui-search">${I('search')}<input type="search" aria-label="搜索胶囊" id="ui-query" placeholder="搜索名称或标签" value="${esc(s.search)}"></div><div id="ui-catalogue">${catalogue()}</div>`;
       const { game, sheet, state } = E.c;
@@ -232,7 +237,10 @@
             ? `<select ${attrs}>${options(type, value)}</select>`
             : `<input type="${type}" ${attrs} ${type === 'number' ? 'step="any"' : ''} value="${esc(type === 'number' ? fmt(value) : value || fallback)}">`;
       const history = U.history(E.c, n, k);
-      const local = s.scope !== 'base' && history.find((r) => r.scope === s.scope);
+      const local =
+        s.scope === 'base'
+          ? n.ownProps?.includes(k) && U.inheritable.includes(k)
+          : history.find((r) => r.scope === s.scope);
       const revert = local ? B('revert', 'reset', '', k, '恢复' + fieldNames[k] + '继承') : '';
       const hint = history.map((o) => U.range[o.scope] + ' ' + displayValue(E.c, k, o.value)).join(' → ');
       return `<div class="ui-field" data-local="${!!local}" title="${esc(hint || fieldNames[k])}"><label><span>${label}</span>${input}</label>${revert}</div>`;
@@ -335,7 +343,8 @@
           `<div class="ui-identity">${I(n.graphic || U.glyph(n))}<strong>${esc(count > 1 ? '已选 ' + count + ' 个图层' : a.label || a.type)}</strong>${gap}${B('lock', a.locked ? 'lock' : 'unlock', '', E.key(n), a.locked ? '解锁' : '锁定')}${B('hide', a.hidden ? 'hidden' : 'eye', '', E.key(n), a.hidden ? '显示' : '隐藏')}</div>`
         ) +
         part('', scopeSelect() + note);
-      if (count > 1) return header + part('对齐与分布', arrange) + part('图层操作', actions);
+      if (count > 1)
+        return header + part('对齐与分布', arrange) + E.section('multi') + part('图层操作', actions);
       const who = E.mapping.item(n.capsuleId);
       const binding = n.hud
         ? selector(
@@ -389,7 +398,9 @@
               : ''),
           B('size', 'sliders', '', '', '尺寸模式与上下限')
         ) +
+        E.section('arrange', r) +
         part(n.hud ? '显示内容' : '共享控件', content) +
+        E.section('inspector', r) +
         part(
           '外观',
           field('alpha', '不透明度') +
@@ -418,6 +429,7 @@
             B('icon', 'photo', a.icon ? '替换图片' : '选择图片') +
             (a.icon ? B('noIcon', 'close', '移除图片') : '')
         ) +
+        E.section('appearance', r) +
         part('图层操作', actions) +
         '</fieldset>'
       );
@@ -466,5 +478,5 @@
     }
     Object.assign(E, { panels: render, catalogue, empty, scopes });
   }
-  Object.assign(U, { panels, B, fieldNames, fmt, displayValue, sizes });
+  Object.assign(U, { panels, B, selector, names, part, pair, heading, fieldNames, fmt, displayValue, sizes });
 })();

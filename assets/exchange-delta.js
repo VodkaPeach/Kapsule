@@ -32,6 +32,7 @@
       many('defaults', 'flows');
     }
     if (k === 'plans') {
+      window.UID.references(r.nodes,id);
       const item = (v) => id('items', v);
       for (const b of r.bindings || [])
         for (const v of [b.base, ...Object.values(b.changes || {})].filter(Boolean)) {

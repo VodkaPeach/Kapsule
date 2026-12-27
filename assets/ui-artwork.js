@@ -81,7 +81,10 @@
     const fill = n.gradient ? 'url(#' + gradient + ')' : c;
     const plate = (bg = baseFill) =>
       boxS(0, 0, w, h, n.radius, n.gradient ? fill : bg, outline, n.stroke ?? 1, 'stroke-opacity=".5"');
-    if (!n.hud && n.icon) return '';
+    if (!n.hud && n.icon)
+      return n.assetId && mapping.controls.media?.[n.icon]
+        ? U.imageArt(n, mapping.controls.media[n.icon], index)
+        : '';
     if (n.graphic === 'slots' && n.type === '道具栏') return shortcut(n, mapping);
     if (n.graphic === 'stick' && n.type === '固定摇杆')
       return inline(
@@ -199,6 +202,12 @@
           return lineS(0, h / 2, w, h / 2, fill, h);
         case '圆形图案':
           return `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" stroke="${outline}" stroke-width="${n.stroke ?? 1}"/>`;
+        case '物品格':
+          return (
+            plate('#0d233bd6') +
+            numS(6, Math.min(h - 2, 16), n.slotIndex || '', Math.min(12, f), '#a3c6d6') +
+            (!url && n.sample ? centered(w, h, n.sample, Math.min(14, f), c) : '')
+          );
         case '容器':
         case '矩形面板':
           return plate(fill);
@@ -213,7 +222,9 @@
       start +
       custom() +
       (url
-        ? `<image href="${esc(url)}" x="${small ? 8 : 0}" y="${small ? h * 0.16 : 0}" width="${small ? h * 0.68 : w}" height="${small ? h * 0.68 : h}" preserveAspectRatio="xMidYMid meet"/>`
+        ? n.assetId || n.imageMode
+          ? U.imageArt(n, url, index, small)
+          : `<image href="${esc(url)}" x="${small ? 8 : 0}" y="${small ? h * 0.16 : 0}" width="${small ? h * 0.68 : w}" height="${small ? h * 0.68 : h}" preserveAspectRatio="xMidYMid meet"/>`
         : '')
     );
   }
@@ -236,7 +247,7 @@
     return (
       rect +
       groupS(
-        `font-family="${Object.hasOwn(font, n.family) ? font[n.family] : 'inherit'}" opacity="${n.alpha / 100}"${n.shadow ? ' style="filter:drop-shadow(0 3px 3px #0009)"' : ''}`,
+        `font-family="${U.fontName(mapping, n) || (Object.hasOwn(font, n.family) ? font[n.family] : 'inherit')}" opacity="${n.alpha / 100}"${n.shadow ? ' style="filter:drop-shadow(0 3px 3px #0009)"' : ''}`,
         inner
       )
     );

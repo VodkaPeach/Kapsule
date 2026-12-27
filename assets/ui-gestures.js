@@ -223,7 +223,9 @@
       if (done.mode === 'place') {
         const p = logical(e.clientX, e.clientY);
         if (p.x >= 0 && p.y >= 0 && p.x <= E.d.w && p.y <= E.d.h)
-          E.insert(s.pending.type, p, s.pending.capsuleId);
+          s.pending.action
+            ? E.actions[s.pending.action](s.pending.id, null, p)
+            : E.insert(s.pending.type, p, s.pending.capsuleId);
       } else if (done.mode === 'box') {
         pick(done.points, done.more);
         redraw();
@@ -232,7 +234,10 @@
           .map(([n, v]) => [n, U.changed(E.row(E.key(n)).a, v)])
           .filter(([, v]) => Object.keys(v).length);
         if (!E.apply(changes)) refresh();
-      } else if (done.mode !== 'pan') redraw();
+      } else if (done.mode !== 'pan') {
+        if (done.mode === 'move' && !done.more && s.selected.length > 1) pick([done.id]);
+        redraw();
+      }
     }
     stage.addEventListener('pointerdown', start);
     stage.addEventListener('pointermove', move);
@@ -244,7 +249,33 @@
     stage.addEventListener(
       'wheel',
       (e) => {
-        if (s.player) return;
+        if (s.player || e.altKey) {
+          const p = logical(e.clientX, e.clientY);
+          const panel = [...E.rows]
+            .reverse()
+            .find(
+              ({ a }) =>
+                a.arrange?.clip && !a.hidden && Math.abs(p.x - a.x) < a.w / 2 && Math.abs(p.y - a.y) < a.h / 2
+            );
+          if (panel) {
+            e.preventDefault();
+            const { a, n } = panel,
+              key = n.id,
+              axis = a.arrange.mode === 'row' ? 'x' : 'y',
+              size = axis === 'x' ? 'w' : 'h';
+            const old = s.scroll?.[key] ?? a.arrange.scroll ?? 0;
+            const end = E.rows
+              .filter((r) => r.a.parentId === key && !r.a.hidden)
+              .reduce((max, r) => Math.max(max, r.a[axis] + r.a[size] / 2 + old), 0);
+            (s.scroll ??= Object.create(null))[key] = Math.max(
+              0,
+              Math.min(end - a[axis] - a[size] / 2 + (a.arrange.padding || 0), old + e.deltaY / E.scale)
+            );
+            E.draw();
+            return;
+          }
+          if (s.player) return;
+        }
         e.preventDefault();
         zoom(Math.exp(-e.deltaY * 0.0015), xy(e));
       },
@@ -277,6 +308,7 @@
       if (!Array.isArray(payload)) return;
       const [kind, id] = payload,
         pt = logical(e.clientX, e.clientY);
+      if (['placeComponent', 'placeAsset'].includes(kind)) E.actions[kind]?.(id, null, pt);
       if (kind === 'capsule') E.capsule(id, pt);
       if (kind === 'piece' && Object.hasOwn(U.library, id)) E.insert(id, pt);
     });

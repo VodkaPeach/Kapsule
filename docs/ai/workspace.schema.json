@@ -1169,6 +1169,48 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "uiComponents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiStyles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiThemes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiWaivers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiAssets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiFiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [],
@@ -3212,6 +3254,42 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/uiLayouts"
+      }
+    },
+    "uiComponents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiComponents"
+      }
+    },
+    "uiStyles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiStyles"
+      }
+    },
+    "uiThemes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiThemes"
+      }
+    },
+    "uiWaivers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiWaivers"
+      }
+    },
+    "uiAssets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiAssets"
+      }
+    },
+    "uiFiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiFiles"
       }
     }
   },
@@ -20959,6 +21037,10 @@
         "name": {
           "type": "string"
         },
+        "themeId": {
+          "type": "string",
+          "minLength": 1
+        },
         "sourceId": {
           "type": "string",
           "minLength": 1
@@ -20970,172 +21052,7 @@
         "nodes": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "hud": {
-                "const": true
-              },
-              "type": {
-                "type": "string",
-                "minLength": 1
-              },
-              "capsuleId": {
-                "type": "string",
-                "minLength": 1
-              },
-              "parentId": {
-                "type": "string",
-                "minLength": 1
-              },
-              "x": {
-                "type": "number"
-              },
-              "y": {
-                "type": "number"
-              },
-              "angle": {
-                "type": "number"
-              },
-              "dx": {
-                "type": "number"
-              },
-              "dy": {
-                "type": "number"
-              },
-              "z": {
-                "type": "number"
-              },
-              "w": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "h": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "font": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "hitW": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "hitH": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "radius": {
-                "type": "number",
-                "minimum": 0
-              },
-              "minW": {
-                "type": "number",
-                "minimum": 0
-              },
-              "minH": {
-                "type": "number",
-                "minimum": 0
-              },
-              "maxW": {
-                "type": "number",
-                "minimum": 0
-              },
-              "maxH": {
-                "type": "number",
-                "minimum": 0
-              },
-              "limit": {
-                "type": "number",
-                "minimum": 0
-              },
-              "stroke": {
-                "type": "number",
-                "minimum": 0
-              },
-              "scale": {
-                "type": "boolean"
-              },
-              "ratio": {
-                "type": "boolean"
-              },
-              "locked": {
-                "type": "boolean"
-              },
-              "hidden": {
-                "type": "boolean"
-              },
-              "gradient": {
-                "type": "boolean"
-              },
-              "shadow": {
-                "type": "boolean"
-              },
-              "noText": {
-                "type": "boolean"
-              },
-              "label": {
-                "type": "string"
-              },
-              "sample": {
-                "type": "string"
-              },
-              "family": {
-                "type": "string"
-              },
-              "icon": {
-                "type": "string"
-              },
-              "tint": {
-                "type": "string",
-                "pattern": "^(#[a-fA-F0-9]{6})?$"
-              },
-              "line": {
-                "type": "string",
-                "pattern": "^(#[a-fA-F0-9]{6})?$"
-              },
-              "color": {
-                "type": "string",
-                "pattern": "^(#[a-fA-F0-9]{6})?$"
-              },
-              "widthMode": {
-                "enum": [
-                  "fixed",
-                  "percent",
-                  "fill",
-                  "content"
-                ]
-              },
-              "heightMode": {
-                "enum": [
-                  "fixed",
-                  "percent",
-                  "fill",
-                  "content"
-                ]
-              },
-              "anchor": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 8
-              },
-              "alpha": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "relative": {
-                "enum": [
-                  "screen",
-                  "safe",
-                  "parent"
-                ]
-              }
-            }
+            "$ref": "#/$defs/uiNode"
           }
         },
         "legacy": {
@@ -21151,6 +21068,7 @@
           "type": "array",
           "items": {
             "enum": [
+              "themeId",
               "sourceId",
               "recommendedId",
               "legacy",
@@ -21363,6 +21281,15 @@
             "icon": {
               "type": "string"
             },
+            "assetId": {
+              "type": "string"
+            },
+            "fontId": {
+              "type": "string"
+            },
+            "variant": {
+              "type": "string"
+            },
             "tint": {
               "type": "string",
               "pattern": "^(#[a-fA-F0-9]{6})?$"
@@ -21407,6 +21334,73 @@
                 "safe",
                 "parent"
               ]
+            },
+            "imageMode": {
+              "type": "object",
+              "properties": {
+                "fit": {
+                  "enum": [
+                    "contain",
+                    "cover",
+                    "stretch",
+                    "native",
+                    "tile",
+                    "nine",
+                    "frames"
+                  ]
+                },
+                "mask": {
+                  "enum": [
+                    "none",
+                    "round",
+                    "circle"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "w": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "h": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "border": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "overlay": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "cols": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "rows": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "fit"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [],
@@ -21422,6 +21416,814 @@
               "deviceId",
               "rotated",
               "created"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiLook": {
+      "type": "object",
+      "properties": {
+        "imageMode": {
+          "type": "object",
+          "properties": {
+            "fit": {
+              "enum": [
+                "contain",
+                "cover",
+                "stretch",
+                "native",
+                "tile",
+                "nine",
+                "frames"
+              ]
+            },
+            "mask": {
+              "enum": [
+                "none",
+                "round",
+                "circle"
+              ]
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0
+            },
+            "w": {
+              "type": "number",
+              "minimum": 0
+            },
+            "h": {
+              "type": "number",
+              "minimum": 0
+            },
+            "border": {
+              "type": "number",
+              "minimum": 0
+            },
+            "overlay": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "cols": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rows": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rate": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "fit"
+          ],
+          "additionalProperties": false
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hitW": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hitH": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "font": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "angle": {
+          "type": "number"
+        },
+        "minW": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minH": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxW": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxH": {
+          "type": "number",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stroke": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ratio": {
+          "type": "boolean"
+        },
+        "noText": {
+          "type": "boolean"
+        },
+        "shadow": {
+          "type": "boolean"
+        },
+        "gradient": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6})?$"
+        },
+        "line": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6})?$"
+        },
+        "family": {
+          "type": "string"
+        },
+        "widthMode": {
+          "enum": [
+            "fixed",
+            "percent",
+            "fill",
+            "content"
+          ]
+        },
+        "heightMode": {
+          "enum": [
+            "fixed",
+            "percent",
+            "fill",
+            "content"
+          ]
+        },
+        "tint": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6})?$"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "fontId": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hud": {
+          "const": true
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capsuleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "componentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "placementId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "styleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ownProps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "arrange": {
+          "type": "object"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "font": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hitW": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hitH": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minW": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minH": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxW": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxH": {
+          "type": "number",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stroke": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scale": {
+          "type": "boolean"
+        },
+        "ratio": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "gradient": {
+          "type": "boolean"
+        },
+        "shadow": {
+          "type": "boolean"
+        },
+        "noText": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "fontId": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "tint": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6})?$"
+        },
+        "line": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6})?$"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^(#[a-fA-F0-9]{6})?$"
+        },
+        "widthMode": {
+          "enum": [
+            "fixed",
+            "percent",
+            "fill",
+            "content"
+          ]
+        },
+        "heightMode": {
+          "enum": [
+            "fixed",
+            "percent",
+            "fill",
+            "content"
+          ]
+        },
+        "anchor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "relative": {
+          "enum": [
+            "screen",
+            "safe",
+            "parent"
+          ]
+        },
+        "imageMode": {
+          "type": "object",
+          "properties": {
+            "fit": {
+              "enum": [
+                "contain",
+                "cover",
+                "stretch",
+                "native",
+                "tile",
+                "nine",
+                "frames"
+              ]
+            },
+            "mask": {
+              "enum": [
+                "none",
+                "round",
+                "circle"
+              ]
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0
+            },
+            "w": {
+              "type": "number",
+              "minimum": 0
+            },
+            "h": {
+              "type": "number",
+              "minimum": 0
+            },
+            "border": {
+              "type": "number",
+              "minimum": 0
+            },
+            "overlay": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "cols": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rows": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rate": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "fit"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "uiComponents": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "node": {
+                "$ref": "#/$defs/uiNode"
+              },
+              "parent": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "node"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "omit": {
+                      "type": "boolean"
+                    },
+                    "dx": {
+                      "type": "number"
+                    },
+                    "dy": {
+                      "type": "number"
+                    },
+                    "values": {
+                      "$ref": "#/$defs/uiLook"
+                    }
+                  },
+                  "required": [
+                    "partId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "parts"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "variants"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiStyles": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "values": {
+          "$ref": "#/$defs/uiLook"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiThemes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "styleId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "values": {
+                "$ref": "#/$defs/uiLook"
+              }
+            },
+            "required": [
+              "styleId",
+              "values"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiWaivers": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "stamp": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiAssets": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "图片",
+            "图标",
+            "底图",
+            "纹理",
+            "图集",
+            "序列帧",
+            "字体",
+            "音效",
+            "语音",
+            "环境声音"
+          ]
+        },
+        "fileId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mediaId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "distribute": {
+          "type": "boolean"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0
+        },
+        "resolutions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assetId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "assetId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0
+              },
+              "w": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "h": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "name",
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "copyRefs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "mediaId",
+              "fileId",
+              "tags",
+              "source",
+              "author",
+              "license",
+              "notes",
+              "distribute",
+              "width",
+              "height",
+              "resolutions",
+              "regions",
+              "duration",
+              "filename",
+              "copyRefs"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiFiles": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "mime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "data"
             ]
           }
         }
@@ -21607,7 +22409,13 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false
             }
           },
           "attachments": false,
@@ -21774,7 +22582,13 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false
         },
         "anyOf": [
           {
@@ -22062,7 +22876,13 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false
             }
           },
           "levels": false,
@@ -22227,7 +23047,13 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false
         },
         "anyOf": [
           {
@@ -22562,7 +23388,13 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false
             }
           },
           "attachments": false,
@@ -22729,7 +23561,13 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false
         },
         "anyOf": [
           {
@@ -22976,7 +23814,13 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false
             }
           },
           "growthRefs": false,
@@ -23109,7 +23953,13 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false
         },
         "anyOf": [
           {
@@ -23745,7 +24595,13 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false
             }
           },
           "taskId": false,
@@ -23822,7 +24678,13 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false
         },
         "anyOf": [
           {
@@ -24658,7 +25520,13 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false
             }
           },
           "taskId": false,
@@ -24729,7 +25597,13 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false
         },
         "anyOf": [
           {
@@ -26600,7 +27474,13 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false
             }
           },
           "growthShared": false,
@@ -26676,7 +27556,13 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false
         },
         "anyOf": [
           {
@@ -28330,6 +29216,36 @@
             "required": [
               "uiLayouts"
             ]
+          },
+          {
+            "required": [
+              "uiComponents"
+            ]
+          },
+          {
+            "required": [
+              "uiStyles"
+            ]
+          },
+          {
+            "required": [
+              "uiThemes"
+            ]
+          },
+          {
+            "required": [
+              "uiWaivers"
+            ]
+          },
+          {
+            "required": [
+              "uiAssets"
+            ]
+          },
+          {
+            "required": [
+              "uiFiles"
+            ]
           }
         ],
         "if": {
@@ -28359,6 +29275,36 @@
             {
               "required": [
                 "uiLayouts"
+              ]
+            },
+            {
+              "required": [
+                "uiComponents"
+              ]
+            },
+            {
+              "required": [
+                "uiStyles"
+              ]
+            },
+            {
+              "required": [
+                "uiThemes"
+              ]
+            },
+            {
+              "required": [
+                "uiWaivers"
+              ]
+            },
+            {
+              "required": [
+                "uiAssets"
+              ]
+            },
+            {
+              "required": [
+                "uiFiles"
               ]
             }
           ],
@@ -28449,6 +29395,78 @@
                   "nodeId",
                   "scope",
                   "values"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiComponents": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "parts"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiStyles": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "values"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiThemes": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "rules"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiWaivers": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "stamp"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiAssets": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "kind"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiFiles": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "mime"
                 ],
                 "properties": {
                   "unset": false

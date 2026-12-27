@@ -38,6 +38,7 @@
   const dim = ['x', 'y', 'w', 'h', 'hitW', 'hitH', 'dx', 'dy', 'font', 'radius'];
   const legacyKeys = [...dim, 'alpha', 'angle'];
   const fields = {
+    object: ['imageMode'],
     number: [...legacyKeys, 'z', 'anchor', 'minW', 'minH', 'maxW', 'maxH', 'limit', 'stroke'],
     boolean: ['hidden', 'locked', 'scale', 'ratio', 'noText', 'shadow', 'gradient'],
     string: [
@@ -50,7 +51,10 @@
       'relative',
       'widthMode',
       'heightMode',
-      'tint'
+      'tint',
+      'variant',
+      'assetId',
+      'fontId'
     ]
   };
   const properties = Object.values(fields).flat();
@@ -186,25 +190,36 @@
     const parent = U.find(U.nodeOwner(c, n)?.nodes, n.parentId);
     if (!parent) return;
     const p = project(c, parent, d, false, depth + 1);
-    return { x: p.x - p.w / 2, y: p.y - p.h / 2, w: p.w, h: p.h, hidden: p.hidden, locked: p.locked };
+    return {
+      x: p.x - p.w / 2,
+      y: p.y - p.h / 2,
+      w: p.w,
+      h: p.h,
+      hidden: p.hidden,
+      locked: p.locked,
+      arrange: p.arrange,
+      clipBox: p.clipBox
+    };
   }
-  function project(c, n, d = screen(c), clean = false, depth = 0) {
-    const out = { ...n };
+  function project(c, n, d = screen(c), clean = false, depth = 0, measuring) {
+    const out = U.defaults ? U.defaults(c, n, d, clean) : { ...n };
     if (!clean && c.design.uiLayouts.length) {
       for (const k of ['scene', 'pair']) Object.assign(out, values(c, n, k, d));
     }
     const device = !clean && values(c, n, 'device', d);
     const combo = !clean && c.design.uiLayouts.length && values(c, n, 'combo', d);
     const raw = device || combo ? { ...out, ...device, ...combo } : out;
-    const parent = parentBox(c, n, d, depth);
+    const parent = measuring || parentBox(c, n, d, depth);
     const t = transform(raw, d, parent);
     for (const key of dim) out[key] = measure(raw, key, out[key], t);
     // The old width/height overrides and named device values use screen pixels.
     Object.assign(out, device || {}, combo || {});
     out.w = Math.max(out.minW || 1, Math.min(out.maxW || Infinity, out.w));
     out.h = Math.max(out.minH || 1, Math.min(out.maxH || Infinity, out.h));
-    if (parent?.hidden) out.hidden = true;
+    if (parent?.hidden || out.variantOmitted) out.hidden = true;
     if (parent?.locked) out.locked = true;
+    if (out.assetId) U.resourceView(c, out, d);
+    if (parent && !measuring) U.arrangeChild?.(c, n, out, parent, d, clean, depth);
     return out;
   }
   function history(c, n, key, d = screen(c)) {
@@ -212,7 +227,7 @@
       current = project(c, n, d);
     const t = transform(current, d, parentBox(c, n, d, 0));
     for (const scope of scopes) {
-      const row = values(c, n, scope, d);
+      const row = scope === 'base' && U.defaults ? U.defaults(c, n, d, false) : values(c, n, scope, d);
       if (!row || !Object.hasOwn(row, key)) continue;
       const value = ['device', 'combo'].includes(scope) ? row[key] : measure(current, key, row[key], t);
       out.push({ scope, value });
@@ -238,18 +253,25 @@
   function edit(c, n, patch, scope = 'base', d = screen(c)) {
     U.check(scopes.includes(scope) && identity(c, n, scope, d), '编辑范围不完整');
     const resolved = { ...project(c, n, d), ...patch };
+    if (Object.hasOwn(patch, 'icon') && !Object.hasOwn(patch, 'assetId') && resolved.assetId)
+      patch = { ...patch, assetId: '' };
     const t = transform(resolved, d, parentBox(c, n, d, 0));
     for (const [key, value] of Object.entries(patch)) {
       U.check(properties.includes(key), '不支持的布局覆盖');
       const v = scope === 'device' || scope === 'combo' ? value : measure(resolved, key, value, t, true);
-      if (scope === 'base') n[key] = v;
-      else if (scope === 'device' && native(c) && legacyKeys.includes(key)) {
+      if (scope === 'base') {
+        n[key] = v;
+        if (U.linked?.(n) && !(n.ownProps || []).includes(key)) (n.ownProps ??= []).push(key);
+      } else if (scope === 'device' && native(c) && legacyKeys.includes(key)) {
         ((n.overrides ??= {})[sizeKey(d)] ??= {})[key] = v;
       } else layer(c, n, scope, true, d).values[key] = v;
     }
   }
   function clear(c, n, scope, key) {
-    if (scope === 'base') return;
+    if (scope === 'base') {
+      if (n.ownProps) n.ownProps = key ? n.ownProps.filter((k) => k !== key) : [];
+      return;
+    }
     if (scope === 'device' && native(c)) {
       const size = sizeKey(screen(c)),
         old = n.overrides?.[size];
@@ -315,6 +337,7 @@
     if (key === 'anchor') U.check(Number.isInteger(v) && v >= 0 && v <= 8, '锚点无效');
     if (key === 'alpha') U.check(v >= 0 && v <= 100, '透明度覆盖无效');
     if (['line', 'color', 'tint'].includes(key)) U.check(goodColor(v), '颜色覆盖无效');
+    if (key === 'imageMode') U.validateMode(v);
     if (key === 'icon') U.check(!v || hasMedia(v), '图标引用无效');
     if (key === 'relative') U.check(['safe', 'screen', 'parent'].includes(v), '位置参考无效');
     if (['heightMode', 'widthMode'].includes(key))
@@ -359,6 +382,9 @@
             'minH',
             'maxW',
             'maxH',
+            'imageMode',
+            'assetId',
+            'fontId',
             'z'
           ])
             if (n[k] != null) validateValue(k, n[k], hasMedia);
@@ -397,5 +423,6 @@
       for (const [key, value] of Object.entries(r.values)) validateValue(key, value, hasMedia);
     }
   }
+  U.validateValue = validateValue;
   U.validateLayouts = validateLayouts;
 })();

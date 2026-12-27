@@ -111,6 +111,7 @@
       controls = plans(state);
     check(plain(d), '缺少工作区');
     for (const k of collections) {
+      if (U.records?.[k] && !Object.hasOwn(d, k)) d[k] = [];
       index(d[k], '界面设计 ' + k);
       if (k !== 'uiLayouts') for (const r of d[k]) check(typeof r.name === 'string', '名称无效');
     }
@@ -167,6 +168,7 @@
       for (const s of p.scenes) check(links.has(JSON.stringify([p.id, s.id])), '操作场景缺少对应的游戏场景');
     }
     U.validateLayouts(state, hasMedia);
+    for (const validate of U.validators || []) validate(state, hasMedia);
   }
   Object.assign(U, {
     collections,

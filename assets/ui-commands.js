@@ -61,6 +61,10 @@
     }
     function canEdit(n, keys) {
       if (!n) return false;
+      if (row(E.key(n))?.a.arranged && keys.some((k) => k === 'x' || k === 'y')) {
+        toast('位置由父容器的自动布局决定');
+        return false;
+      }
       if (row(E.key(n))?.a.locked && !keys.includes('locked')) {
         toast('请先解锁图层或父容器');
         return false;
@@ -146,7 +150,8 @@
       const picked = selected();
       if (!picked.length) return;
       const ids = new Map(picked.map((r) => [r.id, uid()]));
-      const groups = new Map();
+      const groups = new Map(),
+        placements = new Map();
       commit((c) => {
         for (const { n, a } of picked) {
           const copy = structuredClone(n);
@@ -161,6 +166,11 @@
           copy.y += 16;
           delete copy.z;
           delete copy.overrides;
+          if (copy.placementId) {
+            if (!placements.has(copy.placementId)) placements.set(copy.placementId, uid());
+            copy.placementId = placements.get(copy.placementId);
+            copy.ownProps = [...new Set([...(copy.ownProps || []), 'label'])];
+          }
           if (copy.parentId && ids.has(E.parentKey(n))) copy.parentId = ids.get(E.parentKey(n));
           if (copy.group) {
             if (!groups.has(copy.group)) groups.set(copy.group, uid());
@@ -303,6 +313,10 @@
       },
       player() {
         s.player = !s.player;
+        if (!s.player && s.scroll) {
+          delete s.scroll;
+          E.adapt();
+        }
         s.pending = null;
         fit();
         refresh();
