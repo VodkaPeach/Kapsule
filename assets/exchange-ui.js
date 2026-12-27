@@ -56,6 +56,7 @@
     X.openBehavior = (opt) => open('export', null, { behaviorExport: opt });
     X.openLevels = (ids) => open('export', ids);
     X.openProgression = (growth) => open('export', null, {growth});
+    X.openWriting = () => open('export');
     X.openImport = (options) => open('import', null, options);
     X.currentSource = host.source;
     X.currentProject = host.project;
@@ -190,6 +191,7 @@
       if (choices.length) field.value = choices[0];
       try {
         const d = X.parse(field.value);
+        if (s.options?.expectedTask && d.workspace !== 'writing') throw Error('请选择本次文案任务的回传文件');
         if (s.options?.transfer && d.workspace !== s.w)
           throw Error('文件属于' + X.names[d.workspace] + '，当前选择了' + X.names[s.w] + '。请返回工程面板切换工作区。');
         if (d.uiTaskId && (!s.options?.uiTask || d.uiTaskId === s.options.uiTask.id)) {

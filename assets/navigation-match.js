@@ -49,7 +49,11 @@
     return parts;
   }
   function snippet(doc, value, latin) {
-    const parts = doc.body ??= content(doc.target.row);
+    // Search opted-in game copy without indexing author notes, private context or return metadata.
+    const { target } = doc;
+    const parts = doc.body ??= content(target.area === 'writing'
+      ? target.includeBody ? { text: target.row.text } : {}
+      : target.row);
     const hit = parts.find(p => p.text.includes(value)) ||
       (latin && parts.find(p => transliterated(p, 'text', latin)));
     if (!hit) return '';

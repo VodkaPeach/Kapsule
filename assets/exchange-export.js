@@ -129,6 +129,7 @@
       return selection(a.ids,one('behaviorPlans',a.behaviorPlans));
     }
     if (w==='economy') return selection(host.economy());
+    if (w==='writing') return selection(host.writing());
     return {};
   };
   X.ui.export = (s) => {
@@ -171,7 +172,7 @@
         select(
           'scope',
           '导出范围',
-          X.scopes[w].map((k) => [k, w === 'economy' && k === 'selection' ? '当前数值选区' : ['level', 'progression', 'behavior'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
+          X.scopes[w].map((k) => [k, w === 'economy' && k === 'selection' ? '当前数值选区' : ['level', 'progression', 'behavior', 'writing'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
           scope
         ) +
         select('basis', '内容与比较基准', bases, basis) +
@@ -220,6 +221,10 @@
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
         if (data.uiScope) fields += '<p>选中 '+data.uiScope.ids.length+' 项。'+(data.uiScope.include==='only'?'需在原工程或已匹配依赖的工程中合并。':'导入时可检查共享定义的其他使用位置。')+'</p>';
+        if (w === 'writing') {
+          fields += '<p>稿件需要接收方重新审核。规范先进入建议列表。胶囊只传标识。</p>';
+          if (scope === 'all' && state.writing.standards?.length) fields += box('privateStandards', '包含内部设定、揭露范围与规范私注', opt.privateStandards);
+        }
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
         if (w === 'economy') fields += economyLists(data);
         if (w === 'progression') fields += window.PG.scopeManifest(a, data, opt, state);
@@ -263,6 +268,7 @@
               '</div>';
         }
         const counts = X.kinds.filter((k) => data[k]?.length).map((k) => X.labels[k] + ' ' + data[k].length);
+        if (w === 'writing') counts.push(...window.GW.fileCounts(data));
         if (!basis && state.workbench?.bookmarks?.some(b => b.target.area === w)) {
           fields += box('sharedBookmarks', '附带范围内的共享书签', opt.sharedBookmarks);
           if (opt.sharedBookmarks) counts.push('共享书签 ' + (data.sharedBookmarks?.length || 0));
@@ -334,7 +340,7 @@
           opt.scope = el.value;
           opt.ids =
             opt.scope === 'selection'
-              ? w === 'level'
+              ? w === 'writing' ? host.writing() : w === 'level'
                 ? host.level().ids
                 : w === 'progression' ? host.progression().ids
                 : w === 'economy' ? host.economy() : w === 'behavior' ? host.behavior().ids : host.selection()

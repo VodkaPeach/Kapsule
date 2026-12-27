@@ -1,0 +1,41 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "writing",
+  "source": "ship-log",
+  "mode": "full",
+  "scope": "all",
+  "name": "沉船打捞 · 氧气",
+  "entries": [
+    {
+      "id": "oxygen",
+      "title": "低氧告警",
+      "category": "状态告警",
+      "folder": "生存/氧气",
+      "tags": [
+        "紧急",
+        "HUD"
+      ],
+      "limit": 14,
+      "purpose": "提醒潜水员撤离",
+      "context": "附近无补给站"
+    }
+  ],
+  "usages": [
+    {
+      "id": "explore-low",
+      "name": "探索 HUD",
+      "condition": "氧气低于 15%",
+      "entryId": "oxygen",
+      "required": true
+    }
+  ],
+  "texts": [
+    {
+      "id": "oxygen-v1",
+      "entryId": "oxygen",
+      "source": "ai",
+      "text": "氧气不足，请尽快返回。"
+    }
+  ]
+}

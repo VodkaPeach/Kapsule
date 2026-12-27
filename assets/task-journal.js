@@ -8,7 +8,9 @@
     applied: '已采纳',
     rejected: '已拒绝',
     cancelled: '已取消',
-    done: '已完成'
+    done: '已完成',
+    received: '已接收',
+    someReceived: '部分接收'
   };
   const entries = new Map(),
     payloads = new Map(),
@@ -80,6 +82,17 @@
     const local = entries.get(k);
     return local && (!saved || saved.updated <= local.updated) ? local : saved;
   }
+  function updated(prev, item) {
+    if (!closed(prev)) return { status: 'open', ...prev, ...item };
+    // A writing grant may deliver several batches until revoked. Keep all actual targets;
+    // neither a duplicate request nor a preview may reopen a closed task.
+    const receipt = r => r.area === 'writing' && ['received', 'someReceived'].includes(r.status);
+    if (!receipt(prev) || !receipt(item)) return prev;
+    const byTarget = new Map();
+    for (const v of [...prev.changes, ...item.changes])
+      byTarget.set(JSON.stringify([v.kind, v.id, v.action]), v);
+    return { ...prev, ...item, changes: [...byTarget.values()] };
+  }
   function write(owner, area, id, patch, body) {
     const k = key(owner, area, id);
     const item = { ...patch, key: k, project: owner, area, id, updated: Date.now() };
@@ -89,17 +102,18 @@
         await transaction(true, (t, b) => {
           const get = t.get(k);
           get.onsuccess = () => {
-            if (closed(get.result)) return;
-            const prev = entries.get(k) || get.result;
+            const prev = closed(get.result) ? get.result : entries.get(k) || get.result;
             const content = body || payloads.get(k);
-            t.put(closed(prev) ? prev : { status: 'open', ...prev, ...item });
+            const next = updated(prev, item);
+            if (next === prev && prev === get.result) return;
+            t.put(next);
             if (content) b.put(content, k);
           };
         });
         entries.delete(k);
         payloads.delete(k);
       } catch {
-        if (!closed(entries.get(k))) entries.set(k, { status: 'open', ...entries.get(k), ...item });
+        entries.set(k, updated(entries.get(k), item));
         if (body) payloads.set(k, body);
         warn();
       }
@@ -171,9 +185,11 @@
         const label = { add: '新增', write: '更新', remove: '删除' }[action] || action;
         unique.set(JSON.stringify([k, id]), { kind: k, id, name: title || '', action: label });
       }
-    return write(owner, area, id, { status: partial ? 'partial' : 'applied', changes: [...unique.values()] });
+    const status = area === 'writing' ? (partial ? 'someReceived' : 'received') : (partial ? 'partial' : 'applied');
+    return write(owner, area, id, { status, changes: [...unique.values()] });
   }
   function commit(c) {
+    if (c.d?.workspace === 'writing' && c.opt?.grant) return GW.receipt(c);
     const ref = identity(c.opt);
     if (!ref) return;
     const partial =
@@ -189,6 +205,7 @@
   async function forget(owner) {
     const records = await list(owner);
     const tasks = records.map((row) => remove(owner, row.area, row.id));
+    tasks.push(Promise.resolve().then(() => window.GW?.stopGrant?.(owner)));
     tasks.push(UID.shelf('tasks/' + owner).then((items) =>
       Promise.all(items.map((r) => UID.shelf('tasks/' + owner, 'delete', r)))
     ));

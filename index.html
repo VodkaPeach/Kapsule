@@ -101,6 +101,7 @@
   <link rel="stylesheet" href="./assets/ui-language.css">
   <link rel="stylesheet" href="./assets/ui-collaboration.css">
   <link rel="stylesheet" href="./assets/ui-delivery.css">
+  <link rel="stylesheet" href="./assets/writing.css">
   <link rel="stylesheet" href="./assets/navigation.css">
   <link rel="stylesheet" href="./assets/split-view.css">
 </head>
@@ -131,6 +132,7 @@
             <button class="seg-btn" data-area="cycle">核心循环</button>
             <button class="seg-btn" data-area="mapping">操作映射</button>
             <button class="seg-btn" data-area="ui">界面设计</button>
+            <button class="seg-btn" data-area="writing">文案策划</button>
             <button class="seg-btn" data-area="level">关卡设计</button>
             <button class="seg-btn" data-area="progression">成长与解锁</button>
             <button class="seg-btn" data-area="economy">数值推演</button>
@@ -284,6 +286,7 @@
       <nav id="behavior-tools" aria-label="行为方案与视图" hidden></nav>
       <nav id="level-tools" aria-label="关卡与空间层" hidden></nav>
       <nav id="cycle-tools" aria-label="核心循环工具" hidden></nav>
+      <nav id="writing-tools" aria-label="文案视图" hidden></nav>
       <nav id="ui-tools" aria-label="界面方案、游戏场景与设备" hidden></nav>
       <nav id="mapping-tools" aria-label="设备视图" hidden>
         <button class="seg-btn" data-view="overview">总览</button>
@@ -525,6 +528,16 @@
         <div id="cycle-empty"><strong>还没有阶段</strong><p>第一个阶段会成为环路起点。</p><button class="primary-sm-btn" data-cmd="add">添加第一个阶段</button></div>
       </main>
       <aside class="sidebar sidebar-right"><div id="cycle-detail"></div></aside>
+    </div>
+    <div class="workspace-body" id="writing-area" hidden>
+      <aside class="sidebar sidebar-left" aria-label="文案目录和待办"><div id="writing-left"></div></aside>
+      <main id="writing-main" aria-label="文案策划">
+        <nav id="writing-actions" aria-label="文案操作"></nav>
+        <section id="writing-stage" aria-label="文案内容"></section>
+        <section id="writing-bottom" aria-label="游戏预览" hidden></section>
+        <footer id="writing-foot"></footer>
+      </main>
+      <aside class="sidebar sidebar-right" aria-label="文案详情"><div id="writing-right"></div></aside>
     </div>
     <div class="workspace-body" id="ui-area" hidden>
       <aside class="sidebar sidebar-left" aria-label="界面资源">
@@ -814,8 +827,35 @@
   <script src="./assets/ui-delivery.js"></script>
   <script src="./assets/ui-engine.js"></script>
   <script src="./assets/ui-documents.js"></script>
+  <script src="./assets/writing-model.js"></script>
+  <script src="./assets/writing-library.js"></script>
+  <script src="./assets/writing-review.js"></script>
+  <script src="./assets/writing-validation.js"></script>
+  <script src="./assets/writing-exchange.js"></script>
+  <script src="./assets/writing-batch.js"></script>
+  <script src="./assets/writing-assistance.js"></script>
+  <script src="./assets/writing-editing.js"></script>
+  <script src="./assets/writing-recovery.js"></script>
+  <script src="./assets/writing-delivery.js"></script>
+  <script src="./assets/writing-materials.js"></script>
+  <script src="./assets/writing-variables.js"></script>
+  <script src="./assets/writing-render.js"></script>
+  <script src="./assets/writing-dynamic.js"></script>
+  <script src="./assets/writing-scenarios.js"></script>
   <script src="./assets/workbench.js"></script>
   <script src="./assets/workbench-images.js"></script>
+  <script src="./assets/writing-standards.js"></script>
+  <script src="./assets/writing-proofreading.js"></script>
+  <script src="./assets/writing-references.js"></script>
+  <script src="./assets/writing-locales.js"></script>
+  <script src="./assets/writing-translation.js"></script>
+  <script src="./assets/writing-memory.js"></script>
+  <script src="./assets/writing-grammar.js"></script>
+  <script src="./assets/writing-subtitles.js"></script>
+  <script src="./assets/writing-captions.js"></script>
+  <script src="./assets/writing-voice.js"></script>
+  <script src="./assets/writing-audio.js"></script>
+  <script src="./assets/writing-impact.js"></script>
   <script src="./assets/projects.js"></script>
   <script src="./defaults.js"></script>
   <script src="./assets/mapping.js"></script>
@@ -1128,6 +1168,33 @@
   <script src="./assets/ui-delivery-editor.js"></script>
   <script src="./assets/ui-gestures.js"></script>
   <script src="./assets/ui-editor.js"></script>
+  <script src="./assets/writing-components.js"></script>
+  <script src="./assets/writing-preview.js"></script>
+  <script src="./assets/writing-editor.js"></script>
+  <script src="./assets/writing-table.js"></script>
+  <script src="./assets/writing-forms.js"></script>
+  <script src="./assets/writing-audit.js"></script>
+  <script src="./assets/writing-interface.js"></script>
+  <script src="./assets/writing-production.js"></script>
+  <script src="./assets/writing-timeline.js"></script>
+  <script src="./assets/writing-listening.js"></script>
+  <script src="./assets/writing-language-settings.js"></script>
+  <script src="./assets/writing-localization.js"></script>
+  <script src="./assets/writing-standard-form.js"></script>
+  <script src="./assets/writing-standard-library.js"></script>
+  <script src="./assets/writing-reference-panel.js"></script>
+  <script src="./assets/writing-inspection.js"></script>
+  <script src="./assets/writing-measuring.js"></script>
+  <script src="./assets/writing-variable-ui.js"></script>
+  <script src="./assets/writing-live.js"></script>
+  <script src="./assets/writing-case-ui.js"></script>
+  <script src="./assets/writing-sheets.js"></script>
+  <script src="./assets/writing-verification.js"></script>
+  <script src="./assets/writing-deliveries.js"></script>
+  <script src="./assets/writing-queue.js"></script>
+  <script src="./assets/writing-bulk.js"></script>
+  <script src="./assets/writing-manuscript.js"></script>
+  <script src="./assets/writing-tasks.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

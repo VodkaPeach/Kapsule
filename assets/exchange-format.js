@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const X = (window.WorkspaceIO = {});
-  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', ui: '界面设计', level: '关卡设计', progression: '成长与解锁', economy: '数值推演', behavior: '状态与行为' };
+  const names = { writing: '文案策划', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', ui: '界面设计', level: '关卡设计', progression: '成长与解锁', economy: '数值推演', behavior: '状态与行为' };
   const common = ['groups', 'items'],
     graph = ['relationTypes', 'instances', 'edges', 'systems'],
     cycle = ['phases', 'flows', 'loops'],
@@ -13,6 +13,7 @@
   const economy = window.EC.collections;
   const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy, ...behavior, ...uiKinds];
   const scopes = {
+    writing: ['all', 'selection'],
     economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases', 'ecStudies', 'selection'],
     graph: ['all', 'systems', 'selection'],
     progression: Object.keys(window.PG.exchangeScopes),
@@ -38,6 +39,7 @@
     ]
   };
   const allowed = {
+    writing: [],
     graph: [...common, ...graph],
     cycle: [...common, ...graph, ...cycle],
     mapping: [...common, ...mapping],
@@ -132,6 +134,7 @@
     check(scopes[w].includes(d.scope) && ['full', 'delta'].includes(d.mode), 'scope 或 mode 无效');
     check(d.source === undefined || validId(d.source), 'source 无效');
     check(d.name === undefined || typeof d.name === 'string', 'name 应为文字');
+    if (w === 'writing') return window.GW.parseFile(d);
     for (const k of Object.keys(d))
       check(
         [

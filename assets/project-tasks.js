@@ -3,7 +3,7 @@
   const { $, esc, taskJournal: journal } = K;
   const { labels } = journal;
   const active = (r) => ['open', 'review'].includes(r.status);
-  const native = () => ({ level: LD, behavior: SB, progression: PG, economy: EC, ui: UID });
+  const native = () => ({ level: LD, behavior: SB, progression: PG, economy: EC, ui: UID, writing: GW });
   const X = () => window.WorkspaceIO;
   const code = (r) => r.area + '-' + r.id;
   async function collect(owner, source) {
@@ -27,6 +27,7 @@
       entries.push({ ...info, area, raw, status, changes: patch?.changes || [], updated: patch?.updated });
     };
     for (const r of trace.value || []) if (r.area === 'level' && r.kind) add('level', r);
+    for (const [row, grant] of GW.taskRecords(owner, trace.value || [])) add('writing', row, grant);
     for (const r of behavior.value || [])
       add(
         'behavior',
@@ -51,7 +52,8 @@
     return { entries: entries.sort((a, b) => b.time - a.time), failed };
   }
   const scopeOf = (r) =>
-    r.area === 'economy'
+    r.area === 'writing' ? GW.taskTypes[r.kind] || '只读回收'
+    : r.area === 'economy'
       ? '数值候选方案'
       : r.scope === 'instance'
         ? '仅此实例'
@@ -66,7 +68,7 @@
       object: scopeOf(r),
       record: {
         id: code(r),
-        summary: `${scopeOf(r)} · ${labels[r.status]}${r.changes.length ? ' · 已采纳 ' + r.changes.length + ' 个对象的改动' : ''}`
+        summary: `${scopeOf(r)} · ${labels[r.status]}${r.changes.length ? (r.area === 'writing' ? ' · 已接收 ' : ' · 已采纳 ') + r.changes.length + ' 个对象的改动' : ''}`
       }
     }));
   };
@@ -83,7 +85,7 @@
     }
     const body = await journal.read(owner, r.area, r.id, true);
     if (r.area === 'level' && !body?.guard) throw Error('任务资料不可用，请重新生成');
-    return { task: r.raw || body.guard, text: body?.text, analysis: r.kind === 'analysis' };
+    return { task: r.raw || body?.guard, text: body?.text, analysis: r.kind === 'analysis' };
   }
   function rules(row, task) {
     const label = (k) => X().labels[k] || k;
@@ -94,6 +96,20 @@
       rows.length
         ? `<details><summary>${heading} · ${rows.length}</summary><ul>${rows.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></details>`
         : '';
+    if (row.area === 'writing') {
+      if (!task) return '<p>本机原任务已丢失，请重新生成。</p>';
+      const scope = task.type === 'scan'
+        ? span('允许只读回收的路径', task.paths) + span('指定来源', task.sources.map(k => GW.sourceNames[k] || k))
+        : span('授权范围', task.rights.map(v => [
+            v.title, v.entryId, v.lang, v.variant === 'default' ? '标准版' : v.variant, v.baseId && '依据 ' + v.baseId, v.usageId,
+            v.fields.includes('text') ? '候选稿与建议' : '仅审校建议'
+          ].filter(Boolean).join(' · ')));
+      const note = task.type === 'scan'
+        ? '只读回收结果仅作线索，须由人核实来源与覆盖范围。'
+        : '接收后仍须人工审核。AI 无权批准稿件、确认使用位置或放行交付。';
+      return (task.goal ? '<p>' + esc(task.goal) + '</p>' : '') + '<p>' + note + '</p>' +
+        scope + span('只读参考资料', task.referenceNames || []);
+    }
     if (row.area === 'ui') {
       const readable = (key) => {
         const [kind, id] = JSON.parse(key);
@@ -146,6 +162,7 @@
   const option = ([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`;
   async function remove(owner, r) {
     if (r.area === 'ui') await UID.shelf('tasks/' + owner, 'delete', r);
+    if (r.area === 'writing') GW.stopGrant(owner, r.id);
     if (r.area === 'behavior') SB.deleteTask(r.id);
     if (r.area === 'progression') await PG.shelf('tasks', 'delete', r.id);
     if (r.area === 'economy') await EC.records.remove(r.id);
@@ -216,9 +233,12 @@
         ? (c.analysis
             ? button('done', '完成分析')
             : button('receive', '导入回传…') + button('reject', '拒绝回传')) + button('cancel', '取消任务')
-        : '';
+        : row.area === 'writing' && row.raw
+          ? button('receive', '继续核对回传…') + button('stop', '停止接收')
+          : '';
       const changes = row.changes.map((change, i) => {
-        const label = `${change.action || '更新'} ${X().labels[change.kind] || change.kind} · ${change.name || change.id}`;
+        const what = row.area === 'writing' ? change.action : (change.action || '更新') + ' ' + (X().labels[change.kind] || change.kind);
+        const label = `${what} · ${change.name || change.id}`;
         return change.action === '删除'
           ? `<p>${esc(label)}</p>`
           : `<button data-task-locate="${i}">${esc(label)}</button>`;
@@ -227,7 +247,7 @@
         'beforeend',
         `<div class="ia-row">${actions}</div>
         ${rules(row, c.task)}
-        ${changes.length ? `<h3>已采纳的改动</h3>${changes.join('')}` : ''}
+        ${changes.length ? `<h3>${row.area === 'writing' ? '已接收的内容' : '已采纳的改动'}</h3>${changes.join('')}` : ''}
         ${
           c.text
             ? `<details><summary>查看发出的任务</summary><textarea readonly aria-label="任务原文"></textarea></details>
@@ -286,6 +306,14 @@
         if (!r || !c) return;
         if (b.dataset.taskLocate != null) {
           const change = r.changes[Number(b.dataset.taskLocate)];
+          if (r.area === 'writing' && change.kind === 'scans') {
+            if (!GW.index(getState().writing).scans.has(change.id)) {
+              message.textContent = '当前版本中找不到这份回收报告。';
+              return;
+            }
+            if (go('writing', { edit: true })) GW.openDelivery(change.id);
+            return;
+          }
           if (change.kind === 'uiLayouts') {
             const target = UID.layoutTarget(getState(), change.id);
             if (target) {
@@ -294,15 +322,16 @@
             }
           }
           for (const t of K.eachTarget(getState()))
-            if (t.id === change.id && t.kind === change.kind) {
+            if (t.id === change.id && t.kind === change.kind && (r.area !== 'writing' || t.area === r.area)) {
               panel.close();
               return navigate(t);
             }
-          message.textContent = '该对象已删除或无法单独定位。可在历史与版本中查看采纳记录。';
+          message.textContent = r.area === 'writing' ? '当前版本中找不到这份文案。可在历史与版本中查看接收记录。' :
+            '该对象已删除或无法单独定位。可在历史与版本中查看采纳记录。';
           return;
         }
         if (cmd === 'file') {
-          const json = r.area === 'economy';
+          const json = r.area === 'economy' || r.area === 'writing';
           K.archive.download(
             'AI任务-' + r.id + (json ? '.json' : '.txt'),
             new Blob([c.text], { type: json ? 'application/json' : 'text/plain;charset=utf-8' })
@@ -327,6 +356,16 @@
           await remove(owner, r);
           return await reload();
         }
+        if (r.area === 'writing' && r.raw && cmd === 'stop') {
+          if (!confirm('停止接收「' + r.name + '」的回传？已接收内容和审核记录会保留。')) return;
+          GW.stopGrant(owner, r.id);
+          return reload(code(r));
+        }
+        if (r.area === 'writing' && cmd === 'receive') {
+          if (!GW.lookupGrant(owner, r.id)) throw Error('本机授权已撤回，请重新发出任务');
+          if (go('writing', { edit: true })) GW.receiveTask(r.id);
+          return;
+        }
         if (!active(r)) return;
         if (cmd === 'receive') {
           await journal.check(owner, r.area, r.id);
@@ -347,6 +386,7 @@
           !confirm((cmd === 'cancel' ? '取消任务' : '拒绝回传') + '并结束「' + r.name + '」？不会修改工程。')
         )
           return;
+        if (r.area === 'writing') GW.stopGrant(owner, r.id);
         if (r.area === 'behavior') SB.saveTask(owner, c.task, cmd === 'done' ? 'applied' : 'cancelled');
         await journal.write(owner, r.area, r.id, { status });
         await reload(code(r));

@@ -17,7 +17,8 @@
         "progression",
         "economy",
         "behavior",
-        "ui"
+        "ui",
+        "writing"
       ]
     },
     "scope": {
@@ -1419,6 +1420,70 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "usages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "texts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -3611,6 +3676,1948 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/uiDeliveries"
+      }
+    },
+    "feedback": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "lang": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "variant": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "quote": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entryId",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "\\S",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype",
+                  "__proto__"
+                ]
+              }
+            },
+            "uniqueItems": true
+          },
+          "category": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "\\S",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype",
+                  "__proto__"
+                ]
+              }
+            },
+            "uniqueItems": true
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reference": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "usages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "lang": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "variant": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "translationOf": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "source": {
+            "enum": [
+              "human",
+              "edit",
+              "ai",
+              "rewrite",
+              "external",
+              "unknown",
+              "engine"
+            ]
+          },
+          "baseId": {
+            "type": "string"
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "\\S",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype",
+                  "__proto__"
+                ]
+              }
+            },
+            "uniqueItems": true
+          },
+          "ai": {
+            "type": "boolean"
+          },
+          "group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entryId",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "manuscripts",
+              "destinations",
+              "deliveryPlans",
+              "scans",
+              "variables",
+              "variants",
+              "previewCases",
+              "writingContexts",
+              "standards",
+              "languageForms",
+              "locales",
+              "captionTracks",
+              "voicePlans",
+              "takes"
+            ]
+          },
+          "value": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "captionTracks"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "revisionId",
+                    "lang",
+                    "name",
+                    "cues"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "takeId": {
+                      "type": "string"
+                    },
+                    "cues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "start": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMaximum": 360000000
+                          },
+                          "end": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "exclusiveMaximum": 360000000
+                          },
+                          "speaker": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "speech",
+                              "narration",
+                              "sound",
+                              "music"
+                            ]
+                          },
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "before": {
+                            "type": "string",
+                            "pattern": "^[ \\t\\n]*$"
+                          },
+                          "simultaneous": {
+                            "type": "boolean"
+                          },
+                          "accessible": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "start",
+                          "end",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    },
+                    "minimumGap": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rate": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "voicePlans"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "revisionId",
+                    "lang",
+                    "character"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "character": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "actor": {
+                      "type": "string"
+                    },
+                    "emotion": {
+                      "type": "string"
+                    },
+                    "pace": {
+                      "type": "string"
+                    },
+                    "pronunciation": {
+                      "type": "string"
+                    },
+                    "emphasis": {
+                      "type": "string"
+                    },
+                    "pauses": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "type": "string"
+                    },
+                    "expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMaximum": 360000000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "takes"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "revisionId",
+                    "lang",
+                    "actor",
+                    "source",
+                    "at",
+                    "fileName",
+                    "duration"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "actor": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "enum": [
+                        "human",
+                        "ai",
+                        "stock",
+                        "other"
+                      ]
+                    },
+                    "at": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "mediaId": {
+                      "type": "string",
+                      "pattern": "^(?:audio-[0-9a-f]{64})?$"
+                    },
+                    "fileName": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "^[^\\\\/:]+$",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "duration": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "exclusiveMaximum": 360000000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "languageForms"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "lang",
+                    "variableId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variableId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "alias": {
+                      "type": "string"
+                    },
+                    "grammar": {
+                      "enum": [
+                        "",
+                        "plural",
+                        "gender",
+                        "address",
+                        "polite",
+                        "select"
+                      ]
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "format": {
+                      "enum": [
+                        "",
+                        "date",
+                        "time",
+                        "datetime",
+                        "currency",
+                        "unit"
+                      ]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "locales"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "entryId": {
+                  "const": ""
+                },
+                "value": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "stage": {
+                      "enum": [
+                        "active",
+                        "planned",
+                        "retired"
+                      ]
+                    },
+                    "media": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "direction": {
+                      "enum": [
+                        "auto",
+                        "ltr",
+                        "rtl"
+                      ]
+                    },
+                    "font": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "writingContexts"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "stage": {
+                      "type": "string"
+                    },
+                    "scene": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "emotion": {
+                      "type": "string"
+                    },
+                    "intent": {
+                      "enum": [
+                        "honest",
+                        "hide",
+                        "lie",
+                        "guess",
+                        "quote"
+                      ]
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "standards"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "entryId": {
+                  "const": ""
+                },
+                "value": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "meaning": {
+                      "type": "string"
+                    },
+                    "full": {
+                      "type": "string"
+                    },
+                    "short": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "speaker": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "scene": {
+                      "type": "string"
+                    },
+                    "emotion": {
+                      "type": "string"
+                    },
+                    "stage": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    },
+                    "audience": {
+                      "type": "string"
+                    },
+                    "identity": {
+                      "type": "string"
+                    },
+                    "experience": {
+                      "type": "string"
+                    },
+                    "traits": {
+                      "type": "string"
+                    },
+                    "culture": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "before": {
+                      "type": "string"
+                    },
+                    "after": {
+                      "type": "string"
+                    },
+                    "lesson": {
+                      "type": "string"
+                    },
+                    "secret": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "style",
+                        "term",
+                        "voice",
+                        "world",
+                        "document",
+                        "system",
+                        "format",
+                        "ban",
+                        "example"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "confirmed",
+                        "proposed",
+                        "retired",
+                        "disputed"
+                      ]
+                    },
+                    "hard": {
+                      "type": "boolean"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "aliases": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "historic": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "avoid": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "banned": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "phrases": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "clues": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "contradicts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "capsules": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "related": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "representative": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "disclosure": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "stage": {
+                            "type": "string"
+                          },
+                          "scene": {
+                            "type": "string"
+                          },
+                          "condition": {
+                            "type": "string"
+                          },
+                          "public": {
+                            "type": "string"
+                          },
+                          "reveal": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    "knowledge": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "speaker": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "stage": {
+                            "type": "string"
+                          },
+                          "belief": {
+                            "type": "string"
+                          },
+                          "knows": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "speaker"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "variables"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "name",
+                    "type"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "type": {
+                      "enum": [
+                        "name",
+                        "text",
+                        "number",
+                        "stock",
+                        "time",
+                        "ratio",
+                        "key",
+                        "action",
+                        "input",
+                        "state",
+                        "switch",
+                        "external"
+                      ]
+                    },
+                    "timing": {
+                      "enum": [
+                        "simulation",
+                        "runtime",
+                        "record",
+                        "attribute",
+                        "economy"
+                      ]
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "digits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "factor": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "branches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entryId"
+                        ],
+                        "properties": {
+                          "entryId": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "min": {
+                            "type": "number"
+                          },
+                          "max": {
+                            "type": "number"
+                          },
+                          "otherwise": {
+                            "type": "boolean"
+                          },
+                          "openMin": {
+                            "type": "boolean"
+                          },
+                          "openMax": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "trigger",
+                          "entryId"
+                        ],
+                        "properties": {
+                          "entryId": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "trigger": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "platform": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "variants"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "name",
+                    "key"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "key": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "limit": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "media": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "previewCases"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "checkText": {
+                      "type": "boolean"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "formal": {
+                      "type": "boolean"
+                    },
+                    "expected": {
+                      "type": "string"
+                    },
+                    "env": {
+                      "type": "object"
+                    },
+                    "settings": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 256,
+        "pattern": "\\S",
+        "not": {
+          "enum": [
+            "constructor",
+            "prototype",
+            "__proto__"
+          ]
+        }
+      },
+      "uniqueItems": true
+    },
+    "language": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "batch": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "\\S",
+          "not": {
+            "enum": [
+              "constructor",
+              "prototype",
+              "__proto__"
+            ]
+          }
+        }
       }
     }
   },
@@ -25640,7 +27647,11 @@
               "uiLanguages": false,
               "uiCopyLinks": false,
               "uiChecks": false,
-              "uiDeliveries": false
+              "uiDeliveries": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "attachments": false,
@@ -25829,7 +27840,15 @@
           "uiChecks": false,
           "uiScope": false,
           "uiTaskId": false,
-          "uiDeliveries": false
+          "uiDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -26137,7 +28156,11 @@
               "uiLanguages": false,
               "uiCopyLinks": false,
               "uiChecks": false,
-              "uiDeliveries": false
+              "uiDeliveries": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "levels": false,
@@ -26324,7 +28347,15 @@
           "uiChecks": false,
           "uiScope": false,
           "uiTaskId": false,
-          "uiDeliveries": false
+          "uiDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -26679,7 +28710,11 @@
               "uiLanguages": false,
               "uiCopyLinks": false,
               "uiChecks": false,
-              "uiDeliveries": false
+              "uiDeliveries": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "attachments": false,
@@ -26868,7 +28903,15 @@
           "uiChecks": false,
           "uiScope": false,
           "uiTaskId": false,
-          "uiDeliveries": false
+          "uiDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -27135,7 +29178,11 @@
               "uiLanguages": false,
               "uiCopyLinks": false,
               "uiChecks": false,
-              "uiDeliveries": false
+              "uiDeliveries": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "growthRefs": false,
@@ -27290,7 +29337,15 @@
           "uiChecks": false,
           "uiScope": false,
           "uiTaskId": false,
-          "uiDeliveries": false
+          "uiDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -27946,7 +30001,11 @@
               "uiLanguages": false,
               "uiCopyLinks": false,
               "uiChecks": false,
-              "uiDeliveries": false
+              "uiDeliveries": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "taskId": false,
@@ -28045,7 +30104,15 @@
           "uiChecks": false,
           "uiScope": false,
           "uiTaskId": false,
-          "uiDeliveries": false
+          "uiDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -28901,7 +30968,11 @@
               "uiLanguages": false,
               "uiCopyLinks": false,
               "uiChecks": false,
-              "uiDeliveries": false
+              "uiDeliveries": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "taskId": false,
@@ -28994,7 +31065,15 @@
           "uiChecks": false,
           "uiScope": false,
           "uiTaskId": false,
-          "uiDeliveries": false
+          "uiDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -30885,7 +32964,11 @@
               "uiLanguages": false,
               "uiCopyLinks": false,
               "uiChecks": false,
-              "uiDeliveries": false
+              "uiDeliveries": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "growthShared": false,
@@ -30983,7 +33066,15 @@
           "uiChecks": false,
           "uiScope": false,
           "uiTaskId": false,
-          "uiDeliveries": false
+          "uiDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -32438,7 +34529,11 @@
               "items": false,
               "groups": false,
               "plans": false,
-              "media": false
+              "media": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "attachments": false,
@@ -32601,7 +34696,15 @@
           "behaviorPartial": false,
           "ecScope": false,
           "ecTargets": false,
-          "ecDeliveries": false
+          "ecDeliveries": false,
+          "feedback": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -33214,6 +35317,448 @@
                   "unset": false
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "workspace": {
+            "const": "writing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "refs": false,
+          "attachments": false,
+          "groups": false,
+          "items": false,
+          "relationTypes": false,
+          "instances": false,
+          "edges": false,
+          "systems": false,
+          "phases": false,
+          "flows": false,
+          "loops": false,
+          "plans": false,
+          "media": false,
+          "levels": false,
+          "floors": false,
+          "layers": false,
+          "objects": false,
+          "levelMedia": false,
+          "passages": false,
+          "portals": false,
+          "kits": false,
+          "palettes": false,
+          "bookmarks": false,
+          "schemes": false,
+          "filters": false,
+          "versions": false,
+          "routes": false,
+          "patrols": false,
+          "generators": false,
+          "triggers": false,
+          "players": false,
+          "journeys": false,
+          "cases": false,
+          "runs": false,
+          "reviews": false,
+          "deliveries": false,
+          "scopeInfo": false,
+          "placements": false,
+          "growthGraphs": false,
+          "growthItems": false,
+          "growthPaths": false,
+          "growthConditions": false,
+          "growthCosts": false,
+          "growthEffects": false,
+          "growthRefs": false,
+          "growthZones": false,
+          "growthLimits": false,
+          "growthBookmarks": false,
+          "ecUnits": false,
+          "ecDefinitions": false,
+          "ecResources": false,
+          "ecBindings": false,
+          "ecModels": false,
+          "ecOverrides": false,
+          "ecStocks": false,
+          "ecRules": false,
+          "ecNodes": false,
+          "behaviorPlans": false,
+          "machines": false,
+          "behaviorInputs": false,
+          "states": false,
+          "transitions": false,
+          "behaviorSteps": false,
+          "behaviorMarks": false,
+          "behaviorBindings": false,
+          "behaviorOverrides": false,
+          "behaviorReviews": false,
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false,
+          "growthCases": false,
+          "growthChecks": false,
+          "growthReviews": false,
+          "growthScope": false,
+          "growthTaskId": false,
+          "growthEdits": false,
+          "growthTemplates": false,
+          "growthVersions": false,
+          "growthPresets": false,
+          "behaviorNodes": false,
+          "behaviorColumns": false,
+          "behaviorRows": false,
+          "behaviorCells": false,
+          "behaviorActors": false,
+          "behaviorMessages": false,
+          "behaviorPorts": false,
+          "behaviorArgs": false,
+          "ecSubjects": false,
+          "ecAssignments": false,
+          "ecTemplates": false,
+          "ecTables": false,
+          "ecColumns": false,
+          "ecRows": false,
+          "ecCells": false,
+          "ecQueries": false,
+          "ecCurves": false,
+          "ecPoints": false,
+          "ecPlans": false,
+          "ecAdjustments": false,
+          "ecPins": false,
+          "behaviorEventFields": false,
+          "behaviorConditions": false,
+          "behaviorSenses": false,
+          "behaviorTargets": false,
+          "behaviorChannels": false,
+          "behaviorTeams": false,
+          "behaviorRandoms": false,
+          "behaviorVersions": false,
+          "ecBins": false,
+          "ecLots": false,
+          "ecRecipes": false,
+          "ecParts": false,
+          "ecStores": false,
+          "ecOffers": false,
+          "ecPrices": false,
+          "ecDrops": false,
+          "ecRewards": false,
+          "ecEndings": false,
+          "ecDisposals": false,
+          "ecChannels": false,
+          "ecPorts": false,
+          "ecLinks": false,
+          "ecZones": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false,
+          "behaviorCases": false,
+          "behaviorExpectations": false,
+          "behaviorBreaks": false,
+          "behaviorExperiments": false,
+          "behaviorRecords": false,
+          "behaviorResults": false,
+          "ecBatches": false,
+          "ecCases": false,
+          "behaviorLinks": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false,
+          "behaviorPartial": false,
+          "ecDeliveries": false,
+          "ecScope": false,
+          "ecTargets": false,
+          "gameScenes": false,
+          "uiPlans": false,
+          "uiDevices": false,
+          "uiLayouts": false,
+          "uiComponents": false,
+          "uiStyles": false,
+          "uiThemes": false,
+          "uiWaivers": false,
+          "uiAssets": false,
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false,
+          "uiMotions": false,
+          "uiFeedback": false,
+          "uiLessons": false,
+          "uiLanguages": false,
+          "uiCopyLinks": false,
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false,
+          "uiDeliveries": false,
+          "scope": {
+            "enum": [
+              "all",
+              "selection"
+            ]
+          },
+          "delete": {
+            "properties": {
+              "groups": false,
+              "items": false,
+              "relationTypes": false,
+              "instances": false,
+              "edges": false,
+              "systems": false,
+              "phases": false,
+              "flows": false,
+              "loops": false,
+              "plans": false,
+              "media": false,
+              "levels": false,
+              "floors": false,
+              "layers": false,
+              "objects": false,
+              "levelMedia": false,
+              "passages": false,
+              "portals": false,
+              "kits": false,
+              "palettes": false,
+              "bookmarks": false,
+              "schemes": false,
+              "filters": false,
+              "versions": false,
+              "routes": false,
+              "patrols": false,
+              "generators": false,
+              "triggers": false,
+              "players": false,
+              "journeys": false,
+              "cases": false,
+              "runs": false,
+              "reviews": false,
+              "deliveries": false,
+              "growthGraphs": false,
+              "growthItems": false,
+              "growthPaths": false,
+              "growthConditions": false,
+              "growthCosts": false,
+              "growthEffects": false,
+              "growthZones": false,
+              "growthLimits": false,
+              "growthBookmarks": false,
+              "ecUnits": false,
+              "ecDefinitions": false,
+              "ecResources": false,
+              "ecBindings": false,
+              "ecModels": false,
+              "ecOverrides": false,
+              "ecStocks": false,
+              "ecRules": false,
+              "ecNodes": false,
+              "behaviorPlans": false,
+              "machines": false,
+              "behaviorInputs": false,
+              "states": false,
+              "transitions": false,
+              "behaviorSteps": false,
+              "behaviorMarks": false,
+              "behaviorBindings": false,
+              "behaviorOverrides": false,
+              "behaviorReviews": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false,
+              "growthCases": false,
+              "growthChecks": false,
+              "growthReviews": false,
+              "growthTemplates": false,
+              "growthVersions": false,
+              "growthPresets": false,
+              "behaviorNodes": false,
+              "behaviorColumns": false,
+              "behaviorRows": false,
+              "behaviorCells": false,
+              "behaviorActors": false,
+              "behaviorMessages": false,
+              "behaviorPorts": false,
+              "behaviorArgs": false,
+              "ecSubjects": false,
+              "ecAssignments": false,
+              "ecTemplates": false,
+              "ecTables": false,
+              "ecColumns": false,
+              "ecRows": false,
+              "ecCells": false,
+              "ecQueries": false,
+              "ecCurves": false,
+              "ecPoints": false,
+              "ecPlans": false,
+              "ecAdjustments": false,
+              "ecPins": false,
+              "behaviorEventFields": false,
+              "behaviorConditions": false,
+              "behaviorSenses": false,
+              "behaviorTargets": false,
+              "behaviorChannels": false,
+              "behaviorTeams": false,
+              "behaviorRandoms": false,
+              "behaviorVersions": false,
+              "ecBins": false,
+              "ecLots": false,
+              "ecRecipes": false,
+              "ecParts": false,
+              "ecStores": false,
+              "ecOffers": false,
+              "ecPrices": false,
+              "ecDrops": false,
+              "ecRewards": false,
+              "ecEndings": false,
+              "ecDisposals": false,
+              "ecChannels": false,
+              "ecPorts": false,
+              "ecLinks": false,
+              "ecZones": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false,
+              "behaviorCases": false,
+              "behaviorExpectations": false,
+              "behaviorBreaks": false,
+              "behaviorExperiments": false,
+              "behaviorRecords": false,
+              "behaviorResults": false,
+              "ecBatches": false,
+              "ecCases": false,
+              "behaviorLinks": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false,
+              "ecDeliveries": false,
+              "gameScenes": false,
+              "uiPlans": false,
+              "uiDevices": false,
+              "uiLayouts": false,
+              "uiComponents": false,
+              "uiStyles": false,
+              "uiThemes": false,
+              "uiWaivers": false,
+              "uiAssets": false,
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false,
+              "uiMotions": false,
+              "uiFeedback": false,
+              "uiLessons": false,
+              "uiLanguages": false,
+              "uiCopyLinks": false,
+              "uiChecks": false,
+              "uiDeliveries": false
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "entries"
+            ]
+          },
+          {
+            "required": [
+              "usages"
+            ]
+          },
+          {
+            "required": [
+              "texts"
+            ]
+          },
+          {
+            "required": [
+              "materials"
+            ]
+          },
+          {
+            "required": [
+              "delete"
+            ]
+          },
+          {
+            "required": [
+              "feedback"
+            ]
+          }
+        ],
+        "if": {
+          "required": [
+            "scope"
+          ],
+          "properties": {
+            "scope": {
+              "const": "selection"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "ids"
+          ],
+          "properties": {
+            "ids": {
+              "minItems": 1
             }
           }
         }

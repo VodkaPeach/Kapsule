@@ -11,6 +11,7 @@
 | 关系画布 | [胶囊和实例](examples/minimal.graph.json) | [系统内消耗关系](examples/full.graph.json) | [修改源胶囊标题](examples/delta.graph.json) |
 | 核心循环 | [搜索到撤离](examples/minimal.cycle.json) | [系统引用与共享胶囊](examples/full.cycle.json) | [修改阶段名称](examples/delta.cycle.json) |
 | 操作映射 | [键盘下潜](examples/minimal.mapping.json) | [三端输入和场景停用](examples/full.mapping.json) | [修改方案名称](examples/delta.mapping.json) |
+| [文案策划](writing-json.md) | [门禁提示](examples/minimal.writing.json) | [低氧告警与使用位置](examples/full.writing.json) | [供退回的错误改稿](examples/delta.writing.json) |
 | 界面设计 | [深度数字](examples/minimal.ui.json) | [探索、打捞和触屏道具栏](examples/full.ui.json) | [只缩小打捞地图](examples/delta.ui.json) |
 | 成长与解锁 | [基础工程学与图纸](examples/minimal.progression.json) | [沉船打捞三张成长图](examples/full.progression.json) | [将制造成本改为 12](examples/delta.progression.json) |
 | 等级与成长曲线 | [潜水员训练](examples/minimal.levels.progression.json) | [装备强化与经验](examples/full.progression.json) | [调整曲线、升级与奖励](examples/delta.levels.progression.json) |
@@ -34,7 +35,7 @@
 
 导出时，`full` 模式可选附带 `sharedBookmarks`。它只包含当前工作区、实际导出对象或视角对应的共享书签。书签的名称、分组和目标按工程中的原值传递。导入时按预览中的对象对应关系重定向，遇到同一标识的不同书签会保留本地内容并提示。个人书签、偏好和草稿不会附带。增量与 AI 任务无需生成此字段。请勿把书签当作局部编辑指令。
 
-文件固定使用 `type: "kapsule-workspace"`、数字 `version: 1`，工作区 `workspace` 选 graph、cycle、mapping、ui、level、progression、economy 或 behavior。新设计使用新的稳定 `source`。中英文 `id` 在同一集合中唯一。方案内部的场景、映射和控件标识各自在本方案内唯一。需要引用或以后会修改的对象应显式给出标识。可省略未引用对象的标识和新对象的位置、颜色。颜色写作 #RRGGBB。
+文件固定使用 `type: "kapsule-workspace"`、数字 `version: 1`，工作区 `workspace` 选 graph、cycle、mapping、ui、writing、level、progression、economy 或 behavior。新设计使用新的稳定 `source`。中英文 `id` 在同一集合中唯一。方案内部的场景、映射和控件标识各自在本方案内唯一。需要引用或以后会修改的对象应显式给出标识。可省略未引用对象的标识和新对象的位置、颜色。颜色写作 #RRGGBB。
 
 - 关系画布用 items 的 title 定义胶囊，instances 的 capsuleId 引用它，roleTag 只描述当前实例。groups 和 relationTypes 需要 name。关系 edges 的 from、to 是两个不同实例，relationTypeId 引用关系种类，label 写具体动词。方向可用 forward、backward、both、none。系统 systems 的 nodeIds 不能为空，每个实例只能属于一个系统。关系不得跨系统边界。
 - 核心循环的 phases 需要 name，kind 用 normal、choice 或 exit。loops 用 name、phases 定义环路，start 属于本环。level 可用微、中、外，parent 不得形成祖先循环。flows 可以在环内写对象，也可以在顶层定义后按标识引用。from、to 都在本环，label 写条件，sign 选 →、+、−、!，media 最多引用两枚胶囊。defaults 列出默认流转。仅引用系统时使用阶段的 systems 和顶层 refs。缺少的系统或父环路可以稍后关联。

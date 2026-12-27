@@ -90,7 +90,7 @@
     y: '纵坐标'
   };
   const canReplace = (d) =>
-    d.workspace !== 'ui' && d.mode !== 'delta' &&
+    d.workspace !== 'writing' && d.workspace !== 'ui' && d.mode !== 'delta' &&
     (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) :
       d.workspace === 'behavior' ? !d.behaviorPartial && ['all', 'behaviorPlans'].includes(d.scope) :
       d.workspace === 'progression' ? ['all', 'growthGraphs'].includes(d.scope) : d.scope !== 'selection') &&
@@ -443,6 +443,7 @@
   }
   function preview(state, raw, opt = {}) {
     const d = X.parse(raw);
+    if (d.workspace === 'writing') return window.GW.preview(state, d, opt);
     if (opt.growthTask || d.growthTaskId) window.PG.checkTask(state, d, opt);
     if (d.workspace === 'progression' && (opt.growthReview || opt.growthTask || d.growthScope))
       return window.PG.reviewGrowth(state, d, opt, (review) => compose(state, d, opt, raw, review));

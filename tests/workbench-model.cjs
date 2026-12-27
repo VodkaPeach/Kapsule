@@ -12,11 +12,24 @@ assert(!Object.hasOwn(opened, 'workbench'));
 assert.equal(v9.version, 9);
 assert(P.needsUpgrade(v9));
 assert(P.needsUpgrade({ ...current, snapshots: [{ data: v9 }] }));
-for (const raw of [current,v9,{...v9,version:10}]) {
-  const unsupported = { ...raw, writing: { entries: [] } };
-  assert.throws(() => P.normalize(unsupported), /文案策划/);
-  assert.throws(() => P.normalize({ ...current, snapshots: [{id:'s', name:'历史版本', data: unsupported}] }), /文案策划/);
-}
+const GW = window.GW, oldWriting = { ...v9, version: 10 };
+oldWriting.writing = GW.change(oldWriting, t => {
+  t.entry({id:'intro',title:'开始提示'});
+  const r = t.revise('intro','开始打捞');
+  t.review(r.id,'approve',{by:'林',seen:GW.seen(t.project,r.id,t.idx)});
+});
+const migrated = P.normalize({...current,snapshots:[{id:'s',name:'历史版本',data:oldWriting}]});
+assert.equal(GW.index(migrated.snapshots[0].data.writing).formal('intro').text,'开始打捞');
+assert.equal(oldWriting.version,10);
+assert.throws(() => P.normalize({ ...current, writing: {entries:[]} }), /文案/);
+window.GW = undefined;
+try {
+  const {writing, ...without} = current;
+  for (const unsupported of [current,v9,oldWriting]) {
+    assert.throws(() => P.normalize(unsupported), /文案策划/);
+    assert.throws(() => P.normalize({ ...without, snapshots: [{id:'s', name:'历史版本', data: unsupported}] }), /文案策划/);
+  }
+} finally { window.GW = GW; }
 assert.throws(() => P.normalize({ ...current, version: 13 }), /版本/);
 console.log('PASS 升级 v9 及其快照而不改原件，未接入文案时拒绝未知数据');
 

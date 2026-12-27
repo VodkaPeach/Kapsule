@@ -35,6 +35,8 @@
       root = ref('plans', r.plan);
       object = ref('controls', r.key, r.plan) || ref('scenes', r.scene, r.plan) || root;
       camera = s.poses[s.view];
+    } else if (area === 'writing') {
+      object = ref('revisions', s.revision, s.id) || ref('usages', s.usage) || ref('entries', s.id);
     } else if (area === 'ui') {
       root = ref('uiPages',s.page) || ref('uiPlans', s.sheet);
       const selected = s.selected.at(-1);

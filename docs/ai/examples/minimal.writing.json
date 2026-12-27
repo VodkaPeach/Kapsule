@@ -1,0 +1,18 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "writing",
+  "entries": [
+    {
+      "id": "door",
+      "title": "打开舱门"
+    }
+  ],
+  "texts": [
+    {
+      "id": "v1",
+      "entryId": "door",
+      "text": "打开舱门"
+    }
+  ]
+}

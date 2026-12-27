@@ -1,0 +1,116 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "writing",
+  "source": "tank-i18n",
+  "mode": "full",
+  "scope": "all",
+  "name": "获得氧气瓶 · 中英日",
+  "entries": [
+    {
+      "id": "tank",
+      "title": "获得氧气瓶",
+      "category": "物品与技能"
+    }
+  ],
+  "usages": [
+    {
+      "id": "pickup",
+      "entryId": "tank",
+      "name": "取得提示"
+    }
+  ],
+  "texts": [
+    {
+      "id": "original",
+      "entryId": "tank",
+      "lang": "zh-CN",
+      "text": "获得氧气瓶 × {数量}"
+    },
+    {
+      "id": "eng",
+      "entryId": "tank",
+      "lang": "en-US",
+      "text": "Obtained {count} {count|plural|one:oxygen tank|other:oxygen tanks}.",
+      "source": "ai",
+      "translationOf": "original"
+    },
+    {
+      "id": "jpn",
+      "entryId": "tank",
+      "lang": "ja",
+      "text": "酸素ボンベを{個数}本入手した。",
+      "source": "ai",
+      "translationOf": "original"
+    }
+  ],
+  "materials": [
+    {
+      "kind": "variables",
+      "id": "variables/number",
+      "entryId": "tank",
+      "value": {
+        "id": "number",
+        "name": "数量",
+        "entryId": "tank",
+        "type": "stock",
+        "timing": "runtime",
+        "field": "count",
+        "example": "2",
+        "required": true
+      }
+    },
+    {
+      "kind": "languageForms",
+      "id": "languageForms/en-US",
+      "entryId": "tank",
+      "value": {
+        "id": "en-US",
+        "entryId": "tank",
+        "variableId": "number",
+        "lang": "en-US",
+        "alias": "count",
+        "grammar": "plural"
+      }
+    },
+    {
+      "kind": "locales",
+      "id": "locales/en-US",
+      "value": {
+        "id": "en-US",
+        "name": "英语",
+        "stage": "active",
+        "media": [
+          "界面",
+          "字幕"
+        ]
+      }
+    },
+    {
+      "kind": "languageForms",
+      "id": "languageForms/ja",
+      "entryId": "tank",
+      "value": {
+        "id": "ja",
+        "entryId": "tank",
+        "variableId": "number",
+        "lang": "ja",
+        "alias": "個数",
+        "grammar": ""
+      }
+    },
+    {
+      "kind": "locales",
+      "id": "locales/ja",
+      "value": {
+        "id": "ja",
+        "name": "日语",
+        "stage": "active",
+        "media": [
+          "界面",
+          "字幕"
+        ]
+      }
+    }
+  ]
+}

@@ -19,6 +19,13 @@
 - Shift 单击增减选择，Shift 拖动控件沿单轴移动。方向键每次微调 1 个布局单位，Shift 加方向键每次移动 10 个单位。开启吸附后按住 Alt 可临时跳过吸附。
 - 拖动时按 Esc 取消，松手后可一次撤销整次操作。已有设备覆盖时，切换到「仅此设备」可直接调整该设备上的布局。
 
+## 文案策划
+
+1. 从「文案表」写第一句，或在「使用位置」先登记场景、控件和触发条件。内部标题便于检索。玩家看到的正文需要单独写稿、审核并确认位置。
+2. 选中稿件后点「AI 任务」，先核对可改范围和外发资料。手动传递任务，再从工程面板导入回传。接收改稿后，原正式稿继续使用。到「审核台」核对差异和语境，署名批准具体版本。
+3. 在「工程核对」导入[只读回收报告](docs/ai/writing-recovery.md)，核实漏审文字、版本和实机依据。开发预览可以包含待审稿。正式交付按所选范围检查核验缺口、译文、字幕和录音。
+4. 也可另开[沉船打捞样本](docs/samples/game-writing-salvage.json)体验完整流程。样本含演示用的人工记录和故意保留的交付缺口，详见[联合验收](docs/verification/game-writing-integration.md)。
+
 ## 界面设计
 
 1. 打开「界面设计」。从空白画面放置血条，点左侧「组件」或从「胶囊库」拖入胶囊，选择数字、横条等展示形式。第一次体验可点「加入沉船示例」，加入可编辑的胶囊、控件、四个场景和两套方案。这一步可以撤销。
@@ -76,7 +83,7 @@
 | 用途 | 入口与内容 |
 | --- | --- |
 | 换机继续编辑 | 「导入 / 导出」→「另存为 .kapsule…」。ZIP 包含工程、快照、缩略图和去重后的素材。恢复快照会先保留恢复前的版本 |
-| 交换工作区 | 点工具栏的 **JSON**，选择关系画布、核心循环、操作映射、界面设计、关卡设计、成长与解锁、数值推演或状态与行为。可选整个工作区、系统、环路、控制方案、关卡、成长图、经济模型、数值定义、行为方案或局部范围。可下载或复制完整内容与增量。见[工作区 JSON 指南与示例](docs/ai/workspace-json.md) |
+| 交换工作区 | 点工具栏的 **JSON**，选择关系画布、核心循环、操作映射、界面设计、文案策划、关卡设计、成长与解锁、数值推演或状态与行为。可选整个工作区、系统、环路、控制方案、关卡、成长图、经济模型、数值定义、行为方案或局部范围。可下载或复制完整内容与增量。见[工作区 JSON 指南与示例](docs/ai/workspace-json.md) |
 | 导入并核对修改 | 点「导入 / 导出 → 导入工作区 JSON」，选择文件或粘贴。预览对应对象、布局和跨工作区影响，处理冲突后确认。删除须单独勾选。可撤销或从「导入记录」恢复最近 20 份导入前快照 |
 | 交换工程数据 | 工程 JSON 内嵌图片与快照，兼容导入 v2 至 v10。含大量底图时建议使用完整工程包 |
 | 跨工程复用 | 「模板」可单独导入、导出模板 JSON。模板库随浏览器保存，源工程变更不回写实例 |
@@ -244,6 +251,10 @@
 | `F` 键 | 适应画布视图 |
 
 ## 本地验证
+
+文案策划见 [GW-01 版本与人工审核](docs/verification/game-writing-gw01.md)、[GW-02 连续写作与批次](docs/verification/game-writing-gw02.md)、[GW-03 工程核对和交付](docs/verification/game-writing-gw03.md)、[GW-04 动态文案与预览](docs/verification/game-writing-gw04.md)、[GW-05 写作规范与专项审校](docs/verification/game-writing-gw05.md)、[GW-06 本地化](docs/verification/game-writing-gw06.md)、[GW-07 字幕、配音与综合验收](docs/verification/game-writing-gw07.md)、[沉船打捞文案样本](docs/samples/game-writing-salvage.json)、[制作与试听](docs/ai/writing-production.md)、[Unity 只读扫描](docs/ai/writing-recovery.md)、[文案 JSON 与 AI 协作](docs/ai/writing-json.md)。从胶囊详情点「关联文案」，或在「文案表」直接写稿。工作区交换中的新稿和改稿全部待审。只有恢复自己信任的完整备份才沿用工程中的决定。
+
+界面设计见 [UI-00 评审原型](docs/verification/ui-design-ui00.md)、[UI-01 场景与共享布局](docs/verification/ui-design-ui01.md)和[界面工作区 JSON](docs/ai/ui-json.md)。
 
 界面设计见[完整规格](docs/specs/ui-design.md)、[UI-00 评审原型](docs/verification/ui-design-ui00.md)、[场景与共享布局](docs/verification/ui-design-ui01.md)、[组件与素材](docs/verification/ui-design-ui02.md)、[状态与地图](docs/verification/ui-design-ui03.md)、[页面与走查](docs/verification/ui-design-ui04.md)、[反馈与教学](docs/verification/ui-design-ui05.md)、[文案与检查](docs/verification/ui-design-ui06.md)、[版本与协作](docs/verification/ui-design-ui07.md)和[交付验收](docs/verification/ui-design-ui08.md)。
 

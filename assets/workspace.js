@@ -5,16 +5,16 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, editProject, drafts, saves, useSnapshot, revision, escapeHtml, project, toast, graph, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor }) {
+  window.createWorkspaces = function ({ getState, editProject, drafts, saves, useSnapshot, revision, escapeHtml, project, toast, graph, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor, writingEditor }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
     const viewport = $('#device-viewport');
     const focusButton = $('#focus-mode');
     const toggles = { left: $('#btn-toggle-pool'), right: $('#btn-toggle-inspector') };
-    const areas = { ui: $('#ui-area'), behavior: $('#behavior-area'), progression: $('#progression-area'), economy: $('#economy-area'), level: $('#level-area'), cycle: $('#cycle-area'), graph: $('#graph-area'), mapping: $('#mapping-area') };
+    const areas = { writing: $('#writing-area'), ui: $('#ui-area'), behavior: $('#behavior-area'), progression: $('#progression-area'), economy: $('#economy-area'), level: $('#level-area'), cycle: $('#cycle-area'), graph: $('#graph-area'), mapping: $('#mapping-area') };
     const defaults = () => ({ left: 268, right: 308, hidden: new Set(), focus: false, drawer: null });
-    const panes = { ui: { ...defaults(), left: 246, right: 286 }, behavior: defaults(), progression: defaults(), economy: { ...defaults(), left: 246, right: 292 }, level: defaults(), cycle: defaults(), graph: defaults(), mapping: defaults() };
+    const panes = { writing: { ...defaults(), left: 224, right: 298 }, ui: { ...defaults(), left: 246, right: 286 }, behavior: defaults(), progression: defaults(), economy: { ...defaults(), left: 246, right: 292 }, level: defaults(), cycle: defaults(), graph: defaults(), mapping: defaults() };
     let active = 'graph';
     let view = 'overview';
     let resource = 'capsules';
@@ -23,6 +23,12 @@
 
     const guide = K.createGuide(() => applyPanels());
     const layoutKey = 'kapsule.behavior.panes';
+    const writingLayout = 'kapsule.writing.panes';
+    try {
+      const saved = JSON.parse(localStorage.getItem(writingLayout));
+      if (saved && [saved.left, saved.right].every(v => v >= 200 && v <= 480))
+        panes.writing = { ...defaults(), left: saved.left, right: saved.right, hidden: new Set(saved.hidden), focus: !!saved.focus };
+    } catch {}
     try {
       const saved = JSON.parse(localStorage.getItem(layoutKey));
       if (saved && [saved.left, saved.right].every(v => v >= 245 && v <= 480))
@@ -35,7 +41,7 @@
     }
     function applyPanels(id = active) {
       const config = panes[id], area = areas[id];
-      const label = id === 'ui' ? '界面资源' : id === 'behavior' ? '行为资源' : id === 'economy' ? '数值定义库' : id === 'cycle' ? '环路' : ['graph','level','progression'].includes(id) ? '胶囊库' : '映射资源';
+      const label = id === 'writing' ? '文案目录' : id === 'ui' ? '界面资源' : id === 'behavior' ? '行为资源' : id === 'economy' ? '数值定义库' : id === 'cycle' ? '环路' : ['graph','level','progression'].includes(id) ? '胶囊库' : '映射资源';
       const guideHere = active === id && guide.side;
       for (const side of ['left', 'right']) {
         const shown =
@@ -53,8 +59,8 @@
       focus.setAttribute('aria-pressed', String(config.focus));
       const mode = config.focus ? '退出专注' : '专注';
       if (focus.textContent !== mode) focus.textContent = mode;
-      if (id === 'behavior') {
-        try { localStorage.setItem(layoutKey, JSON.stringify({...config, hidden:[...config.hidden]})); } catch {}
+      if (id === 'behavior' || id === 'writing') {
+        try { localStorage.setItem(id === 'writing' ? writingLayout : layoutKey, JSON.stringify({...config, hidden:[...config.hidden]})); } catch {}
       }
     }
 
@@ -321,7 +327,7 @@
         mappingView.restore(point.settings);
       }
     };
-    const editors = { graph, cycle, mapping, ui: interfaceEditor, level, behavior, economy, progression };
+    const editors = { graph, cycle, mapping, writing: writingEditor, ui: interfaceEditor, level, behavior, economy, progression };
     K.playback = K.createPlayback(revision);
     const split = K.createSplitView({
       active: () => active, focus, switchTo, applyPanels, areas, toast, project,
@@ -543,6 +549,7 @@
         navigation.reset();
         const saved = trail.reset(project(), previous);
         interfaceEditor.reset();
+        writingEditor.reset();
         economy.reset();
         behavior.reset();
         level.reset();

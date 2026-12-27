@@ -145,7 +145,7 @@
     }
     return refs;
   }
-  function pack(state) {
+  function pack(state, { audio = true } = {}) {
     const data = structuredClone(state),
       entries = { 'thumbnail.png': thumbnail(data) },
       paths = new Map();
@@ -160,6 +160,7 @@
         media[id] = paths.get(url);
       }
     }
+    window.GW?.collectAudio?.(data, entries, audio);
     entries['project.json'] = JSON.stringify({ format: 1, data });
     return zip(entries);
   }
@@ -181,6 +182,7 @@
         media[id] = url;
       }
     }
+    if (window.GW?.hasAudio?.(data)) await window.GW.restoreAudio(data, entries);
     return data;
   }
   function download(name, blob) {
@@ -224,21 +226,23 @@
       picker.click();
     }
     async function save(as) {
-      const owner = get(),
-        name = owner.meta.title + '.kapsule';
-      const data = structuredClone(owner);
-      const recorded = backup(data, '.kapsule');
+      const owner = get();
+      const audio = window.GW?.hasAudio?.(owner) ? await window.GW.chooseAudio(owner) : true;
+      if (audio === null || get() !== owner) return;
+      const name = owner.meta.title + (audio ? '' : '-仅录音引用') + '.kapsule';
+      const data = audio ? structuredClone(owner) : window.GW.withoutAudio(owner);
+      const recorded = audio ? backup(data, '.kapsule') : () => {};
       let blob;
       try {
         if (window.showSaveFilePicker) {
-          const handle = (!as && target) || (await window.showSaveFilePicker({ types, suggestedName: name }));
+          const handle = (audio && !as && target) || (await window.showSaveFilePicker({ types, suggestedName: name }));
           blob = pack(data);
           const stream = await handle.createWritable();
           await stream.write(blob);
           await stream.close();
           recorded(handle.name,false);
           if (get() === owner) {
-            target = handle;
+            if (audio) target = handle;
             K.toast('已保存 ' + handle.name);
           }
           return;
@@ -249,7 +253,7 @@
       try {
         download(name, blob || pack(data));
         recorded(name,true);
-        K.toast('已请求下载完整工程');
+        K.toast(audio ? '已请求下载完整工程' : '已请求下载不含录音的工程副本');
       } catch (e) {
         K.toast(e.message);
       }

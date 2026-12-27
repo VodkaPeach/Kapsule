@@ -73,6 +73,7 @@
       economy: window.EC.empty(),
       behavior: window.SB.empty(),
       uiDesign: window.UID.empty(),
+      writing: window.GW.empty(),
       levelDesign: window.LD.empty(),
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
@@ -473,6 +474,11 @@
     for (const f of state.cycle.flows)
       inspect(f, 'media', owners, '流转 ' + name(f.from) + ' → ' + name(f.to) + ' ' + f.label);
     if (owners.size) {
+      const used = window.GW.usage(state, owners);
+      if (used) {
+        lines.push(used + ' 等将解除胶囊关联，保留文案与审核记录');
+        changes.push(() => { state.writing = window.GW.detach(state, owners); });
+      }
       const references = window.UID.usage(state, owners);
       if (references.length) {
         lines.push('界面引用 · ' + references.length + ' 处将解除胶囊关联，保留布局');
@@ -796,8 +802,10 @@
     try {
       const raw = typeof text==='string' ? JSON.parse(text) : text;
       if (raw?.type === 'kapsule-workspace') throw Error('请从「导入工作区 JSON」打开此文件');
-      const data = normalizeState(raw);
       const owner = state;
+      if (window.GW.hasLibrary(raw) && !(await writingEditor.openFile(raw, fileName))) return;
+      if (state !== owner) return;
+      const data = normalizeState(raw);
       await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
       if (state !== owner) return;
       // Opening a legacy file never makes it the implicit save target.
@@ -846,10 +854,13 @@
 
   async function saveProjectJsonFile(forceSaveAs) {
     syncSystemsIntegrity();
-    const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
-    const content = JSON.stringify(state, null, 2);
-    const recorded = saves.begin(state,'工程 JSON');
-    const owner = current;
+    const owner = current, original = state;
+    const audio = window.GW?.hasAudio?.(state) ? await window.GW.chooseAudio(state) : true;
+    if (audio === null || owner !== current || original !== state) return;
+    const slug = (state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board') + (audio ? '' : '-仅录音引用');
+    const content = JSON.stringify(audio ? state : window.GW.withoutAudio(state), null, 2);
+    if (!audio) forceSaveAs = true;
+    const recorded = audio ? saves.begin(state, '工程 JSON') : () => {};
 
     if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
       try {
@@ -868,7 +879,7 @@
         await writable.close();
         recorded(handle.name, false);
         if (current === owner) {
-          currentFileHandle = handle;
+          if (audio) currentFileHandle = handle;
           showToast('已保存工程文件：' + handle.name);
         }
         return;
@@ -886,7 +897,8 @@
   }
 
   function snapshotData() {
-    return clone({
+    // Writing transactions replace immutable collections. Keep the book shared across unrelated edits.
+    return { writing: state.writing, ...clone({
       meta: state.meta,
       groups: state.groups,
       relationTypes: state.relationTypes,
@@ -895,7 +907,7 @@
       edges: state.edges,
       progression: state.progression, economy: state.economy, behavior: state.behavior, uiDesign: state.uiDesign,
       workbench: state.workbench, levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
-    });
+    }) };
   }
 
   function pushHistory(local, area, label) {
@@ -926,6 +938,7 @@
     state.economy = snap.economy;
     state.behavior = snap.behavior;
     state.uiDesign = snap.uiDesign;
+    state.writing = snap.writing;
     if (snap.workbench) state.workbench = snap.workbench;
     else delete state.workbench;
     if (snap.exchange) state.exchange = snap.exchange;
@@ -1917,6 +1930,7 @@
           ? '<button id="btn-cap-return" class="btn-outline" type="button">从画布移除</button>'
           : '<button id="btn-cap-place" class="btn-outline" type="button">投放到画布</button>')
       + '<button id="cap-references" class="btn-outline" type="button">引用位置</button>'
+      + '<button id="to-writing" class="btn-outline" type="button">关联文案</button>'
       + '<button id="to-behavior" class="btn-outline" type="button">状态与行为</button>'
       + (K.role(state,item) ? '<button id="to-mapping" class="btn-outline">操作映射</button>' : '')
       + '<button id="btn-cap-duplicate" class="btn-outline" type="button">复制</button>'
@@ -1925,6 +1939,9 @@
 
     bindCapsuleInspectorEvents(item.id);
     document.getElementById('cap-references').onclick = () => workspace.references(ownerId(item.id));
+    document.getElementById('to-writing').onclick = () => workspace.switchTo('writing', {
+      temporary: true, visit: () => writingEditor.fromCapsule(ownerId(item.id))
+    });
     document.getElementById('to-behavior').onclick = () => openBehavior(ownerId(item.id));
     const link = document.getElementById('to-mapping');
     if (link) link.onclick = () => K.show('gamepad',ownerId(item.id));
@@ -4404,7 +4421,10 @@
   const interfaceEditor = window.UID.createEditor({
     project: () => current.id,
     trial: id => economy.trial(id),
-    locateWriting: (kind, id) => workspace.navigate({ area: 'writing', kind, id }),
+    locateWriting: (kind, id) => workspace.navigate({
+      area: 'writing', kind, id,
+      owner: kind === 'revisions' ? window.GW.index(state.writing).revisions.get(id)?.entryId : undefined
+    }),
     get: () => state,
     toast: showToast, locate: locateCapsule,
     reveal: side => workspace.reveal(side),
@@ -4413,6 +4433,26 @@
       if (!workspace.canChange('ui')) return false;
       pushHistory(null, 'ui');
       change(state);
+      persistState();
+    }
+  });
+  const writingEditor = window.GW.createEditor({
+    drafts,
+    get: () => state, project: () => current.id, toast: showToast, download: downloadFile,
+    locate: locateCapsule, reveal: side => workspace.reveal(side), dismiss: () => workspace.dismiss(),
+    switchTo: area => workspace.switchTo(area),
+    undo, redo, flush, revision: () => revision,
+    commit(next) {
+      if (next.decisions.length > state.writing.decisions.length || window.GW.permanent?.(state.writing, next)) {
+        // A human decision is an audit boundary. Preserve undo for adjacent unrelated edits.
+        const keep = [];
+        for (let i = history.past.length - 1; i >= 0 && history.past[i].writing === state.writing; i--)
+          keep.unshift({ ...history.past[i], writing: next });
+        history.past = keep;
+        history.future = [];
+        updateHistoryButtons();
+      } else pushHistory();
+      state.writing = next;
       persistState();
     }
   });
@@ -4513,7 +4553,7 @@
       },
       lost: entry => entry.selectedNodeIds?.some(id => !ui.selectedNodeIds.has(id))
     },
-    cycle, level, progression, economy, behavior, interfaceEditor,
+    cycle, level, progression, economy, behavior, interfaceEditor, writingEditor,
     getState: () => state, revision: () => revision, escapeHtml, project: () => current.id, toast: showToast,
     onSwitch(focusOnly = false) {
       updateHistoryButtons();
@@ -4599,6 +4639,8 @@
     progression: () => progression.selection(),
     economy: () => economy.selection(),
     ui: () => interfaceEditor.selection(),
+    writing: () => writingEditor.selection(),
+    writingProject: () => current.id,
     behavior: () => behavior.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,
@@ -4620,6 +4662,7 @@
         await K.taskJournal.checkExchange(ctx.opt);
         X.check(owner === state && rev === revision, '工程已变化，请重新预览');
         if (ctx.opt.behaviorTask) behavior.checkTask(ctx.opt.behaviorTask);
+        if (ctx.d.workspace === 'writing') window.GW.verifyGrant?.(ctx.d, ctx.opt, state);
         if (fresh) {
           if (store) await addProject(next);
           else restoreProject(newRecord(next));
@@ -4642,6 +4685,10 @@
         if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
         await K.taskJournal.commit(ctx);
         workspace.switchTo(ctx.d.workspace);
+        if (ctx.d.workspace === 'writing') {
+          writingEditor.imported(ctx);
+          writingEditor.draw();
+        }
         if (ctx.d.workspace === 'behavior') {
           behavior.imported(ctx);
           behavior.draw();

@@ -72,6 +72,7 @@
   }
 
   async function validateMedia(versions) {
+    await window.GW?.verifyAudio?.(versions);
     const seen = new Set();
     for (const version of versions) {
       for (const url of [...Object.values(version.controls?.media || {}), ...window.LD.mediaUrls(version),

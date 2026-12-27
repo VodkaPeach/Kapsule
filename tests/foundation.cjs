@@ -401,7 +401,7 @@ async function fileTargets(page) {
     ['save-2', 12]
   ]);
   await page.evaluate(() => {
-    const { levelDesign, progression, economy, behavior, uiDesign, ...v6 } = K.projectView.get();
+    const { levelDesign, progression, economy, behavior, uiDesign, writing, ...v6 } = K.projectView.get();
     v6.version = 6;
     v6.meta.title = 'v6 旧文件';
     v6.snapshots = [{ id: 'old', name: '旧工程', time: Date.now(), data: structuredClone(v6) }];
@@ -420,16 +420,24 @@ async function fileTargets(page) {
   assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 12);
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 12]]);
-  for (const current of [7, 8, 9]) {
+  for (const current of [7, 8, 9, 10, 11]) {
     await page.evaluate((version) => {
-      const { progression, economy, behavior, uiDesign, snapshots, ...legacy } = K.projectView.get();
+      const { progression, economy, behavior, uiDesign, writing, snapshots, ...legacy } = K.projectView.get();
       legacy.version = 7;
       legacy.meta.title = '快照升级 ' + version;
       const raw = {...legacy, version, snapshots:[{id:'pg', name:'升级前', data:legacy}]};
       if (version >= 8) Object.assign(raw, { progression, economy, behavior });
-      if (version === 9) {
+      if (version >= 9) {
         raw.uiDesign = uiDesign;
         Object.assign(legacy,{version:8,progression,economy,behavior});
+      }
+      if (version >= 10) {
+        raw.writing = writing;
+        Object.assign(legacy, {version: 9, uiDesign});
+      }
+      if (version === 11) {
+        raw.workbench = { version: 1, bookmarks: [] };
+        Object.assign(legacy, {version: 10, writing});
       }
       window.showOpenFilePicker = async () => [{
         name: 'old-' + version + '.json',
@@ -443,7 +451,7 @@ async function fileTargets(page) {
     await page.keyboard.press('Control+s');
     assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 12]);
   }
-  console.log('PASS legacy file protection including v7/v8 snapshots and per-project target isolation (mock handles)');
+  console.log('PASS legacy file protection including v7/v8/v9/v10/v11 snapshots and per-project target isolation (mock handles)');
 }
 
 async function writeFailures(page) {
@@ -831,7 +839,8 @@ async function serve(use, interrupt) {
     '.css': 'text/css',
     '.webmanifest': 'application/manifest+json',
     '.png': 'image/png',
-    '.svg': 'image/svg+xml'
+    '.svg': 'image/svg+xml',
+    '.py': 'text/plain'
   };
   const server = http.createServer(async (req, res) => {
     const asset = req.url === '/Kapsule/' ? 'index.html' : req.url.replace(/^\/Kapsule\//, '');
@@ -874,7 +883,25 @@ async function offline(browser) {
     await page.click('[data-area=ui]');
     await page.click('#ui-stage [data-ui=example]');
     await page.waitForSelector('#ui-board [data-kind="地图"]');
+    await activate(page, 'writing');
+    await page.click('#writing-tools [data-key=delivery]');
+    await page.click('#writing-stage [data-gw=scan-help]');
+    const scanner = page.waitForEvent('download');
+    await page.click('.gw-dialog a[download]');
+    const script = await scanner;
+    assert.equal(script.suggestedFilename(), 'scan-writing-unity.py');
+    assert.deepEqual(await fs.readFile(await script.path()), await fs.readFile(path.join(root, 'assets/scan-writing-unity.py')));
+    await page.keyboard.press('Escape');
+    await page.click('#writing-tools [data-key=library]');
+    await page.click('#writing-stage [data-gw=sample]');
+    await page.click('#exchange [data-io=apply]');
+    await page.click('#writing-stage [data-gw=approve]');
+    await page.fill('.gw-dialog [name=by]', '离线审核');
+    await page.check('.gw-dialog [name=positions]');
+    await page.click('.gw-dialog [data-gw=submit]');
+    await reload(page);
     const original = await download(page);
+    assert.equal(original.writing.decisions[0].by, '离线审核');
     const archive = page.waitForEvent('download');
     await page.click('#btn-io-menu');
     await page.click('[data-action=archive-as]');
@@ -882,6 +909,7 @@ async function offline(browser) {
     const other = await open(browser);
     await other.context().setOffline(true);
     await other.setInputFiles('#archive-file', { name:'沉船.kapsule', mimeType:'application/zip', buffer });
+    await other.click('.gw-dialog [data-gw=trust]');
     await other.getByText(/已打开工程文件/).waitFor();
     await reload(other);
     assert.deepEqual(await download(other), original);
@@ -890,7 +918,7 @@ async function offline(browser) {
     assert.equal(await other.locator('#ui-board [data-kind="道具栏"]').count(), 0);
     await other.waitForSelector('#ui-board [data-kind="进度条"]');
     await other.context().close();
-    console.log('PASS offline HUD, shared controls, media and scenes round-trip through a .kapsule archive');
+    console.log('PASS offline human writing approval, HUD, shared controls, media and scenes round-trip through a .kapsule archive');
     await edit(page, title, '断网修改');
     await reload(page);
     assert.equal(await page.inputValue(title), '断网修改');

@@ -226,6 +226,7 @@
     );
   }
   X.ui.preview = (s, raw, d, edit) => {
+    if (d.workspace === 'writing') return window.GW.previewUI(s, d, edit);
     const { at, host, body, dialog, page, notice, error, $ } = s;
     const owner = host.state(),
       rev = host.revision(),

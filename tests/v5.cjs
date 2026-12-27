@@ -135,6 +135,7 @@ require('../assets/behavior-cases.js');
 require('../assets/behavior-experiment.js');
 require('../assets/behavior-joint-sample.js');
 require('../assets/behavior-sample.js');
+require('../assets/writing-model.js');
 require('../assets/projects.js');
 const { normalize, emptyCycle } = window.KapsuleProjects;
 const old = {

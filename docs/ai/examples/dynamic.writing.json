@@ -1,0 +1,260 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "writing",
+  "source": "ship-oxygen",
+  "mode": "full",
+  "scope": "all",
+  "name": "沉船打捞 · 氧气读数与条件文案",
+  "entries": [
+    {
+      "id": "gauge",
+      "title": "随身瓶读数",
+      "category": "状态告警"
+    },
+    {
+      "id": "status-0",
+      "title": "供氧正常"
+    },
+    {
+      "id": "status-1",
+      "title": "偏低"
+    },
+    {
+      "id": "status-2",
+      "title": "紧急"
+    },
+    {
+      "id": "status-3",
+      "title": "耗尽"
+    }
+  ],
+  "usages": [
+    {
+      "id": "air-meter",
+      "name": "随身瓶 HUD",
+      "entryId": "gauge"
+    }
+  ],
+  "texts": [
+    {
+      "id": "screen",
+      "entryId": "gauge",
+      "text": "氧气剩余 {余量} / {容量}（{比例}）{告警}"
+    },
+    {
+      "id": "small",
+      "entryId": "gauge",
+      "text": "{比例} · {告警}",
+      "variant": "phone"
+    },
+    {
+      "id": "branch-0",
+      "entryId": "status-0",
+      "text": "氧气供应正常。"
+    },
+    {
+      "id": "branch-1",
+      "entryId": "status-1",
+      "text": "氧气储量偏低。"
+    },
+    {
+      "id": "branch-2",
+      "entryId": "status-2",
+      "text": "氧气不足，请立即撤离。"
+    },
+    {
+      "id": "branch-3",
+      "entryId": "status-3",
+      "text": "氧气已耗尽。"
+    }
+  ],
+  "materials": [
+    {
+      "kind": "variables",
+      "id": "variables/amount",
+      "entryId": "gauge",
+      "value": {
+        "id": "amount",
+        "name": "余量",
+        "type": "stock",
+        "timing": "runtime",
+        "field": "portable.current",
+        "digits": 3,
+        "example": "17.952",
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "variables",
+      "id": "variables/capacity",
+      "entryId": "gauge",
+      "value": {
+        "id": "capacity",
+        "name": "容量",
+        "type": "number",
+        "timing": "runtime",
+        "field": "portable.capacity",
+        "example": "120",
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "variables",
+      "id": "variables/ratio",
+      "entryId": "gauge",
+      "value": {
+        "id": "ratio",
+        "name": "比例",
+        "type": "ratio",
+        "from": "余量",
+        "over": "容量",
+        "format": "percent",
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "variables",
+      "id": "variables/switch",
+      "entryId": "gauge",
+      "value": {
+        "id": "switch",
+        "name": "告警",
+        "type": "switch",
+        "from": "比例",
+        "branches": [
+          {
+            "entryId": "status-0",
+            "min": 0.3,
+            "openMin": true
+          },
+          {
+            "entryId": "status-1",
+            "min": 0.15,
+            "max": 0.3
+          },
+          {
+            "entryId": "status-2",
+            "min": 0,
+            "openMin": true,
+            "max": 0.15,
+            "openMax": true
+          },
+          {
+            "entryId": "status-3",
+            "min": 0,
+            "max": 0
+          }
+        ],
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "variants",
+      "id": "variants/short",
+      "entryId": "gauge",
+      "value": {
+        "id": "short",
+        "key": "phone",
+        "name": "手机窄屏",
+        "device": "手机",
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "previewCases",
+      "id": "previewCases/case-96",
+      "entryId": "gauge",
+      "value": {
+        "id": "case-96",
+        "name": "余量 96 / 120",
+        "env": {
+          "values": {
+            "amount": 96
+          }
+        },
+        "settings": {
+          "noEllipsis": true,
+          "width": 480
+        },
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "previewCases",
+      "id": "previewCases/case-80",
+      "entryId": "gauge",
+      "value": {
+        "id": "case-80",
+        "name": "余量 80 / 120",
+        "env": {
+          "values": {
+            "amount": 80
+          }
+        },
+        "settings": {
+          "noEllipsis": true,
+          "width": 480
+        },
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "previewCases",
+      "id": "previewCases/case-18",
+      "entryId": "gauge",
+      "value": {
+        "id": "case-18",
+        "name": "余量 18 / 120",
+        "env": {
+          "values": {
+            "amount": 18
+          }
+        },
+        "settings": {
+          "noEllipsis": true,
+          "width": 480
+        },
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "previewCases",
+      "id": "previewCases/case-17.952",
+      "entryId": "gauge",
+      "value": {
+        "id": "case-17.952",
+        "name": "余量 17.952 / 120",
+        "env": {
+          "values": {
+            "amount": 17.952
+          }
+        },
+        "settings": {
+          "noEllipsis": true,
+          "width": 480
+        },
+        "entryId": "gauge"
+      }
+    },
+    {
+      "kind": "previewCases",
+      "id": "previewCases/case-0",
+      "entryId": "gauge",
+      "value": {
+        "id": "case-0",
+        "name": "余量 0 / 120",
+        "env": {
+          "values": {
+            "amount": 0
+          }
+        },
+        "settings": {
+          "noEllipsis": true,
+          "width": 480
+        },
+        "entryId": "gauge"
+      }
+    }
+  ]
+}

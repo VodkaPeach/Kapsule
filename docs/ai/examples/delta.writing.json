@@ -1,0 +1,24 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "writing",
+  "source": "ship-log",
+  "mode": "delta",
+  "scope": "selection",
+  "name": "沉船打捞 · 氧气",
+  "entries": [],
+  "usages": [],
+  "texts": [
+    {
+      "id": "oxygen-v2",
+      "entryId": "oxygen",
+      "baseId": "oxygen-v1",
+      "source": "rewrite",
+      "text": "氧气不足，请寻找附近的补给站！"
+    }
+  ],
+  "ids": [
+    "oxygen"
+  ],
+  "delete": {}
+}

@@ -28,6 +28,7 @@ assert.deepEqual(P.normalize(JSON.parse(JSON.stringify(data))), data);
 assert(!P.needsUpgrade(data));
 const shell = blank();
 delete shell.uiDesign;
+delete shell.writing;
 function refuse(raw, pattern) {
   const copy = structuredClone(raw);
   for (const r of [raw, { ...shell, snapshots: [history(raw)] }])
@@ -40,6 +41,7 @@ const writing = window.GW;
 try {
   delete window.GW;
   for (const version of [10, 11, 12]) refuse({ ...state, version, writing: { entries: [] } }, /文案策划/);
+  if (writing) window.GW = writing;
   for (const module of [undefined, { validate() {}, empty: U.empty }]) {
     window.UID = module;
     refuse(state, /界面设计/);

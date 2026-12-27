@@ -1,0 +1,56 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "writing",
+  "source": "ship-log",
+  "mode": "full",
+  "scope": "all",
+  "name": "沉船打捞 · 水下无线电",
+  "entries": [
+    {
+      "id": "diver",
+      "speaker": "潜水员"
+    },
+    {
+      "id": "radio",
+      "speaker": "接线员"
+    }
+  ],
+  "usages": [],
+  "texts": [
+    {
+      "id": "ask",
+      "entryId": "diver",
+      "text": "这里还有人吗？",
+      "source": "ai"
+    },
+    {
+      "id": "reply",
+      "entryId": "radio",
+      "text": "听得见，请保持通话。",
+      "source": "ai"
+    }
+  ],
+  "materials": [
+    {
+      "kind": "manuscripts",
+      "id": "manuscripts/signal",
+      "entryId": "diver",
+      "value": {
+        "id": "signal",
+        "name": "沉船无线电",
+        "mode": "dialogue",
+        "parts": [
+          {
+            "entryId": "diver",
+            "direction": ""
+          },
+          {
+            "entryId": "radio",
+            "direction": "压低声音"
+          }
+        ]
+      }
+    }
+  ]
+}

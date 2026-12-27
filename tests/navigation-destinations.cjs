@@ -12,6 +12,7 @@ const assert = require('node:assert/strict');
       const example = require('../docs/ai/examples/full.' + key + '.json');
       const data = await p.evaluate(doc => WorkspaceIO.preview(K.projectView.get(), doc).result, example);
       await upload(p, data);
+      if (key === 'writing') await p.click('.gw-dialog [data-gw=trust]');
       await p.getByText(/已打开工程文件/).waitFor();
       await p.click('#ia-search');
       await p.fill('#ia-query', label);

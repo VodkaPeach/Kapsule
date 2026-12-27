@@ -3,7 +3,8 @@
   const { $, esc } = K;
   const domains = [
     ['系统设计', ['graph', 'cycle', 'behavior', 'progression', 'economy']],
-    ['空间与交互', ['level', 'mapping', 'ui']]
+    ['空间与交互', ['level', 'mapping', 'ui']],
+    ['内容与叙事', ['writing']]
   ];
 
   K.createNavigation = host => {

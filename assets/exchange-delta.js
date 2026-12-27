@@ -69,6 +69,7 @@
   }
   X.translateRow = translate;
   X.delta = (s, w, opt) => {
+    if (w === 'writing') return window.GW.deltaFile(s, opt);
     const current = X.exportData(s, w, opt);
     const snapshot = s.snapshots?.find((a) => a.id === opt.snapshot)?.data;
     const origin = opt.origin;

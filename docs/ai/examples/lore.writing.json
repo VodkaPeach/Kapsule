@@ -1,0 +1,91 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "writing",
+  "source": "chapter-one",
+  "mode": "full",
+  "scope": "all",
+  "name": "七号站 · 第一章无线电",
+  "entries": [
+    {
+      "id": "crew",
+      "title": "普通船员 · 电台记录",
+      "category": "角色与对话",
+      "speaker": "普通船员"
+    }
+  ],
+  "usages": [
+    {
+      "id": "first-radio",
+      "entryId": "crew",
+      "name": "无线电",
+      "condition": "第一次下潜"
+    }
+  ],
+  "texts": [
+    {
+      "id": "crew-1",
+      "entryId": "crew",
+      "text": "听说是设备故障。",
+      "source": "ai"
+    }
+  ],
+  "materials": [
+    {
+      "kind": "writingContexts",
+      "id": "writingContexts/crew",
+      "entryId": "crew",
+      "value": {
+        "id": "crew",
+        "entryId": "crew",
+        "stage": "第一章",
+        "scene": "沉船",
+        "intent": "honest",
+        "links": [
+          "accident"
+        ]
+      }
+    },
+    {
+      "kind": "standards",
+      "id": "standards/voice",
+      "value": {
+        "id": "voice",
+        "name": "老潜水员",
+        "kind": "voice",
+        "phrases": [
+          "赶紧上去"
+        ],
+        "traits": "遇到危险时常用短句"
+      }
+    },
+    {
+      "kind": "standards",
+      "id": "standards/accident",
+      "value": {
+        "id": "accident",
+        "name": "七号站事故",
+        "kind": "world",
+        "status": "confirmed",
+        "secret": "事故由人引发",
+        "clues": [
+          "人为事故"
+        ],
+        "disclosure": [
+          {
+            "stage": "第一章",
+            "public": "研究站曾发生事故。"
+          }
+        ],
+        "knowledge": [
+          {
+            "speaker": "普通船员",
+            "stage": "第一章",
+            "belief": "设备故障",
+            "knows": false
+          }
+        ]
+      }
+    }
+  ]
+}

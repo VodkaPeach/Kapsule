@@ -1,0 +1,6381 @@
+{
+  "version": 11,
+  "meta": {
+    "title": "沉船打捞 · 文案验收样本（含模拟记录）",
+    "updatedAt": "2020-01-01T00:00:00Z"
+  },
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "groups": [
+    {
+      "fixedRole": "action",
+      "name": "动作",
+      "color": "#2563eb",
+      "id": "fixed-action"
+    },
+    {
+      "fixedRole": "item",
+      "name": "道具",
+      "color": "#b45309",
+      "id": "fixed-item"
+    },
+    {
+      "id": "70c34d5c-308f-455a-9048-9ff6d2a7d4da",
+      "color": "#c04335",
+      "name": "敌人"
+    },
+    {
+      "id": "1ee4b217-22e7-4cf0-b106-3560b873a6fb",
+      "color": "#506a85",
+      "name": "关卡构件"
+    }
+  ],
+  "items": [
+    {
+      "id": "b3f0d9d1-b261-4538-837f-b85b61d7a98d",
+      "groupId": "70c34d5c-308f-455a-9048-9ff6d2a7d4da",
+      "tags": [
+        "巡逻"
+      ],
+      "attrs": [
+        {
+          "key": "移动速度",
+          "value": "1.5",
+          "type": "quantity",
+          "unit": "m/s",
+          "pinned": true
+        }
+      ],
+      "notes": "",
+      "summary": "",
+      "title": "巡游鱼",
+      "appearance": {
+        "glyph": "fish",
+        "color": "#c44532",
+        "w": 3.6,
+        "h": 2.2,
+        "footprint": false,
+        "shape": "ellipse",
+        "ranges": [
+          {
+            "id": "sight",
+            "name": "警戒视野",
+            "purpose": "视觉",
+            "shape": "sector",
+            "block": "sight",
+            "radius": 13,
+            "arc": 86,
+            "follow": true,
+            "angle": 0,
+            "dx": 0,
+            "dy": 0,
+            "color": "#d65b36",
+            "opacity": 0.22
+          }
+        ]
+      },
+      "engineRefs": [
+        {
+          "engine": "Godot",
+          "key": "res://salvage/patrol_fish.tscn"
+        },
+        {
+          "engine": "Unity",
+          "key": "Salvage/PatrolFish"
+        }
+      ]
+    },
+    {
+      "id": "b631334c-5ec0-4001-a3b7-e44753082f72",
+      "groupId": "70c34d5c-308f-455a-9048-9ff6d2a7d4da",
+      "tags": [
+        "巡逻"
+      ],
+      "attrs": [
+        {
+          "key": "移动速度",
+          "value": "0.8",
+          "type": "quantity",
+          "unit": "m/s",
+          "pinned": true
+        }
+      ],
+      "notes": "",
+      "summary": "",
+      "title": "伏击鳐",
+      "appearance": {
+        "glyph": "ray",
+        "color": "#7645a1",
+        "w": 3.4,
+        "h": 3.4,
+        "footprint": false,
+        "shape": "ellipse",
+        "ranges": [
+          {
+            "id": "sound",
+            "name": "水声感知",
+            "purpose": "听觉",
+            "shape": "circle",
+            "block": "none",
+            "radius": 5,
+            "color": "#9061d8",
+            "opacity": 0.13
+          }
+        ]
+      }
+    },
+    {
+      "id": "d1afc21b-c8f7-41c5-a76e-05d09af22060",
+      "groupId": "1ee4b217-22e7-4cf0-b106-3560b873a6fb",
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "岩石",
+      "appearance": {
+        "glyph": "rock",
+        "color": "#647b94",
+        "w": 4,
+        "h": 3,
+        "footprint": false,
+        "shape": "ellipse",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true,
+        "use": "遮蔽物"
+      }
+    },
+    {
+      "id": "267c1497-d58f-441d-810b-0f06b32615a9",
+      "groupId": "1ee4b217-22e7-4cf0-b106-3560b873a6fb",
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "水密门",
+      "appearance": {
+        "glyph": "door",
+        "color": "#087e87",
+        "w": 1.55,
+        "h": 3.5,
+        "footprint": false,
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+      "groupId": "1ee4b217-22e7-4cf0-b106-3560b873a6fb",
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "货箱",
+      "appearance": {
+        "glyph": "box",
+        "color": "#7794ae",
+        "w": 2.7,
+        "h": 2.7,
+        "footprint": false,
+        "shape": "rect",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true,
+        "use": "阻挡物"
+      }
+    },
+    {
+      "id": "6ca71cc4-19ed-404e-8fa1-4a58810eaa7a",
+      "groupId": "1ee4b217-22e7-4cf0-b106-3560b873a6fb",
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "舷梯",
+      "appearance": {
+        "glyph": "stairs",
+        "color": "#536883",
+        "w": 2.5,
+        "h": 2.5,
+        "footprint": false,
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "d2d2c70f-9858-4c6a-bbde-d4a7cb39ddce",
+      "groupId": "1ee4b217-22e7-4cf0-b106-3560b873a6fb",
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "撤离点",
+      "appearance": {
+        "glyph": "exit",
+        "color": "#087d63",
+        "w": 2.4,
+        "h": 2.4,
+        "footprint": false,
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "37f230c0-6a6d-4132-a796-15079a841490",
+      "groupId": "fixed-item",
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "遗物宝箱",
+      "appearance": {
+        "glyph": "chest",
+        "color": "#b67210",
+        "w": 3.2,
+        "h": 2.2,
+        "footprint": false,
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "c89fddaa-efb6-48ad-9663-690ddedc5a14",
+      "groupId": "fixed-item",
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "氧气瓶",
+      "appearance": {
+        "glyph": "bottle",
+        "color": "#148a8b",
+        "w": 1.6,
+        "h": 2.8,
+        "footprint": false,
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+      "groupId": null,
+      "tags": [
+        "沉船"
+      ],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "潜水员",
+      "appearance": {
+        "glyph": "arrow",
+        "color": "#2563eb",
+        "w": 2,
+        "h": 2,
+        "footprint": false,
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "39f5b8c1-e7cb-48fb-a957-1da4efd923a8",
+      "groupId": "fixed-action",
+      "tags": [],
+      "attrs": [],
+      "notes": "",
+      "summary": "",
+      "title": "交互"
+    }
+  ],
+  "edges": [],
+  "instances": [],
+  "systems": [],
+  "cycle": {
+    "loops": [],
+    "phases": [],
+    "flows": []
+  },
+  "relationTypes": [
+    {
+      "id": "r",
+      "name": "依赖",
+      "color": "#115599"
+    }
+  ],
+  "levelDesign": {
+    "levels": [
+      {
+        "id": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "view": "top",
+        "unit": "米",
+        "meters": 1,
+        "grid": 1,
+        "major": 5,
+        "updated": 0,
+        "name": "沉船残骸",
+        "notes": "从船尾潜入货舱，带回驾驶室遗物。",
+        "status": "草图",
+        "tags": [
+          "打捞"
+        ]
+      }
+    ],
+    "floors": [
+      {
+        "id": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "height": 0,
+        "name": "主舱层",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb"
+      },
+      {
+        "id": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "height": 4,
+        "name": "上甲板",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb"
+      }
+    ],
+    "layers": [
+      {
+        "id": "e29a0e75-c9ba-483d-ad80-a2e4ad50af75",
+        "order": 0,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "标注"
+      },
+      {
+        "id": "983f3e88-47c9-4f1d-84c6-69246d5468fa",
+        "order": 1,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "事件与触发"
+      },
+      {
+        "id": "4ad5d92e-58a8-411b-8c07-f140cfaf5391",
+        "order": 2,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "路线"
+      },
+      {
+        "id": "014ef223-2bdd-425b-9262-60e48cb8697d",
+        "order": 3,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "敌人与角色"
+      },
+      {
+        "id": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "order": 4,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "道具与交互"
+      },
+      {
+        "id": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "order": 5,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "障碍物"
+      },
+      {
+        "id": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "order": 6,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "地形"
+      },
+      {
+        "id": "4953a8fa-8097-4cec-aa4a-847f73d03681",
+        "order": 7,
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "参考底图"
+      },
+      {
+        "id": "ef16fc60-20da-4dbc-ad2f-9907056df9fa",
+        "order": 0,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "标注"
+      },
+      {
+        "id": "43922cb2-540b-4c1c-95fc-dea5e98db313",
+        "order": 1,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "事件与触发"
+      },
+      {
+        "id": "89682ce3-fd0e-4e55-a84f-b43d078a5824",
+        "order": 2,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "路线"
+      },
+      {
+        "id": "1f299140-ba0f-4eee-a2a1-80f7c2f5decd",
+        "order": 3,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "敌人与角色"
+      },
+      {
+        "id": "6db7987d-fe0d-46e9-ba75-b3e22bd19770",
+        "order": 4,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "道具与交互"
+      },
+      {
+        "id": "0226a176-6994-4894-b8b2-fe5f2b505bbf",
+        "order": 5,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "障碍物"
+      },
+      {
+        "id": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "order": 6,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "地形"
+      },
+      {
+        "id": "fd15a835-3a2b-4679-92bf-55337eb38e51",
+        "order": 7,
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "name": "参考底图"
+      }
+    ],
+    "objects": [
+      {
+        "id": "03731e8c-9737-4f1e-ad74-909b69be7113",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "polygon",
+        "x": 35.5,
+        "y": 23,
+        "w": 61,
+        "h": 32,
+        "color": "#8ca4bc",
+        "fill": "#98aec7",
+        "fillOpacity": 0.11,
+        "points": [
+          [
+            -0.48360655737704916,
+            -0.09375
+          ],
+          [
+            -0.5,
+            -0.25
+          ],
+          [
+            -0.45081967213114754,
+            -0.40625
+          ],
+          [
+            -0.3524590163934426,
+            -0.5
+          ],
+          [
+            0.10655737704918032,
+            -0.5
+          ],
+          [
+            0.23770491803278687,
+            -0.46875
+          ],
+          [
+            0.3360655737704918,
+            -0.40625
+          ],
+          [
+            0.4180327868852459,
+            -0.28125
+          ],
+          [
+            0.48360655737704916,
+            -0.09375
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.4672131147540984,
+            0.125
+          ],
+          [
+            0.4016393442622951,
+            0.28125
+          ],
+          [
+            0.30327868852459017,
+            0.40625
+          ],
+          [
+            0.20491803278688525,
+            0.46875
+          ],
+          [
+            0.10655737704918032,
+            0.5
+          ],
+          [
+            -0.3524590163934426,
+            0.5
+          ],
+          [
+            -0.45081967213114754,
+            0.40625
+          ],
+          [
+            -0.5,
+            0.25
+          ],
+          [
+            -0.48360655737704916,
+            0.125
+          ]
+        ],
+        "use": "可通行空间",
+        "thickness": 0.22
+      },
+      {
+        "id": "a3e90c48-7f0f-4ad9-a271-e92fd09d6b3f",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "polyline",
+        "x": 35.5,
+        "y": 23,
+        "w": 61,
+        "h": 32,
+        "color": "#50677e",
+        "points": [
+          [
+            -0.48360655737704916,
+            -0.09375
+          ],
+          [
+            -0.5,
+            -0.25
+          ],
+          [
+            -0.45081967213114754,
+            -0.40625
+          ],
+          [
+            -0.3524590163934426,
+            -0.5
+          ],
+          [
+            0.10655737704918032,
+            -0.5
+          ],
+          [
+            0.23770491803278687,
+            -0.46875
+          ],
+          [
+            0.3360655737704918,
+            -0.40625
+          ],
+          [
+            0.4180327868852459,
+            -0.28125
+          ],
+          [
+            0.48360655737704916,
+            -0.09375
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.4672131147540984,
+            0.125
+          ],
+          [
+            0.4016393442622951,
+            0.28125
+          ],
+          [
+            0.30327868852459017,
+            0.40625
+          ],
+          [
+            0.20491803278688525,
+            0.46875
+          ],
+          [
+            0.10655737704918032,
+            0.5
+          ],
+          [
+            -0.3524590163934426,
+            0.5
+          ],
+          [
+            -0.45081967213114754,
+            0.40625
+          ],
+          [
+            -0.5,
+            0.25
+          ],
+          [
+            -0.48360655737704916,
+            0.125
+          ]
+        ],
+        "thickness": 0.92,
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "111ecd71-9a19-4fe4-b5f4-d08abaa852d5",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 15,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "1a6c4d39-cbc1-4fbe-831c-25350b9b406d",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 15,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "91fa8e2a-f7b6-45b7-9e41-48d20e4257cc",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 17.3,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "d1bc52c4-79a6-4df6-bf94-b4ebb60fd767",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 17.3,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "3790239a-5c77-4b9d-93af-c088dc3ead6e",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 19.6,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "ed914d38-fcb4-43a2-9b1a-e2de7f6cd211",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 19.6,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "3029642f-d132-4ab5-9f9c-ab6493f56d4b",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 21.9,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "5aef0dbe-1829-4f74-b60b-7fd6d948589c",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 21.9,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "356cb298-1452-4ff0-b231-89bc360d238c",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 24.2,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "e23ca59d-da58-4eb4-a89f-6f35691a2057",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 24.2,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "358aac9d-1cdc-48d1-ae52-4b0bb954821c",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 26.5,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "42b0fe86-3a47-43c8-942c-ff05429648c7",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 26.5,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "63797b52-7c2e-4b73-a468-16c4fd75f387",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 28.799999999999997,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "939e7d4e-901f-4cab-b1e6-1c49e937f5d0",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 28.799999999999997,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "0fbddf32-9fe3-4d10-aff7-8f7df2391e51",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 31.099999999999998,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "166362d1-9ed7-40d8-9d00-d8502a78e825",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 31.099999999999998,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "9d186b06-ea9d-4fc9-a5cd-3edfd89fc203",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 33.4,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "281054ee-7203-4820-b9dc-8eae7729a405",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 33.4,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "0a35a89d-0d2d-476f-ba25-f9f4b296acb2",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 35.7,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "358be892-ccc1-4622-9008-a4be5bcdf1a1",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 35.7,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "8d98bf7c-30a2-4885-b89a-3269a2967f90",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 38,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "b50d6a60-533a-4525-b950-940ee8602c47",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 38,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "4a747983-ffe1-4601-80e8-36591464aa22",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 40.3,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "53a3a432-b6a1-423f-b563-955ea87ca739",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 40.3,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "area",
+        "x": 12,
+        "y": 23,
+        "name": "沉船入口",
+        "w": 14,
+        "h": 26,
+        "color": "#49769e",
+        "fillOpacity": 0.06,
+        "dashed": true,
+        "label": "always",
+        "node": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "0381c146-c993-4583-8db0-1f5641373399",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "area",
+        "x": 30,
+        "y": 23,
+        "name": "货舱",
+        "w": 22,
+        "h": 29,
+        "color": "#257b99",
+        "fillOpacity": 0.06,
+        "dashed": true,
+        "label": "always",
+        "node": [
+          14,
+          0
+        ]
+      },
+      {
+        "id": "5811588e-7277-44b2-a63e-bab0c7182457",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "area",
+        "x": 49,
+        "y": 16,
+        "name": "驾驶室",
+        "w": 16,
+        "h": 12,
+        "color": "#5b75a4",
+        "fillOpacity": 0.06,
+        "dashed": true,
+        "label": "always",
+        "node": [
+          28,
+          -5
+        ]
+      },
+      {
+        "id": "867b9949-d8fc-4193-a402-47f8912bcf91",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "area",
+        "x": 49,
+        "y": 30,
+        "name": "引擎室",
+        "w": 16,
+        "h": 13,
+        "color": "#986930",
+        "fillOpacity": 0.06,
+        "dashed": true,
+        "label": "always",
+        "node": [
+          28,
+          5
+        ]
+      },
+      {
+        "id": "ab61f057-1fa7-4bcc-9536-2407a52d96b0",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "wall",
+        "x": 19,
+        "y": 14.5,
+        "w": 0.01,
+        "h": 15,
+        "points": [
+          [
+            -0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "thickness": 0.55,
+        "color": "#536b85",
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "9770019e-e3f9-4e86-a26e-bb77d431ac0d",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "wall",
+        "x": 19,
+        "y": 32.25,
+        "w": 0.01,
+        "h": 13.5,
+        "points": [
+          [
+            -0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "thickness": 0.55,
+        "color": "#536b85",
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "9fe82de1-56bf-494a-86a9-c02abfaa5db8",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "wall",
+        "x": 41,
+        "y": 11,
+        "w": 0.01,
+        "h": 8,
+        "points": [
+          [
+            -0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "thickness": 0.55,
+        "color": "#536b85",
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "4715097a-89a7-4db5-aeae-2a6254af6a82",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "wall",
+        "x": 41,
+        "y": 23.75,
+        "w": 0.01,
+        "h": 10.5,
+        "points": [
+          [
+            -0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "thickness": 0.55,
+        "color": "#536b85",
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "d422a18f-3fac-4604-ac74-34233bc9bdad",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "wall",
+        "x": 41,
+        "y": 35.75,
+        "w": 0.01,
+        "h": 6.5,
+        "points": [
+          [
+            -0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "thickness": 0.55,
+        "color": "#536b85",
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "67786b0f-5cdf-4918-aa9f-38c2173f219b",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "wall",
+        "x": 50,
+        "y": 23,
+        "w": 18,
+        "h": 0.01,
+        "points": [
+          [
+            -0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "thickness": 0.55,
+        "color": "#536b85",
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "32f6655b-0178-4b49-b5b9-f72484c6a362",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "014ef223-2bdd-425b-9262-60e48cb8697d",
+        "kind": "instance",
+        "x": 29,
+        "y": 22,
+        "areaId": "0381c146-c993-4583-8db0-1f5641373399",
+        "capsuleId": "b3f0d9d1-b261-4538-837f-b85b61d7a98d",
+        "name": "巡游鱼 01"
+      },
+      {
+        "id": "92b8dd91-1bd6-4f6c-9a6d-840facb3989c",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "014ef223-2bdd-425b-9262-60e48cb8697d",
+        "kind": "instance",
+        "x": 52,
+        "y": 32,
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91",
+        "capsuleId": "b3f0d9d1-b261-4538-837f-b85b61d7a98d",
+        "name": "巡游鱼 02",
+        "angle": 202,
+        "attrs": {
+          "移动速度": "1.1"
+        }
+      },
+      {
+        "id": "117e6719-42c3-4835-9cc5-9a282f53ab44",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "014ef223-2bdd-425b-9262-60e48cb8697d",
+        "kind": "instance",
+        "x": 12,
+        "y": 29,
+        "areaId": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "capsuleId": "b631334c-5ec0-4001-a3b7-e44753082f72"
+      },
+      {
+        "id": "31bfefa9-13a0-42fe-9f17-18548ee78a63",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "kind": "instance",
+        "x": 19,
+        "y": 23.75,
+        "areaId": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "capsuleId": "267c1497-d58f-441d-810b-0f06b32615a9"
+      },
+      {
+        "id": "9c8f4769-9b7f-4847-bfdb-fd6785e839d8",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "kind": "instance",
+        "x": 41,
+        "y": 16.75,
+        "areaId": "5811588e-7277-44b2-a63e-bab0c7182457",
+        "capsuleId": "267c1497-d58f-441d-810b-0f06b32615a9"
+      },
+      {
+        "id": "9f175057-dc5d-4a83-88ed-6ddae1b08aa8",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "kind": "instance",
+        "x": 41,
+        "y": 30.75,
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91",
+        "capsuleId": "267c1497-d58f-441d-810b-0f06b32615a9"
+      },
+      {
+        "id": "60394e73-b177-412f-a915-3e6c66593a86",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 4,
+        "y": 11,
+        "areaId": "",
+        "capsuleId": "d1afc21b-c8f7-41c5-a76e-05d09af22060",
+        "w": 5.5,
+        "h": 4.4
+      },
+      {
+        "id": "b4c3a971-0853-41cc-8b2b-a158643aec02",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 3,
+        "y": 34,
+        "areaId": "",
+        "capsuleId": "d1afc21b-c8f7-41c5-a76e-05d09af22060"
+      },
+      {
+        "id": "d2c44de2-ed0d-4340-8a2c-cdcbd32d38ba",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 31,
+        "y": 27,
+        "areaId": "0381c146-c993-4583-8db0-1f5641373399",
+        "capsuleId": "d1afc21b-c8f7-41c5-a76e-05d09af22060"
+      },
+      {
+        "id": "4eadf18b-5dd4-4ead-a5e9-0fb9df28e8d8",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 61,
+        "y": 9,
+        "areaId": "",
+        "capsuleId": "d1afc21b-c8f7-41c5-a76e-05d09af22060"
+      },
+      {
+        "id": "25110268-98c2-4558-975d-f5ce498e240d",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 65,
+        "y": 12,
+        "areaId": "",
+        "capsuleId": "d1afc21b-c8f7-41c5-a76e-05d09af22060",
+        "w": 2.6,
+        "h": 2
+      },
+      {
+        "id": "004627df-0d55-49d3-9e14-0986d4436ceb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 24,
+        "y": 15,
+        "areaId": "0381c146-c993-4583-8db0-1f5641373399",
+        "capsuleId": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+      },
+      {
+        "id": "4365877d-19fd-435d-8df8-0981004bfebb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 28,
+        "y": 15,
+        "areaId": "0381c146-c993-4583-8db0-1f5641373399",
+        "capsuleId": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+      },
+      {
+        "id": "6dcf7f12-c182-40c4-9a5a-142b04dca57b",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "fdef576e-a3d1-41f2-bd1d-d169ba3d3df7",
+        "kind": "instance",
+        "x": 36,
+        "y": 34,
+        "areaId": "0381c146-c993-4583-8db0-1f5641373399",
+        "capsuleId": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+      },
+      {
+        "id": "997aad88-ae7b-41a1-866c-ecddd4c31dc8",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "kind": "instance",
+        "x": 11,
+        "y": 17,
+        "areaId": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "capsuleId": "6ca71cc4-19ed-404e-8fa1-4a58810eaa7a"
+      },
+      {
+        "id": "c2dc1192-1222-4cb6-9284-2ff2ccc4fb0e",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "kind": "instance",
+        "x": 51,
+        "y": 18,
+        "areaId": "5811588e-7277-44b2-a63e-bab0c7182457",
+        "capsuleId": "37f230c0-6a6d-4132-a796-15079a841490"
+      },
+      {
+        "id": "ea9717bb-1a71-475d-a30e-a9a7cfbdbb1a",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "kind": "instance",
+        "x": 36,
+        "y": 14,
+        "areaId": "0381c146-c993-4583-8db0-1f5641373399",
+        "capsuleId": "c89fddaa-efb6-48ad-9663-690ddedc5a14"
+      },
+      {
+        "id": "51cc32ca-500a-49f5-982b-e9400b0ca599",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "014ef223-2bdd-425b-9262-60e48cb8697d",
+        "kind": "instance",
+        "x": 8,
+        "y": 24,
+        "areaId": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "capsuleId": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+        "name": "下潜点",
+        "label": "always"
+      },
+      {
+        "id": "bc9ea41c-ba23-47b4-9935-a889a3105d21",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "37ed22be-8d67-4fcb-8eb2-5f30536a3580",
+        "kind": "instance",
+        "x": 61,
+        "y": 26,
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91",
+        "capsuleId": "d2d2c70f-9858-4c6a-bbde-d4a7cb39ddce",
+        "name": "备用通道",
+        "label": "always"
+      },
+      {
+        "id": "6dbd1a10-2b19-414c-8c6b-feebe4d4d85c",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "ellipse",
+        "x": 46,
+        "y": 27,
+        "w": 4,
+        "h": 4,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "8bbc62be-235e-4aa7-a0af-a7c7948c36ca",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 46,
+        "y": 27,
+        "angle": 0,
+        "w": 3,
+        "h": 0.32,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "a5dcfb20-32c2-44f1-8737-ec1295e0261d",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 46,
+        "y": 27,
+        "angle": 60,
+        "w": 3,
+        "h": 0.32,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "3e55f012-8f33-40fb-8d4b-da9e418a7256",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 46,
+        "y": 27,
+        "angle": 120,
+        "w": 3,
+        "h": 0.32,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "f2156b31-816e-486a-8149-f8d605838e0e",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "ellipse",
+        "x": 51,
+        "y": 27,
+        "w": 4,
+        "h": 4,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "512b724b-21da-4731-a9b0-891623f38bea",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 51,
+        "y": 27,
+        "angle": 0,
+        "w": 3,
+        "h": 0.32,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "9273e61e-e2ea-420e-b00a-03d20726d45b",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 51,
+        "y": 27,
+        "angle": 60,
+        "w": 3,
+        "h": 0.32,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "211ded22-8f77-4e86-9dd4-2d830e322598",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "12f8d1bf-27c3-4a05-bb98-320c693be60e",
+        "kind": "rect",
+        "x": 51,
+        "y": 27,
+        "angle": 120,
+        "w": 3,
+        "h": 0.32,
+        "color": "#839bb4",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      },
+      {
+        "id": "6ff7d3d4-f043-4e26-8972-766a52289e72",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "polygon",
+        "x": 35.5,
+        "y": 23,
+        "w": 61,
+        "h": 32,
+        "color": "#8ca4bc",
+        "fill": "#98aec7",
+        "fillOpacity": 0.11,
+        "points": [
+          [
+            -0.48360655737704916,
+            -0.09375
+          ],
+          [
+            -0.5,
+            -0.25
+          ],
+          [
+            -0.45081967213114754,
+            -0.40625
+          ],
+          [
+            -0.3524590163934426,
+            -0.5
+          ],
+          [
+            0.10655737704918032,
+            -0.5
+          ],
+          [
+            0.23770491803278687,
+            -0.46875
+          ],
+          [
+            0.3360655737704918,
+            -0.40625
+          ],
+          [
+            0.4180327868852459,
+            -0.28125
+          ],
+          [
+            0.48360655737704916,
+            -0.09375
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.4672131147540984,
+            0.125
+          ],
+          [
+            0.4016393442622951,
+            0.28125
+          ],
+          [
+            0.30327868852459017,
+            0.40625
+          ],
+          [
+            0.20491803278688525,
+            0.46875
+          ],
+          [
+            0.10655737704918032,
+            0.5
+          ],
+          [
+            -0.3524590163934426,
+            0.5
+          ],
+          [
+            -0.45081967213114754,
+            0.40625
+          ],
+          [
+            -0.5,
+            0.25
+          ],
+          [
+            -0.48360655737704916,
+            0.125
+          ]
+        ],
+        "use": "可通行空间",
+        "thickness": 0.22
+      },
+      {
+        "id": "c3c57ccb-4a9a-476a-a3b6-6b5c6b409f73",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "0226a176-6994-4894-b8b2-fe5f2b505bbf",
+        "kind": "polyline",
+        "x": 35.5,
+        "y": 23,
+        "w": 61,
+        "h": 32,
+        "color": "#50677e",
+        "points": [
+          [
+            -0.48360655737704916,
+            -0.09375
+          ],
+          [
+            -0.5,
+            -0.25
+          ],
+          [
+            -0.45081967213114754,
+            -0.40625
+          ],
+          [
+            -0.3524590163934426,
+            -0.5
+          ],
+          [
+            0.10655737704918032,
+            -0.5
+          ],
+          [
+            0.23770491803278687,
+            -0.46875
+          ],
+          [
+            0.3360655737704918,
+            -0.40625
+          ],
+          [
+            0.4180327868852459,
+            -0.28125
+          ],
+          [
+            0.48360655737704916,
+            -0.09375
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.4672131147540984,
+            0.125
+          ],
+          [
+            0.4016393442622951,
+            0.28125
+          ],
+          [
+            0.30327868852459017,
+            0.40625
+          ],
+          [
+            0.20491803278688525,
+            0.46875
+          ],
+          [
+            0.10655737704918032,
+            0.5
+          ],
+          [
+            -0.3524590163934426,
+            0.5
+          ],
+          [
+            -0.45081967213114754,
+            0.40625
+          ],
+          [
+            -0.5,
+            0.25
+          ],
+          [
+            -0.48360655737704916,
+            0.125
+          ]
+        ],
+        "thickness": 0.92,
+        "use": "墙体",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true
+      },
+      {
+        "id": "b872f079-55f3-40af-9f59-e647020cc80f",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 15,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "a634452e-4208-41ce-91a1-781beb6ef2cc",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 15,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "c4fd54c2-3e00-44d4-8d81-433b13ddd343",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 17.3,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "8c832694-1838-4524-8b5e-32f936fab19e",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 17.3,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "2bc5389f-6345-455b-9014-86875076eec5",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 19.6,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "0649e661-f4ac-4629-b046-b9b0e2a76a54",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 19.6,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "9e6a397f-9d04-4a6c-a3d1-15cd4a1f70ff",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 21.9,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "83a4c65c-f9de-4f3f-ac46-de77e6d6038c",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 21.9,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "2d886e89-8926-4cf7-8c00-814819552441",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 24.2,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "125d0666-c9e3-42ae-85a1-8675d781ca97",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 24.2,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "e81db2af-8738-496e-994c-1532711f1bb6",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 26.5,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "e73094c8-0814-48b0-9468-bd241129cce8",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 26.5,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "fd81e3bb-ef42-49d8-8422-3229e0388f20",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 28.799999999999997,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "4f832734-5edc-44f0-8068-ef12bd6ad43e",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 28.799999999999997,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "11a2e940-8865-4d36-b342-ed6293e0b856",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 31.099999999999998,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "9107591f-a959-42a8-b979-1b630f7d2e7c",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 31.099999999999998,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "3dad8ad1-dbf3-40cc-8969-5467add20959",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 33.4,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "b8a60510-14b4-4b69-9905-265713ef677b",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 33.4,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "227b8692-3a86-4575-b19e-49448de556d8",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 35.7,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "d34a5bcc-166f-400a-ba96-dfb904029e8a",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 35.7,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "a7136fb7-d6f9-42fb-8735-5a16458bff18",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 38,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "e418ecfd-7bb2-4713-b86f-07c59029da75",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 38,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "afa7067c-daac-446e-b2ae-3f005c8c8367",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 40.3,
+        "y": 8,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "2abf794b-16bb-4c9a-a93b-50178d715e6e",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "rect",
+        "x": 40.3,
+        "y": 38,
+        "w": 1.4,
+        "h": 0.52,
+        "color": "#66819b",
+        "fillOpacity": 0.75
+      },
+      {
+        "id": "f4497b80-128a-43b4-9ecb-9bafa7289b83",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "area",
+        "x": 17,
+        "y": 23,
+        "name": "后甲板",
+        "w": 22,
+        "h": 24,
+        "color": "#49769e",
+        "fillOpacity": 0.06,
+        "dashed": true,
+        "label": "always",
+        "node": [
+          0,
+          13
+        ]
+      },
+      {
+        "id": "53e72276-ba8c-4e91-ac06-9ff15d679e3b",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "97389251-7b5b-492a-9f47-01690ec9e696",
+        "kind": "area",
+        "x": 44,
+        "y": 23,
+        "name": "前甲板",
+        "w": 30,
+        "h": 25,
+        "color": "#257b99",
+        "fillOpacity": 0.06,
+        "dashed": true,
+        "label": "always",
+        "node": [
+          14,
+          13
+        ]
+      },
+      {
+        "id": "3110bc5e-b67e-4641-b7af-78d275210593",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "1f299140-ba0f-4eee-a2a1-80f7c2f5decd",
+        "kind": "instance",
+        "x": 39,
+        "y": 26,
+        "areaId": "53e72276-ba8c-4e91-ac06-9ff15d679e3b",
+        "capsuleId": "b3f0d9d1-b261-4538-837f-b85b61d7a98d",
+        "name": "巡游鱼 03"
+      },
+      {
+        "id": "6d7af180-1c1d-4f2b-8730-a5e5f2395ac6",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "0226a176-6994-4894-b8b2-fe5f2b505bbf",
+        "kind": "instance",
+        "x": 50,
+        "y": 20,
+        "areaId": "53e72276-ba8c-4e91-ac06-9ff15d679e3b",
+        "capsuleId": "d1afc21b-c8f7-41c5-a76e-05d09af22060"
+      },
+      {
+        "id": "113ace9b-a1cb-4944-b818-061f1ade73a8",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "0226a176-6994-4894-b8b2-fe5f2b505bbf",
+        "kind": "instance",
+        "x": 20,
+        "y": 26,
+        "areaId": "f4497b80-128a-43b4-9ecb-9bafa7289b83",
+        "capsuleId": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+      },
+      {
+        "id": "c951df1a-6802-4315-a1d3-9aa18a518d17",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "0226a176-6994-4894-b8b2-fe5f2b505bbf",
+        "kind": "instance",
+        "x": 20,
+        "y": 29,
+        "areaId": "f4497b80-128a-43b4-9ecb-9bafa7289b83",
+        "capsuleId": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+      },
+      {
+        "id": "97729e4d-cb0d-43f6-b709-4ae10a8c93be",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "6db7987d-fe0d-46e9-ba75-b3e22bd19770",
+        "kind": "instance",
+        "x": 11,
+        "y": 17,
+        "areaId": "f4497b80-128a-43b4-9ecb-9bafa7289b83",
+        "capsuleId": "6ca71cc4-19ed-404e-8fa1-4a58810eaa7a"
+      },
+      {
+        "id": "eb9dc324-613d-41aa-8f73-95ef57fbbc22",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "6db7987d-fe0d-46e9-ba75-b3e22bd19770",
+        "kind": "instance",
+        "x": 27,
+        "y": 19,
+        "areaId": "f4497b80-128a-43b4-9ecb-9bafa7289b83",
+        "capsuleId": "c89fddaa-efb6-48ad-9663-690ddedc5a14"
+      },
+      {
+        "id": "a941d91f-300e-421a-8361-27c5fd8a2491",
+        "floorId": "b682791e-299c-4b60-a341-613b8c5267ac",
+        "layerId": "6db7987d-fe0d-46e9-ba75-b3e22bd19770",
+        "kind": "instance",
+        "x": 57,
+        "y": 23,
+        "areaId": "53e72276-ba8c-4e91-ac06-9ff15d679e3b",
+        "capsuleId": "d2d2c70f-9858-4c6a-bbde-d4a7cb39ddce",
+        "label": "always"
+      }
+    ],
+    "levelMedia": [],
+    "passages": [
+      {
+        "id": "82e19a9b-d9fc-4630-a185-2152dbca1f72",
+        "name": "进舱门",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "from": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "to": "0381c146-c993-4583-8db0-1f5641373399",
+        "doorId": "31bfefa9-13a0-42fe-9f17-18548ee78a63",
+        "type": "水密门",
+        "initial": "open",
+        "cost": 1,
+        "oneWay": false
+      },
+      {
+        "id": "b1c73c45-d142-4afc-9db7-d3d9efc04778",
+        "name": "驾驶室门",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "from": "0381c146-c993-4583-8db0-1f5641373399",
+        "to": "5811588e-7277-44b2-a63e-bab0c7182457",
+        "doorId": "9c8f4769-9b7f-4847-bfdb-fd6785e839d8",
+        "type": "水密门",
+        "initial": "open",
+        "cost": 1,
+        "oneWay": false
+      },
+      {
+        "id": "f60ca6c9-c61b-4614-8d5f-edefbe6d221c",
+        "name": "引擎室门",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "from": "0381c146-c993-4583-8db0-1f5641373399",
+        "to": "867b9949-d8fc-4193-a402-47f8912bcf91",
+        "doorId": "9f175057-dc5d-4a83-88ed-6ddae1b08aa8",
+        "type": "水密门",
+        "initial": "open",
+        "cost": 1,
+        "oneWay": false
+      },
+      {
+        "id": "a775cd87-0e28-4bdd-97d8-331ec8b843cd",
+        "name": "后舷梯",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "from": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "to": "f4497b80-128a-43b4-9ecb-9bafa7289b83",
+        "doorId": "997aad88-ae7b-41a1-866c-ecddd4c31dc8",
+        "type": "舷梯",
+        "initial": "open",
+        "cost": 1,
+        "oneWay": false
+      },
+      {
+        "id": "a63554c8-5151-4333-90b5-c309783748a2",
+        "name": "甲板走道",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "from": "f4497b80-128a-43b4-9ecb-9bafa7289b83",
+        "to": "53e72276-ba8c-4e91-ac06-9ff15d679e3b",
+        "doorId": "",
+        "type": "走道",
+        "initial": "open",
+        "cost": 1,
+        "oneWay": false
+      }
+    ],
+    "portals": [
+      {
+        "id": "63fc2c9f-4116-4eeb-977b-0e1bc7b82436",
+        "name": "备用通道",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "x": 61,
+        "y": 26,
+        "objectId": "bc9ea41c-ba23-47b4-9935-a889a3105d21",
+        "enabled": false,
+        "returnable": false,
+        "mode": "撤离",
+        "areaId": "867b9949-d8fc-4193-a402-47f8912bcf91"
+      }
+    ],
+    "kits": [
+      {
+        "id": "c4c5cc89-0676-4e9e-b3ee-39beb2606090",
+        "name": "货舱掩体",
+        "category": "沉船",
+        "members": [
+          {
+            "id": "a",
+            "kind": "instance",
+            "capsuleId": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+            "x": -2,
+            "y": -2,
+            "layerName": "障碍物"
+          },
+          {
+            "id": "b",
+            "kind": "instance",
+            "capsuleId": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+            "x": 2,
+            "y": -2,
+            "layerName": "障碍物"
+          },
+          {
+            "id": "c",
+            "kind": "instance",
+            "capsuleId": "d1afc21b-c8f7-41c5-a76e-05d09af22060",
+            "x": 0,
+            "y": 2,
+            "layerName": "障碍物"
+          }
+        ],
+        "links": []
+      }
+    ],
+    "palettes": [
+      {
+        "id": "ca296cc4-2df6-4588-a754-66397037f9d3",
+        "name": "沉船打捞",
+        "slots": [
+          {
+            "ref": "b3f0d9d1-b261-4538-837f-b85b61d7a98d",
+            "type": "cap"
+          },
+          {
+            "ref": "b631334c-5ec0-4001-a3b7-e44753082f72",
+            "type": "cap"
+          },
+          {
+            "ref": "d1afc21b-c8f7-41c5-a76e-05d09af22060",
+            "type": "cap"
+          },
+          {
+            "ref": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+            "type": "cap"
+          },
+          {
+            "ref": "267c1497-d58f-441d-810b-0f06b32615a9",
+            "type": "cap"
+          },
+          {
+            "ref": "c89fddaa-efb6-48ad-9663-690ddedc5a14",
+            "type": "cap"
+          },
+          {
+            "ref": "c4c5cc89-0676-4e9e-b3ee-39beb2606090",
+            "type": "kit"
+          }
+        ]
+      }
+    ],
+    "bookmarks": [],
+    "schemes": [],
+    "filters": [],
+    "versions": [],
+    "routes": [
+      {
+        "id": "21f8e968-1c63-4c68-ad51-e43f072b2158",
+        "name": "货舱警戒线",
+        "color": "#cc5036",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "4ad5d92e-58a8-411b-8c07-f140cfaf5391",
+        "mode": "pingpong",
+        "style": "polyline",
+        "speed": 1.5,
+        "points": [
+          {
+            "id": "w1",
+            "x": 29,
+            "y": 22,
+            "wait": 2,
+            "angle": 68
+          },
+          {
+            "id": "w2",
+            "x": 36,
+            "y": 22,
+            "wait": 2,
+            "angle": 120
+          },
+          {
+            "id": "w3",
+            "x": 36,
+            "y": 29,
+            "wait": 1,
+            "angle": 180
+          }
+        ]
+      },
+      {
+        "id": "1edfaf29-92ae-4b2d-856e-521c44b05081",
+        "name": "引擎室巡逻",
+        "color": "#bd7430",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "layerId": "4ad5d92e-58a8-411b-8c07-f140cfaf5391",
+        "mode": "pingpong",
+        "style": "polyline",
+        "speed": 1.5,
+        "points": [
+          {
+            "id": "e1",
+            "x": 52,
+            "y": 32,
+            "wait": 2,
+            "angle": 202
+          },
+          {
+            "id": "e2",
+            "x": 45,
+            "y": 32,
+            "wait": 2,
+            "angle": 190
+          },
+          {
+            "id": "e3",
+            "x": 45,
+            "y": 26,
+            "wait": 1,
+            "angle": 0
+          }
+        ]
+      }
+    ],
+    "patrols": [
+      {
+        "id": "3de3167f-3298-4ae5-ab53-27fb7f511a3a",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "name": "货舱值守",
+        "objectId": "32f6655b-0178-4b49-b5b9-f72484c6a362",
+        "routeId": "21f8e968-1c63-4c68-ad51-e43f072b2158",
+        "speedAttr": "移动速度"
+      },
+      {
+        "id": "f7403272-cd2c-40ad-b7c6-9fe000d6f2fe",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "name": "引擎室值守",
+        "objectId": "92b8dd91-1bd6-4f6c-9a6d-840facb3989c",
+        "routeId": "1edfaf29-92ae-4b2d-856e-521c44b05081",
+        "offset": 3.5,
+        "delay": 0,
+        "speedAttr": "移动速度"
+      }
+    ],
+    "generators": [
+      {
+        "id": "8dccb195-40cf-4167-971a-2266cd06ecea",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "name": "货舱补给",
+        "x": 25,
+        "y": 19,
+        "source": "area",
+        "areaId": "0381c146-c993-4583-8db0-1f5641373399",
+        "trigger": "start",
+        "pool": [
+          {
+            "type": "cap",
+            "ref": "c89fddaa-efb6-48ad-9663-690ddedc5a14",
+            "weight": 2
+          },
+          {
+            "type": "cap",
+            "ref": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+            "weight": 1
+          }
+        ],
+        "draw": "weighted",
+        "min": 2,
+        "max": 4,
+        "gap": 4,
+        "seed": "1962",
+        "waves": 1,
+        "avoid": true,
+        "limit": 5
+      }
+    ],
+    "triggers": [
+      {
+        "id": "0609692c-8f87-459b-a9de-de932396f5d4",
+        "name": "打捞驾驶室遗物",
+        "event": {
+          "type": "interact",
+          "objectId": "c2dc1192-1222-4cb6-9284-2ff2ccc4fb0e",
+          "label": "拾取遗物",
+          "duration": 1
+        },
+        "responses": [
+          {
+            "type": "give",
+            "itemId": "37f230c0-6a6d-4132-a796-15079a841490",
+            "count": 1
+          },
+          {
+            "type": "hide",
+            "target": {
+              "kind": "object",
+              "ref": "c2dc1192-1222-4cb6-9284-2ff2ccc4fb0e"
+            }
+          },
+          {
+            "type": "goal",
+            "key": "取得遗物"
+          },
+          {
+            "type": "emit",
+            "key": "警报"
+          }
+        ],
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "once": true,
+        "enabled": true,
+        "condition": {
+          "op": "not",
+          "args": [
+            {
+              "op": "item",
+              "itemId": "37f230c0-6a6d-4132-a796-15079a841490",
+              "cmp": "gte",
+              "value": 1
+            }
+          ]
+        },
+        "node": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "3c7116ce-c6a2-4f4b-a3f0-1a562be4477e",
+        "name": "警报封舱",
+        "event": {
+          "type": "custom",
+          "key": "警报"
+        },
+        "responses": [
+          {
+            "type": "state",
+            "key": "警报",
+            "value": true
+          },
+          {
+            "type": "delay",
+            "seconds": 2
+          },
+          {
+            "type": "close",
+            "target": {
+              "kind": "object",
+              "ref": "31bfefa9-13a0-42fe-9f17-18548ee78a63"
+            }
+          }
+        ],
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "once": true,
+        "enabled": true,
+        "condition": {
+          "op": "item",
+          "itemId": "37f230c0-6a6d-4132-a796-15079a841490",
+          "cmp": "gte",
+          "value": 1
+        },
+        "node": [
+          18,
+          0
+        ]
+      },
+      {
+        "id": "ed46b3dc-bdae-4c7e-aa1e-2f9cc86e270a",
+        "name": "备用通道撤离",
+        "event": {
+          "type": "interact",
+          "objectId": "bc9ea41c-ba23-47b4-9935-a889a3105d21",
+          "label": "从备用通道撤离"
+        },
+        "responses": [
+          {
+            "type": "escape"
+          }
+        ],
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "once": true,
+        "enabled": true,
+        "condition": {
+          "op": "all",
+          "args": [
+            {
+              "op": "item",
+              "itemId": "37f230c0-6a6d-4132-a796-15079a841490",
+              "cmp": "gte",
+              "value": 1
+            },
+            {
+              "op": "resource",
+              "key": "氧气",
+              "cmp": "gt",
+              "value": 0
+            }
+          ]
+        },
+        "node": [
+          0,
+          10
+        ]
+      },
+      {
+        "id": "914c3349-ac1a-4101-9b2a-22ea1c2f4d12",
+        "name": "补充氧气",
+        "event": {
+          "type": "interact",
+          "objectId": "ea9717bb-1a71-475d-a30e-a9a7cfbdbb1a",
+          "label": "补充氧气",
+          "duration": 1
+        },
+        "responses": [
+          {
+            "type": "resource",
+            "key": "氧气",
+            "mode": "add",
+            "value": 30
+          },
+          {
+            "type": "remove",
+            "target": {
+              "kind": "object",
+              "ref": "ea9717bb-1a71-475d-a30e-a9a7cfbdbb1a"
+            }
+          }
+        ],
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "once": true,
+        "enabled": true,
+        "node": [
+          0,
+          20
+        ]
+      }
+    ],
+    "players": [
+      {
+        "id": "cc14bb55-bd9d-406f-81d8-27f0b4aafd91",
+        "name": "打捞员",
+        "w": 0.8,
+        "h": 0.8,
+        "shape": "circle",
+        "sight": 15,
+        "arc": 135,
+        "reach": 2.5,
+        "hearing": 9,
+        "remember": true,
+        "screenW": 32,
+        "screenH": 22,
+        "modes": [
+          {
+            "id": "swim",
+            "name": "巡游",
+            "speed": 3
+          },
+          {
+            "id": "rush",
+            "name": "加速",
+            "speed": 5
+          }
+        ],
+        "states": {
+          "警报": false
+        },
+        "attributes": {
+          "负重": 0
+        },
+        "resources": [
+          {
+            "key": "氧气",
+            "amount": 120,
+            "rate": 1
+          }
+        ],
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "x": 8,
+        "y": 24,
+        "areaId": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "objectId": "51cc32ca-500a-49f5-982b-e9400b0ca599",
+        "capsuleId": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+        "known": [
+          "c2dc1192-1222-4cb6-9284-2ff2ccc4fb0e",
+          "bc9ea41c-ba23-47b4-9935-a889a3105d21"
+        ]
+      },
+      {
+        "id": "848d8e7d-1553-4b56-ac67-ef7f0236a2a2",
+        "name": "轻装侦察员",
+        "w": 0.6,
+        "h": 0.6,
+        "shape": "circle",
+        "sight": 18,
+        "arc": 135,
+        "reach": 2.5,
+        "hearing": 9,
+        "remember": true,
+        "screenW": 32,
+        "screenH": 22,
+        "modes": [
+          {
+            "id": "swim",
+            "name": "巡游",
+            "speed": 4
+          },
+          {
+            "id": "rush",
+            "name": "加速",
+            "speed": 6
+          }
+        ],
+        "states": {
+          "警报": false
+        },
+        "attributes": {
+          "负重": 0
+        },
+        "resources": [
+          {
+            "key": "氧气",
+            "amount": 60,
+            "rate": 1.2
+          }
+        ],
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+        "x": 8,
+        "y": 24,
+        "areaId": "5f417102-3c47-45f3-9056-7b67aafbb758",
+        "objectId": "51cc32ca-500a-49f5-982b-e9400b0ca599",
+        "capsuleId": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+        "known": [
+          "c2dc1192-1222-4cb6-9284-2ff2ccc4fb0e",
+          "bc9ea41c-ba23-47b4-9935-a889a3105d21"
+        ]
+      }
+    ],
+    "journeys": [
+      {
+        "id": "f26a8239-b88e-497a-9e87-2d5feaf5faa2",
+        "name": "驾驶室取物与撤离",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "playerId": "cc14bb55-bd9d-406f-81d8-27f0b4aafd91",
+        "steps": [
+          {
+            "type": "move",
+            "x": 17,
+            "y": 23.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s0"
+          },
+          {
+            "type": "move",
+            "x": 22,
+            "y": 23.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s1"
+          },
+          {
+            "type": "move",
+            "x": 22,
+            "y": 17.6,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s2"
+          },
+          {
+            "type": "move",
+            "x": 39.8,
+            "y": 16.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s3"
+          },
+          {
+            "type": "move",
+            "x": 43,
+            "y": 16.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s4"
+          },
+          {
+            "type": "move",
+            "x": 50,
+            "y": 18,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s5"
+          },
+          {
+            "type": "interact",
+            "objectId": "c2dc1192-1222-4cb6-9284-2ff2ccc4fb0e",
+            "id": "s6"
+          },
+          {
+            "type": "wait",
+            "seconds": 2.5,
+            "id": "s7"
+          },
+          {
+            "type": "move",
+            "x": 43,
+            "y": 16.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s8"
+          },
+          {
+            "type": "move",
+            "x": 39.7,
+            "y": 16.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s9"
+          },
+          {
+            "type": "move",
+            "x": 39.7,
+            "y": 30.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s10"
+          },
+          {
+            "type": "move",
+            "x": 43,
+            "y": 30.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s11"
+          },
+          {
+            "type": "move",
+            "x": 55,
+            "y": 30.75,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s12"
+          },
+          {
+            "type": "move",
+            "x": 60,
+            "y": 26,
+            "floorId": "98ab694a-e288-483f-97b7-f245ea7d4889",
+            "id": "s13"
+          },
+          {
+            "type": "interact",
+            "objectId": "bc9ea41c-ba23-47b4-9935-a889a3105d21",
+            "id": "s14"
+          }
+        ],
+        "beats": [
+          {
+            "id": "seek",
+            "name": "潜入驾驶室",
+            "areaId": "5811588e-7277-44b2-a63e-bab0c7182457",
+            "stepId": "s5",
+            "play": "避开巡游鱼",
+            "seconds": 17,
+            "intensity": 4,
+            "purpose": "找到遗物"
+          },
+          {
+            "id": "take",
+            "name": "拾取与封舱",
+            "triggerId": "3c7116ce-c6a2-4f4b-a3f0-1a562be4477e",
+            "stepId": "s7",
+            "play": "拾取后等待警报",
+            "seconds": 4,
+            "intensity": 7,
+            "purpose": "观察进舱门状态"
+          },
+          {
+            "id": "return",
+            "name": "警报后撤离",
+            "play": "绕开封闭的进舱门",
+            "stepId": "s14",
+            "objectId": "bc9ea41c-ba23-47b4-9935-a889a3105d21",
+            "purpose": "检验备用通道",
+            "seconds": 16,
+            "intensity": 8
+          }
+        ],
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            18,
+            3
+          ],
+          [
+            21,
+            9
+          ],
+          [
+            30,
+            7
+          ],
+          [
+            37,
+            2
+          ]
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "12d89645-60d5-4ef5-b0b3-cf468116fc95",
+        "name": "带回遗物并保留氧气",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "playerId": "cc14bb55-bd9d-406f-81d8-27f0b4aafd91",
+        "journeyId": "f26a8239-b88e-497a-9e87-2d5feaf5faa2",
+        "seeds": [
+          "7",
+          "23"
+        ],
+        "expects": [
+          {
+            "id": "goal",
+            "type": "goal",
+            "key": "取得遗物"
+          },
+          {
+            "id": "reserve",
+            "type": "resource",
+            "key": "氧气",
+            "cmp": "gte",
+            "value": 60
+          },
+          {
+            "id": "leave",
+            "type": "exit"
+          }
+        ]
+      },
+      {
+        "id": "598425ba-32aa-4dd8-af3e-280e775e16ea",
+        "name": "轻装潜行",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "playerId": "848d8e7d-1553-4b56-ac67-ef7f0236a2a2",
+        "journeyId": "f26a8239-b88e-497a-9e87-2d5feaf5faa2",
+        "seeds": [
+          "7"
+        ],
+        "expects": [
+          {
+            "id": "seen",
+            "type": "exposure",
+            "cmp": "lte",
+            "value": 2
+          },
+          {
+            "id": "leave",
+            "type": "exit"
+          }
+        ]
+      }
+    ],
+    "runs": [],
+    "reviews": [],
+    "deliveries": [
+      {
+        "id": "d6d5bcfb-f630-400e-8d1b-cb202db9e833",
+        "levelId": "04325b8f-4d73-4f19-a39e-dbcb849a55cb",
+        "name": "货舱与撤离路线",
+        "views": [
+          "plane",
+          "topology"
+        ],
+        "floorIds": [
+          "98ab694a-e288-483f-97b7-f245ea7d4889"
+        ],
+        "include": {
+          "scale": true,
+          "names": true,
+          "routes": true,
+          "legend": true,
+          "ranges": true
+        },
+        "engine": "Godot",
+        "unit": 1
+      }
+    ]
+  },
+  "writing": {
+    "language": "zh-CN",
+    "entries": [
+      {
+        "id": "gauge",
+        "title": "随身瓶读数",
+        "category": "状态告警",
+        "folder": "生存/氧气",
+        "tags": [],
+        "refs": [
+          "c89fddaa-efb6-48ad-9663-690ddedc5a14",
+          "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "按原始氧气比例发出分级提醒",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "status-0",
+        "title": "供氧正常",
+        "category": "状态告警",
+        "folder": "生存/氧气",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "status-1",
+        "title": "偏低",
+        "category": "状态告警",
+        "folder": "生存/氧气",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "status-2",
+        "title": "紧急",
+        "category": "状态告警",
+        "folder": "生存/氧气",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "status-3",
+        "title": "耗尽",
+        "category": "状态告警",
+        "folder": "生存/氧气",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "tap",
+        "title": "单击",
+        "category": "操作提示",
+        "folder": "交互/按键",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "hold",
+        "title": "长按",
+        "category": "操作提示",
+        "folder": "交互/按键",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "touch",
+        "title": "触摸",
+        "category": "操作提示",
+        "folder": "交互/按键",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "touch-button",
+        "title": "触摸按钮",
+        "category": "操作提示",
+        "folder": "交互/按键",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "door",
+        "title": "水密门交互",
+        "category": "操作提示",
+        "folder": "交互",
+        "tags": [],
+        "refs": [
+          "267c1497-d58f-441d-810b-0f06b32615a9",
+          "39f5b8c1-e7cb-48fb-a957-1da4efd923a8"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "pickup",
+        "title": "拾取提示",
+        "category": "操作提示",
+        "folder": "交互",
+        "tags": [],
+        "refs": [
+          "37f230c0-6a6d-4132-a796-15079a841490"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "cutter",
+        "title": "切割器",
+        "category": "物品与技能",
+        "folder": "物品",
+        "tags": [],
+        "refs": [
+          "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "sample",
+        "title": "深海样本",
+        "category": "物品与技能",
+        "folder": "物品",
+        "tags": [],
+        "refs": [
+          "37f230c0-6a6d-4132-a796-15079a841490"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "mission",
+        "title": "带回样本",
+        "category": "任务",
+        "folder": "任务",
+        "tags": [],
+        "refs": [
+          "d2d2c70f-9858-4c6a-bbde-d4a7cb39ddce"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "station-fact",
+        "title": "研究站说明",
+        "category": "世界观与叙事",
+        "folder": "档案",
+        "tags": [],
+        "refs": [
+          "d1afc21b-c8f7-41c5-a76e-05d09af22060"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "log",
+        "title": "船长日志",
+        "category": "世界观与叙事",
+        "folder": "档案/船长",
+        "tags": [],
+        "refs": [
+          "267c1497-d58f-441d-810b-0f06b32615a9"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "letter",
+        "title": "未寄出的信",
+        "category": "世界观与叙事",
+        "folder": "档案/船长",
+        "tags": [],
+        "refs": [
+          "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "lesson1",
+        "title": "下潜前",
+        "category": "教学",
+        "folder": "教学",
+        "tags": [],
+        "refs": [
+          "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "lesson2",
+        "title": "潜入货舱",
+        "category": "教学",
+        "folder": "教学",
+        "tags": [],
+        "refs": [
+          "cfe321cd-1d5b-40ad-942c-69a479d5bbd4"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "lesson3",
+        "title": "撤离",
+        "category": "教学",
+        "folder": "教学",
+        "tags": [],
+        "refs": [
+          "d2d2c70f-9858-4c6a-bbde-d4a7cb39ddce"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "radio",
+        "title": "通话中的返航指令",
+        "category": "字幕与配音",
+        "folder": "对话/无线电",
+        "tags": [],
+        "refs": [
+          "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+          "c89fddaa-efb6-48ad-9663-690ddedc5a14"
+        ],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "老潜水员",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "operator",
+        "title": "接线员回应",
+        "category": "角色与对话",
+        "folder": "对话/无线电",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "接线员",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "term-trap",
+        "title": "撤离方式",
+        "category": "角色与对话",
+        "folder": "待核对",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "接线员",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      },
+      {
+        "id": "story-trap",
+        "title": "第一章的事故传言",
+        "category": "角色与对话",
+        "folder": "待核对",
+        "tags": [],
+        "refs": [],
+        "favorite": false,
+        "archived": false,
+        "purpose": "",
+        "speaker": "接线员",
+        "listener": "",
+        "tone": "",
+        "limit": 0,
+        "duration": 0,
+        "context": "",
+        "reference": ""
+      }
+    ],
+    "usages": [
+      {
+        "id": "air-meter",
+        "entryId": "gauge",
+        "name": "随身瓶 HUD",
+        "condition": "下潜后实时显示",
+        "required": true,
+        "archived": false,
+        "owner": "c89fddaa-efb6-48ad-9663-690ddedc5a14",
+        "stamp": "place-35e3dd6b-c41e-45d9-9d6b-bb27ad17bb0a"
+      },
+      {
+        "id": "at-door",
+        "entryId": "door",
+        "name": "接近水密门",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "267c1497-d58f-441d-810b-0f06b32615a9",
+        "stamp": "place-469de13d-612d-4c44-b498-c7b43b8e9c6c"
+      },
+      {
+        "id": "pickup-拾取提示",
+        "entryId": "pickup",
+        "name": "拾取提示",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "37f230c0-6a6d-4132-a796-15079a841490",
+        "stamp": "place-d9b2ac6d-79ac-4fe0-95a6-8ce6abf712b0"
+      },
+      {
+        "id": "cutter-切割器",
+        "entryId": "cutter",
+        "name": "切割器",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+        "stamp": "place-bb36aa43-e1d2-4e4e-b693-c567fa898a96"
+      },
+      {
+        "id": "sample-背包",
+        "entryId": "sample",
+        "name": "背包",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "37f230c0-6a6d-4132-a796-15079a841490",
+        "stamp": "place-69b61386-0680-4a25-83e3-a606ebfe8d47"
+      },
+      {
+        "id": "sample-商店",
+        "entryId": "sample",
+        "name": "商店",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "37f230c0-6a6d-4132-a796-15079a841490",
+        "stamp": "place-cdc0e318-254f-48a3-ad4d-5863d799f4d9"
+      },
+      {
+        "id": "sample-图鉴",
+        "entryId": "sample",
+        "name": "图鉴",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "37f230c0-6a6d-4132-a796-15079a841490",
+        "stamp": "place-73bee2e5-a33d-4fe2-b607-2b7326b6e9a6"
+      },
+      {
+        "id": "mission-带回样本",
+        "entryId": "mission",
+        "name": "带回样本",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "d2d2c70f-9858-4c6a-bbde-d4a7cb39ddce",
+        "stamp": "place-92910116-8aa0-46c3-8c77-d79a99819a0c"
+      },
+      {
+        "id": "station-fact-研究站说明",
+        "entryId": "station-fact",
+        "name": "研究站说明",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "d1afc21b-c8f7-41c5-a76e-05d09af22060",
+        "stamp": "place-f63a2e9d-7541-4ffc-bf60-105666ec52d9"
+      },
+      {
+        "id": "log-船长日志",
+        "entryId": "log",
+        "name": "船长日志",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "267c1497-d58f-441d-810b-0f06b32615a9",
+        "stamp": "place-232149d7-a6a7-4322-b070-1c3372da143e"
+      },
+      {
+        "id": "letter-未寄出的信",
+        "entryId": "letter",
+        "name": "未寄出的信",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+        "stamp": "place-df26ecad-b5c7-42cd-bbe5-de0f496d9c9d"
+      },
+      {
+        "id": "lesson1-下潜前",
+        "entryId": "lesson1",
+        "name": "下潜前",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+        "stamp": "place-90ea1ee0-9582-42b6-938f-32f9d31401cf"
+      },
+      {
+        "id": "lesson2-潜入货舱",
+        "entryId": "lesson2",
+        "name": "潜入货舱",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+        "stamp": "place-c26f6afc-e97b-4070-b4a7-2c76236a2e8e"
+      },
+      {
+        "id": "lesson3-撤离",
+        "entryId": "lesson3",
+        "name": "撤离",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "d2d2c70f-9858-4c6a-bbde-d4a7cb39ddce",
+        "stamp": "place-81ca33d2-cbeb-4833-a5c7-276d298b20fd"
+      },
+      {
+        "id": "radio-text",
+        "entryId": "radio",
+        "name": "面罩字幕",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+        "stamp": "place-afee7394-2f4f-4d64-9ae7-1fb873026bbc"
+      },
+      {
+        "id": "radio-voice",
+        "entryId": "radio",
+        "name": "无线电发声",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+        "stamp": "place-4ab36a6c-8f4f-4a93-8667-9c26616686c2"
+      },
+      {
+        "id": "radio-hud",
+        "entryId": "radio",
+        "name": "面罩短提示",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "c08a4861-d7dc-4c3d-ac9e-5d45b9befd8e",
+        "stamp": "place-bebd368b-5bc0-41d2-9b56-3c9bfc6080b9"
+      },
+      {
+        "id": "term-trap-use",
+        "entryId": "term-trap",
+        "name": "无线电 · 撤离方式",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "",
+        "stamp": "place-53713d40-5cb9-4065-981d-6e8d00a4d388"
+      },
+      {
+        "id": "story-trap-use",
+        "entryId": "story-trap",
+        "name": "无线电 · 第一章的事故传言",
+        "condition": "",
+        "required": true,
+        "archived": false,
+        "owner": "",
+        "stamp": "place-0266c920-1953-4305-807a-a29ede3b6147"
+      },
+      {
+        "id": "unwritten",
+        "entryId": "",
+        "name": "临时的背包已满提示",
+        "condition": "尝试拾取且背包容量不足",
+        "required": true,
+        "archived": false,
+        "owner": "cfe321cd-1d5b-40ad-942c-69a479d5bbd4",
+        "stamp": "place-456e4e27-e693-4a82-b9aa-a14a89cef601"
+      }
+    ],
+    "revisions": [
+      {
+        "id": "screen",
+        "entryId": "gauge",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "氧气剩余 {余量} / {容量}（{比例}）{告警}",
+        "parents": [],
+        "baseId": "",
+        "author": "",
+        "source": "external",
+        "at": "2026-12-27T17:54:29.904Z",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "state": "pending",
+        "ai": false,
+        "origin": "[\"ship-oxygen\",\"screen\",\"gauge\",\"zh-CN\",\"default\",\"28-3795952429-1639707579\"]",
+        "group": ""
+      },
+      {
+        "id": "small",
+        "entryId": "gauge",
+        "lang": "zh-CN",
+        "variant": "phone",
+        "number": 2,
+        "text": "{比例} · {告警}",
+        "parents": [],
+        "baseId": "",
+        "author": "",
+        "source": "external",
+        "at": "2026-12-27T17:54:29.904Z",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "state": "pending",
+        "ai": false,
+        "origin": "[\"ship-oxygen\",\"small\",\"gauge\",\"zh-CN\",\"phone\",\"13-624232369-703303809\"]",
+        "group": ""
+      },
+      {
+        "id": "branch-0",
+        "entryId": "status-0",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "氧气供应正常。",
+        "parents": [],
+        "baseId": "",
+        "author": "",
+        "source": "external",
+        "at": "2026-12-27T17:54:29.904Z",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "state": "pending",
+        "ai": false,
+        "origin": "[\"ship-oxygen\",\"branch-0\",\"status-0\",\"zh-CN\",\"default\",\"9-1033511206-358548896\"]",
+        "group": ""
+      },
+      {
+        "id": "branch-1",
+        "entryId": "status-1",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "氧气储量偏低。",
+        "parents": [],
+        "baseId": "",
+        "author": "",
+        "source": "external",
+        "at": "2026-12-27T17:54:29.904Z",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "state": "pending",
+        "ai": false,
+        "origin": "[\"ship-oxygen\",\"branch-1\",\"status-1\",\"zh-CN\",\"default\",\"9-585131310-339133298\"]",
+        "group": ""
+      },
+      {
+        "id": "branch-2",
+        "entryId": "status-2",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "氧气不足，请立即撤离。",
+        "parents": [],
+        "baseId": "",
+        "author": "",
+        "source": "external",
+        "at": "2026-12-27T17:54:29.904Z",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "state": "pending",
+        "ai": false,
+        "origin": "[\"ship-oxygen\",\"branch-2\",\"status-2\",\"zh-CN\",\"default\",\"13-1674452672-3255254870\"]",
+        "group": ""
+      },
+      {
+        "id": "branch-3",
+        "entryId": "status-3",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "氧气已耗尽。",
+        "parents": [],
+        "baseId": "",
+        "author": "",
+        "source": "external",
+        "at": "2026-12-27T17:54:29.904Z",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "state": "pending",
+        "ai": false,
+        "origin": "[\"ship-oxygen\",\"branch-3\",\"status-3\",\"zh-CN\",\"default\",\"8-4065107616-3408105292\"]",
+        "group": ""
+      },
+      {
+        "id": "rev-642cc110-ccac-4848-aa60-82cd992b9bd2",
+        "entryId": "tap",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "按 {按键} ",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-7c63878d-5435-4eec-b900-d4070565bdd9",
+        "entryId": "hold",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "长按 {按键} {时长} 秒",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-ad960ead-500d-49d9-8744-f572dd097aeb",
+        "entryId": "touch",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "点击{按键}",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-76f55478-91c0-4362-8272-35174034e290",
+        "entryId": "touch-button",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "交互按钮",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-69865119-0bdc-4601-90ad-c4f1e987e3fa",
+        "entryId": "door",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "{交互}打开舱门",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-0302bb6f-df6b-4264-9776-dfc34d672494",
+        "entryId": "pickup",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "拾取深海样本。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-c798e046-08e0-4c04-9488-230d571bd50d",
+        "entryId": "cutter",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "切割器",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-1e73ecff-49e6-4127-a251-e627a5c55ad4",
+        "entryId": "sample",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "深海样本",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-f7930b7a-781c-4220-8233-e756168ba211",
+        "entryId": "mission",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "在撤离前回收一份深海样本。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-d3dd1504-e531-4c3a-9043-304f83ed0451",
+        "entryId": "station-fact",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "第七深海研究站，2046 年停用。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-499e97c6-1451-4133-83f7-28db7dac4fc4",
+        "entryId": "log",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "又听见三下敲击。舱门那边还有人吗？",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-bf1c6715-369b-4756-b4e2-deef68166ea6",
+        "entryId": "letter",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "等这次回来，我会把深海的蓝画给你看。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-bbc2a845-54e8-416e-844b-95da61191faa",
+        "entryId": "lesson1",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "下潜前检查氧气瓶。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-f019e7e9-1447-482f-a49c-4bca07a93bd3",
+        "entryId": "lesson2",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "靠近货箱，留意返程所需的氧气。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-e3069518-8c00-4504-ad1f-f854c6870dd7",
+        "entryId": "lesson3",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "到达撤离点，带回打捞物。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "entryId": "radio",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "气不够了，立即返回补给站。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-b4729ad0-3f89-445c-a093-4b6fe6e8f333",
+        "entryId": "radio",
+        "lang": "zh-CN",
+        "variant": "short",
+        "number": 2,
+        "text": "返回补给站。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-8aeb3c64-8b61-4079-ae9b-a7288d32222b",
+        "entryId": "radio",
+        "lang": "en",
+        "variant": "default",
+        "number": 3,
+        "text": "Low oxygen. Return to the supply station.",
+        "parents": [
+          "rev-868d0290-f97e-4082-82cd-166baa98e433"
+        ],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": "",
+        "translationOf": "rev-868d0290-f97e-4082-82cd-166baa98e433"
+      },
+      {
+        "id": "rev-778eb07c-6f24-490a-9394-e6beea7ff939",
+        "entryId": "radio",
+        "lang": "ja",
+        "variant": "default",
+        "number": 4,
+        "text": "酸素が不足しています。補給所に戻ってください。",
+        "parents": [
+          "rev-868d0290-f97e-4082-82cd-166baa98e433"
+        ],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": "",
+        "translationOf": "rev-868d0290-f97e-4082-82cd-166baa98e433"
+      },
+      {
+        "id": "rev-b2985799-47db-4471-8049-3c4424d96bd0",
+        "entryId": "radio",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 5,
+        "text": "气不够了，立即撤离。",
+        "parents": [
+          "rev-868d0290-f97e-4082-82cd-166baa98e433"
+        ],
+        "baseId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "author": "验收样本 · 模拟核对",
+        "source": "edit",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "pending",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-518e4c70-85bc-4b25-a797-ac0cbe0341bc",
+        "entryId": "operator",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "收到。保持通话。",
+        "parents": [],
+        "baseId": "",
+        "author": "验收样本 · 模拟核对",
+        "source": "human",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "draft",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-71ae8ac0-8532-42ea-8e25-1f48ec609573",
+        "entryId": "term-trap",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "请传送回城。",
+        "parents": [],
+        "baseId": "",
+        "author": "演示回传",
+        "source": "ai",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "pending",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      },
+      {
+        "id": "rev-2af7afa7-f44e-43dc-a640-b155a7823d98",
+        "entryId": "story-trap",
+        "lang": "zh-CN",
+        "variant": "default",
+        "number": 1,
+        "text": "听说是主管手动打开舱门引发的。",
+        "parents": [],
+        "baseId": "",
+        "author": "演示回传",
+        "source": "ai",
+        "at": "2026-12-27T17:54:29.908Z",
+        "batchId": "",
+        "state": "pending",
+        "ai": false,
+        "origin": "",
+        "group": ""
+      }
+    ],
+    "decisions": [
+      {
+        "id": "decision-79a921ee-6c97-490a-9aaa-42d3b32e187a",
+        "entryId": "status-0",
+        "revisionId": "branch-0",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "text": "氧气供应正常。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      },
+      {
+        "id": "decision-3bf18b81-2b7f-48d1-834a-e7e2d4b23ddb",
+        "entryId": "status-1",
+        "revisionId": "branch-1",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "text": "氧气储量偏低。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      },
+      {
+        "id": "decision-ad37dda1-46ec-49eb-8cc6-bd2f6f0ed415",
+        "entryId": "status-2",
+        "revisionId": "branch-2",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "text": "氧气不足，请立即撤离。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "exit",
+            "stamp": "edition-b085ee5e-542d-4f9e-9c01-88b2b056d530",
+            "number": 1,
+            "basis": "工程通用"
+          }
+        ]
+      },
+      {
+        "id": "decision-9eff0ef6-f707-4d8d-b87e-25eaa3aa7034",
+        "entryId": "status-3",
+        "revisionId": "branch-3",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "text": "氧气已耗尽。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      },
+      {
+        "id": "decision-6878cff0-ead8-478e-aec2-7aec0e4a2244",
+        "entryId": "gauge",
+        "revisionId": "screen",
+        "batchId": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "text": "氧气剩余 {余量} / {容量}（{比例}）{告警}",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "air-meter",
+            "name": "随身瓶 HUD",
+            "stamp": "place-35e3dd6b-c41e-45d9-9d6b-bb27ad17bb0a",
+            "condition": "下潜后实时显示",
+            "confirmed": true
+          }
+        ],
+        "warnings": [
+          "比例 实际为 14.96%，显示为 15%，取整跨过分支边界，请增加小数位或调整提示"
+        ],
+        "expression": "[[{\"digits\":3,\"entryId\":\"gauge\",\"factor\":1,\"field\":\"portable.current\",\"format\":\"decimal\",\"group\":false,\"id\":\"amount\",\"literal\":\"\",\"modelId\":\"\",\"name\":\"余量\",\"object\":\"\",\"once\":false,\"planId\":\"\",\"record\":\"\",\"required\":false,\"round\":\"round\",\"signed\":false,\"timing\":\"runtime\",\"type\":\"stock\",\"unit\":\"\",\"upper\":\"\"},{\"digits\":0,\"entryId\":\"gauge\",\"factor\":1,\"field\":\"portable.capacity\",\"format\":\"decimal\",\"group\":false,\"id\":\"capacity\",\"literal\":\"\",\"modelId\":\"\",\"name\":\"容量\",\"object\":\"\",\"once\":false,\"planId\":\"\",\"record\":\"\",\"required\":false,\"round\":\"round\",\"signed\":false,\"timing\":\"runtime\",\"type\":\"number\",\"unit\":\"\",\"upper\":\"\"},{\"digits\":0,\"entryId\":\"gauge\",\"factor\":1,\"format\":\"percent\",\"from\":\"余量\",\"group\":false,\"id\":\"ratio\",\"literal\":\"\",\"name\":\"比例\",\"once\":false,\"over\":\"容量\",\"required\":false,\"round\":\"round\",\"signed\":false,\"type\":\"ratio\",\"unit\":\"\",\"upper\":\"\"},{\"branches\":[{\"entryId\":\"status-0\",\"equals\":\"\",\"min\":0.3,\"openMax\":false,\"openMin\":true,\"otherwise\":false,\"priority\":0,\"when\":\"\"},{\"entryId\":\"status-1\",\"equals\":\"\",\"max\":0.3,\"min\":0.15,\"openMax\":false,\"openMin\":false,\"otherwise\":false,\"priority\":0,\"when\":\"\"},{\"entryId\":\"status-2\",\"equals\":\"\",\"max\":0.15,\"min\":0,\"openMax\":true,\"openMin\":true,\"otherwise\":false,\"priority\":0,\"when\":\"\"},{\"entryId\":\"status-3\",\"equals\":\"\",\"max\":0,\"min\":0,\"openMax\":false,\"openMin\":false,\"otherwise\":false,\"priority\":0,\"when\":\"\"}],\"entryId\":\"gauge\",\"from\":\"比例\",\"id\":\"switch\",\"name\":\"告警\",\"required\":false,\"type\":\"switch\"}],[],null]"
+      },
+      {
+        "id": "decision-1e9a08b6-2945-421e-ba83-b5137c9997f4",
+        "entryId": "tap",
+        "revisionId": "rev-642cc110-ccac-4848-aa60-82cd992b9bd2",
+        "batchId": "",
+        "text": "按 {按键} ",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      },
+      {
+        "id": "decision-86b1d128-d758-49f2-832d-9488f323ab2a",
+        "entryId": "hold",
+        "revisionId": "rev-7c63878d-5435-4eec-b900-d4070565bdd9",
+        "batchId": "",
+        "text": "长按 {按键} {时长} 秒",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      },
+      {
+        "id": "decision-0b5ecde1-ed34-44c2-b3ad-5c815276ec0f",
+        "entryId": "touch",
+        "revisionId": "rev-ad960ead-500d-49d9-8744-f572dd097aeb",
+        "batchId": "",
+        "text": "点击{按键}",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      },
+      {
+        "id": "decision-3b968e26-6782-488b-a544-7ef4e3f95e26",
+        "entryId": "touch-button",
+        "revisionId": "rev-76f55478-91c0-4362-8272-35174034e290",
+        "batchId": "",
+        "text": "交互按钮",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      },
+      {
+        "id": "decision-d6f599e9-586f-42ff-ba90-904990747264",
+        "entryId": "door",
+        "revisionId": "rev-69865119-0bdc-4601-90ad-c4f1e987e3fa",
+        "batchId": "",
+        "text": "{交互}打开舱门",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "at-door",
+            "name": "接近水密门",
+            "stamp": "place-469de13d-612d-4c44-b498-c7b43b8e9c6c",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "expression": "[[{\"action\":\"39f5b8c1-e7cb-48fb-a957-1da4efd923a8\",\"binding\":\"\",\"entryId\":\"door\",\"id\":\"variables-9ac8261e-cd13-4287-8eb3-ce467aeb2d56\",\"model\":\"Xbox\",\"name\":\"交互\",\"plan\":\"4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d\",\"platform\":\"keyboard\",\"priority\":[],\"required\":false,\"scene\":\"s\",\"separator\":\" 或 \",\"strategy\":\"first\",\"style\":\"text\",\"templates\":[{\"entryId\":\"tap\",\"platform\":\"\",\"trigger\":\"单击\"},{\"entryId\":\"hold\",\"platform\":\"\",\"trigger\":\"长按\"},{\"entryId\":\"touch\",\"platform\":\"\",\"trigger\":\"点击\"}],\"touch\":\"touch-button\",\"type\":\"action\"}],[[\"variables-9ac8261e-cd13-4287-8eb3-ce467aeb2d56\",[[\"keyboard\",\"长按\",\"\",\"hold\"]]]],null]"
+      },
+      {
+        "id": "decision-47710b13-b033-40ba-95e3-0378f05e121e",
+        "entryId": "pickup",
+        "revisionId": "rev-0302bb6f-df6b-4264-9776-dfc34d672494",
+        "batchId": "",
+        "text": "拾取深海样本。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "pickup-拾取提示",
+            "name": "拾取提示",
+            "stamp": "place-d9b2ac6d-79ac-4fe0-95a6-8ce6abf712b0",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "decision-dd9f97bf-9a34-40b4-b964-82f60b1c5b88",
+        "entryId": "cutter",
+        "revisionId": "rev-c798e046-08e0-4c04-9488-230d571bd50d",
+        "batchId": "",
+        "text": "切割器",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "cutter-切割器",
+            "name": "切割器",
+            "stamp": "place-bb36aa43-e1d2-4e4e-b693-c567fa898a96",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "decision-9b3733b0-3cf9-428c-82bd-9617bd58b52c",
+        "entryId": "sample",
+        "revisionId": "rev-1e73ecff-49e6-4127-a251-e627a5c55ad4",
+        "batchId": "",
+        "text": "深海样本",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "sample-背包",
+            "name": "背包",
+            "stamp": "place-69b61386-0680-4a25-83e3-a606ebfe8d47",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "sample-商店",
+            "name": "商店",
+            "stamp": "place-cdc0e318-254f-48a3-ad4d-5863d799f4d9",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "sample-图鉴",
+            "name": "图鉴",
+            "stamp": "place-73bee2e5-a33d-4fe2-b607-2b7326b6e9a6",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "decision-205ac90b-17bd-4ca4-bdcc-e76dfc08fd84",
+        "entryId": "mission",
+        "revisionId": "rev-f7930b7a-781c-4220-8233-e756168ba211",
+        "batchId": "",
+        "text": "在撤离前回收一份深海样本。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "mission-带回样本",
+            "name": "带回样本",
+            "stamp": "place-92910116-8aa0-46c3-8c77-d79a99819a0c",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "exit",
+            "stamp": "edition-b085ee5e-542d-4f9e-9c01-88b2b056d530",
+            "number": 1,
+            "basis": "工程通用"
+          }
+        ]
+      },
+      {
+        "id": "decision-9ff5d7ff-04e6-42b7-8fa1-13cc8cc06119",
+        "entryId": "station-fact",
+        "revisionId": "rev-d3dd1504-e531-4c3a-9043-304f83ed0451",
+        "batchId": "",
+        "text": "第七深海研究站，2046 年停用。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "station-fact-研究站说明",
+            "name": "研究站说明",
+            "stamp": "place-f63a2e9d-7541-4ffc-bf60-105666ec52d9",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "station",
+            "stamp": "edition-9c811ff2-0c2a-4fd3-8b68-23a8ac9c92d3",
+            "number": 1,
+            "basis": "工程通用"
+          }
+        ]
+      },
+      {
+        "id": "decision-3a44ab8b-7bf9-4205-bfa5-775c77894f72",
+        "entryId": "log",
+        "revisionId": "rev-499e97c6-1451-4133-83f7-28db7dac4fc4",
+        "batchId": "",
+        "text": "又听见三下敲击。舱门那边还有人吗？",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "log-船长日志",
+            "name": "船长日志",
+            "stamp": "place-232149d7-a6a7-4322-b070-1c3372da143e",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "decision-f64a7391-52c4-462c-bcca-1a65a40f2a51",
+        "entryId": "letter",
+        "revisionId": "rev-bf1c6715-369b-4756-b4e2-deef68166ea6",
+        "batchId": "",
+        "text": "等这次回来，我会把深海的蓝画给你看。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "letter-未寄出的信",
+            "name": "未寄出的信",
+            "stamp": "place-df26ecad-b5c7-42cd-bbe5-de0f496d9c9d",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "decision-ca4931b6-cb47-48fc-a7c9-bfa47e92d878",
+        "entryId": "lesson1",
+        "revisionId": "rev-bbc2a845-54e8-416e-844b-95da61191faa",
+        "batchId": "",
+        "text": "下潜前检查氧气瓶。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "lesson1-下潜前",
+            "name": "下潜前",
+            "stamp": "place-90ea1ee0-9582-42b6-938f-32f9d31401cf",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "decision-a71a59b1-a58b-4b87-a58f-81f3742eeeeb",
+        "entryId": "lesson2",
+        "revisionId": "rev-f019e7e9-1447-482f-a49c-4bca07a93bd3",
+        "batchId": "",
+        "text": "靠近货箱，留意返程所需的氧气。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "lesson2-潜入货舱",
+            "name": "潜入货舱",
+            "stamp": "place-c26f6afc-e97b-4070-b4a7-2c76236a2e8e",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "decision-b2b87f52-91d4-4a07-998e-ccfb18ebd5fa",
+        "entryId": "lesson3",
+        "revisionId": "rev-e3069518-8c00-4504-ad1f-f854c6870dd7",
+        "batchId": "",
+        "text": "到达撤离点，带回打捞物。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "lesson3-撤离",
+            "name": "撤离",
+            "stamp": "place-81ca33d2-cbeb-4833-a5c7-276d298b20fd",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "exit",
+            "stamp": "edition-b085ee5e-542d-4f9e-9c01-88b2b056d530",
+            "number": 1,
+            "basis": "工程通用"
+          }
+        ]
+      },
+      {
+        "id": "decision-75c04d24-0a12-458c-91ba-0ad8a92e4ce2",
+        "entryId": "radio",
+        "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "batchId": "",
+        "text": "气不够了，立即返回补给站。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "radio-text",
+            "name": "面罩字幕",
+            "stamp": "place-afee7394-2f4f-4d64-9ae7-1fb873026bbc",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-voice",
+            "name": "无线电发声",
+            "stamp": "place-4ab36a6c-8f4f-4a93-8667-9c26616686c2",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-hud",
+            "name": "面罩短提示",
+            "stamp": "place-bebd368b-5bc0-41d2-9b56-3c9bfc6080b9",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "old-diver",
+            "stamp": "edition-746d5fa1-7db4-4a7f-bbde-a13b7caec049",
+            "number": 1,
+            "basis": "表达者"
+          }
+        ]
+      },
+      {
+        "id": "decision-d6d5b7e3-130f-47c5-b00f-fa8a35491449",
+        "entryId": "radio",
+        "revisionId": "rev-b4729ad0-3f89-445c-a093-4b6fe6e8f333",
+        "batchId": "",
+        "text": "返回补给站。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "radio-text",
+            "name": "面罩字幕",
+            "stamp": "place-afee7394-2f4f-4d64-9ae7-1fb873026bbc",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-voice",
+            "name": "无线电发声",
+            "stamp": "place-4ab36a6c-8f4f-4a93-8667-9c26616686c2",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-hud",
+            "name": "面罩短提示",
+            "stamp": "place-bebd368b-5bc0-41d2-9b56-3c9bfc6080b9",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "expression": "[[],[],{\"device\":\"\",\"entryId\":\"radio\",\"id\":\"variants-7d2542dc-f2ce-4fc8-843f-fa764da469b0\",\"key\":\"short\",\"limit\":0,\"media\":\"界面\",\"name\":\"界面短版\",\"required\":false}]",
+        "standards": [
+          {
+            "id": "old-diver",
+            "stamp": "edition-746d5fa1-7db4-4a7f-bbde-a13b7caec049",
+            "number": 1,
+            "basis": "表达者"
+          }
+        ],
+        "standardBasis": "[\"rev-868d0290-f97e-4082-82cd-166baa98e433\",\"rev-868d0290-f97e-4082-82cd-166baa98e433\"]"
+      },
+      {
+        "id": "decision-4c22f009-cbcd-4360-8159-f8c2e1d00e14",
+        "entryId": "radio",
+        "revisionId": "rev-8aeb3c64-8b61-4079-ae9b-a7288d32222b",
+        "batchId": "",
+        "text": "Low oxygen. Return to the supply station.",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "radio-text",
+            "name": "面罩字幕",
+            "stamp": "place-afee7394-2f4f-4d64-9ae7-1fb873026bbc",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-voice",
+            "name": "无线电发声",
+            "stamp": "place-4ab36a6c-8f4f-4a93-8667-9c26616686c2",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-hud",
+            "name": "面罩短提示",
+            "stamp": "place-bebd368b-5bc0-41d2-9b56-3c9bfc6080b9",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "old-diver",
+            "stamp": "edition-746d5fa1-7db4-4a7f-bbde-a13b7caec049",
+            "number": 1,
+            "basis": "表达者"
+          }
+        ],
+        "translationOf": "rev-868d0290-f97e-4082-82cd-166baa98e433"
+      },
+      {
+        "id": "decision-95d30e7c-93f2-4853-851e-1f50e1df832c",
+        "entryId": "radio",
+        "revisionId": "rev-778eb07c-6f24-490a-9394-e6beea7ff939",
+        "batchId": "",
+        "text": "酸素が不足しています。補給所に戻ってください。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "radio-text",
+            "name": "面罩字幕",
+            "stamp": "place-afee7394-2f4f-4d64-9ae7-1fb873026bbc",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-voice",
+            "name": "无线电发声",
+            "stamp": "place-4ab36a6c-8f4f-4a93-8667-9c26616686c2",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-hud",
+            "name": "面罩短提示",
+            "stamp": "place-bebd368b-5bc0-41d2-9b56-3c9bfc6080b9",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "old-diver",
+            "stamp": "edition-746d5fa1-7db4-4a7f-bbde-a13b7caec049",
+            "number": 1,
+            "basis": "表达者"
+          }
+        ],
+        "translationOf": "rev-868d0290-f97e-4082-82cd-166baa98e433"
+      },
+      {
+        "id": "decision-b0a6e30c-eee5-4c19-8509-1b2e1ea1fbca",
+        "entryId": "radio",
+        "revisionId": "rev-b2985799-47db-4471-8049-3c4424d96bd0",
+        "batchId": "",
+        "text": "气不够了，立即撤离。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [
+          {
+            "id": "radio-text",
+            "name": "面罩字幕",
+            "stamp": "place-afee7394-2f4f-4d64-9ae7-1fb873026bbc",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-voice",
+            "name": "无线电发声",
+            "stamp": "place-4ab36a6c-8f4f-4a93-8667-9c26616686c2",
+            "condition": "",
+            "confirmed": true
+          },
+          {
+            "id": "radio-hud",
+            "name": "面罩短提示",
+            "stamp": "place-bebd368b-5bc0-41d2-9b56-3c9bfc6080b9",
+            "condition": "",
+            "confirmed": true
+          }
+        ],
+        "warnings": [],
+        "standards": [
+          {
+            "id": "old-diver",
+            "stamp": "edition-746d5fa1-7db4-4a7f-bbde-a13b7caec049",
+            "number": 1,
+            "basis": "表达者"
+          },
+          {
+            "id": "exit",
+            "stamp": "edition-b085ee5e-542d-4f9e-9c01-88b2b056d530",
+            "number": 1,
+            "basis": "工程通用"
+          }
+        ]
+      },
+      {
+        "id": "decision-e8cc1ef0-76e4-45d5-8ee2-bc76dc751bf9",
+        "entryId": "operator",
+        "revisionId": "rev-518e4c70-85bc-4b25-a797-ac0cbe0341bc",
+        "batchId": "",
+        "text": "收到。保持通话。",
+        "by": "验收样本 · 模拟核对",
+        "action": "approve",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "positions": [],
+        "warnings": []
+      }
+    ],
+    "batches": [
+      {
+        "id": "batch-ae5ebf26-60bb-4db0-85aa-fdced98a9336",
+        "name": "沉船打捞 · 氧气读数与条件文案",
+        "source": "ship-oxygen",
+        "at": "2026-12-27T17:54:29.904Z",
+        "goal": "",
+        "taskId": "",
+        "range": [],
+        "references": [],
+        "agent": "",
+        "model": "",
+        "generatedAt": ""
+      }
+    ],
+    "folders": [
+      {
+        "id": "folder-ae8b00f6-23eb-4c7a-acd7-73be8a3d2a47",
+        "path": "生存"
+      },
+      {
+        "id": "folder-70e48893-2053-4cb5-841c-106fcab6f2e7",
+        "path": "生存/氧气"
+      },
+      {
+        "id": "folder-f24d878c-368f-4b64-a04a-6debff408315",
+        "path": "交互"
+      },
+      {
+        "id": "folder-7d2fb54a-c8b3-434c-8988-c883fb6db5c8",
+        "path": "交互/按键"
+      },
+      {
+        "id": "folder-99459af2-c3c9-4d9d-9f6f-7c6d6453742c",
+        "path": "物品"
+      },
+      {
+        "id": "folder-475a6bf1-477b-467e-89e4-f4fa4d260df4",
+        "path": "任务"
+      },
+      {
+        "id": "folder-9145128d-d872-4f84-8f23-e962a78616c3",
+        "path": "档案"
+      },
+      {
+        "id": "folder-f4e1d4b7-0793-472f-83f6-1574c37e9041",
+        "path": "档案/船长"
+      },
+      {
+        "id": "folder-d66747c3-9c08-45c0-bbe8-a15a1a9c7d32",
+        "path": "教学"
+      },
+      {
+        "id": "folder-96673338-d67b-4656-8ad9-a75aa27f5cad",
+        "path": "对话"
+      },
+      {
+        "id": "folder-8c584e13-8533-4a7a-8381-687ed3c660fc",
+        "path": "对话/无线电"
+      },
+      {
+        "id": "folder-d6823bf8-f42c-4a6d-8307-2b3e48a13091",
+        "path": "待核对"
+      }
+    ],
+    "filters": [],
+    "manuscripts": [
+      {
+        "id": "chapter-d6027a2c-cc7a-4de9-9c14-d8e62c38c805",
+        "name": "面罩无线电",
+        "mode": "dialogue",
+        "parts": [
+          {
+            "entryId": "radio",
+            "direction": "稍急"
+          },
+          {
+            "entryId": "operator",
+            "direction": "镇定"
+          }
+        ]
+      }
+    ],
+    "scans": [],
+    "resolutions": [],
+    "proofs": [],
+    "destinations": [
+      {
+        "id": "at-door",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "pickup-拾取提示",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "cutter-切割器",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "sample-背包",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "sample-商店",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "sample-图鉴",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "mission-带回样本",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "station-fact-研究站说明",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "log-船长日志",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "letter-未寄出的信",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "lesson1-下潜前",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "lesson2-潜入货舱",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "lesson3-撤离",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "radio-text",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "字幕",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "radio-voice",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "配音",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "radio-hud",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "short",
+        "placeholder": false
+      },
+      {
+        "id": "term-trap-use",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      },
+      {
+        "id": "story-trap-use",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "界面",
+        "variant": "default",
+        "placeholder": false
+      }
+    ],
+    "deliveryPlans": [
+      {
+        "name": "沉船演示 · 尚未接入",
+        "project": "test-salvage",
+        "revision": "sample-1",
+        "build": "",
+        "scope": "all",
+        "chapter": "",
+        "level": "",
+        "scene": "",
+        "module": "",
+        "platform": "",
+        "device": "",
+        "media": "",
+        "lang": "zh-CN",
+        "requiredSources": [
+          "script",
+          "scene",
+          "locale"
+        ],
+        "usageIds": [],
+        "id": "range-17de1076-2e60-4b4a-958d-d67b83f09c08"
+      }
+    ],
+    "deliveries": [],
+    "variables": [
+      {
+        "id": "amount",
+        "entryId": "gauge",
+        "name": "余量",
+        "type": "stock",
+        "required": false,
+        "format": "decimal",
+        "digits": 3,
+        "round": "round",
+        "group": false,
+        "signed": false,
+        "unit": "",
+        "factor": 1,
+        "upper": "",
+        "once": false,
+        "literal": "",
+        "timing": "runtime",
+        "field": "portable.current",
+        "object": "",
+        "modelId": "",
+        "planId": "",
+        "record": "",
+        "example": "17.952"
+      },
+      {
+        "id": "capacity",
+        "entryId": "gauge",
+        "name": "容量",
+        "type": "number",
+        "required": false,
+        "format": "decimal",
+        "digits": 0,
+        "round": "round",
+        "group": false,
+        "signed": false,
+        "unit": "",
+        "factor": 1,
+        "upper": "",
+        "once": false,
+        "literal": "",
+        "timing": "runtime",
+        "field": "portable.capacity",
+        "object": "",
+        "modelId": "",
+        "planId": "",
+        "record": "",
+        "example": "120"
+      },
+      {
+        "id": "ratio",
+        "entryId": "gauge",
+        "name": "比例",
+        "type": "ratio",
+        "required": false,
+        "format": "percent",
+        "digits": 0,
+        "round": "round",
+        "group": false,
+        "signed": false,
+        "unit": "",
+        "factor": 1,
+        "upper": "",
+        "once": false,
+        "literal": "",
+        "from": "余量",
+        "over": "容量"
+      },
+      {
+        "id": "switch",
+        "entryId": "gauge",
+        "name": "告警",
+        "type": "switch",
+        "required": false,
+        "from": "比例",
+        "branches": [
+          {
+            "entryId": "status-0",
+            "priority": 0,
+            "otherwise": false,
+            "openMin": true,
+            "openMax": false,
+            "equals": "",
+            "when": "",
+            "min": 0.3
+          },
+          {
+            "entryId": "status-1",
+            "priority": 0,
+            "otherwise": false,
+            "openMin": false,
+            "openMax": false,
+            "equals": "",
+            "when": "",
+            "min": 0.15,
+            "max": 0.3
+          },
+          {
+            "entryId": "status-2",
+            "priority": 0,
+            "otherwise": false,
+            "openMin": true,
+            "openMax": true,
+            "equals": "",
+            "when": "",
+            "min": 0,
+            "max": 0.15
+          },
+          {
+            "entryId": "status-3",
+            "priority": 0,
+            "otherwise": false,
+            "openMin": false,
+            "openMax": false,
+            "equals": "",
+            "when": "",
+            "min": 0,
+            "max": 0
+          }
+        ]
+      },
+      {
+        "id": "variables-9ac8261e-cd13-4287-8eb3-ce467aeb2d56",
+        "entryId": "door",
+        "name": "交互",
+        "type": "action",
+        "required": false,
+        "plan": "4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d",
+        "scene": "s",
+        "platform": "keyboard",
+        "model": "Xbox",
+        "action": "39f5b8c1-e7cb-48fb-a957-1da4efd923a8",
+        "strategy": "first",
+        "binding": "",
+        "priority": [],
+        "style": "text",
+        "touch": "touch-button",
+        "templates": [
+          {
+            "trigger": "单击",
+            "entryId": "tap",
+            "platform": ""
+          },
+          {
+            "trigger": "长按",
+            "entryId": "hold",
+            "platform": ""
+          },
+          {
+            "trigger": "点击",
+            "entryId": "touch",
+            "platform": ""
+          }
+        ],
+        "separator": " 或 "
+      }
+    ],
+    "variants": [
+      {
+        "id": "short",
+        "entryId": "gauge",
+        "key": "phone",
+        "name": "手机窄屏",
+        "device": "手机",
+        "media": "",
+        "limit": 0,
+        "required": false
+      },
+      {
+        "id": "variants-7d2542dc-f2ce-4fc8-843f-fa764da469b0",
+        "entryId": "radio",
+        "key": "short",
+        "name": "界面短版",
+        "device": "",
+        "media": "界面",
+        "limit": 0,
+        "required": false
+      }
+    ],
+    "previewCases": [
+      {
+        "id": "case-96",
+        "entryId": "gauge",
+        "name": "余量 96 / 120",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": false,
+        "expected": "",
+        "checkText": false,
+        "required": false,
+        "env": {
+          "values": {
+            "amount": 96
+          }
+        },
+        "settings": {
+          "width": 480,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": true,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      },
+      {
+        "id": "case-80",
+        "entryId": "gauge",
+        "name": "余量 80 / 120",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": false,
+        "expected": "",
+        "checkText": false,
+        "required": false,
+        "env": {
+          "values": {
+            "amount": 80
+          }
+        },
+        "settings": {
+          "width": 480,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": true,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      },
+      {
+        "id": "case-18",
+        "entryId": "gauge",
+        "name": "余量 18 / 120",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": false,
+        "expected": "",
+        "checkText": false,
+        "required": false,
+        "env": {
+          "values": {
+            "amount": 18
+          }
+        },
+        "settings": {
+          "width": 480,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": true,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      },
+      {
+        "id": "case-17.952",
+        "entryId": "gauge",
+        "name": "余量 17.952 / 120",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": false,
+        "expected": "",
+        "checkText": false,
+        "required": false,
+        "env": {
+          "values": {
+            "amount": 17.952
+          }
+        },
+        "settings": {
+          "width": 480,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": true,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      },
+      {
+        "id": "case-0",
+        "entryId": "gauge",
+        "name": "余量 0 / 120",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": false,
+        "expected": "",
+        "checkText": false,
+        "required": false,
+        "env": {
+          "values": {
+            "amount": 0
+          }
+        },
+        "settings": {
+          "width": 480,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": true,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      },
+      {
+        "id": "previewCases-7c46d8cc-e2b5-40dd-b544-8e5976d5167c",
+        "entryId": "door",
+        "name": "通用键盘",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": true,
+        "expected": "按 E 打开舱门",
+        "checkText": true,
+        "required": false,
+        "env": {
+          "values": {},
+          "scene": ""
+        },
+        "settings": {
+          "width": 320,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": false,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      },
+      {
+        "id": "previewCases-2170d14d-c312-4675-a3ad-b3e263a92aba",
+        "entryId": "door",
+        "name": "探索键盘",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": true,
+        "expected": "长按 F 1 秒打开舱门",
+        "checkText": true,
+        "required": false,
+        "env": {
+          "values": {}
+        },
+        "settings": {
+          "width": 320,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": false,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      },
+      {
+        "id": "previewCases-a3ca941c-141a-4899-8275-94cdaa1a1192",
+        "entryId": "door",
+        "name": "手柄",
+        "lang": "zh-CN",
+        "variant": "default",
+        "formal": true,
+        "expected": "按 A 打开舱门",
+        "checkText": true,
+        "required": false,
+        "env": {
+          "values": {},
+          "model": "Xbox",
+          "platform": "gamepad"
+        },
+        "settings": {
+          "width": 320,
+          "height": 88,
+          "font": 18,
+          "family": "system-ui",
+          "scale": 100,
+          "minFont": 12,
+          "lines": 3,
+          "seconds": 0,
+          "rate": 8,
+          "bg": "#15282e",
+          "color": "#f0fbfc",
+          "noEllipsis": false,
+          "wrap": true,
+          "sheet": "",
+          "node": "",
+          "plan": "",
+          "game": "",
+          "device": "",
+          "rotated": false
+        }
+      }
+    ],
+    "caseRuns": [],
+    "standards": [
+      {
+        "id": "exit",
+        "name": "撤离",
+        "subject": "离开沉船",
+        "meaning": "携带打捞物离开当前水域",
+        "full": "",
+        "short": "",
+        "example": "",
+        "notes": "",
+        "speaker": "",
+        "category": "",
+        "scene": "",
+        "emotion": "",
+        "stage": "",
+        "language": "",
+        "audience": "",
+        "identity": "",
+        "experience": "",
+        "traits": "",
+        "culture": "",
+        "address": "",
+        "before": "",
+        "after": "",
+        "lesson": "",
+        "secret": "",
+        "kind": "term",
+        "status": "confirmed",
+        "hard": true,
+        "enabled": true,
+        "limit": 0,
+        "aliases": [],
+        "historic": [],
+        "avoid": [
+          "逃脱",
+          "撤退"
+        ],
+        "banned": [
+          "传送回城"
+        ],
+        "phrases": [],
+        "clues": [],
+        "contradicts": [],
+        "capsules": [],
+        "levels": [],
+        "related": [],
+        "representative": [],
+        "disclosure": [],
+        "knowledge": [],
+        "stamp": "edition-b085ee5e-542d-4f9e-9c01-88b2b056d530",
+        "number": 1
+      },
+      {
+        "id": "station",
+        "name": "第七深海研究站",
+        "subject": "",
+        "meaning": "研究站于 2046 年关闭",
+        "full": "",
+        "short": "",
+        "example": "",
+        "notes": "",
+        "speaker": "",
+        "category": "",
+        "scene": "",
+        "emotion": "",
+        "stage": "",
+        "language": "",
+        "audience": "",
+        "identity": "",
+        "experience": "",
+        "traits": "",
+        "culture": "",
+        "address": "",
+        "before": "",
+        "after": "",
+        "lesson": "",
+        "secret": "主管手动打开舱门引发事故",
+        "kind": "world",
+        "status": "confirmed",
+        "hard": false,
+        "enabled": true,
+        "limit": 0,
+        "aliases": [],
+        "historic": [],
+        "avoid": [],
+        "banned": [],
+        "phrases": [],
+        "clues": [
+          "手动打开舱门",
+          "人为事故"
+        ],
+        "contradicts": [],
+        "capsules": [],
+        "levels": [],
+        "related": [],
+        "representative": [],
+        "disclosure": [
+          {
+            "stage": "第一章",
+            "scene": "",
+            "condition": "",
+            "public": "研究站曾发生事故。",
+            "reveal": false
+          },
+          {
+            "stage": "结局",
+            "scene": "",
+            "condition": "",
+            "public": "主管打开了舱门。",
+            "reveal": true
+          }
+        ],
+        "knowledge": [
+          {
+            "speaker": "接线员",
+            "stage": "第一章",
+            "belief": "设备故障",
+            "knows": false
+          }
+        ],
+        "stamp": "edition-9c811ff2-0c2a-4fd3-8b68-23a8ac9c92d3",
+        "number": 1
+      },
+      {
+        "id": "old-diver",
+        "name": "老潜水员",
+        "subject": "",
+        "meaning": "",
+        "full": "",
+        "short": "",
+        "example": "",
+        "notes": "",
+        "speaker": "老潜水员",
+        "category": "",
+        "scene": "",
+        "emotion": "",
+        "stage": "",
+        "language": "",
+        "audience": "",
+        "identity": "熟悉沉船的老潜水员",
+        "experience": "",
+        "traits": "",
+        "culture": "",
+        "address": "",
+        "before": "",
+        "after": "",
+        "lesson": "",
+        "secret": "",
+        "kind": "voice",
+        "status": "confirmed",
+        "hard": false,
+        "enabled": true,
+        "limit": 0,
+        "aliases": [],
+        "historic": [],
+        "avoid": [
+          "兹通知"
+        ],
+        "banned": [],
+        "phrases": [
+          "气不够了"
+        ],
+        "clues": [],
+        "contradicts": [],
+        "capsules": [],
+        "levels": [],
+        "related": [],
+        "representative": [],
+        "disclosure": [],
+        "knowledge": [],
+        "stamp": "edition-746d5fa1-7db4-4a7f-bbde-a13b7caec049",
+        "number": 1
+      }
+    ],
+    "editions": [
+      {
+        "id": "edition-b085ee5e-542d-4f9e-9c01-88b2b056d530",
+        "ruleId": "exit",
+        "number": 1,
+        "reason": "仅用于测试，无真实审批或接入效力",
+        "by": "验收样本 · 模拟核对",
+        "at": "2026-12-27T17:54:29.908Z",
+        "value": {
+          "id": "exit",
+          "name": "撤离",
+          "subject": "离开沉船",
+          "meaning": "携带打捞物离开当前水域",
+          "full": "",
+          "short": "",
+          "example": "",
+          "notes": "",
+          "speaker": "",
+          "category": "",
+          "scene": "",
+          "emotion": "",
+          "stage": "",
+          "language": "",
+          "audience": "",
+          "identity": "",
+          "experience": "",
+          "traits": "",
+          "culture": "",
+          "address": "",
+          "before": "",
+          "after": "",
+          "lesson": "",
+          "secret": "",
+          "kind": "term",
+          "status": "confirmed",
+          "hard": true,
+          "enabled": true,
+          "limit": 0,
+          "aliases": [],
+          "historic": [],
+          "avoid": [
+            "逃脱",
+            "撤退"
+          ],
+          "banned": [
+            "传送回城"
+          ],
+          "phrases": [],
+          "clues": [],
+          "contradicts": [],
+          "capsules": [],
+          "levels": [],
+          "related": [],
+          "representative": [],
+          "disclosure": [],
+          "knowledge": []
+        }
+      },
+      {
+        "id": "edition-9c811ff2-0c2a-4fd3-8b68-23a8ac9c92d3",
+        "ruleId": "station",
+        "number": 1,
+        "reason": "仅用于测试，无真实审批或接入效力",
+        "by": "验收样本 · 模拟核对",
+        "at": "2026-12-27T17:54:29.908Z",
+        "value": {
+          "id": "station",
+          "name": "第七深海研究站",
+          "subject": "",
+          "meaning": "研究站于 2046 年关闭",
+          "full": "",
+          "short": "",
+          "example": "",
+          "notes": "",
+          "speaker": "",
+          "category": "",
+          "scene": "",
+          "emotion": "",
+          "stage": "",
+          "language": "",
+          "audience": "",
+          "identity": "",
+          "experience": "",
+          "traits": "",
+          "culture": "",
+          "address": "",
+          "before": "",
+          "after": "",
+          "lesson": "",
+          "secret": "主管手动打开舱门引发事故",
+          "kind": "world",
+          "status": "confirmed",
+          "hard": false,
+          "enabled": true,
+          "limit": 0,
+          "aliases": [],
+          "historic": [],
+          "avoid": [],
+          "banned": [],
+          "phrases": [],
+          "clues": [
+            "手动打开舱门",
+            "人为事故"
+          ],
+          "contradicts": [],
+          "capsules": [],
+          "levels": [],
+          "related": [],
+          "representative": [],
+          "disclosure": [
+            {
+              "stage": "第一章",
+              "scene": "",
+              "condition": "",
+              "public": "研究站曾发生事故。",
+              "reveal": false
+            },
+            {
+              "stage": "结局",
+              "scene": "",
+              "condition": "",
+              "public": "主管打开了舱门。",
+              "reveal": true
+            }
+          ],
+          "knowledge": [
+            {
+              "speaker": "接线员",
+              "stage": "第一章",
+              "belief": "设备故障",
+              "knows": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "edition-746d5fa1-7db4-4a7f-bbde-a13b7caec049",
+        "ruleId": "old-diver",
+        "number": 1,
+        "reason": "仅用于测试，无真实审批或接入效力",
+        "by": "验收样本 · 模拟核对",
+        "at": "2026-12-27T17:54:29.908Z",
+        "value": {
+          "id": "old-diver",
+          "name": "老潜水员",
+          "subject": "",
+          "meaning": "",
+          "full": "",
+          "short": "",
+          "example": "",
+          "notes": "",
+          "speaker": "老潜水员",
+          "category": "",
+          "scene": "",
+          "emotion": "",
+          "stage": "",
+          "language": "",
+          "audience": "",
+          "identity": "熟悉沉船的老潜水员",
+          "experience": "",
+          "traits": "",
+          "culture": "",
+          "address": "",
+          "before": "",
+          "after": "",
+          "lesson": "",
+          "secret": "",
+          "kind": "voice",
+          "status": "confirmed",
+          "hard": false,
+          "enabled": true,
+          "limit": 0,
+          "aliases": [],
+          "historic": [],
+          "avoid": [
+            "兹通知"
+          ],
+          "banned": [],
+          "phrases": [
+            "气不够了"
+          ],
+          "clues": [],
+          "contradicts": [],
+          "capsules": [],
+          "levels": [],
+          "related": [],
+          "representative": [],
+          "disclosure": [],
+          "knowledge": []
+        }
+      }
+    ],
+    "waivers": [],
+    "wording": [],
+    "standardOffers": [],
+    "writingContexts": [
+      {
+        "id": "term-trap",
+        "entryId": "term-trap",
+        "scene": "沉船",
+        "stage": "第一章",
+        "emotion": "",
+        "condition": "",
+        "intent": "honest",
+        "links": [
+          "station"
+        ]
+      },
+      {
+        "id": "story-trap",
+        "entryId": "story-trap",
+        "scene": "沉船",
+        "stage": "第一章",
+        "emotion": "",
+        "condition": "",
+        "intent": "honest",
+        "links": [
+          "station"
+        ]
+      }
+    ],
+    "locales": [
+      {
+        "id": "en",
+        "name": "英语",
+        "stage": "active",
+        "media": [
+          "界面",
+          "字幕"
+        ],
+        "direction": "auto",
+        "font": "",
+        "size": 0
+      },
+      {
+        "id": "ja",
+        "name": "日语",
+        "stage": "active",
+        "media": [
+          "界面"
+        ],
+        "direction": "auto",
+        "font": "",
+        "size": 0
+      }
+    ],
+    "localeOffers": [],
+    "alignments": [],
+    "originalUses": [],
+    "bilingual": [],
+    "languageForms": [],
+    "captionTracks": [
+      {
+        "id": "timeline-66c15d73-21c4-4746-9fa9-f436acdb6660",
+        "entryId": "radio",
+        "name": "面罩字幕 · zh-CN",
+        "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "lang": "zh-CN",
+        "variant": "default",
+        "minimumGap": 80,
+        "rate": 10,
+        "takeId": "takes-8018e57d-776d-4fec-8fa5-8cb3d3af5662",
+        "cues": [
+          {
+            "id": "opening",
+            "speaker": "老潜水员",
+            "role": "",
+            "kind": "speech",
+            "start": 0,
+            "end": 4510,
+            "text": "气不够了，立即返回补给站。",
+            "before": "",
+            "simultaneous": false,
+            "accessible": false
+          }
+        ]
+      },
+      {
+        "id": "timeline-5cbc576f-0890-4c19-a798-07a178dda827",
+        "entryId": "radio",
+        "name": "面罩字幕 · en",
+        "revisionId": "rev-8aeb3c64-8b61-4079-ae9b-a7288d32222b",
+        "lang": "en",
+        "variant": "default",
+        "minimumGap": 80,
+        "rate": 10,
+        "takeId": "takes-8018e57d-776d-4fec-8fa5-8cb3d3af5662",
+        "cues": [
+          {
+            "id": "opening",
+            "speaker": "老潜水员",
+            "role": "",
+            "kind": "speech",
+            "start": 0,
+            "end": 4510,
+            "text": "Low oxygen. Return to the supply station.",
+            "before": "",
+            "simultaneous": false,
+            "accessible": false
+          }
+        ]
+      }
+    ],
+    "captionChecks": [
+      {
+        "id": "timing-a4cc19b7-a1b7-47af-822d-c889b130a252",
+        "entryId": "radio",
+        "trackId": "timeline-66c15d73-21c4-4746-9fa9-f436acdb6660",
+        "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "by": "验收样本 · 模拟核对",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "revoke": false,
+        "at": "2026-12-27T17:54:29.908Z",
+        "basis": "403-3737438403-48334279",
+        "value": {
+          "id": "timeline-66c15d73-21c4-4746-9fa9-f436acdb6660",
+          "entryId": "radio",
+          "name": "面罩字幕 · zh-CN",
+          "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+          "lang": "zh-CN",
+          "variant": "default",
+          "minimumGap": 80,
+          "rate": 10,
+          "takeId": "takes-8018e57d-776d-4fec-8fa5-8cb3d3af5662",
+          "cues": [
+            {
+              "id": "opening",
+              "speaker": "老潜水员",
+              "role": "",
+              "kind": "speech",
+              "start": 0,
+              "end": 4510,
+              "text": "气不够了，立即返回补给站。",
+              "before": "",
+              "simultaneous": false,
+              "accessible": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "timing-012ff3a2-858b-46bb-8ba5-2fbe7f771710",
+        "entryId": "radio",
+        "trackId": "timeline-5cbc576f-0890-4c19-a798-07a178dda827",
+        "revisionId": "rev-8aeb3c64-8b61-4079-ae9b-a7288d32222b",
+        "by": "验收样本 · 模拟核对",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "revoke": false,
+        "at": "2026-12-27T17:54:29.908Z",
+        "basis": "443-2837582910-917606974",
+        "value": {
+          "id": "timeline-5cbc576f-0890-4c19-a798-07a178dda827",
+          "entryId": "radio",
+          "name": "面罩字幕 · en",
+          "revisionId": "rev-8aeb3c64-8b61-4079-ae9b-a7288d32222b",
+          "lang": "en",
+          "variant": "default",
+          "minimumGap": 80,
+          "rate": 10,
+          "takeId": "takes-8018e57d-776d-4fec-8fa5-8cb3d3af5662",
+          "cues": [
+            {
+              "id": "opening",
+              "speaker": "老潜水员",
+              "role": "",
+              "kind": "speech",
+              "start": 0,
+              "end": 4510,
+              "text": "Low oxygen. Return to the supply station.",
+              "before": "",
+              "simultaneous": false,
+              "accessible": false
+            }
+          ]
+        }
+      }
+    ],
+    "voicePlans": [
+      {
+        "id": "voice-cbd07ca1-64dc-4f85-9370-3c5fcf5aa749",
+        "entryId": "radio",
+        "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "lang": "zh-CN",
+        "variant": "default",
+        "character": "老潜水员",
+        "actor": "示例演员",
+        "emotion": "",
+        "pace": "",
+        "pronunciation": "",
+        "direction": "压低声音，语速稍快",
+        "pauses": "",
+        "emphasis": "",
+        "expected": 4600
+      }
+    ],
+    "takes": [
+      {
+        "id": "takes-8018e57d-776d-4fec-8fa5-8cb3d3af5662",
+        "entryId": "radio",
+        "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "lang": "zh-CN",
+        "variant": "default",
+        "source": "human",
+        "actor": "示例演员",
+        "fileName": "example-radio.wav",
+        "duration": 4510,
+        "mediaId": "",
+        "at": "2026-12-27T17:54:29.908Z",
+        "note": "模拟外部引用，无实际录音"
+      }
+    ],
+    "hearings": [
+      {
+        "id": "listen-b59b79a1-8a3a-447e-8172-8db36bb163a9",
+        "entryId": "radio",
+        "lang": "zh-CN",
+        "variant": "default",
+        "takeId": "takes-8018e57d-776d-4fec-8fa5-8cb3d3af5662",
+        "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+        "action": "adopt",
+        "by": "验收样本 · 模拟核对",
+        "note": "仅用于测试，无真实审批或接入效力",
+        "heard": true,
+        "via": "external",
+        "at": "2026-12-27T17:54:29.908Z",
+        "plan": {
+          "id": "voice-cbd07ca1-64dc-4f85-9370-3c5fcf5aa749",
+          "entryId": "radio",
+          "revisionId": "rev-868d0290-f97e-4082-82cd-166baa98e433",
+          "lang": "zh-CN",
+          "variant": "default",
+          "character": "老潜水员",
+          "actor": "示例演员",
+          "emotion": "",
+          "pace": "",
+          "pronunciation": "",
+          "direction": "压低声音，语速稍快",
+          "pauses": "",
+          "emphasis": "",
+          "expected": 4600
+        },
+        "basis": "330-816591050-1726216736"
+      }
+    ],
+    "audioFiles": []
+  },
+  "uiDesign": {
+    "gameScenes": [
+      {
+        "id": "scene-4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d-s",
+        "name": "探索",
+        "links": [
+          {
+            "planId": "4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d",
+            "sceneId": "s"
+          }
+        ]
+      }
+    ],
+    "uiPlans": [
+      {
+        "id": "ui-4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d",
+        "name": "潜水操作 · 界面",
+        "sourceId": "4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d",
+        "recommendedId": "4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d",
+        "legacy": true
+      }
+    ],
+    "uiDevices": [],
+    "uiLayouts": []
+  },
+  "behavior": {
+    "behaviorPlans": [],
+    "machines": [],
+    "behaviorInputs": [],
+    "states": [],
+    "transitions": [],
+    "behaviorSteps": [],
+    "behaviorMarks": [],
+    "behaviorBindings": [],
+    "behaviorOverrides": [],
+    "behaviorReviews": [],
+    "behaviorNodes": [],
+    "behaviorColumns": [],
+    "behaviorRows": [],
+    "behaviorCells": [],
+    "behaviorActors": [],
+    "behaviorMessages": [],
+    "behaviorPorts": [],
+    "behaviorArgs": [],
+    "behaviorEventFields": [],
+    "behaviorConditions": [],
+    "behaviorSenses": [],
+    "behaviorTargets": [],
+    "behaviorChannels": [],
+    "behaviorTeams": [],
+    "behaviorRandoms": [],
+    "behaviorScenes": [],
+    "behaviorObjects": [],
+    "behaviorSignals": [],
+    "behaviorCases": [],
+    "behaviorExpectations": [],
+    "behaviorBreaks": [],
+    "behaviorExperiments": [],
+    "behaviorRecords": [],
+    "behaviorResults": [],
+    "behaviorLinks": [],
+    "behaviorVersions": []
+  },
+  "economy": {
+    "ecUnits": [],
+    "ecDefinitions": [],
+    "ecResources": [],
+    "ecBindings": [],
+    "ecModels": [],
+    "ecOverrides": [],
+    "ecStocks": [],
+    "ecRules": [],
+    "ecNodes": [],
+    "ecSubjects": [],
+    "ecAssignments": [],
+    "ecTemplates": [],
+    "ecTables": [],
+    "ecColumns": [],
+    "ecRows": [],
+    "ecCells": [],
+    "ecQueries": [],
+    "ecCurves": [],
+    "ecPoints": [],
+    "ecPlans": [],
+    "ecAdjustments": [],
+    "ecPins": [],
+    "ecBins": [],
+    "ecLots": [],
+    "ecRecipes": [],
+    "ecParts": [],
+    "ecStores": [],
+    "ecOffers": [],
+    "ecPrices": [],
+    "ecDrops": [],
+    "ecRewards": [],
+    "ecEndings": [],
+    "ecDisposals": [],
+    "ecChannels": [],
+    "ecPorts": [],
+    "ecLinks": [],
+    "ecZones": [],
+    "ecStrategies": [],
+    "ecDecisions": [],
+    "ecScenarios": [],
+    "ecInputs": [],
+    "ecSteps": [],
+    "ecWatches": [],
+    "ecRoutes": [],
+    "ecBatches": [],
+    "ecCases": [],
+    "ecStudies": [],
+    "ecAxes": [],
+    "ecGoals": [],
+    "ecDeliveries": []
+  },
+  "progression": {
+    "growthGraphs": [],
+    "growthItems": [],
+    "growthPaths": [],
+    "growthConditions": [],
+    "growthCosts": [],
+    "growthEffects": [],
+    "growthLimits": [],
+    "growthZones": [],
+    "growthBookmarks": [],
+    "growthCurves": [],
+    "growthTracks": [],
+    "growthRewards": [],
+    "growthShared": [],
+    "growthTiers": [],
+    "growthStats": [],
+    "growthSubjects": [],
+    "growthProfiles": [],
+    "growthSeeds": [],
+    "growthOutcomes": [],
+    "growthRetentions": [],
+    "growthSettlements": [],
+    "growthRespecs": [],
+    "growthRefunds": [],
+    "growthResets": [],
+    "growthPlans": [],
+    "growthSteps": [],
+    "growthRuns": [],
+    "growthCases": [],
+    "growthChecks": [],
+    "growthReviews": [],
+    "growthTemplates": [],
+    "growthVersions": [],
+    "growthPresets": []
+  },
+  "controls": {
+    "plans": [
+      {
+        "id": "4f9ce649-3c2d-4bfb-ae8b-d76789beaf0d",
+        "name": "潜水操作",
+        "bindings": [
+          {
+            "id": "key",
+            "platform": "keyboard",
+            "base": {
+              "keys": [
+                "E"
+              ],
+              "targets": [
+                "39f5b8c1-e7cb-48fb-a957-1da4efd923a8"
+              ],
+              "trigger": "单击"
+            },
+            "changes": {
+              "s": {
+                "keys": [
+                  "F"
+                ],
+                "targets": [
+                  "39f5b8c1-e7cb-48fb-a957-1da4efd923a8"
+                ],
+                "trigger": "长按",
+                "duration": 1
+              }
+            },
+            "scene": ""
+          },
+          {
+            "id": "gamepad",
+            "platform": "gamepad",
+            "base": {
+              "keys": [
+                "A"
+              ],
+              "targets": [
+                "39f5b8c1-e7cb-48fb-a957-1da4efd923a8"
+              ],
+              "trigger": "单击"
+            },
+            "changes": {},
+            "scene": ""
+          },
+          {
+            "id": "touch",
+            "platform": "touch",
+            "base": {
+              "keys": [
+                "button"
+              ],
+              "targets": [
+                "39f5b8c1-e7cb-48fb-a957-1da4efd923a8"
+              ],
+              "trigger": "单击"
+            },
+            "changes": {},
+            "scene": ""
+          }
+        ],
+        "scenes": [
+          {
+            "id": "s",
+            "name": "探索"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "button",
+            "type": "圆形",
+            "label": "下潜",
+            "line": "#ffffff",
+            "group": "",
+            "points": "0,-40 40,0 0,40 -40,0",
+            "w": 80,
+            "h": 80,
+            "angle": 0,
+            "alpha": 90,
+            "radius": 10,
+            "hitW": 80,
+            "hitH": 80,
+            "dx": 0,
+            "dy": 0,
+            "font": 16,
+            "x": 927,
+            "y": 402,
+            "ref": {
+              "w": 975,
+              "h": 450,
+              "id": "19.5:9",
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0,
+              "round": 32,
+              "cut": "无"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
