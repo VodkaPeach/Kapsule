@@ -166,6 +166,9 @@ async function task(p) {
   await p.evaluate((data) => WorkspaceIO.openData(data), reply(95));
   await p.waitForSelector('#exchange [name=confirmScope]');
   assert.match(await p.innerText('#exchange'), /海床定位/);
+  assert.match(await p.innerText('#exchange'), /仅可回看/);
+  await p.check('#exchange [name=confirmScope]');
+  assert(await p.isDisabled(exchange('apply')));
   await p.click(exchange('close'));
   console.log(
     'PASS compare two AI replies, explicit out-of-scope acknowledgement, undisturbed controls, undo, reload local authorization'

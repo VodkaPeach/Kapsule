@@ -211,3 +211,47 @@ assert.match(newRef.denied.join(' '), /引用/);
 console.log(
   'PASS locked layers, same node id with different owners, hidden references, paired controls from another scheme, shared overlays and explicit whole-workspace HUD edits'
 );
+
+{
+  const example = structuredClone(state);
+  const context = U.context(example);
+  const settings = U.newDelivery(context, { name: '随身瓶复核', embed: false, notes: '留给策划的内部说明' });
+  U.saveDelivery(context, settings);
+  const job = U.makeTask(context, {
+    scope: 'uiDeliveries',
+    ids: [settings.id],
+    goal: '改成竖屏',
+    categories: ['logic'],
+    create: ['uiDeliveries']
+  });
+  assert(!job.prompt.includes('留给策划的内部说明'));
+  const reply = (rows) =>
+    X.preview(example, packet(job.record, { uiDeliveries: rows }), { uiTask: job.record });
+  const edit = {
+    id: settings.id,
+    situations: [{ ...settings.situations[0], rotated: true }],
+    all: true,
+    legacyImages: true,
+    embed: true,
+    mode: 'formal'
+  };
+  const change = reply([edit]);
+  assert.deepEqual(change.problems, []);
+  assert.equal(change.denied.length, 4);
+  const result = change.result.uiDesign.uiDeliveries[0];
+  assert.deepEqual(result, { ...settings, situations: edit.situations });
+  const item = {
+    id: 'ui-delivery-safe',
+    name: '告警交接',
+    situations: [{ sheetRef: context.sheet.id }],
+    embed: false
+  };
+  assert(reply([item]).changed);
+  for (const prop of [{ legacyImages: true }, { embed: true }, { mode: 'formal' }, { all: true }]) {
+    const attempt = reply([{ ...item, ...prop }]);
+    assert(!attempt.changed && attempt.denied.length);
+  }
+  console.log(
+    'PASS UI tasks may select delivery frames, cannot grant permissions, broaden scope or confirm formal delivery'
+  );
+}

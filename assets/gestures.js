@@ -1,74 +1,79 @@
 'use strict';
 (() => {
   const { ui, esc, touch: T, button, choice, number, select, field, update, rect, circle, text, uid } = K;
-  const wheels = ['方向轮盘', '技能轮盘', '放射菜单', '扇形组', '道具栏', '技能栏'];
-  const sticks = ['固定摇杆', '浮动摇杆', '双摇杆', '方向键'];
-  const gestures = ['透明点击', '滑动区', '拖拽区', '多指手势', '全屏手势'];
-  T.types.push(...sticks, ...wheels, '动态交互按钮', ...gestures);
-  const zones = ['控件内', '全屏', '左半屏', '右半屏', '矩形', '圆形', '多边形', '排除其他控件'];
-  const stages = ['按下', '拖动', '瞄准', '取消', '释放'];
-  const kinds = [
-    '单击',
-    '双击',
-    '长按',
-    '定向滑动',
-    '自由滑动',
-    '拖动',
-    '松开',
-    '双指缩放',
-    '双指旋转',
-    '双指点击',
-    '自定义路径'
-  ];
-  const wheel = (n) => wheels.includes(n.type);
-  const gesture = (n) => gestures.includes(n.type);
-  const parts = (n) => Array.from({ length: n.sectors || 6 }, (_, i) => n.id + '/' + (i + 1));
-  T.keys = (n) => [n.id, ...(wheel(n) ? parts(n) : [])];
-  window.UID.controlKeys = T.keys;
-  const point = (angle, r) => [Math.cos(angle) * r, Math.sin(angle) * r];
-  const path = (points) => points.map((p) => p.join(',')).join(' ');
-  function sector(n, i) {
-    const bar = n.type.endsWith('栏');
-    const count = n.sectors || 6;
-    if (bar) {
-      const w = n.w / count;
-      return { x: -n.w / 2 + w * (i + 0.5), y: 0, shape: rect(-n.w / 2 + i * w, -n.h / 2, w - 2, n.h, 4) };
+  const { wheel, gesture, parts, point, path, stages, zones, kinds } = window.UID.readerModule(() => {
+    const { esc, touch: T, rect } = K;
+    const wheels = ['方向轮盘', '技能轮盘', '放射菜单', '扇形组', '道具栏', '技能栏'];
+    const sticks = ['固定摇杆', '浮动摇杆', '双摇杆', '方向键'];
+    const gestures = ['透明点击', '滑动区', '拖拽区', '多指手势', '全屏手势'];
+    T.types.push(...sticks, ...wheels, '动态交互按钮', ...gestures);
+    const zones = ['控件内', '全屏', '左半屏', '右半屏', '矩形', '圆形', '多边形', '排除其他控件'];
+    const stages = ['按下', '拖动', '瞄准', '取消', '释放'];
+    const kinds = [
+      '单击',
+      '双击',
+      '长按',
+      '定向滑动',
+      '自由滑动',
+      '拖动',
+      '松开',
+      '双指缩放',
+      '双指旋转',
+      '双指点击',
+      '自定义路径'
+    ];
+    const wheel = (n) => wheels.includes(n.type);
+    const gesture = (n) => gestures.includes(n.type);
+    const parts = (n) => Array.from({ length: n.sectors || 6 }, (_, i) => n.id + '/' + (i + 1));
+    T.keys = (n) => [n.id, ...(wheel(n) ? parts(n) : [])];
+    window.UID.controlKeys = T.keys;
+    const point = (angle, r) => [Math.cos(angle) * r, Math.sin(angle) * r];
+    const path = (points) => points.map((p) => p.join(',')).join(' ');
+    function sector(n, i) {
+      const bar = n.type.endsWith('栏');
+      const count = n.sectors || 6;
+      if (bar) {
+        const w = n.w / count;
+        return { x: -n.w / 2 + w * (i + 0.5), y: 0, shape: rect(-n.w / 2 + i * w, -n.h / 2, w - 2, n.h, 4) };
+      }
+      const fan = n.type === '扇形组';
+      const angle = (fan ? Math.PI : 2 * Math.PI) / count;
+      const a = i * angle - (fan ? Math.PI : Math.PI / 2);
+      const rx = n.w / 2,
+        ry = n.h / 2;
+      const edge = (t) => [Math.cos(t) * rx, Math.sin(t) * ry];
+      const [x, y] = edge(a + angle / 2);
+      return {
+        x: x * 0.68,
+        y: y * 0.68,
+        shape: `<path d="M0 0 L${edge(a)} A${rx} ${ry} 0 0 1 ${edge(a + angle)}Z"/>`
+      };
     }
-    const fan = n.type === '扇形组';
-    const angle = (fan ? Math.PI : 2 * Math.PI) / count;
-    const a = i * angle - (fan ? Math.PI : Math.PI / 2);
-    const rx = n.w / 2,
-      ry = n.h / 2;
-    const edge = (t) => [Math.cos(t) * rx, Math.sin(t) * ry];
-    const [x, y] = edge(a + angle / 2);
-    return {
-      x: x * 0.68,
-      y: y * 0.68,
-      shape: `<path d="M0 0 L${edge(a)} A${rx} ${ry} 0 0 1 ${edge(a + angle)}Z"/>`
+    T.customShape = (n, hit) => {
+      if (hit) return;
+      if (wheel(n)) return '<g fill="transparent" stroke="none">' + rect(-n.w / 2, -n.h / 2, n.w, n.h) + '</g>';
+      if (gesture(n))
+        return '<g fill-opacity=".12" stroke-dasharray="4 4">' + rect(-n.w / 2, -n.h / 2, n.w, n.h) + '</g>';
+      if (n.type === '方向键')
+        return `<path transform="scale(${n.w / 80} ${n.h / 80})" d="M-12 -40h24v28h28v24h-28v28h-24v-28h-28v-24h28Z"/>`;
+      if (sticks.includes(n.type))
+        return `<ellipse rx="${n.w / 2}" ry="${n.h / 2}"/><ellipse fill="#142a55" fill-opacity=".45" rx="${n.w * 0.27}" ry="${n.h * 0.27}"/>`;
     };
-  }
-  T.customShape = (n, hit) => {
-    if (hit) return;
-    if (wheel(n)) return '<g fill="transparent" stroke="none">' + rect(-n.w / 2, -n.h / 2, n.w, n.h) + '</g>';
-    if (gesture(n))
-      return '<g fill-opacity=".12" stroke-dasharray="4 4">' + rect(-n.w / 2, -n.h / 2, n.w, n.h) + '</g>';
-    if (n.type === '方向键')
-      return `<path transform="scale(${n.w / 80} ${n.h / 80})" d="M-12 -40h24v28h28v24h-28v28h-24v-28h-28v-24h28Z"/>`;
-    if (sticks.includes(n.type))
-      return `<ellipse rx="${n.w / 2}" ry="${n.h / 2}"/><ellipse fill="#142a55" fill-opacity=".45" rx="${n.w * 0.27}" ry="${n.h * 0.27}"/>`;
-  };
-  T.parts = (c, n) => {
-    if (!wheel(n)) return '';
-    return parts(n)
-      .map((k, i) => {
-        const { x, y, shape } = sector(n, i);
-        const r = c.rows.find((r) => r.keys.includes(k));
-        const title = r ? K.describe(c, r) : String(i + 1);
-        return `<g data-key="${esc(k)}" fill="${r ? K.color(c, r.targets[0]) : '#475569'}" stroke="#fff">${shape}
-        <text x="${x}" y="${y}" style="fill:white;font-size:12px">${esc(title.slice(0, 4))}</text></g>`;
-      })
-      .join('');
-  };
+    T.parts = (c, n) => {
+      if (!wheel(n)) return '';
+      return parts(n)
+        .map((k, i) => {
+          const { x, y, shape } = sector(n, i);
+          const r = c.rows.find((r) => r.keys.includes(k));
+          const title = r ? K.describe(c, r) : String(i + 1);
+          return `<g data-key="${esc(k)}" fill="${r ? K.color(c, r.targets[0]) : '#475569'}" stroke="#fff">${shape}
+          <text x="${x}" y="${y}" style="fill:white;font-size:12px">${esc(title.slice(0, 4))}</text></g>`;
+        })
+        .join('');
+    };
+    Object.assign(T, { wheel, gesture });
+    return { wheel, gesture, parts, point, path, stages, zones, kinds };
+  });
   function zone(n, d, key, all) {
     const type = n[key] || (n.type === '全屏手势' ? '全屏' : '控件内');
     const [x, y, w, h] = n[key + 'Rect'] || [n.x - n.hitW / 2, n.y - n.hitH / 2, n.hitW, n.hitH];

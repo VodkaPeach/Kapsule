@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const textual = new Set(['文字', '数字', '按钮', '提示', '图标加文字', '物品格', '目标标记']);
   const stressText = {
@@ -131,4 +131,4 @@
   U.composers.push(typography);
   U.inspectors.push(languageIssues);
   Object.assign(U, { textual, stressText });
-})();
+});

@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { esc, touch: T } = K;
   const {
@@ -340,4 +340,4 @@
       .join('');
   }
   Object.assign(U, { graphic, previewFigure });
-})();
+});

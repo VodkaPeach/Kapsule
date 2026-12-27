@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { find, check } = U;
   U.register('uiChecks', '界面检查组合', ['situations'], ['which']);
@@ -244,4 +244,4 @@
     checkSituation,
     commonChecks
   });
-})();
+});

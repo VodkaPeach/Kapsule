@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { find, check } = U;
   U.register(
@@ -369,8 +369,13 @@
     const list = [];
     for (const r of c.design.uiFeedback) {
       const tracks = r.tracks.filter((t) => !t.disabled);
-      const issue = (message, severity = '警告') =>
-        list.push({ feedbackId: r.id, message: r.name + ' · ' + message, severity });
+      const issue = (message, severity = '警告', track) =>
+        list.push({
+          feedbackId: r.id,
+          ...(track ? { trackId: track.id, channel: track.channel } : {}),
+          message: r.name + ' · ' + message,
+          severity
+        });
       const visible = tracks.some(
         (t) =>
           t.channel === 'message' ||
@@ -383,8 +388,8 @@
         issue('重要信息缺少文字、图形或其他可见提示');
       for (const t of tracks) {
         if (t.channel === 'sound' && !U.fileFor(c.state, find(c.design.uiAssets, t.assetId)))
-          issue(t.name + ' 缺少声音文件', '未验证');
-        if (t.channel === 'haptic') issue(t.name + ' 需在目标手柄上验证', '未验证');
+          issue(t.name + ' 缺少声音文件', '未验证', t);
+        if (t.channel === 'haptic') issue(t.name + ' 需在目标手柄上验证', '未验证', t);
         if (t.channel === 'motion' && !t.targets?.length) issue(t.name + ' 尚未指定动效对象');
       }
     }
@@ -473,4 +478,4 @@
     movements,
     waves
   });
-})();
+});

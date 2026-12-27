@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   function outputs(notify = () => {}) {
     const voices = new Map();
@@ -104,4 +104,4 @@
     return { sync, stop, vibrate, clear };
   }
   U.outputs = outputs;
-})();
+});

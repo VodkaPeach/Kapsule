@@ -143,7 +143,7 @@
   }
 
   // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
-  const version = 11;
+  const version = 12;
   const reserved = { writing: '文案策划', uiDesign: '界面设计', behavior: '状态与行为', economy: '资源经济', progression: '成长与解锁' };
   function workspaces(data) {
     // A snapshot can need a newer editor even when the current design is empty.
@@ -155,6 +155,9 @@
         continue;
       }
       if (!Object.hasOwn(data, field)) data[field] = model.migrate ? model.migrate(data) : model.empty();
+      // A partially loaded or cached editor must not save references it cannot protect.
+      if (field === 'uiDesign')
+        requireValid(model.supportsDesign?.(data.uiDesign), '界面设计数据需要完整的新版编辑器，请保留原件');
       model.validate(data);
     }
   }
@@ -162,7 +165,7 @@
     return raw.version !== version || !!raw.snapshots?.some((entry) => entry.data?.version !== version);
   }
   function normalize(raw) {
-    requireValid(raw && [2, 3, 4, 5, 6, 7, 8, 9, 10, version].includes(raw.version), '工程版本无效或暂不支持');
+    requireValid(raw && [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, version].includes(raw.version), '工程版本无效或暂不支持');
     const data = JSON.parse(JSON.stringify(raw));
     if (data.version === 2 && data.systems === undefined) data.systems = [];
     const groups = index(data.groups, '分组');

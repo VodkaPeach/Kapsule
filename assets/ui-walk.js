@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const { walkFrame, walkContext, pageOf, pageName, check } = U;
   const signals = [];
@@ -400,7 +400,11 @@
       steps: []
     };
     if (first) openFrame(c, w, first);
-    for (const v of preview.stack || []) if (v.pageId) openFrame(c, w, v.pageId);
+    for (const v of preview.stack || []) {
+      if (!v.pageId) continue;
+      const f = openFrame(c, w, v.pageId, typeof v.originPageId === 'string' ? v.originPageId : undefined);
+      if (f) for (const key of ['focus', 'tab', 'filter']) if (typeof v[key] === 'string') f[key] = v[key];
+    }
     logWalk(w, '开始走查 · ' + pageName(c, first));
     for (const fn of signals) fn(c, w, { type: 'start' });
     settle(c, w);
@@ -590,4 +594,4 @@
     timeScale,
     inputOptions
   });
-})();
+});

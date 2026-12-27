@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const runtime = () => ({ states: new Map(), numbers: new Map() });
   const flags = [
@@ -254,4 +254,4 @@
     applyStates,
     validateCondition
   });
-})();
+});

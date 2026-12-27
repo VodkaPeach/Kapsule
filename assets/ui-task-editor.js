@@ -18,15 +18,35 @@
     node.hidden = !on;
     for (const el of node.querySelectorAll('input,select,textarea')) el.disabled = !on;
   };
+  U.layoutTarget = (state, id) => {
+    const r = U.find(state.uiDesign.uiLayouts, id);
+    if (!r) return;
+    const owner = r.kind === 'page' ? r.pageId : r.kind === 'hud' ? r.uiId : r.planId;
+    for (const t of K.eachTarget(state, 'ui')) {
+      if (t.kind !== r.kind || t.id !== r.nodeId || t.owner !== owner) continue;
+      return {
+        ...t,
+        sheet: r.uiId || t.sheet,
+        plan: r.planId || t.plan,
+        game: r.gameId,
+        device: r.deviceId,
+        layout: r
+      };
+    }
+  };
   U.editors.push((E) => {
     const { host, s } = E;
     const key = () => 'tasks/' + host.project();
     async function lookup(id, source) {
-      const data = (await U.shelf(key())).find((v) => v.id === id);
+      const owner = host.project();
+      const [items, progress] = await Promise.all([U.shelf(key()), K.taskJournal.read(owner, 'ui', id)]);
+      const data = items.find((v) => v.id === id);
       U.check(
-        data && data.record.source === source && data.record.status === 'open',
+        owner === host.project() && data && data.record.source === source && data.record.status === 'open',
         '未找到本工程的界面任务。请回到创建任务的设备和工程。'
       );
+      if (['applied', 'partial'].includes(progress?.status)) return { ...data.record, readOnly: true };
+      U.check(!progress || ['open', 'review'].includes(progress.status), '本机任务已结束，请重新生成任务');
       return data.record;
     }
     U.lookupTask = lookup;
@@ -81,7 +101,7 @@
           params.nodeIds = params.targets.map((v) => JSON.parse(v)[2]);
           const task = U.makeTask(c, params),
             item = {
-              record: task.record,
+              record: { ...task.record, project: host.project() },
               prompt: task.prompt,
               id: task.record.id,
               time: task.record.created
@@ -199,8 +219,9 @@
           '<div class="ui-language-actions">' +
           dom('copy', '复制任务') +
           dom('download', '下载任务') +
-          dom('return', '核对回传') +
-          dom('compare', '并排比较候选') +
+          (item.closed
+            ? line(K.taskJournal.labels[item.closed])
+            : dom('return', '核对回传') + dom('compare', '并排比较候选')) +
           '</div><output></output></div>',
         null,
         '完成'
@@ -299,16 +320,21 @@
     }
     async function tasks() {
       const group = key(),
-        items = await U.shelf(group);
+        owner = host.project();
+      const [stored, journal] = await Promise.all([U.shelf(group), K.taskJournal.list(owner)]);
       if (group !== key()) return;
+      const statuses = new Map(journal.filter((r) => r.area === 'ui').map((r) => [r.id, r.status]));
+      const items = stored.map((item) => {
+        const status = statuses.get(item.id) || 'open';
+        return { ...item, status, closed: ['open', 'review'].includes(status) ? '' : status };
+      });
       const list = items
-        .map(({ record: t }, i) =>
+        .map(({ record: t, status, closed }, i) =>
           U.entryRow(
             t.name,
-            U.taskKinds[t.kind] + ' · ' + date(t.created),
+            U.taskKinds[t.kind] + ' · ' + K.taskJournal.labels[status] + ' · ' + date(t.created),
             button('taskText', '内容', i) +
-              button('taskReply', '回传', i) +
-              button('taskPair', '比较', i) +
+              (closed ? '' : button('taskReply', '回传', i) + button('taskPair', '比较', i)) +
               button('taskDelete', '删除', i)
           )
         )
@@ -321,7 +347,13 @@
           decide(
             '删除本机任务',
             line('删除「' + items[i].record.name + '」后，无法再按原任务核对回传。已接收的修改保持不变。'),
-            () => U.shelf(group, 'delete', items[i]).then(tasks),
+            () =>
+              Promise.all([
+                U.shelf(group, 'delete', items[i]),
+                K.taskJournal.remove(owner, 'ui', items[i].id)
+              ]).then(() => {
+                if (group === key()) tasks();
+              }),
             '删除'
           )
       });
@@ -343,6 +375,7 @@
         E
       );
     }
+    U.openTask = () => newTask(E.c.design.uiPlans.length ? 'edit' : 'new');
     Object.assign(E.actions, { uiTasks: tasks, newTask });
   });
 })();

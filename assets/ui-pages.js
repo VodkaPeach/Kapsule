@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { check, find } = U;
   const pageKinds = { page: '游戏页面', panel: '面板', popup: '弹窗', alert: '告警', tip: '提示' };
@@ -136,10 +136,11 @@
   const rank = (c, frame) => pageOf(c, frame.pageId)?.priority ?? 0;
   const openFrames = (c) => {
     const w = c.settings.walk;
-    if (w) return w.stack.filter((f) => !f.suspended).sort((a, b) => rank(c, a) - rank(c, b));
     const target = c.settings.page || U.preview(c).page;
-    if (!target && U.preview(c).stack?.length) return [{ pageId: '' }, ...U.preview(c).stack];
-    return [{ pageId: '' }, ...(target ? [{ pageId: target }] : [])];
+    const visible = w
+      ? w.stack.filter((f) => !f.suspended)
+      : [{ pageId: '' }, ...(target ? [{ pageId: target }] : U.preview(c).stack || [])];
+    return visible.sort((a, b) => rank(c, a) - rank(c, b));
   };
   function openPages(c) {
     if (!c.design.uiPages?.length) return [];
@@ -384,4 +385,4 @@
     attachPage,
     flowIssues
   });
-})();
+});

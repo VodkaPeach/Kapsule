@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v47';
+const CACHE_NAME = 'capsule-board-static-v48';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ const CORE_ASSETS = [
   './assets/ui-timeline.css',
   './assets/ui-language.css',
   './assets/ui-collaboration.css',
+  './assets/ui-delivery.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -157,6 +158,7 @@ const CORE_ASSETS = [
   './assets/behavior-joint-sample.js',
   './assets/behavior-sample.js',
   './assets/ui-model.js',
+  './assets/ui-controls.js',
   './assets/ui-layout.js',
   './assets/ui-relations.js',
   './assets/ui-library.js',
@@ -183,6 +185,9 @@ const CORE_ASSETS = [
   './assets/ui-differences.js',
   './assets/ui-task.js',
   './assets/ui-versions.js',
+  './assets/ui-delivery.js',
+  './assets/ui-engine.js',
+  './assets/ui-documents.js',
   './assets/workbench.js',
   './assets/workbench-images.js',
   './assets/projects.js',
@@ -438,6 +443,10 @@ const CORE_ASSETS = [
   './assets/ui-review.js',
   './assets/ui-shelf.js',
   './assets/ui-task-editor.js',
+  './assets/ui-reader-file.js',
+  './assets/ui-reader.js',
+  './assets/ui-export.js',
+  './assets/ui-delivery-editor.js',
   './assets/ui-gestures.js',
   './assets/ui-editor.js',
   './assets/behavior-editor.js',

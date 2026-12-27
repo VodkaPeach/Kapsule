@@ -36,6 +36,7 @@
         ['versions', 'cases', '方案快照'],
         ['templates', 'layers', '界面模板'],
         ['uiTasks', 'json', 'AI 任务'],
+        ['delivery', 'download', '界面交付'],
         ['name', 'layers', '重命名界面', 'sheet'],
         !sheet.sourceId && design.uiPlans.length > 1 && ['deleteSheet', 'trash', '删除当前界面'],
         ['newControl', 'pad', '新建控制方案'],

@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const keyNames = {
     Escape: 'Esc',
@@ -137,5 +137,23 @@
       };
     return { ...cmd, type: time > 500 ? 'hold' : 'click' };
   }
-  Object.assign(U, { keyInput, padInput, hitInput, gestureInput });
-})();
+  function startPointer(c, rows, e, pt) {
+    return {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      button: e.button,
+      time: performance.now(),
+      hit: e.button === 0 && hitInput(c, rows, pt)
+    };
+  }
+  function finishPointer(c, w, finger, e, mapping) {
+    const { x, y, button, time, hit } = finger;
+    // Hit testing uses design coordinates. Gesture thresholds stay in CSS pixels at any zoom.
+    if (hit) return gestureInput(hit, e.clientX - x, e.clientY - y, performance.now() - time);
+    const keys = [['鼠标左键', '中键', '鼠标右键'][button]];
+    if (U.inputOptions(c, w, 'keyboard', keys, mapping).length)
+      return { type: 'input', platform: 'keyboard', keys };
+  }
+  Object.assign(U, { keyInput, padInput, hitInput, gestureInput, startPointer, finishPointer });
+});

@@ -19,7 +19,7 @@ suite(async (browser) => {
     reloadHere
   } = await open(browser);
   const empty = await state();
-  assert.equal(empty.version, 11);
+  assert.equal(empty.version, 12);
   await cmd('tab', 'caps');
   await cmd('newCapsule');
   await form({ title: '沿船尾巡游', groupId: { label: '动作' } });

@@ -1,10 +1,18 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { esc, touch: T } = K;
   function sceneBody(c, rows, mapping, d, s, overlay = '') {
     function renderNode({ n, a, i }) {
       if (a.hidden || (!a.hud && s.input && s.input !== 'touch')) return '';
+      // The editor keeps clipped children addressable for batch selection and alignment.
+      if (
+        a.hud &&
+        a.clipBox &&
+        (s.view !== 'canvas' || s.player) &&
+        !U.visibleBounds(a, Math.max(a.font || 0, 8))
+      )
+        return '';
       const hit =
         !a.hud && s.hits && !s.player
           ? `<g transform="translate(${a.dx} ${a.dy})" fill="#1cf59522" stroke="#22db99" stroke-dasharray="6 3">${T.shape(a, true)}</g>`
@@ -22,7 +30,7 @@
     }
 
     const b = U.background(c, true);
-    const liveImage = (s.player || s.image === 'game') && b && !b.hidden;
+    const liveImage = !s.omitBackdrop && (s.player || s.image === 'game') && b && !b.hidden;
     const pages = U.openPages(c);
     const picture =
       liveImage && !pages.some((p) => p.under === 'hide') ? U.backdrop(c, d, T.background(mapping, d)) : '';
@@ -66,7 +74,18 @@
       tag.replace(/(\s(?:id="|href="#)|url\(#)([\w-]+)/g, (_, head, id) => head + safe + '-' + id)
     );
   }
-  function figure(c, { rows, title = '', prefix = U.uid(), safe = false, background = true } = {}) {
+  function figure(
+    c,
+    {
+      rows,
+      title = '',
+      prefix = U.uid(),
+      safe = false,
+      hits = false,
+      background = true,
+      backdrop = true
+    } = {}
+  ) {
     const d = U.screen(c),
       state = c.state;
     const m = c.scheme
@@ -84,14 +103,15 @@
     const body = sceneBody(c, painted, m, d, {
       ...c.settings,
       safe,
-      player: !safe,
+      player: !safe && !hits,
+      omitBackdrop: !backdrop,
       view: 'figure',
       image: 'game',
-      hits: false,
+      hits,
       wire: false
     });
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}" width="${d.w}" height="${d.h}" viewBox="0 0 ${d.w} ${d.h}">${background ? '<rect width="100%" height="100%" fill="#0b2536"/>' : ''}${body}</svg>`;
     return { svg: isolate(svg, prefix), rows: painted, d, mapping: m };
   }
   Object.assign(U, { sceneBody, figure, isolate });
-})();
+});

@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const base = { w: 975, h: 450, id: '19.5:9', left: 0, right: 0, top: 0, bottom: 0, cut: '无', round: 32 };
   const presets = {
@@ -435,4 +435,4 @@
   }
   U.validateValue = validateValue;
   U.validateLayouts = validateLayouts;
-})();
+});

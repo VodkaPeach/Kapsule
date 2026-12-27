@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const { boxS, textS, groupS, pathS } = U.art;
   const vision = {
@@ -87,7 +87,7 @@
     let prompt = hint;
     if (step.capsuleId) {
       const m = U.mappingFor(c);
-      const controls = m.rows.filter(
+      const controls = (m?.rows || []).filter(
         (v) => v.targets.includes(step.capsuleId) && v.platform === (c.settings.input || 'touch')
       );
       if (controls.length && controls[0].platform !== 'touch')
@@ -172,4 +172,4 @@
     return `<defs><clipPath id="ui-reveal-${i}"><rect x="${-a.w / 2}" y="${-a.h / 2}" width="${a.w * a.mask}" height="${a.h}"/></clipPath></defs><g clip-path="url(#ui-reveal-${i})">${content}</g>`;
   }
   Object.assign(U, { vision, backdrop, visualFeedback, accessibleScene, masked });
-})();
+});

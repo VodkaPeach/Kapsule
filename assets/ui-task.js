@@ -20,6 +20,7 @@
     'uiLessons',
     'uiCopyLinks',
     'uiChecks',
+    'uiDeliveries',
     'uiLanguages'
   ];
   const shared = new Set([
@@ -100,6 +101,25 @@
       n.id
     ]);
   }
+  // Preserve the names seen when the task was prepared, even after a rename or deletion.
+  function taskCaption(state, kind, r) {
+    if (kind !== 'uiLayouts') return window.WorkspaceIO.name(r);
+    const [ownerKind, id] = layerOwner(state, r);
+    const d = state.uiDesign;
+    const owner = U.find(ownerKind === 'plans' ? U.plans(state) : d[ownerKind], id);
+    const node = U.find(owner?.nodes, r.nodeId);
+    const scene = U.find(d.gameScenes, r.gameId);
+    const device = U.find(d.uiDevices, r.deviceId);
+    return [
+      scene?.name || U.range[r.scope],
+      r.kind === 'page' && owner?.name,
+      ['combo', 'pair'].includes(r.scope) && U.find(U.plans(state), r.planId)?.name,
+      device?.name || r.deviceId,
+      node?.label || node?.type || r.nodeId
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
   function makeTask(c, options) {
     const X = window.WorkspaceIO,
       { check } = X;
@@ -148,6 +168,7 @@
       read: [],
       write: [],
       base: {},
+      captions: {},
       view: {
         ...U.keep(c.settings, ['sheet', 'page', 'plan', 'previewId', 'flowId', 'input', 'device', 'rotated']),
         game: game || c.settings.game
@@ -184,6 +205,7 @@
         for (const r of input[key] || []) {
           const t = token(key, r.id);
           record.base[t] = data.baseline[t];
+          record.captions[t] = taskCaption(state, key, r);
           record.read.push(t);
           if (
             key === 'uiLayouts'
@@ -216,6 +238,7 @@
       fresh
         ? '只可新增独立设计，不能修改本工程已有内容。'
         : '下方内容可读。只有下列标识与其指定属性可改。未列出的对象保持原样。',
+      '交付设置只可新增草稿，新增时 embed、legacyImages 和 all 都设为 false。已有设置的 mode、embed、legacyImages 和 all 由策划确认。',
       '可改 ' +
         JSON.stringify(record.write.map((v) => JSON.parse(v))) +
         ' · ' +
@@ -318,6 +341,8 @@
         (!r.flowId || !(newKeys.has(token('uiFlows', r.flowId)) || writable.has(token('uiFlows', r.flowId))))
       )
         return false;
+      if (k === 'uiDeliveries' && (r.mode === 'formal' || r.legacyImages || r.all || r.embed !== false))
+        return false;
       if (k === 'uiCopyLinks' && ['entryId', 'revisionId', 'usageId'].some((key) => r[key])) return false;
       const refs = U.referenceGraph({ [k]: [r] }).forward.get(token(k, r.id));
       return [...(refs || [])].every((key) => {
@@ -356,6 +381,8 @@
         }
         const accepted = edits.filter((edit) => {
           const { path, caption } = edit;
+          if (k === 'uiDeliveries' && ['mode', 'embed', 'legacyImages', 'all'].includes(path[0]))
+            return deny(caption, '交付状态、工作区范围和文件许可需由策划确认');
           if (k === 'plans') {
             if (path[0] !== 'nodes') return deny(caption, '操作绑定和控制方案只读');
             const node = U.find(prev.nodes, path[1]);

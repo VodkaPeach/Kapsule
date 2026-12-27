@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { uid, find, check, plain } = U;
   const records = {},
@@ -298,4 +298,4 @@
     keep,
     inheritable
   });
-})();
+});

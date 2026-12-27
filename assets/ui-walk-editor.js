@@ -164,15 +164,7 @@
       e.preventDefault();
       E.stage.focus({ preventScroll: true });
       const pt = E.logical(e.clientX, e.clientY);
-      const hit = e.button === 0 && U.hitInput(E.c, E.rows, pt);
-      finger = {
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        button: e.button,
-        time: performance.now(),
-        hit
-      };
+      finger = U.startPointer(E.c, E.rows, e, pt);
       E.stage.setPointerCapture(e.pointerId);
       return true;
     });
@@ -181,14 +173,9 @@
     });
     E.stage.addEventListener('pointerup', (e) => {
       if (!walk() || !finger || finger.id !== e.pointerId) return;
-      const { x, y, button, time, hit } = finger;
+      const command = U.finishPointer(E.c, walk(), finger, e, E.mapping.rows);
       finger = null;
-      if (hit) step(U.gestureInput(hit, e.clientX - x, e.clientY - y, performance.now() - time));
-      else {
-        const keys = [['鼠标左键', '中键', '鼠标右键'][button]];
-        if (U.inputOptions(E.c, walk(), 'keyboard', keys, E.mapping.rows).length)
-          step({ type: 'input', platform: 'keyboard', keys });
-      }
+      if (command) step(command);
     });
     E.on('key', (e) => {
       if (!walk() || e.metaKey || e.isComposing) return false;

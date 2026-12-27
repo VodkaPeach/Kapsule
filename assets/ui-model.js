@@ -1,8 +1,14 @@
 'use strict';
 // A primary interface plan borrows the original HUD rows of its control plan.
 // There is never a mirror of a button, item slot, binding or backdrop.
-(() => {
+(function interfaceModel() {
   const U = (window.UID = {});
+  // The offline viewer embeds the same local presentation and walk functions, without the editor.
+  U.readerModules = [interfaceModel];
+  U.readerModule = (factory) => {
+    U.readerModules.push(factory);
+    return factory();
+  };
   const collections = ['gameScenes', 'uiPlans', 'uiDevices', 'uiLayouts'];
   const empty = () => Object.fromEntries(collections.map((k) => [k, []]));
   const uid = () => crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
@@ -110,6 +116,9 @@
     if (!ok) throw new Error('界面设计 · ' + message);
   }
   const plain = (o) => o && typeof o === 'object' && !Array.isArray(o);
+  function supportsDesign(d) {
+    return plain(d) && Object.keys(d).every((k) => collections.includes(k) || U.archiveKeys?.includes(k));
+  }
   function validate(state) {
     const { index, validateScreen, validateTouch } = window.KapsuleProjects;
     const d = state.uiDesign,
@@ -177,6 +186,7 @@
   }
   Object.assign(U, {
     collections,
+    supportsDesign,
     empty,
     uid,
     find,

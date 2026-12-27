@@ -2,15 +2,7 @@
 (() => {
   const U = window.UID,
     { $, esc } = K;
-  U.mappingFor = (c) =>
-    K.context(c.state, {
-      ...c.settings,
-      plan: c.scheme?.id,
-      sheet: c.sheet?.id,
-      scene: c.scene,
-      model: c.settings.model || K.ui.model || 'Xbox'
-    });
-  U.describeInput = (m, r) => r.keys.map((k) => K.label(m, r.platform, k)).join(' + ');
+  U.controllerModel = () => K.ui.model;
   U.editors.push((E) => {
     const { s, draw } = E;
     const views = new Map(),

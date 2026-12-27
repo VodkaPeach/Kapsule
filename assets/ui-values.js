@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { check, find, plain } = U;
   U.register('uiDisplays', '显示数据', ['sources'], ['format', 'states']);
@@ -231,7 +231,9 @@
       const r =
         Object.hasOwn(local, key) && is(local[key])
           ? { value: num(local[key]), origin: '预览改值' }
-          : readSource(c, ref, a, key);
+          : c.readback && ['stock', 'capacity', 'definition', 'binding', 'attribute'].includes(ref.kind)
+            ? find(c.readback.values, display.id)?.readings[key] || { error: '交付时未记录此读数' }
+            : readSource(c, ref, a, key);
       if (r.error) errors.push(channels[key] + ' · ' + r.error);
       else raw[key] = r.value;
       readings[key] = r;
@@ -331,4 +333,4 @@
     displayResult,
     validatePreview
   });
-})();
+});

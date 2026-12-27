@@ -138,6 +138,7 @@
         'uiFeedback',
         'uiLessons',
         'uiChecks',
+        'uiDeliveries',
         'uiCases',
         'uiCopyLinks',
         'uiPreviews',

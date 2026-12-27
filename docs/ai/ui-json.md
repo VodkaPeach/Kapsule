@@ -119,12 +119,33 @@
 
 | 选项 | 用法 |
 | --- | --- |
-| `scope` | `all` 表示完整工作区。也可用 `uiPlans`、`uiPages`、`uiComponents`、`uiFlows`、`uiFeedback`、`uiMotions`、`uiLessons`、`uiCases`、`uiChecks` 或 `uiPreviews`。 |
+| `scope` | `all` 表示完整工作区。也可用 `uiPlans`、`uiPages`、`uiComponents`、`uiFlows`、`uiFeedback`、`uiMotions`、`uiLessons`、`uiCases`、`uiChecks`、`uiPreviews` 或 `uiDeliveries`。 |
 | `uiScope.ids` | 局部交换时写本次选中的对象标识。局部增量即便只修改依赖，也须写明这些对象。 |
 | `uiScope.include` | `linked` 附带依赖。`related` 另带有关流程、反馈和用例。`only` 只保留所选对象、它们的局部覆盖与引用标识，须回到原工程或已经匹配过依赖的目标工程。 |
 | 素材 | 精简导出省去文件数据，保留引用。工程模板、个人模板、方案快照和本机任务均不进入工作区 JSON。 |
 
 局部文件里的场景关联只覆盖随文件携带的控制方案。一个页面引用的公共样式还用于其他页面时，可以保留本地值、明确更新所有使用处，或在完整导入中选择新建副本。删除仅限范围内的对象及其自有记录。不要把未选的对象写入 `delete`。
+
+## 保存与交换交付设置
+
+[横竖屏交付示例](examples/delivery.ui.json)只带出一套仪表。要同时走查背包与弹窗，先导入[界面流程](examples/flow.ui.json)，再应用[随身瓶与交付设置增量](examples/delivery-delta.ui.json)。进入「交付」选择「背包打开时缺氧」，核对两个画面。游戏接入使用另一种文件，见[通用引擎数据 v1](ui-runtime.md)。
+
+`uiDeliveries` 每项有 `id`、`name` 和至少一个画面。`situations` 的数组顺序就是离线交互稿和设计文档中的画面顺序。
+
+| 字段 | 取值与用途 |
+| --- | --- |
+| `sheetRef`、`planRef`、`gameRef` | 画面的界面方案、控制方案和游戏场景。独立界面可以不带控制方案。 |
+| `pageId`、`flowId`、`themeId`、`previewId` | 起始页面、流程、主题与预览条件。需要复现临时读数或弹窗焦点时，先在交付设置中保存该画面。 |
+| `device`、`deviceRef`、`rotated` | 预设比例或独立设备标识，二选一。`rotated` 为布尔值。 |
+| `input`、`model` | 输入用 `touch`、`keyboard` 或 `gamepad`。手柄型号可用 `Xbox`、`PlayStation` 和 `Switch Pro`。 |
+| `languageId`、`edition`、`growth`、`stress` | 试排语言，正式稿 `formal`、指定候选 `candidate` 或最新稿 `latest`。扩长百分比选 0、30、50、100。极限内容可选 `normal`、`username`、`item`、`digits` 或 `subtitle`。 |
+
+下列字段属于整套交付设置。
+
+- `format` 可选 `html`、`engine`、`png`、`svg`、`pdf`、`md`、`csv`、`xlsx`、`bundle` 或 `workspace`。整套 ZIP 不包含可编辑的工作区 JSON。`notes` 是随交付发出的说明。
+- `layout` 取 `rules` 保留继承和覆盖，取 `resolved` 展开生效布局。`images` 取 `scene`、`flow` 或 `both`。`background` 取 `game`、`flat` 或 `transparent`。`width` 选 800、1200、1600、1920、2400、2560、3200、3840 或 4096。`safe` 和 `hits` 控制安全区和触控范围。
+- `mode` 取 `draft` 或 `formal`。正式交付仍要当场复核待处理项。`all` 为真时包括整个界面工作区，默认限于所选画面和依赖。`embed` 只允许附带可分发的文件，其他素材保留引用。`legacyImages` 在文件中填 `false` 或省略。要附带尚未登记许可的操作映射图片，交付人须在当次导出中明确确认。
+- AI 任务可调整获准的画面条件。新增交付设置限定草稿，`embed`、`legacyImages` 和 `all` 均设为 `false`。任务不能扩大现有交付范围、代确认文件许可或把草稿改为正式交付。文件中也不接受批准记录、发布指令或自行填写的检查结论。
 
 ## AI 任务与逐项审阅
 

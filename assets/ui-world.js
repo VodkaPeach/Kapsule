@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { check, find } = U;
   const modes = {
@@ -50,9 +50,15 @@
   );
   U.refs.worldId = 'uiWorlds';
   function view(c, config) {
+    if (c.readback) {
+      const snapshot = find(c.readback.worlds, config.id);
+      check(snapshot && !snapshot.error, snapshot?.error || '此画面没有记录关卡位置');
+      return { snapshot, level: { meters: snapshot.meters } };
+    }
     const p = U.preview(c).world || {},
       s = c.state,
       d = s.levelDesign;
+    check(d, '未接入关卡数据');
     const id = config.levelId,
       journeyId = p.journeyId || config.journeyId;
     const key = JSON.stringify([id, journeyId, config.playerId, config.floorId]);
@@ -81,6 +87,7 @@
     return w;
   }
   function mapState(w, r) {
+    if (w.snapshot) return { ...w.snapshot };
     const L = window.LD,
       { q, model } = w,
       sc = w.sc,
@@ -285,4 +292,4 @@
     mapMarkers: markers,
     distanceText: (d) => Number(d.toFixed(1)) + ' m'
   });
-})();
+});

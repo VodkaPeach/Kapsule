@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   U.register('uiWaivers', '重叠说明', ['stamp']);
   const inputBox = (a) => [
@@ -24,6 +24,37 @@
       y = luminance(b);
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   };
+  // A panel under its contents is a backing surface. A panel drawn on top still occludes them.
+  function intentional(c, r, q, area) {
+    const a = r.a,
+      b = q.a;
+    if ((r.n.pageId || '') === (q.n.pageId || '')) {
+      return (
+        !!q.n.pageId &&
+        b.hud &&
+        !b.interaction?.focus &&
+        !b.displayId &&
+        !b.copyId &&
+        ['矩形面板', '容器'].includes(b.type) &&
+        b.w * b.h > a.w * a.h * 1.3 &&
+        area >= a.w * a.h * 0.98
+      );
+    }
+    const top = U.pageOf(c, r.n.pageId),
+      under = U.pageOf(c, q.n.pageId);
+    if (
+      !['dim', 'blur'].includes(top?.under) ||
+      top.passive ||
+      under?.kind === 'alert' ||
+      b.type === '提示' ||
+      b.displayId
+    )
+      return false;
+    if (!b.hud || b.interaction?.focus) {
+      if (U.canPass(top, b.interaction?.actionId) || (top.input === 'allow' && !b.hud)) return false;
+    }
+    return true;
+  }
   const inspectors = [];
   function inspect(c, rows = U.compose(c)) {
     const issues = [],
@@ -94,13 +125,18 @@
       });
     };
     const safe = [d.left, d.top, d.w - d.right, d.h - d.bottom];
-    const previous = [];
+    const previous = [],
+      clipped = new Map();
     for (const r of visible) {
       const a = r.a,
-        b = U.bounds(a),
+        b = U.visibleBounds(a),
         t = label(r);
-      if (a.overflow)
-        add('容器', r, t + (a.clipBox ? ' 溢出，已裁剪' : ' 超出父容器'), a.clipBox ? '提示' : '警告');
+      if (a.overflow && a.clipBox && a.parentId) {
+        const key = U.scrollKey(r.n);
+        if (!clipped.has(key)) clipped.set(key, []);
+        clipped.get(key).push(r);
+      } else if (a.overflow) add('容器', r, t + ' 超出父容器');
+      if (!b) continue;
       if (
         !a.clipBox &&
         (b[0] < safe[0] - 0.01 || b[1] < safe[1] - 0.01 || b[2] > safe[2] + 0.01 || b[3] > safe[3] + 0.01)
@@ -142,14 +178,33 @@
       }
       if (a.icon && !c.state.controls?.media?.[a.icon]) add('图片', r, t + ' 缺图', '错误');
       for (const q of previous) {
-        if (q.a.parentId === a.id || a.parentId === q.a.id) continue;
+        if (q.n.pageId === r.n.pageId && (q.a.parentId === a.id || a.parentId === q.a.id)) continue;
         const area = overlap(b, q.b);
-        if (area > Math.min(a.w * a.h, q.a.w * q.a.h) * 0.25 && a.alpha > 10 && q.a.alpha > 10)
+        if (
+          area > Math.min(a.w * a.h, q.a.w * q.a.h) * 0.25 &&
+          a.alpha > 10 &&
+          q.a.alpha > 10 &&
+          !a.transparent &&
+          !q.a.transparent &&
+          !intentional(c, r, q, area)
+        )
           add('遮挡', r, t + ' 覆盖 ' + label(q) + ' 的可见区域', '警告', q);
         if (!a.hud && !q.a.hud && overlap(inputBox(a), inputBox(q.a)) > 0)
           add('触控', r, t + ' 与 ' + label(q) + ' 的触控范围重叠', '警告', q);
       }
       previous.push({ ...r, b });
+    }
+    for (const list of clipped.values()) {
+      const first = list[0],
+        parent = visible.find((v) => v.n.id === first.a.parentId && v.n.pageId === first.n.pageId);
+      const message =
+        list.length === 1
+          ? label(first) + ' 超出容器，已裁剪'
+          : (parent ? label(parent) : '容器') +
+            ' 内有 ' +
+            list.length +
+            ' 个图层超出可见区域，已裁剪。请检查滚动范围';
+      add('容器', parent || first, message, '提示');
     }
     for (const fn of inspectors) fn(c, rows, add);
     return issues;
@@ -222,4 +277,4 @@
     }
   }
   Object.assign(U, { inspect, inspectors, batch, applyBatch, contrast, overlap });
-})();
+});

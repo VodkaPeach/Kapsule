@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { find, check, logWalk } = U;
   U.register(
@@ -231,4 +231,4 @@
     }
   });
   Object.assign(U, { goals, interruption, recurrence, lessonView, lessonTarget, lessonAllows });
-})();
+});

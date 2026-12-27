@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { check, find, create } = U;
   const imageKinds = ['图片', '图标', '底图', '纹理', '图集', '序列帧'];
@@ -228,4 +228,4 @@
     selectImage,
     resourceView
   });
-})();
+});

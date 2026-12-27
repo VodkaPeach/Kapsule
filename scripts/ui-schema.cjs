@@ -160,7 +160,8 @@ for (const file of [
   'language',
   'glyphs',
   'checks',
-  'scope'
+  'scope',
+  'delivery'
 ])
   require('../assets/ui-' + file + '.js');
 const ref = (name) => ({ $ref: '#/$defs/' + name });
@@ -306,6 +307,20 @@ const types = object({
   target: text
 });
 const copyKeys = { entryId: id, usageId: id, revisionId: id, variant: text };
+const situation = {
+  sheetRef: text,
+  planRef: text,
+  gameRef: text,
+  pageId: text,
+  previewId: text,
+  languageId: text,
+  deviceRef: text,
+  device: text,
+  rotated: flag,
+  input: enumeration('touch', 'keyboard', 'gamepad'),
+  edition: known('editions'),
+  growth
+};
 const extra = {
   uiLanguages: {
     locale: id,
@@ -338,21 +353,28 @@ const extra = {
   },
   uiChecks: {
     which: known('checkSets'),
+    situations: { ...list(object(situation)), minItems: 1 }
+  },
+  uiDeliveries: {
+    format: known('deliveryFormats'),
+    width: enumeration(...window.UID.deliveryWidths),
+    ...Object.fromEntries(
+      Object.entries(window.UID.deliveryOptions).map(([k, v]) => [k, enumeration(...Object.keys(v))])
+    ),
+    embed: flag,
+    legacyImages: flag,
+    safe: flag,
+    hits: flag,
+    all: flag,
+    notes: text,
     situations: {
       ...list(
         object({
-          sheetRef: text,
-          planRef: text,
-          gameRef: text,
-          pageId: text,
-          previewId: text,
-          languageId: text,
-          deviceRef: text,
-          device: text,
-          rotated: flag,
-          input: enumeration('touch', 'keyboard', 'gamepad'),
-          edition: known('editions'),
-          growth
+          ...situation,
+          model: enumeration('Xbox', 'Switch Pro', 'PlayStation'),
+          flowId: text,
+          themeId: text,
+          stress: known('extremes')
         })
       ),
       minItems: 1

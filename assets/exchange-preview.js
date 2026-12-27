@@ -311,6 +311,7 @@
         '</div>';
       if (opt.uiTask) {
         fields = '<strong>'+esc(opt.uiTask.name)+' → '+esc(owner.meta.title)+'</strong><p>'+esc(opt.uiTask.goal)+'</p>';
+        if (opt.uiTask.readOnly) fields += '<p>任务已结束，仅可回看候选。需要继续修改时请新建任务。</p>';
       } else if (opt.behaviorTask) {
         const task=opt.behaviorTask, scope=task.scope==='instance'?'仅此实例':task.kind==='new'?'新建独立方案':X.scopeNames[task.scope]||'按任务授权';
         fields='<strong>'+esc(task.goal)+'</strong><p>'+esc(scope+' · 仅合并任务授权的修改 · '+bytes(raw)+' → '+owner.meta.title)+'</p>';
@@ -493,7 +494,7 @@
       function ready() {
         if (!at('apply')) return;
         at('apply').disabled =
-          reading || !!c.problems.length || !!$('[name^=confirm]:not(:checked),[name=temporary]:not(:checked)');
+          reading || !!opt.uiTask?.readOnly || !!c.problems.length || !!$('[name^=confirm]:not(:checked),[name=temporary]:not(:checked)');
       }
       body.onchange = (e) => {
         const el = e.target,

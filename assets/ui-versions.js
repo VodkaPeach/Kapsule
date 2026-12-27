@@ -4,6 +4,7 @@
     { check, find, uid } = U;
   const token = (k, id) => window.WorkspaceIO.token(k, id);
   const collections = ['templates', 'versions'];
+  U.archiveKeys = collections;
   const viewKeys = [
     'sheet',
     'plan',

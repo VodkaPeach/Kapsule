@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   // Check cmap only. A mapped code point does not guarantee correct shaping or line breaks.
   function glyphCoverage(data) {
@@ -75,4 +75,4 @@
     }
   }
   U.glyphCoverage = glyphCoverage;
-})();
+});

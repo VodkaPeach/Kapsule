@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { esc } = K;
   const { textS, boxS, ringS, at } = U.art;
@@ -76,6 +76,16 @@
     g.restore();
     return canvas.toDataURL();
   }
+  function camera(m, r, w, h) {
+    return window.LD.camera(
+      { x: m.pos[0], y: m.pos[1], z: (Math.min(w, h) * (r.zoom ?? 1)) / (r.span || 45) },
+      w,
+      h
+    );
+  }
+  function captureTerrain(w, m, r, width, height) {
+    return terrain(w, camera(m, r, width, height), r);
+  }
   function mapArt(a, mapping, i) {
     const m = a.map,
       r = m.config,
@@ -83,11 +93,7 @@
       h = a.h,
       mid = [w / 2, h / 2],
       id = 'ui-map-' + i;
-    const c = window.LD.camera(
-      { x: m.pos[0], y: m.pos[1], z: (Math.min(w, h) * r.zoom) / (r.span || 45) },
-      w,
-      h
-    );
+    const c = camera(m, r, w, h);
     const dir = r.orientation === 'player' ? -90 - m.angle : 0;
     const zoom = r.mode === 'art' ? r.zoom : 1;
     const shape =
@@ -101,11 +107,15 @@
     const media =
       r.mode === 'art'
         ? U.fileFor(mapping.state, U.find(mapping.state.uiDesign.uiAssets, r.assetId))
-        : terrain(U.worldView(mapping.layout, r), c, r);
+        : mapping.layout.readback
+          ? m.terrain
+          : terrain(U.worldView(mapping.layout, r), c, r);
     let html =
       `<defs><clipPath id="${id}">${shape}</clipPath></defs><g clip-path="url(#${id})">` +
       boxS(0, 0, w, h, 0, '#0e2234');
-    html += `<g transform="rotate(${dir} ${mid[0]} ${mid[1]})"><image data-terrain="" x="${(w * (1 - zoom)) / 2}" y="${(h * (1 - zoom)) / 2}" width="${w * zoom}" height="${h * zoom}" href="${esc(media)}" preserveAspectRatio="xMidYMid slice"/>`;
+    html += `<g transform="rotate(${dir} ${mid[0]} ${mid[1]})">`;
+    if (media)
+      html += `<image data-terrain="" x="${(w * (1 - zoom)) / 2}" y="${(h * (1 - zoom)) / 2}" width="${w * zoom}" height="${h * zoom}" href="${esc(media)}" preserveAspectRatio="xMidYMid slice"/>`;
     for (const o of m.markers) {
       const [x, y] = c.screen(o.pos),
         color = colour[o.kind];
@@ -146,5 +156,5 @@
     );
     return `<g transform="translate(${a.w / 2 + Math.cos(rad) * delta} ${a.h / 2 + Math.sin(rad) * delta}) rotate(${a.direction})"><path d="M10 0 -6 -7 -3 0 -6 7Z" stroke="#071d27" stroke-width="1.25" fill="#ffdc79"/></g>`;
   }
-  Object.assign(U, { mapArt, direction });
-})();
+  Object.assign(U, { mapArt, direction, captureTerrain });
+});

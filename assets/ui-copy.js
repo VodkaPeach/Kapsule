@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { find, check } = U;
   U.register('uiLanguages', '试排语言', ['locale'], ['direction', 'mirror', 'fonts']);
@@ -52,7 +52,8 @@
       t = { ...p.types, ...c.settings.types };
     const language =
       find(c.design.uiLanguages, t.languageId) || c.design.uiLanguages.find((v) => v.locale === p.language);
-    const locale = language?.locale || p.language || c.state.writing?.language || 'zh-CN';
+    const locale =
+      language?.locale || p.language || c.readback?.locale || c.state.writing?.language || 'zh-CN';
     const direction = language?.direction || (/^(ar|fa|he|ur)(-|$)/i.test(locale) ? 'rtl' : 'ltr');
     return {
       edition: 'formal',
@@ -67,6 +68,9 @@
   }
   // Only the writing workspace can resolve approvals and confirm individual placements.
   function resolveCopy(c, link, t = types(c)) {
+    const saved = link?.id && find(c.readback?.copy, link.id);
+    if (saved) return { ...saved, shortRevision: saved.shortId ? { id: saved.shortId } : undefined };
+
     const state = c.state,
       w = state.writing,
       idx = writingIndex(state);
@@ -277,4 +281,4 @@
     playerText,
     checkTypes
   });
-})();
+});

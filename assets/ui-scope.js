@@ -12,6 +12,7 @@
     uiLessons: '指定教学流程',
     uiCases: '指定走查用例',
     uiChecks: '指定检查组合',
+    uiDeliveries: '指定交付设置',
     uiPreviews: '指定预览条件'
   };
   const packages = {
@@ -50,7 +51,9 @@
         } else if (k === 'items') add('groups', r.groupId);
         else if (k === 'uiPlans' || k === 'gameScenes' || k === 'uiLayouts') {
           X.translateInterface(k, X.copy(r), add);
-        } else if (X.uiKinds.includes(k)) U.references(r, add, true);
+        } else if (X.uiKinds.includes(k)) {
+          U.references(r, add, true);
+        }
       }
     return { rows, forward, reverse };
   }
@@ -83,27 +86,43 @@
       'uiLessons',
       'uiPreviews'
     ]);
-    for (const key of selected) {
-      const row = graph.rows.get(key);
-      if (!row) continue;
-      const { k } = row;
-      if (include !== 'only' && k !== 'gameScenes') {
-        for (const ref of graph.forward.get(key) || []) selected.add(ref);
+    const expanded = new Set();
+    const follow = () => {
+      for (const key of selected) {
+        if (expanded.has(key)) continue;
+        expanded.add(key);
+        const row = graph.rows.get(key);
+        if (!row) continue;
+        const { k } = row;
+        if (include !== 'only' && k !== 'gameScenes') {
+          for (const ref of graph.forward.get(key) || []) selected.add(ref);
+        }
+        for (const ref of graph.reverse.get(key) || []) {
+          const item = graph.rows.get(ref);
+          if (!item) continue;
+          if (owners(item.k, item.r).includes(key)) selected.add(ref);
+          if (include === 'only') continue;
+          if (k === 'plans' && (item.k === 'gameScenes' || (item.k === 'uiLayouts' && !item.r.uiId)))
+            selected.add(ref);
+          if (
+            include === 'related' &&
+            more.has(item.k) &&
+            (focus.has(key) || k === 'uiPages' || k === 'uiFlows' || k === 'uiFeedback')
+          )
+            selected.add(ref);
+        }
       }
-      for (const ref of graph.reverse.get(key) || []) {
-        const item = graph.rows.get(ref);
-        if (!item) continue;
-        if (owners(item.k, item.r).includes(key)) selected.add(ref);
-        if (include === 'only') continue;
-        if (k === 'plans' && (item.k === 'gameScenes' || (item.k === 'uiLayouts' && !item.r.uiId)))
-          selected.add(ref);
-        if (
-          include === 'related' &&
-          more.has(item.k) &&
-          (focus.has(key) || k === 'uiPages' || k === 'uiFlows' || k === 'uiFeedback')
-        )
-          selected.add(ref);
-      }
+    };
+    follow();
+    if (scope === 'uiDeliveries' && include !== 'only') {
+      const has = (k, id) => !id || selected.has(token(k, id));
+      const add = (k, id) => selected.add(token(k, id));
+      // A route first reached on a popup can itself open a new page or trigger feedback.
+      do {
+        U.deliveryRelated(a, has, add);
+        if (expanded.size === selected.size) break;
+        follow();
+      } while (true);
     }
     const slice = Object.fromEntries(
       X.allowed.ui.map((k) => [k, (a[k] || []).filter((r) => selected.has(token(k, r.id)))])

@@ -121,50 +121,55 @@
       f.elements.y.value = a.y - ay;
     };
   }
-  function guides(c, d) {
-    const s = c.settings;
-    let out = '';
-    if (s.guides) {
-      for (let x = 20; x < d.w; x += 20) out += '<path d="M' + x + ' 0v' + d.h + '"/>';
-      for (let y = 20; y < d.h; y += 20) out += '<path d="M0 ' + y + 'h' + d.w + '"/>';
-      out =
-        '<g stroke-opacity=".3">' +
+  const { guides } = window.UID.readerModule(() => {
+    const { rect, circle } = K;
+    function guides(c, d) {
+      const s = c.settings;
+      let out = '';
+      if (s.guides) {
+        for (let x = 20; x < d.w; x += 20) out += '<path d="M' + x + ' 0v' + d.h + '"/>';
+        for (let y = 20; y < d.h; y += 20) out += '<path d="M0 ' + y + 'h' + d.w + '"/>';
+        out =
+          '<g stroke-opacity=".3">' +
+          out +
+          '</g><path stroke="#0891b2" d="M' +
+          d.w / 2 +
+          ' 0v' +
+          d.h +
+          ' M0 ' +
+          d.h / 2 +
+          'h' +
+          d.w +
+          '"/>';
+      }
+      if (s.safe || s.guides)
+        out +=
+          '<g stroke="#e58f22" stroke-dasharray="6 4">' +
+          rect(d.left, d.top, d.w - d.right - d.left, d.h - d.top - d.bottom, 4) +
+          '</g>';
+      const land = d.w > d.h;
+      const cut =
+        d.cut === '无'
+          ? ''
+          : d.cut === '开孔'
+            ? circle(d.w / 2, 12, 8)
+            : rect(d.w / 2 - 48, d.cut === '刘海' ? -5 : 7, 96, 22, 11);
+      const transform = land ? 'transform="translate(0 ' + (d.h + d.w) / 2 + ') rotate(-90)"' : '';
+      return (
+        '<g pointer-events="none" fill="none">' +
         out +
-        '</g><path stroke="#0891b2" d="M' +
-        d.w / 2 +
-        ' 0v' +
-        d.h +
-        ' M0 ' +
-        d.h / 2 +
-        'h' +
-        d.w +
-        '"/>';
+        '<g fill="#111827" stroke="none"><g ' +
+        transform +
+        '>' +
+        cut +
+        '</g>' +
+        rect(d.w / 2 - 45, d.h - 10, 90, 4, 2) +
+        '</g></g>'
+      );
     }
-    if (s.safe || s.guides)
-      out +=
-        '<g stroke="#e58f22" stroke-dasharray="6 4">' +
-        rect(d.left, d.top, d.w - d.right - d.left, d.h - d.top - d.bottom, 4) +
-        '</g>';
-    const land = d.w > d.h;
-    const cut =
-      d.cut === '无'
-        ? ''
-        : d.cut === '开孔'
-          ? circle(d.w / 2, 12, 8)
-          : rect(d.w / 2 - 48, d.cut === '刘海' ? -5 : 7, 96, 22, 11);
-    const transform = land ? 'transform="translate(0 ' + (d.h + d.w) / 2 + ') rotate(-90)"' : '';
-    return (
-      '<g pointer-events="none" fill="none">' +
-      out +
-      '<g fill="#111827" stroke="none"><g ' +
-      transform +
-      '>' +
-      cut +
-      '</g>' +
-      rect(d.w / 2 - 45, d.h - 10, 90, 4, 2) +
-      '</g></g>'
-    );
-  }
+    K.touch.guides = guides;
+    return { guides };
+  });
   Object.assign(T, { scope, project, store, blocked, localLayout, screen, guides, base, identity, presets });
   Object.assign(K.actions, {
     configure,

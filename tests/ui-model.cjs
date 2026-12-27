@@ -57,14 +57,14 @@ function legacy(v) {
   };
   return a;
 }
-for (let v = 2; v <= 8; v++) {
+for (let v = 2; v <= 11; v++) {
   const source = legacy(v);
   source.snapshots = [{ id: 'one', name: '潜水', data: legacy(v) }];
   const copy = structuredClone(source),
     data = P.normalize(source);
   assert.deepEqual(source, copy);
   for (const d of [data, data.snapshots[0].data]) {
-    assert.equal(d.version, 11);
+    assert.equal(d.version, 12);
     assert.deepEqual(d.controls, copy.controls);
     assert.equal(d.uiDesign.uiPlans.length, 2);
     assert.equal(d.uiDesign.gameScenes.length, 2);
@@ -83,7 +83,7 @@ for (let v = 2; v <= 8; v++) {
   }
 }
 assert.deepEqual(blank().uiDesign, U.empty());
-assert.throws(() => P.normalize({ ...blank(), version: 12 }), /版本/);
+assert.throws(() => P.normalize({ ...blank(), version: 13 }), /版本/);
 assert.throws(() => P.normalize({ ...blank(), uiDesign: {} }), /游戏场景|界面/);
 
 {
@@ -190,7 +190,7 @@ assert.throws(() => P.normalize({ ...blank(), uiDesign: {} }), /游戏场景|界
   assert.equal(U.project(detached, m).x, before.x + 80);
   assert.deepEqual(P.normalize(a), a);
 }
-console.log('PASS UI-01 projects v2–v11, shared scenes, inheritance, legacy device split and parent anchors');
+console.log('PASS UI-01 projects v2–v12, shared scenes, inheritance, legacy device split and parent anchors');
 
 {
   const a = P.normalize(legacy(8));

@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { esc } = K;
   const fitModes = {
@@ -38,6 +38,12 @@
       );
     }
     return fonts.get(id).name;
+  }
+  async function loadFont(state, fontId) {
+    if (!fontName({ state }, { fontId })) return false;
+    const { face } = fonts.get(fontId);
+    await face.loaded;
+    return face.status === 'loaded';
   }
   const fontStatus = (id) =>
     fonts.get(id)?.failed ? '读取失败' : fonts.get(id)?.loaded ? '已加载' : '未验证';
@@ -113,5 +119,14 @@
         : `<rect width="${w}" height="${h}" rx="${m.mask === 'round' ? n.radius || 8 : 0}"/>`;
     return `<defs><image id="${id}" href="${esc(url)}" width="${W}" height="${H}" preserveAspectRatio="none"/><clipPath id="${id}-mask">${clip}</clipPath></defs><g transform="translate(${small ? 8 : 0} ${small ? n.h * 0.16 : 0})" clip-path="url(#${id}-mask)">${image}${m.amount ? `<rect width="${w}" height="${h}" fill="${esc(m.overlay)}" opacity="${m.amount / 100}"/>` : ''}</g>`;
   }
-  Object.assign(U, { fitModes, imageArt, fontName, fontStatus });
-})();
+  function embeddedFonts(svg, state) {
+    const rules = [];
+    for (const asset of state.uiDesign.uiAssets) {
+      const font = fonts.get(asset.id);
+      if (!font || !svg.includes(font.name) || font.data !== U.fileFor(state, asset)) continue;
+      rules.push('@font-face{font-family:' + font.name + ';src:url("' + font.data + '")}');
+    }
+    return rules.join('\n');
+  }
+  Object.assign(U, { fitModes, imageArt, fontName, loadFont, fontStatus, embeddedFonts });
+});

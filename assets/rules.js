@@ -2,45 +2,13 @@
 (() => {
   const { ui, uid, button, select, esc, form, options, update, redraw } = K;
   const record = (c, id) => c.scheme.bindings.find((b) => b.id === id);
-  const sceneName = (p, id) => p.scenes.find((s) => s.id === id)?.name || '通用';
+  const { sceneName, resolveControls: resolve } = window.UID;
   // Scope keys encode the scene and (only when applicable) the physical controller.
   function scope(c, b) {
     if (b.platform === 'gamepad' && !b.model && c.settings.layer === 'model') {
       return c.scene + '|' + c.settings.model;
     }
     return b.scene === c.scene ? '' : c.scene;
-  }
-  function resolve(c, includeDisabled = false) {
-    const result = [];
-    for (const b of c.scheme.bindings) {
-      if ((b.scene && b.scene !== c.scene) || (b.model && b.model !== c.settings.model)) continue;
-      let value = b.base;
-      let source = b.scene ? sceneName(c.scheme, b.scene) + '新增' : c.scene ? '继承通用' : '通用';
-      if (b.model) source += ' · ' + b.model;
-      let disabled = false;
-      const apply = (key, name) => {
-        if (!Object.hasOwn(b.changes, key)) return;
-        const change = b.changes[key];
-        if (change) value = change;
-        disabled = !change;
-        source = name + (disabled ? '停用' : '覆盖');
-      };
-      if (c.scene && !b.scene) apply(c.scene, sceneName(c.scheme, c.scene));
-      if (b.platform === 'gamepad' && !b.model && !disabled) {
-        apply(c.scene + '|' + c.settings.model, c.settings.model);
-      }
-      if (disabled && !includeDisabled) continue;
-      result.push({
-        ...value,
-        platform: b.platform,
-        id: b.id,
-        source,
-        disabled,
-        value,
-        priority: value.priority ?? 10
-      });
-    }
-    return result.sort((a, b) => a.priority - b.priority);
   }
   function set(c, b, value) {
     const layer = scope(c, b);

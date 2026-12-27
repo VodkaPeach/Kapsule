@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const modes = {
     free: '自由定位',
@@ -105,6 +105,17 @@
       r > parent.x + parent.w + 0.01 ||
       b > parent.y + parent.h + 0.01;
   }
+  // Keep offscreen rows in the layout so keyboard focus can scroll them back into view.
+  function visibleBounds(a, padding = 0) {
+    const b = U.bounds(a),
+      clip = a.clipBox;
+    if (!clip) return b;
+    const left = Math.max(clip.x, b[0] - padding),
+      top = Math.max(clip.y, b[1] - padding);
+    const right = Math.min(clip.x + clip.w, b[2] + padding),
+      bottom = Math.min(clip.y + clip.h, b[3] + padding);
+    if (right > left && bottom > top) return [left, top, right, bottom];
+  }
   function clipSVG(a, key, body) {
     const box = a.clipBox;
     if (!box) return body;
@@ -146,5 +157,5 @@
         );
       }
   });
-  Object.assign(U, { modes, arrangeChild, clipSVG, compose });
-})();
+  Object.assign(U, { modes, arrangeChild, visibleBounds, clipSVG, compose });
+});

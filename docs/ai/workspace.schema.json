@@ -96,7 +96,8 @@
         "uiLessons",
         "uiCases",
         "uiChecks",
-        "uiPreviews"
+        "uiPreviews",
+        "uiDeliveries"
       ]
     },
     "mode": {
@@ -1406,6 +1407,13 @@
           }
         },
         "uiChecks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiDeliveries": {
           "type": "array",
           "items": {
             "type": "string",
@@ -3598,6 +3606,12 @@
     "uiTaskId": {
       "type": "string",
       "minLength": 1
+    },
+    "uiDeliveries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiDeliveries"
+      }
     }
   },
   "required": [
@@ -25208,6 +25222,192 @@
       },
       "required": [],
       "additionalProperties": false
+    },
+    "uiDeliveries": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "html",
+            "engine",
+            "pdf",
+            "md",
+            "png",
+            "svg",
+            "xlsx",
+            "csv",
+            "workspace",
+            "bundle"
+          ]
+        },
+        "width": {
+          "enum": [
+            800,
+            1200,
+            1600,
+            1920,
+            2400,
+            2560,
+            3200,
+            3840,
+            4096
+          ]
+        },
+        "mode": {
+          "enum": [
+            "draft",
+            "formal"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "rules",
+            "resolved"
+          ]
+        },
+        "images": {
+          "enum": [
+            "scene",
+            "flow",
+            "both"
+          ]
+        },
+        "background": {
+          "enum": [
+            "game",
+            "flat",
+            "transparent"
+          ]
+        },
+        "embed": {
+          "type": "boolean"
+        },
+        "legacyImages": {
+          "type": "boolean"
+        },
+        "safe": {
+          "type": "boolean"
+        },
+        "hits": {
+          "type": "boolean"
+        },
+        "all": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "situations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sheetRef": {
+                "type": "string"
+              },
+              "planRef": {
+                "type": "string"
+              },
+              "gameRef": {
+                "type": "string"
+              },
+              "pageId": {
+                "type": "string"
+              },
+              "previewId": {
+                "type": "string"
+              },
+              "languageId": {
+                "type": "string"
+              },
+              "deviceRef": {
+                "type": "string"
+              },
+              "device": {
+                "type": "string"
+              },
+              "rotated": {
+                "type": "boolean"
+              },
+              "input": {
+                "enum": [
+                  "touch",
+                  "keyboard",
+                  "gamepad"
+                ]
+              },
+              "edition": {
+                "enum": [
+                  "formal",
+                  "candidate",
+                  "latest"
+                ]
+              },
+              "growth": {
+                "enum": [
+                  0,
+                  30,
+                  50,
+                  100
+                ]
+              },
+              "model": {
+                "enum": [
+                  "Xbox",
+                  "Switch Pro",
+                  "PlayStation"
+                ]
+              },
+              "flowId": {
+                "type": "string"
+              },
+              "themeId": {
+                "type": "string"
+              },
+              "stress": {
+                "enum": [
+                  "normal",
+                  "username",
+                  "item",
+                  "digits",
+                  "subtitle"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "format",
+              "width",
+              "mode",
+              "layout",
+              "images",
+              "background",
+              "embed",
+              "legacyImages",
+              "safe",
+              "hits",
+              "all",
+              "notes"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -25439,7 +25639,8 @@
               "uiLessons": false,
               "uiLanguages": false,
               "uiCopyLinks": false,
-              "uiChecks": false
+              "uiChecks": false,
+              "uiDeliveries": false
             }
           },
           "attachments": false,
@@ -25627,7 +25828,8 @@
           "uiCopyLinks": false,
           "uiChecks": false,
           "uiScope": false,
-          "uiTaskId": false
+          "uiTaskId": false,
+          "uiDeliveries": false
         },
         "anyOf": [
           {
@@ -25934,7 +26136,8 @@
               "uiLessons": false,
               "uiLanguages": false,
               "uiCopyLinks": false,
-              "uiChecks": false
+              "uiChecks": false,
+              "uiDeliveries": false
             }
           },
           "levels": false,
@@ -26120,7 +26323,8 @@
           "uiCopyLinks": false,
           "uiChecks": false,
           "uiScope": false,
-          "uiTaskId": false
+          "uiTaskId": false,
+          "uiDeliveries": false
         },
         "anyOf": [
           {
@@ -26474,7 +26678,8 @@
               "uiLessons": false,
               "uiLanguages": false,
               "uiCopyLinks": false,
-              "uiChecks": false
+              "uiChecks": false,
+              "uiDeliveries": false
             }
           },
           "attachments": false,
@@ -26662,7 +26867,8 @@
           "uiCopyLinks": false,
           "uiChecks": false,
           "uiScope": false,
-          "uiTaskId": false
+          "uiTaskId": false,
+          "uiDeliveries": false
         },
         "anyOf": [
           {
@@ -26928,7 +27134,8 @@
               "uiLessons": false,
               "uiLanguages": false,
               "uiCopyLinks": false,
-              "uiChecks": false
+              "uiChecks": false,
+              "uiDeliveries": false
             }
           },
           "growthRefs": false,
@@ -27082,7 +27289,8 @@
           "uiCopyLinks": false,
           "uiChecks": false,
           "uiScope": false,
-          "uiTaskId": false
+          "uiTaskId": false,
+          "uiDeliveries": false
         },
         "anyOf": [
           {
@@ -27737,7 +27945,8 @@
               "uiLessons": false,
               "uiLanguages": false,
               "uiCopyLinks": false,
-              "uiChecks": false
+              "uiChecks": false,
+              "uiDeliveries": false
             }
           },
           "taskId": false,
@@ -27835,7 +28044,8 @@
           "uiCopyLinks": false,
           "uiChecks": false,
           "uiScope": false,
-          "uiTaskId": false
+          "uiTaskId": false,
+          "uiDeliveries": false
         },
         "anyOf": [
           {
@@ -28690,7 +28900,8 @@
               "uiLessons": false,
               "uiLanguages": false,
               "uiCopyLinks": false,
-              "uiChecks": false
+              "uiChecks": false,
+              "uiDeliveries": false
             }
           },
           "taskId": false,
@@ -28782,7 +28993,8 @@
           "uiCopyLinks": false,
           "uiChecks": false,
           "uiScope": false,
-          "uiTaskId": false
+          "uiTaskId": false,
+          "uiDeliveries": false
         },
         "anyOf": [
           {
@@ -30672,7 +30884,8 @@
               "uiLessons": false,
               "uiLanguages": false,
               "uiCopyLinks": false,
-              "uiChecks": false
+              "uiChecks": false,
+              "uiDeliveries": false
             }
           },
           "growthShared": false,
@@ -30769,7 +30982,8 @@
           "uiCopyLinks": false,
           "uiChecks": false,
           "uiScope": false,
-          "uiTaskId": false
+          "uiTaskId": false,
+          "uiDeliveries": false
         },
         "anyOf": [
           {
@@ -32066,6 +32280,7 @@
               "uiLessons",
               "uiCases",
               "uiChecks",
+              "uiDeliveries",
               "uiPreviews"
             ]
           },
@@ -32528,6 +32743,11 @@
             "required": [
               "uiChecks"
             ]
+          },
+          {
+            "required": [
+              "uiDeliveries"
+            ]
           }
         ],
         "if": {
@@ -32652,6 +32872,11 @@
             {
               "required": [
                 "uiChecks"
+              ]
+            },
+            {
+              "required": [
+                "uiDeliveries"
               ]
             }
           ],
@@ -32967,6 +33192,18 @@
               }
             },
             "uiChecks": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "situations"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiDeliveries": {
               "type": "array",
               "items": {
                 "required": [

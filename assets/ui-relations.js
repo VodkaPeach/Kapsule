@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const { check, uid, nodes, find, localId, plans, context, project, screen, nodeOwner } = U;
   function dataUsage(design, ids) {
@@ -253,4 +253,4 @@
     parent,
     remove
   });
-})();
+});

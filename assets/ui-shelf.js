@@ -438,6 +438,7 @@
       countPreview();
     }
     U.openTemplate = use;
+    U.openVersion = compare;
     Object.assign(E.actions, {
       versions,
       saveVersion,

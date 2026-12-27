@@ -338,7 +338,7 @@
         s.search = '';
         s.selected = [];
         if (t.kind === 'hud' || t.kind === 'control' || t.kind === 'page') {
-          const scope = host
+          const scope = t.layout || host
             .get()
             .uiDesign.uiLayouts.find(
               (r) =>
@@ -359,6 +359,7 @@
               rotated: !!scope.rotated,
               sheet: scope.uiId || t.sheet
             });
+          if (t.layout) setScope(t.layout.scope);
           adapt();
           s.selected = [U.viewId(c, t.row)];
           host.reveal('right');

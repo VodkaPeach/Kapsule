@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const fitting = {
     wrap: '换行',
@@ -219,4 +219,4 @@
     };
   }
   Object.assign(U, { typeset, fitting, textRuns: runs, letters });
-})();
+});

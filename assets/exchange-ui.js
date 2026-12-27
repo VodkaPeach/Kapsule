@@ -192,7 +192,7 @@
         const d = X.parse(field.value);
         if (s.options?.transfer && d.workspace !== s.w)
           throw Error('文件属于' + X.names[d.workspace] + '，当前选择了' + X.names[s.w] + '。请返回工程面板切换工作区。');
-        if (d.uiTaskId && !s.options?.uiTask) {
+        if (d.uiTaskId && (!s.options?.uiTask || d.uiTaskId === s.options.uiTask.id)) {
           const raw = field.value, task = await window.UID.lookupTask(d.uiTaskId, s.host.source());
           if (!field.isConnected || !s.dialog.open || field.value !== raw) return;
           s.options = { ...s.options, uiTask: task };

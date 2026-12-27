@@ -47,7 +47,9 @@ async function run(p) {
   await cmd(p, 'audit', '#ui-left');
   await p.check(D + ' [name="device"][value="4:3"]');
   await submit(p);
-  assert.match(await p.innerText(D), /溢出|超出/);
+  const report = await p.innerText(D);
+  assert.match(report, /12 个图层超出可见区域，已裁剪/);
+  assert.match(report, /4:3/);
   await p.keyboard.press('Escape');
   console.log(
     'PASS 30-cell pack, responsive columns, clipping, locked batch preview, undo, multi-device audit'

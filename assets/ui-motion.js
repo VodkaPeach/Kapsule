@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID;
   const { check, plain, find } = U;
   U.register('uiMotions', '界面动效', ['frames'], ['duration', 'ease', 'alternate', 'loops', 'interrupt']);
@@ -235,4 +235,4 @@
     feedbackChannels: channels,
     effectTriggers
   });
-})();
+});

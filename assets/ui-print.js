@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { esc } = K,
     { textS, boxS, pathS } = U.art;
@@ -116,4 +116,4 @@
     return bg + icon + printArt(n, mapping, index, color);
   }
   Object.assign(U, { measureFor, fontProblems, printArt, copyArt });
-})();
+});
