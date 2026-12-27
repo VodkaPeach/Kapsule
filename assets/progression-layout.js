@@ -370,7 +370,7 @@
     }
     const tools = () => row(btn('zone', '划分区域', 'layers'), btn('limit', '设置互斥', 'link'));
     const multi = e.multiPanel;
-    e.multiPanel = () => multi() + tools() + btn('layout', '整理选区', 'tiles', '', 'pg-wide');
+    e.multiPanel = () => multi() + tools() + btn('layout', '整理选区', 'grid', '', 'pg-wide');
     e.graphPanel = () => groups('growthLimits') + groups('growthZones');
     e.sections.push((n) => groups('growthLimits', n) + groups('growthZones', n));
     e.copyWarning = (source) => {
@@ -384,7 +384,7 @@
         ) + (same ? check('copyGroups', '为副本新建独立的分区与互斥组') : '')
       );
     };
-    e.top.push(() => (ui.view === 'graph' ? btn('layout', '整理', 'tiles') : ''));
+    e.top.push(() => (ui.view === 'graph' ? btn('layout', '整理', 'grid', '', '', '整理') : ''));
     Object.assign(actions, {
       layout,
       zone: (id) => setGroup('growthZones', id),

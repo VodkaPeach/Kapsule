@@ -51,6 +51,14 @@ suite(async (browser) => {
   assert.match(await v.innerText(), /未验证/);
   assert.match(await v.innerText(), /已取消/);
   await act('tab', 'cases');
+  // Pause before the first frame, even on a machine that can solve the whole batch in one tick.
+  await v.evaluate((view) => {
+    view.querySelector('[data-pg=batch]').click();
+    view.querySelector('[data-pg=pause]').click();
+  });
+  assert.match(await v.locator('.pg-job [role=status]').innerText(), /已暂停.*0 \/ 160/);
+  await act('cancel');
+  assert.equal(await v.locator('[data-outcome=unknown]').count(), 160);
   await act('batch');
   const pass = v.locator('[data-outcome=pass]');
   await pass.first().waitFor();

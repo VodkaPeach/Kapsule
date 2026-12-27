@@ -35,9 +35,10 @@
           : '') +
         (has ? e.top.map((f) => f()).join('') : '') +
         '<span class="pg-spacer"></span>' +
-        btn('import', '导入', 'download') +
+        btn('import', '导入', 'download', '', '', '导入成长 JSON') +
         (has ? btn('json', '导出本图', 'json', '', '', '导出当前成长图 JSON') : '') +
-        btn('task', 'AI 任务', 'list') +
+        btn('deliver', '交付', 'box', '', '', '交付成长设计') +
+        btn('task', 'AI 任务', 'list', '', '', 'AI 任务') +
         ib('ai', 'AI 规范', 'book', '', 'pg-ai-doc') +
         btn('more', '更多', 'more', '', 'pg-mobile', '更多操作');
       const tool = (k, title, ic) => ib('tool', title, ic, k, '', `aria-pressed="${ui.tool === k}"`);

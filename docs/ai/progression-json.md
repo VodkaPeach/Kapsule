@@ -142,6 +142,7 @@
 | `growthRetentions`、`growthSettlements`、`growthRespecs`、`growthResets` | 保留、结算、洗点、重置规则 |
 | `growthProfiles`、`growthPlans`、`growthCases`、`growthRuns` | 走查起点、操作方案、验证用例、走查记录 |
 | `growthTemplates`、`growthVersions` | 成长模板和单张成长图的快照 |
+| `growthPresets` | [成长交付设置](#交付成长设计)和所选对象。整工作区设置只记录选择方式，使用时读取目标工程 |
 
 - `growthScope.focus` 以集合名为键，值是选中对象的标识数组。分支范围列出展开后的成长项，分区和互斥组同时列出成员。`growthRange` 只选择 `growthItems`、`growthTracks`、`growthCurves` 中的一种，另填整数 `from` 和 `to`。完整文件保留所属图、基础规则和计算所需的定义。导回已有对象时只默认接收区间内的改动。
 - `growthScope.dependencies` 默认 `necessary`，追溯必要的前置和计算依赖。`references` 尽量只带目标标识与名称，所属对象和运算必需的结构仍会随附。`extended` 带上前置所在的整张图。也可以手动添加其他图、成长项或共享定义。没有本地对应的外部目标保留原条件和待解析信息。
@@ -183,3 +184,43 @@
 
 - `growthTemplates` 和 `growthVersions` 都使用 `id`、`name`、`description`、`created`、`file`、`bindings`。时间以毫秒记录。`file` 是工作台生成的无嵌套历史的完整范围文件，快照只保存一张完整图。每条身份对应的 `kind`、`key` 指向归档内的对象，`id` 对应当前工程，失去对应时可为空。只修改名称或说明时，省略保存的文件和对应关系。
 - 工程模板复用当前胶囊。个人模板只保存在当前浏览器，跨工程使用时须选择新建或明确对应。共享曲线、体系和规则可以沿用或复制。恢复成长图前自动保存本图备份，默认保留当前胶囊的属性。共享曲线等已变动时，恢复设计采用快照副本，避免覆盖其他图正在使用的定义。
+
+## 交付成长设计
+
+点「交付」，窄屏从「更多」进入。默认选中当前成长图。下载只读取当前工程，点「保存设置」才会保存本次选择，可更新、另存、删除或撤销。想把一版设计固定下来，另存成长图快照。
+
+| 交给谁 | 文件和范围 |
+| --- | --- |
+| 继续编辑的策划 | 选「可编辑成长设计」，得到 `.progression.json`。按选定范围附上必要依赖，保留原始备注。整个工作区还包含工程模板、快照、已保存的走查和交付设置。需要增量时从「JSON」导出 |
+| 断网评审的同事 | 选 HTML，展开等级，沿前置和后续成长项跳转，拖动滑杆查曲线。文件带有交付范围内能完整使用的走查起点和方案，可向前、回退、尝试另一途径与结算。刷新后清空本页操作。未附整个工程或编辑器 |
+| 看图或核对数据的同事 | PNG 多页打成 ZIP，SVG 纵向排版，PDF 按页打印。Markdown 按章节列明细。CSV 和 XLSX 按成长项、途径和等级列行，详细版加对象与途径标识 |
+| 读取规则的程序 | 选「引擎数据」，得到 `.progression.engine.json`。交接前核对 `warnings`。结构见下方「引擎数据」 |
+
+只将第一类文件用于导入、合并和 AI 回传。只读资料的备注与说明、检查结果、走查报告默认关闭。检查结果是所选设计的静态检查。走查报告按交付时的设计重跑方案，选择整个工作区时另附已保存走查的摘要。局部范围不截断方案中的步骤。范围内的结算若需要未选中的成长效果，文件会标明缺口，补选对应成长图后可重新生成完整走查。仅交付曲线、选定等级区间或隐藏成本、效果时，不附走查和检查结果。折叠分区、隐藏部分等级只影响阅读方式，收件人仍可在交互稿中展开。分享前核对文件中的名称、条件、资源和起点。
+
+### 生成成长交付设置
+
+[最小示例](examples/minimal.delivery.progression.json)只保存「全图阅读」。[完整示例](examples/full.delivery.progression.json)包含装备评审与潜水员等级需求两份设置。导入后预览[增量](examples/delta.delivery.progression.json)，可以逐项核对信息密度、等级显示和截止等级。若本地也改了同一字段，先处理冲突。
+
+在 `workspace: "progression"` 的工作区文件中用 `growthPresets` 数组。每项有稳定的 `id`，新增时填写 `name`。导出设置本身时选 `scope: "growthPresets"`，设置内的 `scope` 描述下次交付的范围。生成增量时沿用原 `source`，只写标识与要改的字段。
+
+| 字段 | 允许值与作用 |
+| --- | --- |
+| `format` | `html`、`png`、`svg`、`pdf`、`md`、`csv`、`xlsx`、`json` 或 `engine`。缺省为 `html` |
+| `scope`、`ids` | 缺省 `all`，此时 `ids` 为空。其他范围选 `growthGraphs`、`growthBranches`、`growthZones`、`growthItems`、`growthTracks`、`growthCurves` 或 `growthRange`。填写相应对象标识，分支填写起点成长项。标识不可重复。选中对象已删除时需要重新选择 |
+| `rangeKind`、`from`、`to` | 等级区间的对象选 `growthItems`、`growthTracks` 或 `growthCurves`。起止均为非负整数，包含两端。非区间交付用 `to` 限制无限等级的展开，默认到 100 级 |
+| `density`、`levels` | 密度选 `compact`、`standard` 或 `detail`。等级选 `all`、`marks` 或 `first`，分别显示全部、首尾与关键等级或首级。紧凑图纸精简成长项的途径明细，需要逐条核对时选标准或详细 |
+| `fold`、`foldedIds` | `open` 全部展开，`closed` 全部折叠，`saved` 按记录的分区标识折叠。用于图纸和 HTML |
+| `legend`、`costs`、`effects`、`includeNotes`、`checks`、`report` | 布尔开关。前三项默认开启，后三项默认关闭。只控制阅读资料，两种 JSON 各用自己的字段范围 |
+| `values` | 引擎文件默认 `formula`，或选 `levels` 展开逐级值 |
+
+### 引擎数据
+
+顶层类型为 `kapsule-progression-engine`，`version` 为 1。`scope.kind` 标明范围，局部文件的 `scope.focus` 指出所选对象，等级区间另有 `from`、`to`。局部文件需要与相同工程标识的定义配合使用，不能据此推断范围外规则或删除未出现的对象。
+
+- 按 `id`、`graphId`、`itemId`、`pathId` 等标识连接成长图、成长项、取得途径、条件、互斥组、成本和效果。保留等级体系、共享规则、属性叠加、结算、洗点与重置。通过 `items` 读取被引用胶囊的标识、名称、必要的 `attrs` 数值或单位，以及已有 `engineRefs` 对应。`areaRefs` 与 `levelRefs` 只指向关卡的区域和关卡本身。`pending`、`pendingGate` 和 `warnings` 提示待解析目标与局部限制。
+- `formula` 保留曲线形式、公式、参数、关键点或表格及单级覆盖。区间导出仍可能带有计算必需的完整定义。`levels` 将曲线转为 `kind: "table"`，从 `start` 起依次读取 `values`。成本、效果、经验与升级奖励使用曲线或覆盖时，读取该使用方以实际等级为键的 `levelValues`。其中已计入独立参数、单级覆盖及整条途径替换。某级被替换时，按该级生效的途径或效果读取，不能回退到已被替换的默认费用。固定数值继续读 `amount` 或 `value`。
+- 例如潜水员 20–50 级的逐级文件有 31 个经验值。第 20 级使用 `growthTracks[0].levelValues["20"]`，不以第 20 个数组元素代替。公式缺变量、越界或单位不一致时，先修正对应定义再展开。
+- 生成时排除布局、私有备注、交付设置、模板、快照、走查起点、方案和历史。重置规则引用的角色或装备保留对应标识。文件用于读取规则，当前不包含引擎插件、运行时或游戏工程。
+
+展开单个对象限 10,000 级，阅读资料累计限 150,000 个等级，引擎展开预算为 500,000 个数值。图纸最多 500 页。单元格超过 32,767 个字符时改用 CSV。大范围可分图或分段导出，公式形式无需预先展开数值。

@@ -457,7 +457,8 @@
     const a = P.index(s),
       out = { source };
     for (const k of ['groups', 'items', 'levels', 'objects', ...P.collections]) {
-      if (['growthRuns', 'growthReviews', 'growthTemplates', 'growthVersions'].includes(k)) continue;
+      if (['growthRuns', 'growthReviews', 'growthTemplates', 'growthVersions', 'growthPresets'].includes(k))
+        continue;
       out[k] = [...a[k].values()].map((r) => {
         if (P.walkKinds.includes(k)) return structuredClone(r);
         const v = { id: r.id, name: a.caption(k, r.id) };
@@ -544,6 +545,8 @@
     '局部导出以 growthScope.focus 列出所选集合及标识，growthRange 区间含 from 和 to。保留随附依赖，不改选区外内容。成长任务按本机记录确定范围，保留 growthTaskId 和 source，只返回 mode 为 delta 的实际改动。',
     '逐级增量在 growthEdits 中逐行写 kind、id、field、level 和 value。growthCosts、growthEffects、growthRewards、growthTracks、growthCurves 支持 overrides。growthCurves 另支持 points、values 和文字 markers。恢复继承或移除关键点时只写 clear 为 true，values 不能清除。不要同时改整列。',
     '成长模板 growthTemplates 和单图快照 growthVersions 保存 name、description、created、file 与 bindings。file 由工作台生成，包含独立范围的完整成长文件，不嵌套历史。沿用绑定，修改名称或说明时省略 file、bindings。',
+    'growthPresets 按 id 和 name 保存交付设置。format 选 html、png、svg、pdf、md、csv、xlsx、json 或 engine。scope 为 all 时 ids 为空，另可选 growthGraphs、growthBranches、growthZones、growthItems、growthTracks、growthCurves 或 growthRange，ids 填对应标识，分支填起点。等级区间另填 rangeKind（growthItems、growthTracks 或 growthCurves）、from 和 to。',
+    '交付设置的 density 选 compact、standard 或 detail，levels 选 all、marks 或 first，fold 选 open、closed 或 saved，foldedIds 填折叠分区标识。legend、costs、effects 默认开启，includeNotes、checks、report 默认关闭，均用布尔值。引擎 values 选 formula 或 levels。只有可编辑工作区文件可以导回。',
     '已有工程用同一 source 和稳定 id。只引用胶囊时无需返回 items。禁止删除共享胶囊。缺少外部目标保留来源和名称，等待手动解析。'
   ].join('\n');
 })();

@@ -1,0 +1,14 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "mode": "full",
+  "scope": "all",
+  "source": "growth-delivery-example",
+  "growthPresets": [
+    {
+      "id": "book",
+      "name": "全图阅读"
+    }
+  ]
+}

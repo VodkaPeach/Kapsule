@@ -85,6 +85,8 @@
 15. 在「模板与快照」保存一条分支为工程模板，或保存当前图的快照。改动制造成本后展开差异，选择恢复本图或据此新建。个人模板可跨工程使用，胶囊由你明确对应。
 16. 在「JSON」选择分支、分区、等级区间或用例，先核对随附依赖。点「AI 任务」，选「调整逐级经验」，填写 20–50 级的要求，复制任务，自行交给 AI。
 17. 在原浏览器打开「审阅回传」。逐项核对越界内容和共享使用方，叠加比较曲线。点「写入前验证」对照路线、走查与用例。确认导入后可一次撤销。详见[逐级交换与回传](docs/ai/progression-json.md#按等级交换与审阅)。
+18. 点「交付」，窄屏在「更多」里打开。选「整个工作区」和「离线交互稿」，保存一份设置，再下载 HTML。断网打开文件，沿「获得切割器」追溯前置，在「走查」里点两次「下一步」，核对材料从 8 块补到 10 块再扣至 0。
+19. 将范围改为「等级区间 → 等级体系 → 潜水员等级」，填 20–50，下载 XLSX 核对 31 行升级需求。要继续编辑选「可编辑成长设计」，要交给程序读取选「引擎数据」。两种 JSON 的用途、备注与历史范围见[交付说明](docs/ai/progression-json.md#交付成长设计)。
 
 ## 数值推演
 
@@ -141,7 +143,7 @@
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)。
 
-成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)、[PG-04 走查与结算](docs/verification/progression-pg04.md)、[PG-05 可达性与验证](docs/verification/progression-pg05.md)、[PG-06 模板、快照与回传](docs/verification/progression-pg06.md)。
+成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)、[PG-04 走查与结算](docs/verification/progression-pg04.md)、[PG-05 可达性与验证](docs/verification/progression-pg05.md)、[PG-06 模板、快照与回传](docs/verification/progression-pg06.md)、[PG-07 离线交付与完整回归](docs/verification/progression-pg07.md)。
 
 [关卡设计规格](docs/specs/level-design.md)与分阶段验收记录
 

@@ -270,7 +270,7 @@
     const context = {};
     for (const k of X.allowed.progression) {
       if (
-        ['growthTemplates', 'growthVersions', 'growthReviews', 'growthRuns'].includes(k) ||
+        ['growthTemplates', 'growthVersions', 'growthReviews', 'growthRuns', 'growthPresets'].includes(k) ||
         !file[k]?.length
       )
         continue;

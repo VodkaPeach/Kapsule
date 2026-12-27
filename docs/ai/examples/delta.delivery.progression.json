@@ -1,0 +1,19 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "mode": "delta",
+  "scope": "all",
+  "source": "growth-delivery-example",
+  "growthPresets": [
+    {
+      "id": "book",
+      "levels": "all",
+      "density": "compact"
+    },
+    {
+      "id": "diver-sheet",
+      "to": 60
+    }
+  ]
+}

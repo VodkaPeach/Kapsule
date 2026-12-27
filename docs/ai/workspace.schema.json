@@ -62,7 +62,8 @@
         "growthCases",
         "growthRuns",
         "growthTemplates",
-        "growthVersions"
+        "growthVersions",
+        "growthPresets"
       ]
     },
     "mode": {
@@ -704,6 +705,13 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "growthPresets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [],
@@ -1004,7 +1012,8 @@
               "growthChecks",
               "growthReviews",
               "growthTemplates",
-              "growthVersions"
+              "growthVersions",
+              "growthPresets"
             ]
           },
           "name": {
@@ -1579,6 +1588,15 @@
               },
               "minItems": 1,
               "uniqueItems": true
+            },
+            "growthPresets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
             }
           },
           "additionalProperties": false
@@ -1749,6 +1767,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/growthVersions"
+      }
+    },
+    "growthPresets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/growthPresets"
       }
     }
   },
@@ -10412,6 +10436,131 @@
         }
       },
       "additionalProperties": false
+    },
+    "growthPresets": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "html",
+            "png",
+            "svg",
+            "pdf",
+            "md",
+            "csv",
+            "xlsx",
+            "json",
+            "engine"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "all",
+            "growthGraphs",
+            "growthBranches",
+            "growthZones",
+            "growthItems",
+            "growthRange",
+            "growthTracks",
+            "growthCurves"
+          ]
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "rangeKind": {
+          "enum": [
+            "growthItems",
+            "growthTracks",
+            "growthCurves"
+          ]
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "density": {
+          "enum": [
+            "compact",
+            "standard",
+            "detail"
+          ]
+        },
+        "levels": {
+          "enum": [
+            "all",
+            "marks",
+            "first"
+          ]
+        },
+        "fold": {
+          "enum": [
+            "open",
+            "saved",
+            "closed"
+          ]
+        },
+        "foldedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "values": {
+          "enum": [
+            "formula",
+            "levels"
+          ]
+        },
+        "legend": {
+          "type": "boolean"
+        },
+        "costs": {
+          "type": "boolean"
+        },
+        "effects": {
+          "type": "boolean"
+        },
+        "includeNotes": {
+          "type": "boolean"
+        },
+        "checks": {
+          "type": "boolean"
+        },
+        "report": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -10519,7 +10668,8 @@
               "growthChecks": false,
               "growthReviews": false,
               "growthTemplates": false,
-              "growthVersions": false
+              "growthVersions": false,
+              "growthPresets": false
             }
           },
           "attachments": false,
@@ -10611,7 +10761,8 @@
           "growthScope": false,
           "growthEdits": false,
           "growthTemplates": false,
-          "growthVersions": false
+          "growthVersions": false,
+          "growthPresets": false
         },
         "anyOf": [
           {
@@ -10827,7 +10978,8 @@
               "growthChecks": false,
               "growthReviews": false,
               "growthTemplates": false,
-              "growthVersions": false
+              "growthVersions": false,
+              "growthPresets": false
             }
           },
           "levels": false,
@@ -10917,7 +11069,8 @@
           "growthScope": false,
           "growthEdits": false,
           "growthTemplates": false,
-          "growthVersions": false
+          "growthVersions": false,
+          "growthPresets": false
         },
         "anyOf": [
           {
@@ -11180,7 +11333,8 @@
               "growthChecks": false,
               "growthReviews": false,
               "growthTemplates": false,
-              "growthVersions": false
+              "growthVersions": false,
+              "growthPresets": false
             }
           },
           "attachments": false,
@@ -11272,7 +11426,8 @@
           "growthScope": false,
           "growthEdits": false,
           "growthTemplates": false,
-          "growthVersions": false
+          "growthVersions": false,
+          "growthPresets": false
         },
         "anyOf": [
           {
@@ -11447,7 +11602,8 @@
               "growthChecks": false,
               "growthReviews": false,
               "growthTemplates": false,
-              "growthVersions": false
+              "growthVersions": false,
+              "growthPresets": false
             }
           },
           "growthRefs": false,
@@ -11505,7 +11661,8 @@
           "growthScope": false,
           "growthEdits": false,
           "growthTemplates": false,
-          "growthVersions": false
+          "growthVersions": false,
+          "growthPresets": false
         },
         "anyOf": [
           {
@@ -11957,7 +12114,8 @@
               "growthCases",
               "growthRuns",
               "growthTemplates",
-              "growthVersions"
+              "growthVersions",
+              "growthPresets"
             ]
           },
           "refs": false,
@@ -12247,6 +12405,11 @@
           },
           {
             "required": [
+              "growthPresets"
+            ]
+          },
+          {
+            "required": [
               "delete"
             ]
           },
@@ -12423,6 +12586,11 @@
             {
               "required": [
                 "growthVersions"
+              ]
+            },
+            {
+              "required": [
+                "growthPresets"
               ]
             }
           ],
@@ -12660,6 +12828,13 @@
                   "file"
                 ]
               }
+            },
+            "growthPresets": {
+              "items": {
+                "required": [
+                  "name"
+                ]
+              }
             }
           }
         },
@@ -12842,7 +13017,8 @@
               "growthChecks": false,
               "growthReviews": false,
               "growthTemplates": false,
-              "growthVersions": false
+              "growthVersions": false,
+              "growthPresets": false
             }
           },
           "taskId": false,
@@ -12881,7 +13057,8 @@
           "growthScope": false,
           "growthEdits": false,
           "growthTemplates": false,
-          "growthVersions": false
+          "growthVersions": false,
+          "growthPresets": false
         },
         "anyOf": [
           {
@@ -13350,7 +13527,8 @@
               "growthChecks": false,
               "growthReviews": false,
               "growthTemplates": false,
-              "growthVersions": false
+              "growthVersions": false,
+              "growthPresets": false
             }
           },
           "growthShared": false,
@@ -13378,7 +13556,8 @@
           "growthScope": false,
           "growthEdits": false,
           "growthTemplates": false,
-          "growthVersions": false
+          "growthVersions": false,
+          "growthPresets": false
         },
         "anyOf": [
           {

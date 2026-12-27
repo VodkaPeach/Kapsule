@@ -44,7 +44,13 @@
   }
   const rowTitle = (a, k, r) => location(a, k, r).name;
   const fieldLabel = (k, f) =>
-    f === 'step' ? (k === 'growthChecks' ? '预期步骤' : '步长') : P.taskFields[f] || f;
+    k === 'growthPresets' && Object.hasOwn(P.deliveryLabels, f)
+      ? P.deliveryLabels[f]
+      : f === 'step'
+        ? k === 'growthChecks'
+          ? '预期步骤'
+          : '步长'
+        : P.taskFields[f] || f;
   function selectGrowth(review, d, m, opt) {
     const X = window.WorkspaceIO,
       { token, fingerprint } = X;

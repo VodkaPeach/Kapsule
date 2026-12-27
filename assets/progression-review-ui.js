@@ -69,6 +69,11 @@
   function textChange(e, a) {
     let before = e.before,
       after = e.value;
+    if (e.k === 'growthPresets' && Object.hasOwn(P.deliveryTerms, e.field)) {
+      const terms = P.deliveryTerms[e.field];
+      if (Object.hasOwn(terms, before)) before = terms[before];
+      if (Object.hasOwn(terms, after)) after = terms[after];
+    }
     if (e.cell !== undefined && e.field === 'overrides') {
       const r = a[e.k]?.get(e.id);
       try {

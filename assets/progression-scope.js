@@ -176,6 +176,18 @@
     const extra = opt.extra || {};
     const expanded = new Set(extra.growthGraphs || []);
     for (const [k, list] of Object.entries(extra)) for (const id of list) add(k, id);
+    if (scope === 'growthPresets') {
+      for (const id of ids) {
+        const preset = a.growthPresets.get(id);
+        if (preset.scope === 'all') continue;
+        const k = primary(preset.scope, preset);
+        const found = preset.ids.filter((key) => a[k].has(key));
+        if (!found.length) continue;
+        const chosen = focusFor(a, preset.scope, found, preset);
+        for (const key of chosen.growthGraphs || []) expanded.add(key);
+        for (const [kind, selected] of Object.entries(chosen)) for (const key of selected) add(kind, key);
+      }
+    }
     const controls = new Set();
     for (const [k, r] of todo) {
       if (!all && (k !== 'growthGraphs' || mode === 'extended' || expanded.has(r.id))) {

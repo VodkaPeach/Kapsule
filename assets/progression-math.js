@@ -110,8 +110,15 @@ window.PG.module(function progressionMath() {
     if (unit && expected && unit !== expected)
       throw Error(where + '单位不一致，要求「' + expected + '」，实际「' + unit + '」');
   }
-  const resourceUnit = (item) =>
-    item?.attrs?.find((a) => a.key === '计量单位' || a.key === '单位')?.value || '';
+  const unitAttribute = (item) => item?.attrs?.find((a) => a.key === '计量单位' || a.key === '单位');
+  const resourceUnit = (item) => unitAttribute(item)?.value || '';
+  function* attributeKeys(value) {
+    for (const match of String(value).matchAll(/\[([^\]\r\n]+)\]|[\p{L}_][\p{L}\p{N}_]*/gu)) {
+      const k = match[1] || match[0];
+      if (!match[1] && Object.hasOwn(math, k)) continue;
+      yield k;
+    }
+  }
   function baseAttributes(item, instance = {}) {
     const attrs = {},
       units = {},
@@ -129,9 +136,7 @@ window.PG.module(function progressionMath() {
         let v;
         if (row.type === 'formula') {
           const vars = {};
-          for (const match of String(value).matchAll(/\[([^\]\r\n]+)\]|[\p{L}_][\p{L}\p{N}_]*/gu)) {
-            const k = match[1] || match[0];
-            if (Object.hasOwn(math, k) && !match[1]) continue;
+          for (const k of attributeKeys(value)) {
             if (!valid(k)) throw Error('属性名称无效');
             vars[k] = read(k);
           }
@@ -388,6 +393,8 @@ window.PG.module(function progressionMath() {
     precise,
     unitCheck,
     resourceUnit,
+    unitAttribute,
+    attributeKeys,
     baseAttributes,
     curvePoint,
     series,

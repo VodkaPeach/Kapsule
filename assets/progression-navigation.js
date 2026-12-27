@@ -307,7 +307,9 @@
         : '') +
       (ui.trace ? btn('trace', '清除高亮', 'close', 'clear', 'pg-wide') : '');
     e.top.push(
-      () => btn('navigate', '导航', 'map') + (ui.trace ? btn('trace', '清除高亮', 'close', 'clear') : '')
+      () =>
+        btn('navigate', '导航', 'map', '', '', '导航') +
+        (ui.trace ? btn('trace', '清除高亮', 'close', 'clear', '', '清除高亮') : '')
     );
     e.sections.push((n) =>
       row(

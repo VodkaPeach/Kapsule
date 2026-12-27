@@ -25,6 +25,16 @@ module.exports = async function progressionOffline(p, before) {
   assert.equal(await p.locator('.pg-review [name=pick]:checked').count(), 0);
   await p.click('#exchange [data-io=close]');
   assert.deepEqual(await p.evaluate(() => K.projectView.get().progression), before);
+  await p.click('#progression-tools [data-pg=deliver]');
+  const file = p.waitForEvent('download');
+  await p.click('.pg-delivery [data-pg=download]');
+  const artifact = await file;
+  assert(artifact.suggestedFilename().endsWith('.html'));
+  const html = await require('node:fs/promises').readFile(await artifact.path(), 'utf8');
+  assert(html.includes('Content-Security-Policy') && html.includes(before.growthItems[0].name));
+  await p.click('.pg-delivery [data-pg=close]');
+  assert.deepEqual(await p.evaluate(() => K.projectView.get().progression), before);
+  console.log('PASS installed PWA exports an offline growth reader without modifying the design');
   console.log(
     'PASS installed PWA saves a growth snapshot, prepares a task and rejects a disallowed edit offline'
   );
