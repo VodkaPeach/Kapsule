@@ -1,15 +1,5 @@
 'use strict';
-const {
-  splitProject,
-  suite,
-  assert,
-  activate,
-  reload,
-  saved,
-  download,
-  edit,
-  ready
-} = require('./support/split.cjs');
+const { splitProject, suite, assert, activate, reload, edit } = require('./support/split.cjs');
 suite(async (browser) => {
   const { p, pane, focus, beside, ld, state, done } = await splitProject(browser, {
     viewport: { width: 2280, height: 1050 }

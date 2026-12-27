@@ -115,6 +115,26 @@
   overflow: hidden;
   min-width: 0;
 }
+.ia-empty,
+.ia-pane .canvas-empty .empty-desc:not(.ia-empty) {
+  display: none;
+}
+.ia-pane .ia-empty {
+  display: block;
+}
+.ia-pane .canvas-filter-bar {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  pointer-events: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.ia-pane .legend-group {
+  flex: none;
+  flex-wrap: nowrap;
+}
 .ia-pane.ia-drawer .sidebar {
   position: absolute;
   top: 0;
@@ -333,15 +353,50 @@
 .ia-readonly [data-ia-readonly] {
   cursor: text;
 }
-@media (max-width: 830px) {
+@media (max-width: 660px) {
+  #ia-splitbar {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto auto;
+    row-gap: 1px;
+  }
+  #ia-flip {
+    grid-column: 1;
+  }
+  #ia-follow {
+    grid-column: 2;
+  }
+  #ia-layout {
+    grid-column: 4;
+  }
+  #ia-close-split {
+    grid-column: 5;
+  }
+  #ia-flip,
+  #ia-follow,
+  #ia-layout,
+  #ia-close-split {
+    grid-row: 1;
+  }
+  #ia-follow-choose {
+    grid-area: 2 / 1;
+  }
   #ia-undo-label {
-    font-size: 0;
+    grid-area: 2 / 1 / 3 / -1;
+    line-height: 20px;
+    text-align: left;
+    padding-inline: 6px;
+  }
+  #ia-follow-choose:not([hidden]) + #ia-undo-label {
+    grid-column-start: 2;
+  }
+  #ia-undo-label:empty {
+    display: none;
   }
 }
 
 #ia-follow[aria-pressed='true'],
 .ia-pane [data-panel='pin'],
-#ia-follow-choose {
+#ia-splitbar #ia-follow-choose {
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -371,6 +426,10 @@
   background: transparent;
 }
 @container pane (max-width:560px) {
+  .ia-pane .canvas-empty {
+    width: min(292px, 94%);
+    padding: 12px;
+  }
   .ia-pane-title [data-panel='use'] span + span {
     display: none;
   }
@@ -413,7 +472,16 @@
   border-radius: 5px;
 }
 
-.ia-pane #level-tools:not(.ld-walking) .ld-solo {
+.ia-run-version {
+  flex: none;
+  white-space: nowrap;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.ia-pane #level-tools.ld-walking .ld-field select {
+  min-width: 82px;
+}
+.ia-pane #level-tools .ld-solo {
   flex: none;
 }
 .ia-pane #level-tools:not(.ld-walking) .ld-solo select {
@@ -422,13 +490,11 @@
 }
 .ia-pane .subbar > nav {
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   scrollbar-width: thin;
 }
 .ia-pane .subbar > nav > :is(button, select) {
   flex-shrink: 0;
-}
-.ia-pane .subbar > nav {
-  overscroll-behavior-inline: contain;
 }
 .ia-inner-tabs {
   display: flex;

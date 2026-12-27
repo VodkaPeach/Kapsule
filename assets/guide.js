@@ -68,6 +68,19 @@
         ]
       ],
       [
+        '双工作区并排',
+        [
+          ['在另一侧打开', '', '在导航器点工作区名旁的分栏图标，也可把入口拖到编辑区边缘。查找对象时，点结果旁的分栏图标就能对照查看。', '左右 上下 切换 双窗口', 'navigate'],
+          ['保存布局', '', '拖动分隔线调整比例，双击分隔线平分。点「布局」保存组合、方向、比例和只读设置。布局只在本机的这个工程中使用。', '最大化 交换'],
+          ['切换编辑侧', '', '点进一侧或用 Tab 聚焦，标题栏会高亮。窄屏用「切到」互换两侧。后退能恢复跳转前的两侧位置。', '焦点 快捷键 互换'],
+          ['单向联动', '', '选中关卡里的敌人，点「单向联动」，另一侧会跟随它实际采用的行为方案。遇到多个目标时点「选择位置」。要停在某处，点「固定」。', '跟随 关联'],
+          ['在另一侧使用', '', '选中胶囊或引用它的对象，点标题栏的 ↗，也可把 ↗ 拖到另一侧指定位置。保留原对象和局部设置。', '复用 拖放 触控'],
+          ['只读参考与工程撤销', '', '只读侧可以浏览和复制。另一侧修改共享胶囊后，两侧一起更新。顶部显示下一次撤销的操作，两侧按提交顺序一起撤销。', '锁定 重做'],
+          ['接续编辑', '', '两侧编辑同一字段时，点「返回输入处」继续原来的输入，或点「接续编辑」把这份草稿移到当前侧。', '草稿 共享字段'],
+          ['走查与推演', '', '切换焦点时，仍可见的一侧继续播放。开始另一侧的自动播放会暂停原侧。设计变化后，可查看原版本或用最新设计重跑。', '暂停 进度 重算']
+        ]
+      ],
+      [
         '工程与备份',
         [
           [
@@ -631,7 +644,7 @@
               .join(' + ');
             const destination = target || (id === 'touch' ? 'mapping' : id === 'common' ? '' : id);
             rows += `<li><div><strong>${esc(action)}</strong>${keys ? '<span>' + caps + '</span>' : ''}</div>
-              <p>${esc(description)}</p>${destination && (target || filtering && context !== destination) ? `<button class="text-btn" data-guide-link="${destination}">打开${labels[destination] || (destination === 'settings' ? '工作台设置' : action)}</button>` : ''}</li>`;
+              <p>${esc(description)}</p>${destination && (target || filtering && context !== destination) ? `<button class="text-btn" data-guide-link="${destination}">打开${labels[destination] || { settings: '工作台设置', navigate: '工作区导航器', project: '工程管理面板' }[destination] || action}</button>` : ''}</li>`;
           }
           if (rows)
             html += `<section><h3>${filtering ? labels[id] + ' · ' : ''}${topic}</h3><ul>${rows}</ul></section>`;
@@ -687,7 +700,7 @@
     };
     document.addEventListener('keydown', (e) => {
       if (
-        e.isComposing ||
+        e.isComposing || e.keyCode === 229 ||
         e.defaultPrevented ||
         $('#app').inert ||
         !$('#batch-modal').hidden ||

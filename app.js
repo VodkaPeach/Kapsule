@@ -107,6 +107,7 @@
   let state = createInitialState();
   const history = { past: [], future: [] };
   let historyPaused = false;
+  const historyBlocked = () => historyPaused && !K.isPaired?.('level');
 
   const ui = createUi();
   function createUi() {
@@ -937,7 +938,7 @@
   }
 
   function undo() {
-    if (historyPaused) return;
+    if (historyBlocked()) return;
     if (history.past.length === 0) return;
     const snap = history.past.pop();
     history.future.push({ ...snapshotData(), local: snap.local, action: snap.action });
@@ -947,7 +948,7 @@
   }
 
   function redo() {
-    if (historyPaused) return;
+    if (historyBlocked()) return;
     if (history.future.length === 0) return;
     const snap = history.future.pop();
     history.past.push({ ...snapshotData(), local: snap.local, action: snap.action });
@@ -957,14 +958,14 @@
   }
 
   function updateHistoryButtons() {
-    dom.btnUndo.disabled = historyPaused || history.past.length === 0;
-    dom.btnRedo.disabled = historyPaused || history.future.length === 0;
+    dom.btnUndo.disabled = historyBlocked() || history.past.length === 0;
+    dom.btnRedo.disabled = historyBlocked() || history.future.length === 0;
     const previous = history.past.at(-1)?.action, next = history.future.at(-1)?.action;
     dom.btnUndo.title = previous ? '撤销 · ' + previous.label : '撤销 (Ctrl/Cmd+Z)';
     dom.btnRedo.title = next ? '重做 · ' + next.label : '重做 (Ctrl/Cmd+Shift+Z)';
     dom.btnUndo.setAttribute('aria-description', dom.btnUndo.title);
     dom.btnRedo.setAttribute('aria-description', dom.btnRedo.title);
-    document.getElementById('ia-undo-label').textContent = !historyPaused && previous ? dom.btnUndo.title : '';
+    document.getElementById('ia-undo-label').textContent = !historyBlocked() && previous ? dom.btnUndo.title : '';
   }
 
   function sanitizeUiSelection() {
@@ -3163,7 +3164,7 @@
         e.stopPropagation();
         const edge=getEdge(edgeGroup.dataset.edgeId);
         selectEdge(edge.id);
-        if(workspace.locked('graph')) return;
+        if (workspace.locked('graph')) return;
         if(ui.lastEdge===edge.id && Date.now()-ui.edgeTime<480){
           ui.lastEdge=null;
           e.preventDefault();
@@ -4426,7 +4427,7 @@
   const workspace = window.createWorkspaces({
     drafts, saves, useSnapshot,
     editProject(patch, local) {
-      if (historyPaused) {
+      if (historyBlocked()) {
         alert('请先结束关卡走查，再修改工程。');
         return false;
       }
@@ -4439,12 +4440,17 @@
     },
     graph: {
       current() {
-        if(ui.selectedNodeIds.size>1)return {name:`已选 ${ui.selectedNodeIds.size} 个对象`};
-        const [id]=ui.selectedNodeIds;
-        const instance=getInstance(id),item=capsule(instance?.capsuleId||id);
-        if(item)return K.paneObject(instance?'instances':'items',instance||item,[item.id],{name:instance?.roleTag||item.title});
-        if(ui.selectedSystemId)return K.paneObject('systems',getSystem(ui.selectedSystemId));
-        if(ui.selectedEdgeId)return K.paneObject('edges',getEdge(ui.selectedEdgeId),[],{fallback:'关系'});
+        if (ui.selectedNodeIds.size > 1) return { name: `已选 ${ui.selectedNodeIds.size} 个对象` };
+        const [id] = ui.selectedNodeIds;
+        const instance = getInstance(id),
+          item = capsule(instance?.capsuleId || id);
+        if (item)
+          return K.paneObject(instance ? 'instances' : 'items', instance || item, [item.id], {
+            name: instance?.roleTag || item.title
+          });
+        if (ui.selectedSystemId) return K.paneObject('systems', getSystem(ui.selectedSystemId));
+        if (ui.selectedEdgeId)
+          return K.paneObject('edges', getEdge(ui.selectedEdgeId), [], { fallback: '关系' });
       },
       useCapsule(id, point) {
         if (!point) return placeItemAtCenter(id);
@@ -4453,7 +4459,7 @@
         placeItemAt(id, pos.x - 80, pos.y - 22);
       },
       applyField(item, index, value) {
-        const label = index === null ? '胶囊名称' : '基础属性 · ' + item.attrs[index].key;
+        const label = index === null ? '修改胶囊名称' : '修改基础属性 · ' + item.attrs[index].key;
         pushHistory(null, 'graph', label);
         if (index === null) item.title = value;
         else item.attrs[index].value = value;
@@ -4510,6 +4516,7 @@
     cycle, level, progression, economy, behavior, interfaceEditor,
     getState: () => state, revision: () => revision, escapeHtml, project: () => current.id, toast: showToast,
     onSwitch(focusOnly = false) {
+      updateHistoryButtons();
       ui.spacePressed = false;
       dom.canvasViewport.classList.remove('is-panning');
       hideContextMenu();

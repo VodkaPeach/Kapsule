@@ -2,12 +2,12 @@
 (() => {
   const { $ } = K;
   const caption = {
-    'cap-title': '胶囊名称',
-    'cap-summary': '胶囊摘要',
-    'cap-notes': '胶囊备注',
-    'cap-tags': '胶囊标签',
-    'board-title-input': '工程名称',
-    'role-tag': '实例身份',
+    'cap-title': '修改胶囊名称',
+    'cap-summary': '修改胶囊摘要',
+    'cap-notes': '修改胶囊备注',
+    'cap-tags': '修改胶囊标签',
+    'board-title-input': '修改工程名称',
+    'role-tag': '修改实例身份',
     'btn-new-capsule': '新建胶囊',
     'btn-cap-delete': '删除胶囊',
     'btn-auto-layout': '按分组整理',

@@ -74,6 +74,7 @@
     });
     let timer;
     function pause() {
+      K.playback?.end(pause);
       clearTimeout(timer);
       v.playing = false;
     }
@@ -94,12 +95,22 @@
     }
     function reset() {
       pause();
+      heldRun = null;
       previewTrial=null;
       Object.assign(v, start());
       graph.reset();
       lab.reset();
     }
-    let previewTrial;
+    let previewTrial, heldRun;
+    function trial() {
+      if (v.run && !v.runChanged)
+        return { run: v.run, temporary: new Map(v.temporary), modelId: v.modelId, state: v.s };
+    }
+    function hold() {
+      if (heldRun || !v.run) return;
+      const source = K.playback.capture(v.s, ({ economy, items, levelDesign }) => ({ economy, items, levelDesign }));
+      heldRun = { source, run: v.run, modelId: v.modelId };
+    }
 
     function original(k, id) {
       const s = host.get();
@@ -175,7 +186,7 @@
           host.drafts.flush();
         }
       }
-      previewTrial = v.run && { run: v.run, temporary: new Map(v.temporary), modelId: v.modelId, state: v.s };
+      previewTrial = { result: trial(), source: heldRun?.source, revision: K.playback.revision() };
       pause();
       F.closeSuggestions(v);
       v.connect = null;
@@ -183,7 +194,7 @@
       return true;
     }
 
-    function calculate() {
+    function calculate(keepRun = false) {
       v.s = host.get();
       v.d = v.s.economy;
       if (!v.d.ecModels.some((m) => m.id === v.modelId)) v.modelId = v.d.ecModels[0]?.id;
@@ -191,7 +202,10 @@
       v.back = null;
       if (v.sel && !v.sc.m[v.sel.k]?.has(v.sel.id)) v.sel = null;
       if (!v.sel && v.modelId) v.sel = { k: 'ecModels', id: v.modelId };
-      v.run = v.sc.model ? E.simulate(v.sc, { temporary: v.temporary }) : null;
+      if (!keepRun || heldRun?.modelId !== v.modelId) heldRun = null;
+      v.runChanged = !!heldRun?.source.changed(v.s);
+      v.run = heldRun?.run || (v.sc.model ? E.simulate(v.sc, { temporary: v.temporary }) : null);
+      if (v.runChanged) heldRun.scene ??= E.scene(heldRun.source.data, v.modelId);
       v.flowIndex = null;
       v.eventById = new Map((v.run?.events || []).filter((e) => e.id).map((e) => [e.id, e]));
       for (const r of v.sc.rules)
@@ -208,7 +222,7 @@
     }
     function frame() {
       v.frame = v.run?.frame(v.idx) || { balances: new Map(), variables: new Map() };
-      v.values = E.inspect(v.sc, v.frame.balances, v.frame.variables, v.temporary);
+      v.values = E.inspect(v.runChanged ? heldRun.scene : v.sc, v.frame.balances, v.frame.variables, v.temporary);
     }
     function showInspector(scroll = false) {
       const pos = scroll ? 0 : right.scrollTop;
@@ -280,7 +294,7 @@
     }
     function draw() {
       if (area.hidden) return;
-      pause();
+      if (!heldRun) pause();
       const draft = host.drafts.get(v.draftId);
       if (draft && v.dirty) v.pending = structuredClone(draft.pending);
       if (draft && conflict(draft)) {
@@ -289,12 +303,14 @@
       }
       if (v.d && v.d !== host.get().economy) {
         if (!v.dirty) clearEdit();
-        lab.invalidate();
-        v.temporary.clear();
-        v.idx = 0;
+        if (v.view !== 'simulation') lab.invalidate();
+        if (!heldRun) {
+          v.temporary.clear();
+          v.idx = 0;
+        }
         v.connect = null;
       }
-      calculate();
+      calculate(true);
       if (!lab.active() && !v.sc.model && v.d.ecDefinitions.length) v.view = 'values';
       render();
     }
@@ -546,6 +562,7 @@
     }
     function jump(index, inspect = true, reveal = false) {
       if (!v.run) return;
+      hold();
       const next = Math.max(0, Math.min(index, v.run.events.length - 1));
       const e = v.run.events[next];
       if (inspect)
@@ -573,6 +590,8 @@
         return;
       }
       if (v.idx === v.run.events.length - 1) jump(0);
+      hold();
+      K.playback?.start('economy', pause, playbar);
       v.playing = true;
       playbar();
       tick();
@@ -795,6 +814,12 @@
           v.filters = {};
           central();
           return;
+        case 'recalculate':
+          pause();
+          calculate();
+          hold();
+          render();
+          return;
         case 'run':
           v.filters = {};
           v.view = 'ledger';
@@ -885,6 +910,7 @@
           } else if (id) v.temporary.delete(id);
           else v.temporary.clear();
           calculate();
+          if (v.temporary.size) hold();
           render();
           return;
         }
@@ -1111,17 +1137,23 @@
     const location = K.scene(v, 'modelId view library sel speed mapView', 'query filters idx tableLimit temporary draftId');
     return {
       useCapsule(id, point) {
-        const resource = v.d.ecResources.find(r=>r.capsuleId===id);
-        const options = [['resource',resource?'查看已有资源定义':'新建资源定义'],['stock','创建库存']];
+        const resource = v.d.ecResources.find(r => r.capsuleId === id);
+        const options = [
+          ['resource', resource ? '查看已有资源定义' : '新建资源定义'],
+          ['stock', '创建库存']
+        ];
         const title = v.sc.m.items.get(id).title;
         const where = graph.dropPoint(point);
-        K.form('在数值推演中使用「'+title+'」',
-          K.choice('use','用途',options,where?'stock':'resource'),
-          ({use})=>{
-            if (use==='stock') addStock(id, where);
-            else if (resource) pick('ecResources',resource.id);
-            else create('ecResources',{capsuleId:id});
-          },[['ok','继续']]);
+        K.form(
+          '在数值推演中使用「' + title + '」',
+          K.choice('use', '用途', options, where ? 'stock' : 'resource'),
+          ({ use }) => {
+            if (use === 'stock') addStock(id, where);
+            else if (resource) pick('ecResources', resource.id);
+            else create('ecResources', { capsuleId: id });
+          },
+          [['ok', '继续']]
+        );
       },
       editingItem() {
         return !lab.active() && !v.edit && v.sel?.k === 'items' && at('ec-form') ? v.sel.id : null;
@@ -1135,24 +1167,41 @@
       acceptField(name, value) {
         const field = at('ec-form')?.elements.namedItem(name);
         if (!field) return false;
+        const previous = field.value, dirty = v.dirty;
         field.value = value;
-        if (field.value !== value) return false;
-        v.dirty = true;
-        return saveDraft();
+        if (field.value === value) {
+          v.dirty = true;
+          if (saveDraft()) return true;
+        }
+        field.value = previous;
+        v.dirty = dirty;
+        return false;
       },
       resumeDraft: resume,
       current() {
-        const [k,id]=lab.active()?JSON.parse(lab.selection()[0]||'[]'):[v.sel?.k,v.sel?.id];
-        const row=v.sc?.m[k]?.get(id);
-        if(!row)return K.paneObject('ecModels',v.sc?.model);
-        if(k==='items')return K.paneObject(k,row,[id]);
-        const refs=E.refs(k,row,v.d).filter(([kind])=>kind==='items').map(([,target])=>target);
-        if(k==='ecStocks')refs.unshift(v.sc.m.ecResources.get(row.resourceId)?.capsuleId);
-        if(k==='ecDefinitions')for(const b of v.d.ecBindings)if(b.definitionId===id)refs.push(b.capsuleId);
-        return K.paneObject(k,row,refs,{name:E.display(v.sc.m,k,row)});
+        const [k, id] = lab.active() ? JSON.parse(lab.selection()[0] || '[]') : [v.sel?.k, v.sel?.id];
+        const row = v.sc?.m[k]?.get(id);
+        if (!row) return K.paneObject('ecModels', v.sc?.model);
+        if (k === 'items') return K.paneObject(k, row, [id]);
+        const refs = E.refs(k, row, v.d)
+          .filter(([kind]) => kind === 'items')
+          .map(([, target]) => target);
+        if (k === 'ecStocks') refs.unshift(v.sc.m.ecResources.get(row.resourceId)?.capsuleId);
+        if (k === 'ecDefinitions')
+          for (const b of v.d.ecBindings) if (b.definitionId === id) refs.push(b.capsuleId);
+        return K.paneObject(k, row, refs, { name: E.display(v.sc.m, k, row) });
       },
       draw, reset, leave, imported, selection: lab.selection,
-      trial: id => previewTrial?.state === host.get() && previewTrial.modelId === id ? previewTrial : null,
+      trial(id) {
+        const live = host.get();
+        if (!area.hidden && v.modelId === id)
+          return v.s === live && !heldRun?.source.changed(live) ? trial() : null;
+        // The project object survives in-place edits and undo. Never combine a stale frame with new inputs.
+        const last = previewTrial?.result;
+        if (last?.state !== live || last.modelId !== id) return null;
+        const { source, revision } = previewTrial;
+        return (source ? source.changed(live) : revision !== K.playback.revision()) ? null : last;
+      },
       capture(disk) {
         return { ...location.capture(disk), camera: graph.capture(), lab: lab.capture(disk) };
       },

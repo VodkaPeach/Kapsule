@@ -1,17 +1,6 @@
 'use strict';
-const {
-  splitProject,
-  suite,
-  assert,
-  activate,
-  reload,
-  saved,
-  download,
-  edit,
-  ready
-} = require('./support/split.cjs');
+const { splitProject, suite, assert, activate, mixed } = require('./support/split.cjs');
 suite(async (browser) => {
-  const { mixed } = require('./support/split.cjs');
   const sample = mixed();
   const fish = sample.levelDesign.objects.filter((o) => o.name?.startsWith('巡游鱼 '));
   const check = sample.behavior.states.find((s) => s.name === '调查');

@@ -119,8 +119,19 @@
       e.path = a.paths(e.item?.id).find((p) => p.id === ui.pathId) || a.paths(e.item?.id)[0];
       ui.pathId = e.path?.id || '';
     }
+    let walk, snapshot;
     function sync() {
       e.s = host.get();
+      if (ui.walk !== walk) {
+        walk = ui.walk;
+        snapshot = walk && K.playback.capture(e.s, ({progression, items, groups, levelDesign}) => ({
+          progression: {...progression, growthRuns: []}, items, groups, levelDesign
+        }));
+      }
+      if (walk && (walk.changed = snapshot.changed(e.s))) {
+        const progression = { ...snapshot.data.progression, growthRuns: e.s.progression.growthRuns };
+        e.s = { ...e.s, ...snapshot.data, progression };
+      }
       e.d = e.s.progression;
       e.a = P.index(e.s);
       e.graph = e.a.growthGraphs.get(ui.graphId) || e.d.growthGraphs[0];
@@ -231,6 +242,7 @@
     }
     function reset() {
       leave();
+      walk = snapshot = null;
       for (const k in ui) delete ui[k];
       Object.assign(ui, initial());
       for (const fn of e.resets) fn();
@@ -323,10 +335,14 @@
       lost: point => point.selected?.some(id => !ui.selected.has(id)),
       useCapsule: e.useCapsule,
       current() {
-        if(ui.selected.size>1)return {name:`已选 ${ui.selected.size} 项`};
-        if(e.item)return K.paneObject('growthItems',e.item,[e.item.capsuleId],{name:e.item.name||e.a.items.get(e.item.capsuleId)?.title});
-        if(ui.placing&&e.a?.items.has(ui.placing))return K.paneObject('items',e.a.items.get(ui.placing),[ui.placing]);
-        return K.paneObject('growthGraphs',e.graph);
+        if (ui.selected.size > 1) return { name: `已选 ${ui.selected.size} 项` };
+        if (e.item)
+          return K.paneObject('growthItems', e.item, [e.item.capsuleId], {
+            name: e.item.name || e.a.items.get(e.item.capsuleId)?.title
+          });
+        if (ui.placing && e.a?.items.has(ui.placing))
+          return K.paneObject('items', e.a.items.get(ui.placing), [ui.placing]);
+        return K.paneObject('growthGraphs', e.graph);
       },
       selection: () => ({ id: ui.graphId, ids: [...ui.selected] })
     };

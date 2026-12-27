@@ -549,13 +549,27 @@
       lost: point => (point.instance && !ui.instance) || point.ids?.some(id => !ui.ids.has(id)),
       useCapsule: e.useCapsule,
       current() {
-        if(ui.ids.size+ui.lines.size>1)return {name:`已选 ${ui.ids.size+ui.lines.size} 项`};
-        const refs=e.linked?.map(b=>b.capsuleId)||[];
-        const context={plan:ui.planId,objectId:e.instance?.id};
-        if(e.chosen)return K.paneObject(ui.ids.size?'states':ui.lines.size?'transitions':'behaviorMarks',e.chosen,refs,{...context,fallback:e.machine?.name});
-        if(e.instance&&ui.detail==='instance')return K.paneObject('objects',e.instance,[ui.subject],{...context,name:[e.instance.name,e.plan?.name].filter(Boolean).join(' · ')});
-        return K.paneObject('machines',e.machine,refs,{...context,name:[...new Set([e.plan?.name,e.machine?.name])].filter(Boolean).join(' · ')})||
-          K.paneObject('behaviorPlans',e.plan,refs,context);
+        if (ui.ids.size + ui.lines.size > 1) return { name: `已选 ${ui.ids.size + ui.lines.size} 项` };
+        const refs = e.linked?.map(b => b.capsuleId) || [];
+        const context = { plan: ui.planId, objectId: e.instance?.id };
+        if (e.chosen)
+          return K.paneObject(
+            ui.ids.size ? 'states' : ui.lines.size ? 'transitions' : 'behaviorMarks',
+            e.chosen,
+            refs,
+            { ...context, fallback: e.machine?.name }
+          );
+        if (e.instance && ui.detail === 'instance')
+          return K.paneObject('objects', e.instance, [ui.subject], {
+            ...context,
+            name: [e.instance.name, e.plan?.name].filter(Boolean).join(' · ')
+          });
+        return (
+          K.paneObject('machines', e.machine, refs, {
+            ...context,
+            name: [...new Set([e.plan?.name, e.machine?.name])].filter(Boolean).join(' · ')
+          }) || K.paneObject('behaviorPlans', e.plan, refs, context)
+        );
       },
       selection: () => ({
         ids: [...(e.view ? e.v.ids : ui.ids)],

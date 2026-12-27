@@ -104,16 +104,17 @@
       e.walkUpdate?.(p);
       e.invalidate();
     }
-    const basis = ({ levelDesign, behavior, groups, items }) => ({ levelDesign, behavior, groups, items });
+    const basis = e.runBasis;
     function mount() {
       e.area.classList.add('ld-readonly', 'ld-walking');
       e.bar.classList.add('ld-walking');
       board.setAttribute('aria-label', '关卡走查');
     }
     e.restoreWalk = previous => {
+      previous.changed = JSON.stringify(basis(previous.w.s)) !== JSON.stringify(basis(e.host.get()));
+      e.sync(previous.w.s);
       previous.source = e.sc;
       previous.playing = false;
-      previous.changed = JSON.stringify(basis(previous.w.s)) !== JSON.stringify(basis(e.sc.s));
       session = ui.walk = previous;
       ui.dock = 'walk';
       mount();
@@ -137,6 +138,7 @@
             vision: true
           });
         const mode = params.mode || (w.journey ? 'route' : 'free');
+        e.sync(w.s);
         session = ui.walk = {
           source: e.sc,
           w,
@@ -164,6 +166,7 @@
       e.setPose(session.pose);
       session = null;
       delete ui.walk;
+      e.sync();
       e.area.classList.remove('ld-readonly', 'ld-walking');
       e.bar.classList.remove('ld-walking');
       board.setAttribute('aria-label', '关卡平面');
@@ -190,9 +193,9 @@
       height: L.compact() ? 248 : 229,
       enter,
       leave,
-      stale: () => session?.source !== e.sc,
+      stale: () => !!session && session.source !== e.sc,
       closeLabel: '退出走查',
-      tools: () => session?.changed ? '<span title="当前设计已有变化">原版本</span>' +
+      tools: () => session?.changed ? '<span class="ia-run-version" title="设计已更新，当前显示原结果">原版本</span>' +
         btn('walkLatest', '用最新设计重跑', 'walk') : '',
       html: () => panel.controls(e, session),
       mount: (root) => {

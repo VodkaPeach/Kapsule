@@ -164,8 +164,10 @@
       if (targets.length) next.z = Math.min(next.z, Math.max(28 / scene.level.grid, c.z));
       setPose(next);
     }
-    function sync() {
-      scene = e.sc = L.scene(host.get(), ui.levelId, ui.floorId, ui.navigationPeek);
+    const runBasis = ({ levelDesign, behavior, groups, items }) => ({ levelDesign, behavior, groups, items });
+    function sync(snapshot) {
+      const state = snapshot ? { ...host.get(), ...snapshot } : host.get();
+      scene = e.sc = L.scene(state, ui.levelId, ui.floorId, ui.navigationPeek);
       ui.levelId = scene.level?.id;
       if (!scene.level) ui.view = 'plane';
       ui.floorId = scene.floor?.id;
@@ -308,6 +310,16 @@
     }
     let parkedWalk;
     function draw() {
+      const run = ui.walk || ui.preview;
+      if (run) {
+        const changed = JSON.stringify(runBasis(scene.s)) !== JSON.stringify(runBasis(host.get()));
+        if (!!run.changed !== changed) {
+          run.changed = changed;
+          e.renderDock();
+        }
+        invalidate();
+        return;
+      }
       sync();
       if (parkedWalk && scene.level) e.restoreWalk(parkedWalk);
       parkedWalk = null;
@@ -338,6 +350,7 @@
       zoom,
       select,
       picked,
+      runBasis,
       editable,
       fit,
       sync,
@@ -460,11 +473,16 @@
       lost: point => point.selected?.some(id => !ui.selected.has(id)) || (point.levelId && point.levelId !== ui.levelId),
       useCapsule: e.useCapsule,
       current() {
-        if(ui.selected.size>1)return {name:`已选 ${ui.selected.size} 个对象`};
-        const o=picked(true)[0];
-        if(o)return K.paneObject('objects',o,[o.capsuleId],{name:o.name||scene.items.get(o.capsuleId)?.title||L.kinds[o.kind],objectId:o.id});
-        if(ui.cap&&scene?.items.has(ui.cap))return K.paneObject('items',scene.items.get(ui.cap),[ui.cap]);
-        return K.paneObject('floors',scene?.floor)||K.paneObject('levels',scene?.level);
+        if (ui.selected.size > 1) return { name: `已选 ${ui.selected.size} 个对象` };
+        const o = picked(true)[0];
+        if (o)
+          return K.paneObject('objects', o, [o.capsuleId], {
+            name: o.name || scene.items.get(o.capsuleId)?.title || L.kinds[o.kind],
+            objectId: o.id
+          });
+        if (ui.cap && scene?.items.has(ui.cap))
+          return K.paneObject('items', scene.items.get(ui.cap), [ui.cap]);
+        return K.paneObject('floors', scene?.floor) || K.paneObject('levels', scene?.level);
       },
       selection: () => ({ ids: [...ui.selected], id: ui.levelId, floorId: ui.floorId })
     };

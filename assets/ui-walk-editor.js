@@ -27,6 +27,7 @@
     const frame = () => U.walkFrame(E.c, walk());
     const topPage = () => U.pageOf(E.c, frame().pageId);
     const stop = () => {
+      K.playback?.end(stop);
       E.dispatch('audioStop');
       clearInterval(timer);
       timer = null;
@@ -44,6 +45,7 @@
         draw();
         return;
       }
+      K.playback?.start('ui', stop, draw);
       let start = performance.now();
       timer = setInterval(() => {
         if (E.area.hidden || s.view !== 'walk' || !walk()) {
@@ -68,7 +70,7 @@
         } catch {}
         const cmd = pad && U.padInput(pad),
           key = cmd?.keys.join('|') || '';
-        if (key && key !== priorKeys) step(cmd);
+        if (key && key !== priorKeys && K.hasWorkspaceFocus?.('ui') !== false) step(cmd);
         priorKeys = key;
       }
       gamepad = requestAnimationFrame(pollPad);
@@ -324,6 +326,7 @@
         pending = w.pending;
       return (
         '<div class="ui-clock">' +
+        (E.walkChanged ? '<span class="ia-run-version" title="设计已更新，当前显示原结果">原版本</span>' + B('walkLatest', 'reset', '用最新设计重跑') : '') +
         B('walkPlay', timer ? 'pause' : 'play', timer ? '暂停' : '播放') +
         B('walkTick', 'next', '单步', '', '前进 0.1 秒') +
         B('walkUndo', 'undo', '回退', '', '回退一步', null, !w.history.length) +
@@ -400,6 +403,20 @@
         step({ type: 'tick', seconds: 0.1 });
       },
       walkRestart: restart,
+      walkLatest() {
+        if (!confirm('按最新设计重新走查？当前的临时调整和步骤会清空。')) return;
+        stop();
+        const c = U.context(E.source(), s);
+        const startPageId = walk().startPageId;
+        const page = startPageId && !U.find(c.design.uiPages, startPageId) ? undefined : startPageId;
+        const preview = U.find(c.design.uiPreviews, s.previewId);
+        E.walkSource = null;
+        prepare(U.startWalk(c, {
+          flowId: s.flowId, startPageId: page,
+          preview: preview ? U.strip(preview, ['id', 'name']) : {}
+        }), preview?.id);
+        draw();
+      },
       walkUndo() {
         stop();
         if (U.walkUndo(walk())) {
@@ -542,11 +559,12 @@
       saveWalk() {
         stop();
         draw();
+        if (E.walkChanged) return host.toast('请用最新设计重跑后再保存验证用例');
         named(
           '保存验证用例',
           (U.activeFlow(E.c)?.name || '游戏画面') + ' · ' + walk().steps.length + ' 步',
           (name) => {
-            commit((c) => U.saveWalk(c, walk(), name));
+            if (commit((c) => U.saveWalk(c, walk(), name)) === false) return;
             host.toast('已保存验证用例');
           },
           line('保存起点、设备、控制方案、预览值、操作步骤和结束状态。不会改写游戏库存。')

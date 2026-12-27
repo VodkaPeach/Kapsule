@@ -105,6 +105,37 @@ async function measure(page, size) {
   }, size);
 }
 
+
+// Report split and phone timings separately. The single-editor targets above apply only to the desktop.
+async function measurePair(page, size) {
+  await page.click('#ia-search');
+  await page.click('[data-beside=level]');
+  for (const width of [1400, 390]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.waitForFunction(n => document.querySelectorAll('.ia-pane:not([hidden])').length === n,
+      width === 390 ? 1 : 2);
+    const result = await page.evaluate(async narrow => {
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const samples = [];
+      const current = () => document.querySelector('.ia-pane.ia-focused')?.dataset.pane;
+      for (let i = 0; i < 24; i++) {
+        await frame();
+        const id = current() === 'level' ? 'graph' : 'level';
+        const target = document.querySelector(narrow ? '#ia-flip' : `.ia-pane[data-pane="${id}"] .ia-object`);
+        const start = performance.now();
+        target.click();
+        await frame();
+        if (current() !== id || !document.getElementById(id + '-area').clientWidth)
+          throw Error('并排未切到 ' + id);
+        if (i >= 4) samples.push(performance.now() - start);
+      }
+      return { samples: samples.length,
+        switchP95: +samples.sort((a,b) => a-b)[Math.ceil(samples.length * 0.95)-1].toFixed(1) };
+    }, width === 390);
+    console.log('split', { size, width, ...result });
+  }
+}
+
 async function main() {
   const b = await chromium.launch({ channel: 'chrome' });
   try {
@@ -117,6 +148,7 @@ async function main() {
       assert(result.searchP95 <= (size === 10000 ? 100 : 300));
       assert(result.locateP95 <= (size === 10000 ? 300 : 500));
       assert(result.returnP95 <= (size === 10000 ? 200 : 400));
+      if (process.env.KAPSULE_SPLIT_PERF) await measurePair(page, size);
       await page.context().close();
     }
     assert.deepEqual(errors, []);

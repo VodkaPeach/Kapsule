@@ -284,17 +284,26 @@
         viewport.onpointermove = null;
       },
       current() {
-        const c=K.ctx;
-        if(!c)return;
-        const key=K.ui.key;
-        const rows=key?c.rows.filter(r=>r.platform===view&&r.keys.some(k=>k===key||K.physical(view,k)===key)):[];
-        const node=view==='touch'&&key&&K.touch.owner(c,key);
-        const refs=rows.flatMap(r=>r.targets);
-        if(node)return K.paneObject(node.hud?'hud':'controls',node,[node.capsuleId,...refs],{name:node.label||node.type,plan:c.scheme.id,sheet:c.layout?.sheet?.id});
-        if(key)return {kind:'key',id:key,name:K.label(c,view,key),plan:c.scheme.id,refs};
-        const cap=selected&&c.item(selected);
-        if(cap)return K.paneObject('items',cap,[cap.id]);
-        return K.paneObject('plans',c.scheme);
+        const c = K.ctx;
+        if (!c) return;
+        const key = K.ui.key;
+        const rows = key
+          ? c.rows.filter(
+              r => r.platform === view && r.keys.some(k => k === key || K.physical(view, k) === key)
+            )
+          : [];
+        const node = view === 'touch' && key && K.touch.owner(c, key);
+        const refs = rows.flatMap(r => r.targets);
+        if (node)
+          return K.paneObject(node.hud ? 'hud' : 'controls', node, [node.capsuleId, ...refs], {
+            name: node.label || node.type,
+            plan: c.scheme.id,
+            sheet: c.layout?.sheet?.id
+          });
+        if (key) return { kind: 'key', id: key, name: K.label(c, view, key), plan: c.scheme.id, refs };
+        const cap = selected && c.item(selected);
+        if (cap) return K.paneObject('items', cap, [cap.id]);
+        return K.paneObject('plans', c.scheme);
       },
       capture: disk => ({ view, resource, selected, poses: structuredClone(poses), settings: mappingView.capture(disk) }),
       locate(t) {
@@ -313,23 +322,53 @@
       }
     };
     const editors = { graph, cycle, mapping, ui: interfaceEditor, level, behavior, economy, progression };
+    K.playback = K.createPlayback(revision);
     const split = K.createSplitView({
       active: () => active, focus, switchTo, applyPanels, areas, toast, project,
+      onLock: () => shared.schedule(),
       menu: trigger => navigation.menu(trigger),
       temporary: id => trail.temporary(id),
       remember: () => trail.schedule()
     });
     const internalViews = K.adaptInnerViews(split);
     const trail = K.createTrail({ active: () => active, switchTo, areas, panes, editors, toast, split, inspection: () => navigation.inspection() });
-    const edits = K.createPaneEdits({active: () => active, split, drawArea, project, toast});
-    const links = K.createSplitLinks({active:()=>active, split, editors, trail, switchTo, focus, toast, getState, revision, project});
+    const edits = K.createPaneEdits({ active: () => active, split, drawArea, project, toast });
+    const links = K.createSplitLinks({
+      active: () => active,
+      split,
+      editors,
+      trail,
+      switchTo,
+      focus,
+      toast,
+      getState,
+      revision,
+      project
+    });
     K.isPaired = (...ids) => ids.every(split.includes);
-    K.crossPane = K.createSplitTransfer({split,links,focus,edits,editors,project,getState,toast});
-    const shared = K.createSharedFields({active:()=>active, split, focus, edits, editors, getState, toast, drafts, navigate, reveal});
+    K.hasWorkspaceFocus = id => id === active;
+    K.crossPane = K.createSplitTransfer({ split, links, focus, edits, editors, project, getState, toast });
+    const shared = K.createSharedFields({
+      active: () => active,
+      split,
+      focus,
+      edits,
+      editors,
+      getState,
+      toast,
+      drafts,
+      navigate,
+      reveal
+    });
     K.canEdit = edits.canChange;
-    K.acceptsKey = (id, event) => active === id && internalViews.editing(id) && !event.defaultPrevented && !event.isComposing &&
-      event.keyCode !== 229 && !event.target.closest?.('[role=separator], [data-panel], #ia-splitbar') &&
-      !(['Enter',' '].includes(event.key) && event.target.closest?.('button'));
+    K.acceptsKey = (id, event) =>
+      active === id &&
+      internalViews.editing(id) &&
+      !event.defaultPrevented &&
+      !event.isComposing &&
+      event.keyCode !== 229 &&
+      !event.target.closest?.('[role=separator], [data-panel], #ia-splitbar') &&
+      !(['Enter', ' '].includes(event.key) && event.target.closest?.('button'));
     function navigate(t, options = {}) {
       if (!t || !Object.hasOwn(editors, t.area)) return toast('目标已不存在');
       const from = active;

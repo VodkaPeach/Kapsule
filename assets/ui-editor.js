@@ -40,6 +40,7 @@
     function reset() {
       E.cancel?.();
       E.stopPlayback?.();
+      E.walkSource = null;
       Object.keys(s).forEach((k) => delete s[k]);
       draft = lastSheet = lastGame = undefined;
       Object.assign(s, {
@@ -77,7 +78,12 @@
       return { ...live, controls: draft.temp.controls, uiDesign: draft.temp.uiDesign };
     }
     function adapt() {
-      const state = source();
+      let state = source();
+      if (!s.walk) E.walkSource = null;
+      else E.walkSource ??= K.playback.capture(state, ({ uiDesign, controls, groups, items, economy }) =>
+        ({ uiDesign, controls, groups, items, economy }));
+      E.walkChanged = !!E.walkSource?.changed(state);
+      if (E.walkChanged) state = { ...state, ...E.walkSource.data };
       const live = host.get();
       if (
         !live.controls &&
@@ -177,6 +183,10 @@
     }
     function commit(action) {
       if (!K.canEdit('ui')) return false;
+      if (E.walkChanged) {
+        host.toast('这是原版本走查。用最新设计重跑后再保存');
+        return false;
+      }
       host.commit((live) => {
         if (live !== c.state) {
           live.controls = c.state.controls;
@@ -186,6 +196,7 @@
         action(c, live);
       });
       draft = null;
+      E.walkSource = null;
       s.masked = '';
       draw();
     }
@@ -376,19 +387,31 @@
       useCapsule: E.useCapsule,
       current() {
         const page = c?.design.uiPages.find(p => p.id === s.page);
-        if (s.view === 'flow') return K.paneObject('uiFlows', c?.design.uiFlows.find(r => r.id === s.flowId));
-        if (s.view === 'feedback') return K.paneObject('uiFeedback', c?.design.uiFeedback.find(r => r.id === s.feedbackId));
-        if (s.selected.length > 1) return {name: `已选 ${s.selected.length} 个元素`};
+        if (s.view === 'flow')
+          return K.paneObject(
+            'uiFlows',
+            c?.design.uiFlows.find(r => r.id === s.flowId)
+          );
+        if (s.view === 'feedback')
+          return K.paneObject(
+            'uiFeedback',
+            c?.design.uiFeedback.find(r => r.id === s.feedbackId)
+          );
+        if (s.selected.length > 1) return { name: `已选 ${s.selected.length} 个元素` };
         const n = main();
         if (!n) return K.paneObject('uiPages', page) || K.paneObject('uiPlans', c?.sheet);
         const refs = [n.capsuleId, ...(n.slots || []).map(a => a.capsuleId || a)];
         if (!n.hud) {
           for (const r of mapping.rows) {
-            if (r.platform === 'touch' && r.keys.some(k => T.owner(mapping, k)?.id === n.id)) refs.push(...r.targets);
+            if (r.platform === 'touch' && r.keys.some(k => T.owner(mapping, k)?.id === n.id))
+              refs.push(...r.targets);
           }
         }
         return K.paneObject(n.pageId ? 'page' : n.hud ? 'hud' : 'control', n, refs, {
-          plan:c.scheme.id, sheet:s.sheet, page:n.pageId, name:n.label || n.type
+          plan: c.scheme.id,
+          sheet: s.sheet,
+          page: n.pageId,
+          name: n.label || n.type
         });
       },
       selection: () => ({

@@ -49,6 +49,7 @@
     let timer,
       writing = false;
     function stop() {
+      K.playback?.end(stop);
       clearTimeout(timer);
       if (ui.walk) ui.walk.playing = false;
     }
@@ -73,6 +74,7 @@
     function enter(options) {
       const a = e.a.root || e.a;
       const w = P.newWalk(a, options);
+      w.start = { profileId: options.profileId, planId: options.planId };
       if (options.guide) w.guide = options.guide;
       stop();
       e.cancel();
@@ -587,6 +589,14 @@
     Object.assign(actions, {
       walk: () => launch(),
       walkLaunch: () => launch(),
+      walkLatest() {
+        if (!confirm('按最新设计从起点走查？当前步骤和临时存档点会清空。')) return;
+        const { profileId, planId } = ui.walk.start;
+        exit();
+        if ((planId && !e.a.growthPlans.has(planId)) || (profileId && !e.a.growthProfiles.has(profileId)))
+          return launch();
+        enter({ profileId, planId });
+      },
       walkLeave: leave,
       walkMark: marks,
       walkHistory: history,
@@ -603,6 +613,7 @@
           update();
           return;
         }
+        K.playback?.start('progression', stop, update);
         w.playing = true;
         update();
         timer = setTimeout(() => next(true), 450);
@@ -663,7 +674,13 @@
       ui.walk.detail = v === 'effect';
       update();
     };
-    e.beforeChange.push(() => !ui.walk || writing || !!document.querySelector('dialog.pg-sim-manager[open]'));
+    e.beforeChange.push(() => {
+      if (ui.walk?.changed) {
+        host.toast('这是原版本走查。用最新设计重跑后再保存');
+        return false;
+      }
+      return !ui.walk || writing || !!document.querySelector('dialog.pg-sim-manager[open]');
+    });
     e.syncs.push(refresh);
     e.leaves.push(stop);
     e.resets.push(() => {

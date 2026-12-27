@@ -101,12 +101,15 @@
       root.style.setProperty('--ld-time', (100 * p.t) / p.duration + '%');
       e.invalidate();
     };
+    const pause = () => play(false);
     function play(run) {
       if (!active()) return;
       const p = session;
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       p.playing = !!run && !p.computing;
+      if (p.playing) K.playback?.start('level', pause);
+      else K.playback?.end(pause);
       if (p.playing) {
         if (p.t >= p.duration) commitTime(0);
         let last = performance.now();
@@ -191,6 +194,7 @@
       e.render();
     }
     function enter() {
+      e.sync(structuredClone(e.runBasis(e.sc.s)));
       const sc = e.sc,
         tracks = L.tracks(sc),
         params = ui.previewParams || {};
@@ -230,11 +234,13 @@
       board.focus({ preventScroll: true });
     }
     function leave() {
+      K.playback?.end(pause);
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       if (session) session.playing = false;
       session = null;
       delete ui.preview;
+      e.sync();
       e.area.classList.remove('ld-readonly');
     }
     const trackBars = (p) =>
@@ -330,7 +336,8 @@
       enter,
       leave,
       closeLabel: '退出预览',
-      stale: () => session?.sc !== e.sc,
+      stale: () => !!session && session.sc !== e.sc,
+      tools: () => session?.changed ? '<span class="ia-run-version" title="设计已更新，当前显示原结果">原版本</span>' + btn('previewLatest', '用最新设计重跑', 'play') : '',
       html: () => content(session),
       mount: () => {
         const slider = root.querySelector('.ld-seek');
@@ -350,6 +357,7 @@
     e.openPreview = openPreview;
     function fix() {
       const p = session;
+      if (p?.changed) return e.toast('设计已变化。用最新设计重跑后再转为固定内容');
       if (!p?.visible || p.computing) return;
       play(false);
       const groups = p.groups.slice(0, p.visible),
@@ -379,6 +387,9 @@
       }
     };
     Object.assign(actions, {
+      previewLatest: () => {
+        if (confirm('按最新设计从头预览？')) openPreview(session.generator, session.trigger);
+      },
       preview: () => (active() ? e.closeDock() : openPreview()),
       previewPlay: () => play(!session?.playing),
       seek: (v) => {

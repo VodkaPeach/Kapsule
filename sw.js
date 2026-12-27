@@ -237,6 +237,7 @@ const CORE_ASSETS = [
   './assets/split-transfer.js',
   './assets/shared-fields.js',
   './assets/split-tabs.js',
+  './assets/split-playback.js',
   './assets/split-view.js',
   './assets/workspace.js',
   './assets/exchange-format.js',

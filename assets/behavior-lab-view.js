@@ -19,6 +19,7 @@
   const labModules = [];
   class Lab {
     constructor(e, selectId) {
+      this.pause = this.pause.bind(this);
       this.e = e;
       this.planId = '';
       this.actorId = '';
@@ -134,12 +135,14 @@
       this.render();
     }
     pause() {
+      K.playback?.end(this.pause);
       this.playing = false;
       cancelAnimationFrame(this.frame);
     }
     play() {
       if (!this.sim || this.sim.q.stop || this.sim.q.pending) return;
       this.beforeEdit?.();
+      K.playback?.start('behavior', this.pause, () => this.render());
       this.playing = true;
       let last = performance.now();
       const loop = (time) => {

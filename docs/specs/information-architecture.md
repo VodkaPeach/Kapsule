@@ -266,7 +266,7 @@
 | 跨工作区定位 | 300 ms | 500 ms |
 | 返回上一个编辑现场 | 200 ms | 400 ms |
 
-以上为验收目标。桌面实测见 [IA-02 定位](../verification/information-architecture-ia02.md)和 [IA-03 全工程搜索](../verification/information-architecture-ia03.md)。
+以上为验收目标。桌面实测见 [IA-02 定位](../verification/information-architecture-ia02.md)和 [IA-03 全工程搜索](../verification/information-architecture-ia03.md)。[IA-06 双工作区并排](../verification/information-architecture-ia06.md)另测宽屏焦点切换与窄屏互换。
 
 **Q50 旧工程兼容**　既有工程首次使用新导航时，尽量保留熟悉的工作区顺序和常用入口。保留左侧胶囊库与各工作区原有操作。收藏、布局和搜索偏好留在本机，临时搜索按 Q18 与 Q46 处理。单纯升级导航不要求改变工程文件格式。共享书签等随工程传递的内容另行协调，沿用 [ADR 0018](../adr/0018-project-format-v8.md) 对旧工程、历史快照和未知保留字段的保护规则。
 
@@ -332,6 +332,8 @@
 
 **Q59 评审与整合**　IA-00 在本独立工作树中交付，等待用户实际体验和确认。原型阶段不修改正式应用，不创建外部 Issues，不发布。正式开发前整合最新主线，复查术语、ADR 编号、工程格式及共享操作，协调界面设计与文案策划的接入约定。按仓库规范建立正式开发任务，逐阶段实施和验收。所有部署由用户手动执行。
 
-## 待协调
+## 工作区接入进度
 
-- 界面设计和文案策划分别定义自身的业务对象。共享书签的交换格式、编辑现场与暂停恢复、图片复用、跨区定位与拖放、各工作区的 AI 任务记录须与相应工作区协调。跨工作区设计分析继续暂缓。
+- 工程公共能力见 [IA-04 工程复用](../verification/information-architecture-ia04.md)和 [IA-05 版本与协作](../verification/information-architecture-ia05.md)。共享书签和工程图片按 [ADR 0074](../adr/0074-workbench-project-format-v11.md) 保存。
+- 界面设计已按 [ADR 0075](../adr/0075-ui-project-format-v12.md) 接入工程 v12。保留界面设计自身的任务、方案快照和交付格式，接入工程工具、导航返回与[并排编辑](../verification/information-architecture-ia06.md)。临时走查保持只读。
+- 文案策划由对应工作区定义业务对象，接入时按 Q51 复核搜索、定位、草稿、版本、引用和任务。未接入时保留 `writing` 字段保护，不显示空入口。跨工作区设计分析继续暂缓。

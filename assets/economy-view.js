@@ -551,6 +551,7 @@
     const n = run.events.length - 1;
     return (
       '<div class="ec-controls">' +
+      (v.runChanged ? '<span class="ia-run-version" title="设计已更新，当前显示原结果">原版本</span>' + button('recalculate', '用最新设计重算') : '') +
       tool('start', 'reset', '回到初值', { disabled: idx === 0 && !v.playing }) +
       tool('prev', 'before', '上一步', { disabled: idx === 0 }) +
       button('play', v.playing ? '暂停' : '播放', {

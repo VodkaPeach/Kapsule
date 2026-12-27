@@ -17,6 +17,7 @@
       pointer;
     const down = new Set();
     function stop() {
+      K.playback?.end(stop);
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       down.clear();
@@ -46,11 +47,13 @@
       if (!replay && p.mode !== 'route') p.origin = w.cursor;
       let last = performance.now(),
         rest = 0;
+      K.playback?.start('level', stop, update);
       p.playing = true;
       update();
       function animate(now) {
         if (p !== active() || !p.playing) return;
-        if (document.hidden || document.querySelector('dialog[open]')) return pause();
+        if (document.hidden || document.querySelector('dialog[open]') ||
+            (down.size && K.hasWorkspaceFocus?.('level') === false)) return pause();
         rest += Math.max(0, Math.min(now - last, 200)) * 0.001 * p.rate;
         last = now;
         let changed = false;

@@ -86,6 +86,7 @@
     const selected = () => U.find(current()?.tracks, s.trackId) || current()?.tracks[0];
     const position = () => s.fxTime ?? 0;
     function freeze() {
+      K.playback?.end(freeze);
       cancelAnimationFrame(raf);
       raf = null;
       if (s.playing) {
@@ -143,6 +144,7 @@
         return;
       }
       if (s.view === 'feedback' && position() >= length(current())) s.fxTime = 0;
+      K.playback?.start('ui', freeze, draw);
       s.playing = true;
       base = performance.now();
       draw();

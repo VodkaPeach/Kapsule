@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const { $, esc } = K;
+  const { $ } = K;
   const fieldName = (i) => (i === null ? 'title' : 'attr' + i);
   const value = (item, i) => (i === null ? item.title : item.attrs?.[i]?.value);
   const label = (item, i) => (i === null ? '胶囊名称' : item.attrs[i].key || '未命名属性');
@@ -156,7 +156,8 @@
       const item = itemOf(info.id);
       if (el.isConnected) {
         if (info.area === 'graph' && item) el.value = value(item, info.i) ?? '';
-        if (!el.hasAttribute('data-ia-readonly')) el.readOnly = false;
+        if (el.matches('select')) el.disabled = info.disabled;
+        else if (!el.hasAttribute('data-ia-readonly')) el.readOnly = false;
         el.removeAttribute('aria-describedby');
       }
       info.notice.remove();
@@ -175,18 +176,18 @@
       keeping.add(el);
       if (!info) {
         const notice = document.createElement('div');
-        const other = r.area === 'graph' ? '关系画布' : '数值推演';
         const field = fieldName(i);
         notice.dataset.sharedField = field;
         notice.className = 'ia-shared';
         notice.id = 'ia-shared-' + area + '-' + field;
         notice.innerHTML =
-          `<span>${esc(label(item, i))} · ${owns ? '本地草稿' : other + '正在编辑'}</span>` +
+          '<span></span>' +
           (owns
             ? '<button type="button" data-shared="apply">提交此项</button><button type="button" data-shared="discard">放弃</button>'
             : '<button type="button" data-shared="return">返回输入处</button><button type="button" data-shared="take">接续编辑</button>');
         (el.closest('.attr-row,label') || el).after(notice);
-        managed.set(el, { area, i, owns, notice, key: r.key, id: r.id });
+        info = { area, i, owns, notice, key: r.key, id: r.id, disabled: el.disabled };
+        managed.set(el, info);
         el.setAttribute('aria-describedby', notice.id);
         notice.onclick = (ev) => {
           const cmd = ev.target.closest('[data-shared]')?.dataset.shared;
@@ -194,7 +195,18 @@
           if (current && cmd) act(area, current, i, cmd);
         };
       }
-      el.readOnly = !owns || edits.locked(area);
+      const locked = edits.locked(area);
+      if (info.locked !== locked) {
+        info.locked = locked;
+        for (const btn of info.notice.querySelectorAll('button'))
+          btn.disabled = locked && btn.dataset.shared !== 'return';
+        const status = owns ? '本地草稿' : (r.area === 'graph' ? '关系画布' : '数值推演') + '正在编辑';
+        info.notice.firstElementChild.textContent =
+          label(item, i) + ' · ' + status + (locked ? '，解除只读后可' + (owns ? '提交' : '接续') : '');
+      }
+      // Select controls do not support readOnly. Keep their committed value for independent edits.
+      if (el.matches('select')) el.disabled = true;
+      else el.readOnly = !owns || locked;
       if (owns && el.value !== r.pending.value) el.value = r.pending.value;
     }
     function sync() {

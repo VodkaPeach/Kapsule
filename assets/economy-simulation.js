@@ -84,6 +84,7 @@
     const strategies = () => v.d.ecStrategies.filter((a) => a.targetModelId === v.modelId);
     const primary = () => main(st);
     const stop = () => {
+      K.playback?.end(stop);
       clearTimeout(timer);
       st.playing = false;
     };
@@ -106,7 +107,13 @@
       if (st.data !== v.d) {
         st.data = v.d;
         st.records = null;
-        for (const b of st.branches) b.old = b.designRef !== v.d;
+      }
+      const revision = K.playback.revision();
+      let current;
+      for (const b of st.branches) if (b.checked !== revision) {
+        current ??= E.records.basis(v.s);
+        b.old = !!b.diverged || E.records.basis(b.snapshot) !== current;
+        b.checked = revision;
       }
     }
     function reload(scroll = false) {
@@ -135,7 +142,9 @@
               st.strategy
             )
           : '') +
-        button('sim-run', startLabel(q), '', 'ec-primary') +
+        (primary()?.old && st.tab === 'timeline' ? '<span class="ia-run-version" title="设计已更新，当前显示原结果">原版本</span>' +
+          button('sim-run', '用最新设计重跑', '', 'ec-primary') :
+          button('sim-run', startLabel(q), '', 'ec-primary')) +
         (q && strategies().length > 1 ? button('sim-compare', '对照策略') : '') +
         '<span class="ec-fill"></span>' +
         samples()
@@ -591,6 +600,7 @@
       const b = primary();
       if (!b?.result.last) return;
       if (b.index >= b.result.events.length - 1) jump(0);
+      K.playback?.start('economy', stop, () => L.center());
       st.playing = true;
       state.panel = null;
       L.center();
@@ -695,7 +705,7 @@
         : [runOptions()];
       if (!options.length) return display('compare');
       return launch(
-        options.map((options) => ({ ctx, snapshot, designRef: v.d, options })),
+        options.map((options) => ({ ctx, snapshot, options })),
         compare ? 'compare' : 'timeline'
       );
     }
@@ -952,8 +962,7 @@
           options: data.options,
           title: record.name,
           index: data.index,
-          old,
-          designRef: old ? null : v.d
+          old
         }
       ]);
       const b = primary();
@@ -1051,7 +1060,7 @@
         if (options.strategyId) st.strategy = options.strategyId;
       }
       L.go('simulation');
-      await launch([{ snapshot, ctx, options, title, index, old, designRef: old ? null : v.d }]);
+      await launch([{ snapshot, ctx, options, title, index, old }]);
     };
   });
 })();

@@ -441,6 +441,7 @@
       e.bar.classList.add('pg-walking');
       e.bar.innerHTML =
         btn('walkLeave', '退出走查', 'back', '', 'pg-walk-mode', '退出走查') +
+        (w.changed ? '<span class="ia-run-version" title="设计已更新，当前显示原结果">原版本</span>' + btn('walkLatest', '用最新设计重跑', 'walk') : '') +
         '<select class="pg-switch" aria-label="切换成长图" data-field="graph">' +
         options(pairs(e.d.growthGraphs), ui.graphId) +
         '</select>' +

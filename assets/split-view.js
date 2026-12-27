@@ -131,6 +131,7 @@
       for (const [id, slot] of slots) if (!locked(id)) unlock(slot.pane);
       for (const [id, slot] of slots)
         if (!includes(id)) {
+          if (id !== active()) K.playback.hide(id);
           slot.restore();
           slots.delete(id);
         }
@@ -167,13 +168,16 @@
       const nextLabel = '切到' + names[other()];
       if (flip.textContent !== nextLabel) flip.textContent = nextLabel;
       $('#ia-max').hidden = collapsed;
-      $('#ia-max').textContent = layout.max ? '恢复并排' : '最大化当前侧';
-      $('#ia-orient').textContent = layout.vertical ? '左右排列' : '上下排列';
+      const zoom = layout.max ? '恢复并排' : '最大化当前侧';
+      const direction = layout.vertical ? '左右排列' : '上下排列';
+      if ($('#ia-max').textContent !== zoom) $('#ia-max').textContent = zoom;
+      if ($('#ia-orient').textContent !== direction) $('#ia-orient').textContent = direction;
       $('#ia-swap').hidden = !!one;
       $('#ia-orient').hidden = !!layout.max || root.clientWidth < 860;
       bar.querySelector('strong').hidden = !!one;
       for (const [id, { pane }] of slots) {
         pane.hidden = !!one && id !== active();
+        if (pane.hidden) K.playback.hide(id);
         pane.classList.toggle('ia-focused', id === active());
         pane.querySelector('[data-panel=stay]').hidden = !host.temporary(id);
         const lock = button(id, 'lock');
@@ -256,6 +260,7 @@
           layout.locked = layout.locked.filter((w) => w !== id);
           unlock(slots.get(id).pane);
         } else layout.locked.push(id);
+        host.onLock();
         changed();
         return;
       }
@@ -269,7 +274,15 @@
     K.installSplitEdges({ active, names, switchTo, snapshot, toast });
     const layouts = K.createSplitLayouts({ project, active, switchTo, names, valid, snapshot });
     $('#ia-layout').onclick = layouts.open;
-    new ResizeObserver(size).observe(root);
+    // Collapsing a pane also changes the toolbar height and hence the observed content box.
+    let sizing;
+    new ResizeObserver(() => {
+      if (layout && !sizing)
+        sizing = requestAnimationFrame(() => {
+          sizing = null;
+          size();
+        });
+    }).observe(root);
     return {
       includes,
       other,
