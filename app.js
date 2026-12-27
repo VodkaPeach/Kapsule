@@ -4503,6 +4503,7 @@
     economy: () => economy.selection(),
     ui: () => interfaceEditor.selection(),
     writing: () => writingEditor.selection(),
+    writingProject: () => current.id,
     behavior: () => behavior.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,
@@ -4522,6 +4523,7 @@
         await window.KapsuleProjects.validateMedia([next]);
         X.check(owner === state && rev === revision, '工程已变化，请重新预览');
         if (ctx.opt.behaviorTask) behavior.checkTask(ctx.opt.behaviorTask);
+        if (ctx.d.workspace === 'writing') window.GW.verifyGrant?.(ctx.d, ctx.opt, state);
         if (fresh) {
           if (store) await addProject(next);
           else restoreProject(newRecord(next));

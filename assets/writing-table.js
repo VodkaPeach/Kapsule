@@ -482,7 +482,7 @@
         }
       }
     }
-    c.endEdit = () => finish();
+    c.endEdit = (cancel = false) => finish(cancel);
     field.onkeydown = (ev) => {
       ev.stopPropagation();
       if (ev.isComposing || composing || ev.keyCode === 229) return;
@@ -570,6 +570,7 @@
       if (el.name !== 'search' || ev.isComposing) return;
       const start = el.selectionStart;
       s.query.text = el.value;
+      if (s.view === 'review') c.choose('');
       s.page = 0;
       stage.scrollTop = 0;
       c.draw();

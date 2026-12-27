@@ -7,6 +7,11 @@
     const owner = host.state(),
       rev = host.revision(),
       opt = { ...s.options, mode: 'merge', targetSource: host.source() };
+    if (opt.expectedTask || d.taskId) {
+      opt.targetProject = host.writingProject();
+      opt.grant = G.lookupGrant(opt.targetProject, d.taskId);
+      G.verifyGrant(d, opt, owner);
+    }
     const accept = new Set(),
       skip = new Set();
     let start = 0,

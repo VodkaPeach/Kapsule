@@ -181,7 +181,7 @@
     ) {
       const key = token(k, row.id);
       const forbidden = allow?.(k, row);
-      const blocked = reason || forbidden || '';
+      const blocked = forbidden || reason || '';
       const selected = !blocked && !skipped.has(key) && (!conflict || accept.has(key));
       const line = {
         key,
@@ -242,7 +242,7 @@
     }
     for (const raw of d.texts) {
       const row = pick(raw, textKeys),
-        e = idx.entries.get(row.entryId);
+        e = idx.entries.get(row.entryId) || G.incomingTarget?.(t, row, opt);
       const lang = row.lang || d.language || w.language,
         variant = row.variant || 'default';
       const original = idx.revisions.get(row.id);
@@ -274,6 +274,7 @@
         formal?.text ?? latest?.text,
         row.text,
         () => {
+          G.incomingTarget?.(t, row, opt, true);
           const r = t.revise(row.entryId, row.text, {
             ...G.incomingOptions?.(t, d, row, opt),
             id: !original ? row.id : id('rev'),
@@ -281,8 +282,8 @@
             lang,
             variant,
             baseId,
-            parents: (row.parents || []).map(lookup).filter(Boolean),
-            group: row.group || '',
+            parents: opt.grant ? [] : (row.parents || []).map(lookup).filter(Boolean),
+            group: opt.grant ? opt.grant.id : row.group || '',
             source: ai ? (baseId ? 'rewrite' : 'ai') : opt.engine ? 'engine' : 'external',
             ai,
             author: typeof row.author === 'string' ? row.author : '',

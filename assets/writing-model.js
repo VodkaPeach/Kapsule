@@ -17,6 +17,7 @@
     if (!ok) throw Error('文案 · ' + message);
   };
   const collections = ['entries', 'usages', 'revisions', 'decisions', 'batches', 'folders', 'filters'];
+  const baseSize = collections.length;
   const features = [];
   function empty() {
     return { language: 'zh-CN', ...Object.fromEntries(collections.map((key) => [key, []])) };
@@ -24,6 +25,8 @@
   function validate(project) {
     const w = project.writing;
     check(plain(w) && valid(w.language), '缺少工程文案库或原文语言');
+    // Older v10 files predate additive writing collections. Normalize only the detached project.
+    for (const k of collections.slice(baseSize)) if (!Object.hasOwn(w, k)) w[k] = [];
     for (const k of Object.keys(w)) check(k === 'language' || collections.includes(k), '暂不支持的资料 ' + k);
     for (const k of collections) {
       check(Array.isArray(w[k]), '资料不完整 · ' + k);

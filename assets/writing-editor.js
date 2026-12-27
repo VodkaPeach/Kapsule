@@ -247,8 +247,10 @@
       c.resetQueue?.();
       s.query = {};
       s.page = 0;
-      if (r) go('review', r.entryId, r.id);
-      else if (u) go('usage', u.entryId, '', u.id);
+      if (r) {
+        s.reviewList = false;
+        go('review', r.entryId, r.id);
+      } else if (u) go('usage', u.entryId, '', u.id);
       else go('library', e.id);
       c.focusRow?.(id, kind);
       return true;
@@ -261,6 +263,10 @@
       activeView = '';
     }
     function imported(ctx) {
+      if (c.resumeQueue?.(ctx)) {
+        for (const plugin of G.plugins) plugin.imported?.(c, ctx);
+        return;
+      }
       const item = ctx.rows.find((v) => v.selected && v.kind === 'texts');
       s.query = {};
       c.resetQueue?.();

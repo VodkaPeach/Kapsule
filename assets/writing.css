@@ -814,7 +814,18 @@
     font-size: 16px;
   }
   .gw-decisions {
-    position: static;
+    padding-block: 6px;
+    z-index: 2;
+  }
+  #writing-area .gw-decisions .gw-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #writing-area .gw-decisions button {
+    flex: none;
+    min-height: 38px;
   }
   .gw-comparison {
     grid-template-columns: 1fr;
@@ -845,4 +856,189 @@
   #writing-area .gw-metrics button span {
     font-size: 11px;
   }
+}
+
+.gw-list-audit {
+  background: var(--gw-surface);
+}
+.gw-list-audit article {
+  display: grid;
+  grid-template-columns: minmax(135px, 1fr) minmax(220px, 2fr) minmax(120px, auto);
+  gap: 14px;
+  padding: 14px;
+  border-bottom: 1px solid var(--gw-line);
+}
+.gw-list-audit header button {
+  display: block;
+  text-align: left;
+  white-space: normal;
+}
+.gw-list-audit header .gw-badge {
+  margin: 3px;
+}
+.gw-list-audit .gw-prose {
+  font-size: 14px;
+}
+.gw-list-audit article .gw-actions {
+  align-content: start;
+}
+.gw-list-audit p {
+  font-size: 12px;
+}
+#writing-area .gw-review-bar,
+.gw-dialog .gw-review-bar {
+  flex-wrap: wrap;
+  padding-inline: 0;
+}
+.gw-dialog .gw-history .gw-check {
+  margin-right: 8px;
+}
+#writing-area[data-view='review'] #writing-actions .gw-bar {
+  flex-wrap: wrap;
+}
+#writing-area[data-view='review'] #writing-actions .gw-bar input[type='search'] {
+  width: 156px;
+}
+@container writing (max-width:720px) {
+  .gw-list-audit article {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .gw-list-audit header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #writing-actions .gw-bar > .gw-review-bar {
+    flex-wrap: nowrap;
+    overflow: auto;
+    max-width: 100%;
+  }
+  #writing-actions .gw-review-bar > * {
+    flex: none;
+  }
+}
+
+.gw-manuscript {
+  background: var(--gw-surface);
+  width: min(100%, var(--gw-width));
+  min-height: 100%;
+  padding: 30px clamp(14px, 3.5cqw, 34px);
+  margin: 0 auto;
+}
+.gw-manuscript.gw-dialogue {
+  width: 100%;
+  padding: 0;
+}
+.gw-page {
+  min-width: 0;
+}
+.gw-page > h2 {
+  padding-bottom: 20px;
+}
+.gw-manuscript .gw-page .gw-field:has(textarea) > span {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#writing-area .gw-manuscript .gw-page :is(textarea, .gw-prose) {
+  min-width: 0;
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--gw-font);
+  line-height: var(--gw-spacing);
+  background: transparent;
+  color: var(--ink-primary);
+  padding: 8px 1px;
+  border: 0;
+  resize: none;
+}
+#writing-area .gw-manuscript textarea:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 -1px var(--accent);
+}
+.gw-page .gw-end {
+  padding: 6px 0;
+  flex-wrap: wrap;
+}
+.gw-page .gw-actions {
+  gap: 1px;
+}
+.gw-dialogue .gw-page {
+  display: grid;
+  grid-template-columns: minmax(110px, 21%) minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px var(--gw-gap);
+  border-bottom: 1px solid var(--gw-line);
+}
+.gw-dialogue .gw-page[aria-current='true'] {
+  box-shadow: inset 3px 0 var(--selection-fill);
+  background: color-mix(in srgb, var(--gw-active) 47%, transparent);
+}
+.gw-dialogue .gw-page .gw-prose {
+  padding-top: 0;
+}
+.gw-speaker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gw-outline {
+  padding-bottom: 10px;
+}
+.gw-dialog progress {
+  width: 100%;
+  accent-color: var(--selection-fill);
+}
+#writing-actions .gw-heading select {
+  max-width: min(45%, 260px);
+}
+#writing-actions .gw-bar .gw-field {
+  display: flex;
+  align-items: center;
+}
+#writing-actions .gw-bar .gw-field select {
+  max-width: 215px;
+}
+@container writing (max-width:540px) {
+  .gw-dialogue .gw-page {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .gw-speaker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .gw-manuscript {
+    padding-top: 16px;
+  }
+  #writing-actions .gw-heading {
+    gap: 1px;
+  }
+}
+
+.gw-feedback {
+  border-inline-start: 3px solid var(--gw-line);
+  padding: 0 12px;
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.gw-feedback p {
+  white-space: pre-wrap;
+  margin: 6px 0;
+}
+.gw-feedback > div + div {
+  padding-block-start: 10px;
+  border-top: 1px solid var(--gw-line);
+}
+
+body:has(#writing-area:not([hidden])) #toast {
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  overflow-wrap: anywhere;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
 }

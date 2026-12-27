@@ -55,6 +55,7 @@
     const active = ['draft', 'pending', 'returned'].includes(status);
     const permitted = {
       submit: status === 'draft',
+      comment: active,
       approve: active,
       return: active,
       reject: active,
@@ -126,6 +127,7 @@
     for (const f of G.features) f.review?.(t, r, d, opts);
     t.write('decisions', d);
     idx.decision(d);
+    for (const f of G.features) f.afterReview?.(t, r, d, opts);
     return d;
   }
   function gap(p, u, idx = index(p.writing), lang = p.writing.language, variant = 'default') {

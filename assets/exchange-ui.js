@@ -186,6 +186,7 @@
       if (choices.length) field.value = choices[0];
       try {
         const d = X.parse(field.value);
+        if (s.options?.expectedTask && d.workspace !== 'writing') throw Error('请选择本次文案任务的回传文件');
         if (d.growthTaskId && !s.options?.growthTask) {
           const raw = field.value, task = await window.PG.lookupTask(d.growthTaskId, s.host.source());
           if (!field.isConnected || !s.dialog.open || field.value !== raw) return;

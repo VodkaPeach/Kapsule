@@ -35,6 +35,7 @@
   };
   const actions = {
     submit: '提交审核',
+    comment: '补充意见',
     approve: '批准',
     reject: '否决',
     return: '退回修改',

@@ -19,7 +19,10 @@ const fromJson = async (p, d, submit = true, opt = {}) => {
 const snapshot = async (p, name) => {
   if (process.env.GW_SCREENSHOTS) {
     await fs.mkdir(process.env.GW_SCREENSHOTS, { recursive: true });
-    await p.screenshot({ path: process.env.GW_SCREENSHOTS + '/' + name + '.png' });
+    await p.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+    );
+    await p.screenshot({ animations: 'disabled', path: process.env.GW_SCREENSHOTS + '/' + name + '.png' });
   }
 };
 const action = (p, key, id, scope = '#writing-area ') =>

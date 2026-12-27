@@ -3543,7 +3543,11 @@
           "entryId": {
             "type": "string"
           },
-          "kind": false,
+          "kind": {
+            "enum": [
+              "manuscripts"
+            ]
+          },
           "value": {
             "type": "object"
           }
@@ -3602,6 +3606,86 @@
             ]
           }
         }
+      }
+    },
+    "feedback": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "lang": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "variant": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "quote": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entryId",
+          "message"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -22175,7 +22259,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -22639,7 +22724,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -23152,7 +23238,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -23543,7 +23630,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -24267,7 +24355,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -25185,7 +25274,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -27143,7 +27233,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -28761,7 +28852,8 @@
           "materials": false,
           "ids": false,
           "language": false,
-          "batch": false
+          "batch": false,
+          "feedback": false
         },
         "anyOf": [
           {
@@ -29004,7 +29096,6 @@
           "ecStocks": false,
           "ecRules": false,
           "ecNodes": false,
-          "taskId": false,
           "behaviorPlans": false,
           "machines": false,
           "behaviorInputs": false,
@@ -29308,6 +29399,11 @@
           {
             "required": [
               "delete"
+            ]
+          },
+          {
+            "required": [
+              "feedback"
             ]
           }
         ],

@@ -59,7 +59,7 @@ const texts = list(
     ['id', 'entryId', 'text']
   )
 );
-const materialKinds = [];
+const materialKinds = ['manuscripts'];
 const materials = list(
   object(
     {
@@ -72,6 +72,23 @@ const materials = list(
   )
 );
 const fields = {
+  feedback: list(
+    object(
+      {
+        id,
+        entryId: id,
+        lang: id,
+        variant: id,
+        quote: string,
+        message: string,
+        basis: string,
+        suggestion: string,
+        confidence: string,
+        category: string
+      },
+      ['id', 'entryId', 'message']
+    )
+  ),
   entries,
   usages,
   texts,
@@ -97,7 +114,18 @@ const omit = (obj, except) =>
       .filter((k) => !except.includes(k))
       .map((k) => [k, false])
   );
-const common = ['type', 'version', 'workspace', 'name', 'scope', 'mode', 'source', 'delete', 'baseline'];
+const common = [
+  'type',
+  'version',
+  'workspace',
+  'name',
+  'scope',
+  'mode',
+  'source',
+  'delete',
+  'baseline',
+  'taskId'
+];
 schema.allOf.push({
   if: { properties: { workspace: { const: 'writing' } } },
   then: {
@@ -106,7 +134,7 @@ schema.allOf.push({
       scope: { enum: ['all', 'selection'] },
       delete: { properties: omit(props.delete.properties, keys) }
     },
-    anyOf: [...keys, 'delete'].map((k) => ({ required: [k] })),
+    anyOf: [...keys, 'delete', 'feedback'].map((k) => ({ required: [k] })),
     if: { required: ['scope'], properties: { scope: { const: 'selection' } } },
     then: { required: ['ids'], properties: { ids: { minItems: 1 } } }
   }
@@ -144,6 +172,35 @@ for (const [k, d] of Object.entries({
     texts: [{ id: 'v1', entryId: 'door', text: '打开舱门' }]
   },
   full: sample,
+  dialogue: {
+    ...sample,
+    name: '沉船打捞 · 水下无线电',
+    entries: [
+      { id: 'diver', speaker: '潜水员' },
+      { id: 'radio', speaker: '接线员' }
+    ],
+    usages: [],
+    texts: [
+      { id: 'ask', entryId: 'diver', text: '这里还有人吗？', source: 'ai' },
+      { id: 'reply', entryId: 'radio', text: '听得见，请保持通话。', source: 'ai' }
+    ],
+    materials: [
+      {
+        kind: 'manuscripts',
+        id: 'manuscripts/signal',
+        entryId: 'diver',
+        value: {
+          id: 'signal',
+          name: '沉船无线电',
+          mode: 'dialogue',
+          parts: [
+            { entryId: 'diver', direction: '' },
+            { entryId: 'radio', direction: '压低声音' }
+          ]
+        }
+      }
+    ]
+  },
   delta
 }))
   fs.writeFileSync('docs/ai/examples/' + k + '.writing.json', JSON.stringify(d, null, 2) + '\n');
