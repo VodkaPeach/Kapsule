@@ -21,6 +21,7 @@
     interaction: '交互与焦点',
     worldId: '空间位置',
     displayId: '显示数据',
+    copyId: '文案与文字适配',
     imageMode: '图片呈现',
     variant: '组件变体',
     assetId: '图片素材',

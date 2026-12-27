@@ -274,64 +274,12 @@
             })
             .join('');
     }
-    function renderNode({ n, a, i }) {
-      if (!onScreen(a)) return '';
-      const hit =
-        !a.hud && s.hits && !s.player
-          ? `<g transform="translate(${a.dx} ${a.dy})" fill="#1cf59522" stroke="#22db99" stroke-dasharray="6 3">${T.shape(a, true)}</g>`
-          : '';
-      const opacity = a.transparent ? (s.view === 'canvas' && !s.player ? 0.28 : 0) : a.dimmed ? 0.52 : 1;
-      const ring = a.focused
-        ? `<rect x="${-a.w / 2 - 2}" y="${-a.h / 2 - 2}" width="${a.w + 4}" height="${a.h + 4}" rx="${(a.radius || 0) + 2}" fill="#83f7ff18" stroke="#80f6ff" stroke-width="3"/>`
-        : '';
-      return U.clipSVG(
-        a,
-        'ui-clip-' + i,
-        `<g data-ui-node="${esc(E.key(n))}" data-kind="${esc(n.type)}" data-w="${a.w}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})"
-        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''} opacity="${opacity}" ${a.blurred ? 'filter="url(#ui-blur)"' : ''} ${a.focused ? 'data-focused="true"' : ''}>${U.masked(a, i, U.graphic(a, mapping, i, s.wire && !s.player))}${hit}${ring}</g>`
-      );
-    }
     function paint() {
       const b = U.background(c, true);
-      const liveImage = (s.player || s.image === 'game') && b && !b.hidden;
-      const pages = U.openPages(c);
-      const picture =
-        liveImage && !pages.some((p) => p.under === 'hide') ? U.backdrop(c, d, T.background(mapping, d)) : '';
-      const shade = liveImage && picture ? `<rect width="100%" height="100%" fill="url(#shade)"/>` : '';
-      const safe =
-        s.safe && !s.player
-          ? `<rect x="${d.left + 0.5}" y="${d.top + 0.5}" width="${d.w - d.left - d.right - 1}" height="${d.h - d.top - d.bottom - 1}" class="ui-safe"/>
-        <path class="ui-axis" d="M${d.w / 2} 0v${d.h} M0 ${d.h / 2}h${d.w}"/>`
-          : '';
-      const cut = d.cut === '无' ? '' : T.guides({ settings: {} }, d);
-      board.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`);
+      board.setAttribute('viewBox', '0 0 ' + d.w + ' ' + d.h);
       board.dataset.back = s.image;
       board.innerHTML =
-        U.art.defs() +
-        '<defs><filter id="ui-blur"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
-        U.accessibleScene(
-          c,
-          (pages.some((p) => p.under === 'blur')
-            ? '<g filter="url(#ui-blur)">' + picture + '</g>'
-            : picture) +
-            (pages.some((p) => p.under === 'dim')
-              ? '<rect width="100%" height="100%" fill="#0213218c"/>'
-              : '') +
-            shade +
-            rows
-              .map(
-                (r) =>
-                  renderNode(r) +
-                  (r.a.copies || [])
-                    .map((copy, i) => renderNode({ ...r, a: { ...r.a, ...copy }, i: r.i + '-' + i }))
-                    .join('')
-              )
-              .join('') +
-            U.visualFeedback(c, d, rows) +
-            E.section('overlay')
-        ) +
-        cut +
-        safe +
+        U.sceneBody(c, rows, mapping, d, s, E.section('overlay')) +
         '<g id="ui-lines"></g><g id="ui-outlines"></g>';
       $('#ui-size').innerHTML =
         `<span>${U.icon('screen')}${esc(c.game?.name || '通用')} · ${esc(s.walk ? U.pageName(c, U.walkFrame(c, s.walk).pageId) : s.page ? U.pageName(c, s.page) : '场景 HUD')}</span><span>${d.w} × ${d.h}</span>`;

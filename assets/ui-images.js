@@ -13,6 +13,12 @@
   };
   const fonts = new Map();
   function fontName(mapping, n) {
+    if (n.fonts?.length)
+      return n.fonts
+        .map((fontId) => fontName(mapping, { fontId }))
+        .filter(Boolean)
+        .concat('sans-serif')
+        .join(',');
     const id = n.fontId;
     if (!id) return;
     const state = mapping.state;

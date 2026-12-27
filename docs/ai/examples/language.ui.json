@@ -1,0 +1,60 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "source": "water-alarm",
+  "name": "进水告警窄屏检查",
+  "uiPlans": [
+    {
+      "id": "sub",
+      "name": "舱内界面",
+      "nodes": [
+        {
+          "id": "flood",
+          "type": "提示",
+          "label": "进水告警",
+          "x": 180,
+          "y": 62,
+          "w": 320,
+          "h": 58,
+          "font": 20,
+          "copyId": "alarm"
+        }
+      ]
+    }
+  ],
+  "uiLanguages": [
+    { "id": "zh", "name": "中文", "locale": "zh-CN" },
+    { "id": "ar", "name": "阿拉伯语", "locale": "ar", "mirror": true, "direction": "rtl" }
+  ],
+  "uiCopyLinks": [
+    {
+      "id": "alarm",
+      "name": "舱室警报",
+      "sample": "**舱内进水**，请在 {剩余} 秒内关闭水密门。",
+      "variables": [{ "key": "剩余", "kind": "literal", "value": "12" }],
+      "fit": { "order": ["wrap", "shrink", "short", "strict"], "min": 15, "lines": 2 },
+      "limit": 20,
+      "feedback": "请核对水密门的操作时间并提供短版。"
+    }
+  ],
+  "uiPreviews": [{ "id": "alarm-test", "name": "长提示", "types": { "languageId": "ar", "growth": 50 } }],
+  "uiChecks": [
+    {
+      "id": "try-both",
+      "name": "舱室告警试排",
+      "which": "text",
+      "situations": [
+        { "sheetRef": "sub", "device": "16:9", "languageId": "zh", "input": "keyboard" },
+        {
+          "sheetRef": "sub",
+          "device": "19.5:9",
+          "rotated": true,
+          "languageId": "ar",
+          "previewId": "alarm-test",
+          "input": "touch"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v42';
+const CACHE_NAME = 'capsule-board-static-v43';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const CORE_ASSETS = [
   './assets/ui-preview.css',
   './assets/ui-flow.css',
   './assets/ui-timeline.css',
+  './assets/ui-language.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -161,6 +162,7 @@ const CORE_ASSETS = [
   './assets/ui-arrange.js',
   './assets/ui-audit.js',
   './assets/ui-resources.js',
+  './assets/ui-relink.js',
   './assets/ui-values.js',
   './assets/ui-states.js',
   './assets/ui-world.js',
@@ -171,6 +173,11 @@ const CORE_ASSETS = [
   './assets/ui-motion.js',
   './assets/ui-feedback.js',
   './assets/ui-teaching.js',
+  './assets/ui-typeset.js',
+  './assets/ui-copy.js',
+  './assets/ui-language.js',
+  './assets/ui-glyphs.js',
+  './assets/ui-checks.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -384,7 +391,9 @@ const CORE_ASSETS = [
   './assets/ui-dive.js',
   './assets/ui-dive-feedback.js',
   './assets/ui-artwork.js',
+  './assets/ui-print.js',
   './assets/ui-effects.js',
+  './assets/ui-figure.js',
   './assets/ui-output.js',
   './assets/ui-panels.js',
   './assets/ui-commands.js',
@@ -404,6 +413,9 @@ const CORE_ASSETS = [
   './assets/ui-motion-editor.js',
   './assets/ui-timeline.js',
   './assets/ui-lesson-editor.js',
+  './assets/ui-language-editor.js',
+  './assets/ui-copy-editor.js',
+  './assets/ui-check-editor.js',
   './assets/ui-gestures.js',
   './assets/ui-editor.js',
   './assets/behavior-editor.js',

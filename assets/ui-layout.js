@@ -54,6 +54,7 @@
       'tint',
       'worldId',
       'displayId',
+      'copyId',
       'variant',
       'assetId',
       'fontId'

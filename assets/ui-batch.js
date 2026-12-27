@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const U = window.UID,
-    { B, checkBox, button, line, grid, names, named, decide, bind, list } = U;
+    { checkBox, line, grid, names, decide, list } = U;
   const { esc, number, field, choice } = K;
   const attributes = [
     'alpha',
@@ -201,115 +201,7 @@
         f.querySelector('[data-value-box]').hidden = f.elements.operation.value === 'restore';
       };
     }
-    function audit() {
-      const checks = (title, k, opts, selected) =>
-        '<fieldset class="ui-pickset"><legend>' +
-        title +
-        '</legend>' +
-        opts.map(([id, name]) => checkBox(k, name, id === selected, id)).join('') +
-        '</fieldset>';
-      decide(
-        '选择要检查的画面',
-        checks('游戏场景', 'game', [['', '通用'], ...names(E.c.design.gameScenes)], s.game || '') +
-          checks('设备', 'device', devices(), s.device || '') +
-          E.section('auditOptions') +
-          choice(
-            'which',
-            '检查项目',
-            [
-              ['all', '视觉信息与触控'],
-              ['visual', '仅视觉信息'],
-              ['input', '仅触控范围']
-            ],
-            'all'
-          ),
-        (d, cmd, fd) => {
-          const games = fd.getAll('game'),
-            screens = fd.getAll('device');
-          if (!games.length || !screens.length) return '请至少选择一个游戏场景和一台设备';
-          const contexts = games.flatMap((game) => screens.map((device) => ({ ...s, game, device })));
-          E.auditReport(contexts, d.which);
-        },
-        '开始检查'
-      );
-    }
-    function report(contexts, which) {
-      const all = [],
-        groups = contexts.map((ctx) => {
-          const c = U.context(E.c.state, ctx);
-          const problems = U.inspect(c).filter(
-            (p) => which === 'all' || (p.type === '触控') === (which === 'input')
-          );
-          const device = devices().find(([k]) => k === ctx.device)?.[1];
-          return (
-            '<section class="ui-audit"><strong>' +
-            esc((c.game?.name || '通用') + ' · ' + device + ' · ' + problems.length + ' 项') +
-            '</strong>' +
-            problems
-              .map((r) => {
-                const i = all.push({ ctx, c, r }) - 1;
-                const manual = c.design.uiWaivers?.find((v) => v.stamp === r.stamp);
-                return (
-                  '<div><span>' +
-                  esc(
-                    (manual ? '已说明' : r.severity) + ' · ' + r.message + (manual ? ' · ' + manual.name : '')
-                  ) +
-                  '</span>' +
-                  button('auditLocate', '定位', i) +
-                  (r.fix ? button('auditFix', '预览调整', i) : '') +
-                  (!manual && ['遮挡', '触控'].includes(r.type) && r.other
-                    ? button('auditAllow', '有意重叠', i)
-                    : '') +
-                  '</div>'
-                );
-              })
-              .join('') +
-            '</section>'
-          );
-        });
-      const locate = (i) => {
-        const { ctx, r } = all[i];
-        Object.assign(s, ctx, { selected: [r.id], scope: ctx.game ? 'scene' : 'base', tab: 'layers' });
-        E.fit();
-        draw();
-      };
-      E.actions.auditLocate = locate;
-      E.actions.auditFix = (i) => {
-        const { ctx, c, r } = all[i],
-          n = U.visibleNodes(c).find((v) => U.viewId(c, v) === r.id),
-          a = U.project(c, n);
-        const scope = ctx.game ? 'combo' : 'device';
-        decide('移回安全区', line(r.message + ' · ' + U.range[scope]) + U.delta(a, r.fix), () => {
-          if (U.project(c, n).locked) return '图层已锁定';
-          commit(() => U.edit(c, n, r.fix, scope));
-          locate(i);
-          E.setScope(scope);
-          E.redraw();
-        });
-      };
-      E.actions.auditAllow = (i) => {
-        const { r } = all[i];
-        named(
-          '记录重叠原因',
-          '',
-          (name) => {
-            commit((c) => U.create(c.design.uiWaivers, name, { stamp: r.stamp }));
-            report(contexts, which);
-          },
-          line(r.message + '。受影响的设计变更后需要重新核对。')
-        );
-      };
-      bind(
-        decide(
-          '画面检查 · ' + contexts.length + ' 种组合',
-          groups.join('') + line('对比度与文字宽度为预估值，请结合实际底图核对。'),
-          null,
-          '完成'
-        ),
-        E
-      );
-    }
-    E.auditReport = report;
-    Object.assign(E.actions, { batch, audit });
+    E.devices = devices;
+    Object.assign(E.actions, { batch });
   });
 })();

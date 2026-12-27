@@ -23,7 +23,10 @@ const values = Object.fromEntries(
     [['w', 'h', 'font', 'hitW', 'hitH'], positive],
     [['radius', 'minW', 'minH', 'maxW', 'maxH', 'limit', 'stroke'], offset],
     [['scale', 'ratio', 'locked', 'hidden', 'gradient', 'shadow', 'noText'], flag],
-    [['label', 'sample', 'family', 'icon', 'assetId', 'fontId', 'variant', 'worldId', 'displayId'], text],
+    [
+      ['label', 'sample', 'family', 'icon', 'assetId', 'fontId', 'variant', 'worldId', 'displayId', 'copyId'],
+      text
+    ],
     [['tint', 'line', 'color'], { type: 'string', pattern: '^(#[a-fA-F0-9]{6})?$' }],
     [['widthMode', 'heightMode'], enumeration('fixed', 'percent', 'fill', 'content')]
   ].flatMap(([keys, value]) => keys.map((k) => [k, value]))
@@ -151,7 +154,12 @@ for (const file of [
   'input',
   'motion',
   'feedback',
-  'teaching'
+  'teaching',
+  'typeset',
+  'copy',
+  'language',
+  'glyphs',
+  'checks'
 ])
   require('../assets/ui-' + file + '.js');
 const ref = (name) => ({ $ref: '#/$defs/' + name });
@@ -287,7 +295,68 @@ const tracks = list(
     ['id', 'name', 'channel', 'duration']
   )
 );
+const growth = enumeration(0, 30, 50, 100);
+const types = object({
+  languageId: text,
+  edition: known('editions'),
+  stress: known('extremes'),
+  growth,
+  mirror: flag,
+  target: text
+});
+const copyKeys = { entryId: id, usageId: id, revisionId: id, variant: text };
 const extra = {
+  uiLanguages: {
+    locale: id,
+    direction: enumeration('', 'ltr', 'rtl'),
+    mirror: flag,
+    fonts: list(object({ fontId: id }, ['fontId']))
+  },
+  uiCopyLinks: {
+    ...copyKeys,
+    shortVariant: text,
+    feedback: text,
+    limit: offset,
+    sample: text,
+    fit: object(
+      {
+        order: { ...list(known('fitting')), minItems: 1, uniqueItems: true },
+        min: positive,
+        maxW: positive,
+        maxH: positive,
+        lines: { type: 'integer', minimum: 1 }
+      },
+      ['order']
+    ),
+    variables: list(
+      object({ key: id, kind: known('varTypes'), value: scalar, assetId: id, capsuleId: id, displayId: id }, [
+        'key',
+        'kind'
+      ])
+    )
+  },
+  uiChecks: {
+    which: known('checkSets'),
+    situations: {
+      ...list(
+        object({
+          sheetRef: text,
+          planRef: text,
+          gameRef: text,
+          pageId: text,
+          previewId: text,
+          languageId: text,
+          deviceRef: text,
+          device: text,
+          rotated: flag,
+          input: enumeration('touch', 'keyboard', 'gamepad'),
+          edition: known('editions'),
+          growth
+        })
+      ),
+      minItems: 1
+    }
+  },
   uiMotions: {
     frames: {
       ...list(
@@ -455,6 +524,7 @@ const extra = {
     page: text,
     stack: list(anyObject),
     language: text,
+    types,
     themeId: id,
     access,
     input: text,
@@ -526,7 +596,7 @@ const extra = {
     regions: list(
       object({ name: text, x: offset, y: offset, w: positive, h: positive }, ['name', 'x', 'y', 'w', 'h'])
     ),
-    copyRefs: list({ type: 'object' })
+    copyRefs: list(object({ ...copyKeys, lang: id, where: text }, ['entryId', 'revisionId', 'lang']))
   },
   uiFiles: { mime: id, data: text }
 };

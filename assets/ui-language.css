@@ -1,0 +1,293 @@
+.map-dialog:has(.ui-compare-grid) {
+  width: min(1280px, 96vw);
+}
+.map-dialog:has(.ui-compare-grid, .ui-copy-form, .ui-font-order, .ui-audit-builder, .ui-report) .modal-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui-language-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ui-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.ui-types-side {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 9px;
+}
+.ui-types-side h3 {
+  font-size: 14px;
+  margin: 0;
+}
+.ui-types-side [data-figure] {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ui-types-side [data-figure] > svg,
+.ui-figure > svg {
+  width: 100%;
+  height: auto;
+  max-height: 48vh;
+  display: block;
+}
+.ui-types-side svg svg,
+.ui-figure svg svg {
+  max-height: none;
+}
+.ui-types-side details {
+  font-size: 12px;
+  padding-block: 4px;
+}
+.ui-types-side b {
+  padding-right: 9px;
+}
+.ui-types-side summary,
+.ui-copy-form summary {
+  cursor: pointer;
+  color: var(--ink-secondary);
+}
+.ui-copy-form,
+.ui-font-order,
+.ui-audit-builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.ui-font-order {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+}
+.ui-copy-form label,
+.ui-copy-form input,
+.ui-copy-form select,
+.ui-copy-form textarea,
+.ui-types-side select,
+.ui-font-order select {
+  max-width: 100%;
+  min-width: 0;
+}
+.ui-copy-form .ui-copy-tools,
+.ui-var-tools,
+.ui-order {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ui-order select {
+  width: auto;
+  flex: 1;
+  min-width: 9em;
+}
+.ui-copy-form .ui-order,
+.ui-copy-form .ui-copy-slot {
+  padding-block: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ui-copy-form .ui-copy-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.ui-copy-slot > div {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.ui-copy-slot small {
+  display: block;
+  color: var(--ink-muted);
+}
+.ui-copy-form details[open] > summary {
+  margin-bottom: 8px;
+}
+.ui-copy-form textarea {
+  min-height: 54px;
+  width: 100%;
+}
+.ui-copy-form .ui-inline-error {
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.ui-copy-form .ui-variable {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.ui-variable [hidden] {
+  display: none !important;
+}
+.ui-copy-reading {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent);
+  line-height: 1.6;
+}
+@media (max-width: 780px) {
+  .ui-compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-types-side + .ui-types-side {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 12px;
+  }
+  .ui-compare-grid input,
+  .ui-compare-grid select,
+  .ui-order select {
+    font-size: 12px;
+  }
+}
+.map-dialog:has(.ui-compare-grid) form {
+  max-height: 94dvh;
+}
+.map-dialog:has(.ui-compare-grid) .modal-body {
+  max-height: calc(94dvh - 100px);
+}
+.ui-types-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+.ui-types-controls > .ui-pair-grid {
+  display: contents;
+}
+.ui-types-controls label {
+  min-width: 0;
+}
+.map-dialog .ui-types-controls select {
+  height: 31px;
+  padding-block: 3px;
+}
+.map-dialog
+  :is(.ui-compare-grid, .ui-language-actions, .ui-copy-form, .ui-report, .ui-audit-builder)
+  .text-btn {
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.map-dialog
+  :is(.ui-compare-grid, .ui-language-actions, .ui-copy-form, .ui-report, .ui-audit-builder)
+  .text-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ui-types-side [data-figure] > svg {
+  max-height: 39dvh;
+  background: #0c1622;
+}
+@media (min-width: 960px) {
+  .ui-types-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ui-types-controls label {
+    font-size: 12px;
+  }
+}
+.map-dialog:has(.ui-compare-grid, .ui-copy-form, .ui-audit-builder, .ui-report) {
+  max-height: 96dvh;
+}
+.map-dialog:has(.ui-compare-grid, .ui-copy-form, .ui-audit-builder, .ui-report) .modal-body {
+  min-height: 0;
+}
+.ui-copy-form [hidden] {
+  display: none !important;
+}
+.ui-font-order label {
+  min-width: 0;
+}
+.ui-copy-form .ui-copy-slot .text-btn {
+  padding: 5px;
+}
+.map-dialog:has(.ui-report, .ui-audit-builder) {
+  width: min(800px, 94vw);
+}
+.map-dialog:has(.ui-report, .ui-audit-builder) .modal-body {
+  max-height: calc(92dvh - 110px);
+}
+.ui-report {
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.55;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-verdict {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.ui-verdict[data-result='已通过'] {
+  color: var(--accent);
+}
+.ui-verdict[data-result='未通过'] {
+  color: var(--danger);
+}
+.ui-report summary {
+  cursor: pointer;
+  padding-block: 9px;
+  font-weight: 600;
+}
+.ui-report summary > .ui-verdict {
+  margin-right: 6px;
+}
+.ui-check-group {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ui-check-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0 9px 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.ui-check-row b {
+  padding-right: 0.75em;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+.ui-check-row small {
+  display: block;
+  color: var(--ink-muted);
+}
+.ui-audit-builder .ui-pickset {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 6px 14px;
+  overflow-wrap: anywhere;
+}
+.ui-audit-builder .ui-pickset label {
+  max-width: 100%;
+}
+@media (max-width: 580px) {
+  .ui-check-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-left: 0;
+    gap: 5px;
+  }
+  .ui-check-row > div:last-child {
+    grid-column: 2;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .ui-report summary {
+    font-size: 12px;
+  }
+  .ui-audit-builder .ui-copy-form .ui-copy-slot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

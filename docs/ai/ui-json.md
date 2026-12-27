@@ -102,3 +102,13 @@
 - `uiFeedback.tracks` 各自设置 `channel`、`delay`、`duration`、`strength` 和 `clock`。时间使用秒，`ui` 表示界面时间，`game` 随游戏减速和暂停。`targets` 使用界面方案、控制方案或页面引用和局部图层标识。音频用 `assetId` 关联真实本地素材。没有文件时保留时长、字幕和设计说明。
 - 轨道按渠道与 `group` 处理同组冲突。`policy` 可取 `parallel`、`merge`、`queue`、`drop`、`preempt`、`replace` 或 `cancel`。`ttl` 限制排队时间，`cooldown` 控制再次播放，`until` 指定中断事件。`uiPreviews.access` 可保存缩放、色觉、静音、字幕和减弱刺激的预览选择。
 - `uiLessons.steps` 的 `complete` 决定完成条件。`independent` 需要收起提示再成功。`interrupt` 可设置紧急告警后的恢复方式。`uiCases` 可以包含教学操作与外部响应。不得把示例、字幕、波形或模拟手柄响应标记为玩家已经操作或设备实测。
+
+## 文案试排与批量检查
+
+[进水告警窄屏检查](examples/language.ui.json)用示例值替换倒计时变量，并在旋转后的长屏上模拟文字增长。示例未包含译文或审批结果。打开「资源 → 检查多种布局」，重跑「舱室告警试排」。
+
+- `uiLanguages` 用 `locale` 选择语言，`direction` 可设 `ltr` 或 `rtl`。`mirror` 控制布局镜像，`fonts` 按优先级列出 `fontId`。`uiPreviews.types` 可保存 `languageId`、`edition`、`growth`、`stress` 等试排条件。`edition` 分为 `formal`、`candidate` 和 `latest`。模拟增长和极端文本不改原文。
+- `uiCopyLinks` 使用文案策划的 `entryId`、`usageId`、`variant`，可指定候选 `revisionId` 和短版 `shortVariant`。图层、教学步骤、反馈轨道与操作提示通过 `copyId` 引用它。`variables` 用 `key` 关联正文中的 `{变量名}`。可选择示例、显示数据、当前值、最大值、胶囊名称、素材图标或按键。`**文字**` 会强调显示。`sample`、`feedback`、`limit` 用于试排和提出修改建议。
+- `fit.order` 依次尝试 `wrap`、`grow`、`shrink`、`short` 等方式。用 `maxW`、`maxH`、`lines`、`min` 约束宽高、行数与字号。`short` 只使用已批准且位置可用的短版。`scroll`、`ellipsis` 或 `strict` 只能放在最后，保留全文。素材内固定文字在 `uiAssets.copyRefs` 逐项登记使用时的版本、语言和位置。引用过期时需检查图片、字幕或录音本身。
+- `uiChecks.situations` 保存画面组合，按 `sheetRef`、`planRef`、`gameRef`、`pageId`、`previewId`、`languageId`、`deviceRef` 或内置 `device`、`rotated` 和 `input` 还原情境。`which` 允许 `all`、`visual`、`input`、`text`。不导入检查执行历史。人工说明只适用于完全匹配的重叠问题。
+- 交换文件只携带文案引用与界面设置。收到 AI 改写时，交给文案策划创建候选并审核。目标工程缺少对应文案库、版本或审批时，明确标为未验证。

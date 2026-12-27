@@ -133,6 +133,8 @@
     const url = n.icon && mapping.controls.media?.[n.icon];
     const custom = () => {
       if (n.dataMissing && !n.sample?.trim().replace('—', '')) return plate() + centered(w, h, '—', f, c);
+      if (n.print && U.textual.has(type) && !['目标标记', '物品格'].includes(type))
+        return U.copyArt(n, mapping, index, plate, c);
       switch (type) {
         case '地图':
           if (n.worldError) return plate() + centered(w, h, '地图来源缺失', Math.min(f, w / 7), c);
@@ -232,7 +234,7 @@
           return (
             plate('#0d233bd6') +
             numS(6, Math.min(h - 2, 16), n.slotIndex || '', Math.min(12, f), '#a3c6d6') +
-            (!url && n.sample ? slotContent(n, c) : '')
+            (n.print ? U.printArt(n, mapping, index, c) : !url && n.sample ? slotContent(n, c) : '')
           );
         case '容器':
         case '矩形面板':
@@ -275,7 +277,8 @@
         boxS(-w / 2, -h / 2, w, h, 0, '#112b40bf', '#e2f2fb', 1) +
         textS(0, 5, name, Math.min(18, w / Math.max(1, name.length)), '#fff', 'middle')
       );
-    const oldHUD = n.hud && n.stroke == null && mapping.layout?.sheet?.legacy && T.hudTypes.includes(n.type);
+    const oldHUD =
+      !n.print && n.hud && n.stroke == null && mapping.layout?.sheet?.legacy && T.hudTypes.includes(n.type);
     const shape = oldHUD ? '' : artwork(n, mapping, index);
     const font = { mono: 'monospace', serif: 'serif', sans: 'sans-serif' };
     const inner = shape

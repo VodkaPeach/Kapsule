@@ -134,6 +134,7 @@
       part(
         '工程素材',
         `<input id="ui-asset-search" class="ui-search" type="search" aria-label="搜索素材" placeholder="名称、标签、作者" value="${esc(s.assetQuery)}">` +
+          repairButton() +
           selector('assetKind', '类别', [['', '全部'], ...U.assetKinds], s.assetKind || '') +
           '<div id="ui-gallery">' +
           gallery() +
@@ -260,6 +261,87 @@
       );
       bind(f, E);
     }
+    function repairButton() {
+      const total = U.missingFiles(E.c.state).length;
+      return total ? B('repairAssets', 'folder', '补齐文件 · ' + total) : '';
+    }
+    function repairAssets() {
+      E.dispatch('freeze');
+      const state = host.get(),
+        ctx = E.c;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = Object.keys(mimeByExt)
+        .map((v) => '.' + v)
+        .join(',');
+      input.multiple = true;
+      input.onchange = async () => {
+        const files = [],
+          errors = [];
+        for (const f of input.files) {
+          try {
+            files.push(await readFile(f));
+          } catch (e) {
+            errors.push(f.name + ' · ' + (e.message || '无法读取'));
+          }
+        }
+        if (state !== host.get() || ctx !== E.c || E.area.hidden)
+          return host.toast('工程已变化，请重新选择文件');
+        const rows = U.missingFiles(state);
+        const selected = U.matchFiles(rows, files);
+        decide(
+          '补齐缺失文件',
+          line('同名且类型一致的文件已选中。逐项确认后补齐原文件，全部引用会一起恢复。') +
+            (errors.length ? list(errors) : '') +
+            rows
+              .map((r, i) => {
+                const uses = r.assets.flatMap((a) => U.assetUses(state, a.id));
+                return (
+                  choice(
+                    'm' + i,
+                    esc((r.names[0] || r.id) + ' · ' + r.type),
+                    [
+                      ['-1', '稍后补齐'],
+                      ...files.flatMap((f, k) =>
+                        U.mediaKind(f.kind) === r.type
+                          ? [
+                              [
+                                String(k),
+                                f.filename +
+                                  (f.width
+                                    ? ' · ' + f.width + ' × ' + f.height
+                                    : f.duration
+                                      ? ' · ' + U.fmt(f.duration) + ' 秒'
+                                      : '')
+                              ]
+                            ]
+                          : []
+                      )
+                    ],
+                    String(selected[i])
+                  ) +
+                  (uses.length
+                    ? line(
+                        uses.slice(0, 3).join('、') + (uses.length > 3 ? ' 等 ' + uses.length + ' 处' : '')
+                      )
+                    : '')
+                );
+              })
+              .join(''),
+          (d) => {
+            const pairs = rows.flatMap((r, i) =>
+              files[d['m' + i]] ? [{ key: r.key, file: files[d['m' + i]] }] : []
+            );
+            if (!pairs.length) return '请至少为一项选择文件';
+            if (host.get() !== state) return '工程已变化，请重新选择文件';
+            commit((c) => U.repairFiles(c, pairs));
+            host.toast('已补齐 ' + pairs.length + ' 个文件');
+          },
+          files.length ? '补齐所选' : []
+        );
+      };
+      input.click();
+    }
     function upload(previous, target) {
       const ctx = E.c;
       const types =
@@ -345,6 +427,7 @@
       typeface: (id) => E.patch('fontId', id)
     });
     Object.assign(E.actions, {
+      repairAssets,
       assetAdd: () => upload(),
       assetEdit: (id) => editAsset(byId(id)),
       assetUpdate: (id) => upload(byId(id)),

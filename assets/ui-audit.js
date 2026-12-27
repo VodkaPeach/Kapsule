@@ -31,11 +31,17 @@
     const visible = rows.filter(
       ({ a }) => !a.hidden && (a.hud || !c.settings.input || c.settings.input === 'touch')
     );
+    const textSettings = U.types(c),
+      open = U.openFrames(c).map((f) => f.pageId);
     const add = (type, r, message, severity = '警告', other, fix) => {
       const signature = (x) =>
         x && [
           x.n.id,
           x.n.hud,
+          x.n.pageId,
+          x.a.copy?.revision?.id,
+          x.a.print?.size,
+          x.a.print?.full,
           x.a.x,
           x.a.y,
           x.a.w,
@@ -65,6 +71,12 @@
         c.settings.previewId,
         c.settings.page,
         c.settings.lang,
+        c.settings.input,
+        c.settings.theme,
+        open,
+        textSettings.locale,
+        textSettings.language?.id,
+        textSettings.edition,
         type,
         message,
         signature(r),
