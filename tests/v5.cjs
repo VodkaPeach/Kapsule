@@ -104,7 +104,6 @@ require('../assets/behavior-test-model.js');
 require('../assets/behavior-joint-model.js');
 require('../assets/behavior-dependencies.js');
 require('../assets/behavior-versions.js');
-require('../assets/behavior-review.js');
 require('../assets/behavior-advanced-sample.js');
 require('../assets/behavior-run.js');
 require('../assets/behavior-checks.js');
