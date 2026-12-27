@@ -634,6 +634,7 @@ async function installed(manifestId) {
     assert.match(await reopened.innerText('#sb-chart'), /等待撤离/);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().behavior), behavior);
     console.log('PASS installed PWA preserves four linked behavior diagrams, clears temporary runs and supports offline editing');
+    await require('./support/behavior-pwa.cjs').offline(reopened,behavior);
     await reopened.click('[data-area=progression]');
     await reopened.locator('.pg-node').first().waitFor();
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);

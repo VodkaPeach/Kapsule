@@ -539,7 +539,7 @@
           '<div class="sb-config-row" style="--depth:' +
           Math.min(6, level) +
           '">' +
-          '<button type="button" class="sb-record" data-sb="edit" data-val="' +
+          '<button type="button" class="sb-config-item" data-sb="edit" data-val="' +
           esc(a.id) +
           '"><b>' +
           esc(a.name) +

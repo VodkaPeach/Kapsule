@@ -60,9 +60,7 @@
         } else B.validateRow(k, r);
       }
     }
-    if (!data.behaviorPlans?.some((p) => p.id === data.root)) return false;
-
-    return true;
+    return !!data.behaviorPlans?.some((p) => p.id === data.root);
   }
   const expandBlueprint = (data) => ({ ...B.empty(), groups: [], items: [], ...structuredClone(data) });
   B.types.blueprint = validBlueprint;

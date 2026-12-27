@@ -48,9 +48,55 @@
     delay: '延迟',
     parentId: '父节点',
     nodeType: '节点类型',
-    result: '结果'
+    result: '结果',
+    machineId: '所属图表',
+    planId: '行为方案',
+    trigger: '触发方式',
+    when: '执行时机',
+    stateId: '所属状态',
+    transitionId: '所属转换',
+    parent: '上级',
+    sharedKey: '共享名称',
+    compare: '比较',
+    choices: '枚举值',
+    mode: '模式',
+    duration: '持续秒数',
+    columnId: '规则列',
+    rowId: '规则行',
+    nodeId: '行为树节点',
+    portId: '输入输出',
+    stepId: '步骤',
+    entryId: '指定入口',
+    policy: '匹配策略',
+    strategy: '选择策略',
+    flags: '开关',
+    fromId: '发起者',
+    toId: '接收者',
+    execution: '完成方式',
+    enabled: '启用',
+    required: '必填',
+    ttl: '有效期',
+    confidence: '可信度',
+    weightExpr: '动态权重',
+    targetCapsuleId: '感知对象',
+    slot: '互斥组',
+    cooldown: '冷却秒数',
+    chance: '概率',
+    repeat: '允许重复',
+    interrupt: '中断',
+    delaySeconds: '延迟秒数',
+    sources: '候选来源',
+    weights: '评分系数',
+    hold: '保持时间',
+    margin: '切换分差',
+    pursue: '丢失后追踪',
+    history: '恢复方式',
+    retain: '保留进度',
+    child: '子状态',
+    final: '结束状态',
+    draft: '待完善'
   };
-  const caption = (x) => x?.name || x?.text || B.operations[x?.kind] || x?.id || '未设置';
+  const caption = (x) => x?.name || x?.title || x?.text || B.operations[x?.kind] || x?.id || '未设置';
   const text = (v) =>
     v == null ? '未设置' : typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : B.valueText(v);
   function display(e, k, f, v, source = e.d) {
@@ -58,6 +104,20 @@
     const lookup = type === 'items' ? e.s.items : source[type];
     if (lookup && v)
       return caption(B.find(lookup, v) || B.find(e.d[type] || [], v) || { name: e.caps.get(v)?.title || v });
+    if (v != null) {
+      const dictionary = {
+        trigger: Object.fromEntries(B.triggers),
+        condition: Object.fromEntries(B.conditionKinds),
+        when: B.phases,
+        operator: B.predicateKinds,
+        op: B.operators,
+        scope: B.scopes,
+        kind: k === 'behaviorSteps' ? B.operations : k === 'behaviorSenses' ? B.senseKinds : B.inputLabels,
+        interrupt: B.interrupts,
+        strategy: B.targetStrategies
+      };
+      if (dictionary[f] && Object.hasOwn(dictionary[f], v)) return dictionary[f][v];
+    }
     if (f === 'ownFields') return (v || []).map((key) => labels[key] || key).join('、') || '无';
     return text(v);
   }
@@ -140,7 +200,7 @@
         return (
           '<div class="sb-config-row"><button type="button" data-sb="combine" data-val="' +
           esc(b.capsuleId) +
-          '" class="sb-record"><b>' +
+          '" class="sb-config-item"><b>' +
           esc(cap?.title || b.capsuleRef?.name) +
           '</b><small>' +
           esc('默认组合 · ' + (plans.map((p) => p.name).join('、') || '全部停用')) +
@@ -294,7 +354,18 @@
           const fields = only
             ? c.fields
             : [...new Set([...Object.keys(c.from || {}), ...Object.keys(c.to || {})])].filter((f) => f !== 'id');
-          const label = B.labels[c.k] + ' · ' + caption(c.to || c.from);
+          const target = c.to || c.from,
+            rows = c.to ? e.d : past;
+          const name = (k, id) => B.find(rows[k] || [], id)?.name || B.find(e.d[k] || [], id)?.name || '未指定';
+          const title =
+            c.k === 'transitions'
+              ? name('states', target.from) + ' → ' + name('states', target.to)
+              : c.k === 'behaviorCells'
+                ? name('behaviorRows', target.rowId) + ' / ' + name('behaviorColumns', target.columnId)
+                : c.k === 'behaviorArgs'
+                  ? name('behaviorPorts', target.portId)
+                  : caption(target);
+          const label = B.labels[c.k] + ' · ' + title;
           const values = fields
             .map((key) => {
               const left = display(e, c.k, key, c.from?.[key], past),
@@ -359,7 +430,7 @@
     return B.differenceGroups(source, current);
   }
   const storedRow = (v, lib) =>
-    '<div class="sb-config-row"><div class="sb-record"><b>' +
+    '<div class="sb-config-row"><div class="sb-config-item"><b>' +
     esc(v.name) +
     '</b><small>' +
     esc(
@@ -457,7 +528,7 @@
         const opt = { copy: v.mode === 'copy', name: v.name.trim(), links, independent: !!v.independent };
         const ok = e.edit(
           (d, s) => {
-            const result = lib ? B.insertBlueprint(s, data, opt) : B.restoreVersion(s, version, opt);
+            const result = lib ? B.insertBlueprint(s, version.data, opt) : B.restoreVersion(s, version, opt);
             p = result.plan || result;
             window.KapsuleProjects.normalize(s);
           },

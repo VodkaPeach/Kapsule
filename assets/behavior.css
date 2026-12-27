@@ -865,7 +865,7 @@
   padding: 5px 0 5px calc(var(--depth, 0) * 20px);
   border-bottom: 1px solid var(--border-subtle);
 }
-.sb-record {
+.sb-config-item {
   border: 0;
   border-radius: var(--radius-sm);
   display: flex;
@@ -882,16 +882,16 @@
   line-height: 1.45;
   color: var(--ink-primary);
 }
-button.sb-record {
+button.sb-config-item {
   cursor: pointer;
 }
-button.sb-record:hover {
+button.sb-config-item:hover {
   background: var(--bg-hover);
   color: var(--accent);
 }
-.sb-record b,
-.sb-record small,
-.sb-record p {
+.sb-config-item b,
+.sb-config-item small,
+.sb-config-item p {
   max-width: 100%;
 }
 .sb-use {
@@ -988,7 +988,7 @@ button.sb-record:hover {
   .sb-config-main .sb-heading {
     gap: 5px;
   }
-  .sb-config .sb-record {
+  .sb-config .sb-config-item {
     padding-inline: 2px;
   }
 }
