@@ -418,3 +418,57 @@ assert.deepEqual(B.jointSample(), require('../docs/ai/examples/engine-room.behav
     'PASS a higher priority swimmer takes the movement channel, then a fresh path and the original remaining deadline resume'
   );
 }
+
+{
+  const left = X.preview(blank(), B.jointLevel()).result;
+  const src = X.preview(left, B.jointSample()).result;
+  let n = 0;
+  for (const seed of [1, 70, 257]) {
+    const w = new L.Walk(src, { journeyId: src.levelDesign.journeys[0].id, seed });
+    w.advance(6, { auto: true });
+    const stop = w.cursor;
+    w.advance(25, { auto: true });
+    const prior = structuredClone(w.log);
+    const times = w.log.filter((a) => a.behaviorKind === 'transition').map((a) => [a.t, a.text]);
+    assert.deepEqual(
+      times.map((a) => a[0]),
+      [1, 4, 7, 9, 10.9]
+    );
+    assert(!w.q.block && w.q.finished);
+    const after = structuredClone(w.q);
+    w.restore(stop);
+    w.advance(25, { auto: true });
+    assert.deepEqual(w.q, after);
+    assert.deepEqual(w.log, prior);
+    n++;
+  }
+  console.log('PASS complete automatic journey, duration, 3 seeds and door checkpoint reruns', n);
+}
+for (const n of [5, 30, 100]) {
+  const trial = structuredClone(s),
+    t = trial.behavior,
+    z = trial.levelDesign;
+  z.triggers = [];
+  const original = z.patrols.find((a) => a.objectId === fish.id);
+  for (let i = 1; i < n; i++) {
+    const id = 'load-' + i;
+    z.objects.push({ ...fish, id, name: '巡游鱼 ' + id });
+    z.patrols.push({ ...original, id: 'track' + i, objectId: id });
+    B.copyOverrides(t, new Map([[fish.id, id]]));
+  }
+  P.normalize(trial);
+  const now = performance.now(),
+    w = start(trial);
+  w.advance(0.5);
+  const point = w.cursor;
+  w.advance(0.5);
+  const elapsed = Math.round(performance.now() - now),
+    q = structuredClone(w.q);
+  assert.equal(w.joint.status().length, n);
+  assert(!w.q.block);
+  assert.equal(w.q.t, 1);
+  w.restore(point);
+  w.advance(0.5);
+  assert.deepEqual(w.q, q);
+  console.log(n, 'actors / 1s joint fixed patrol in', elapsed, 'ms. rewind and replay identical');
+}

@@ -1,0 +1,24 @@
+'use strict';
+// Only the offline model scripts run here. The page keeps the saved design, queue and checkpoint transaction.
+self.window = self;
+function load(area, modules) {
+  importScripts(...modules.split(' ').map((name) => area + '-' + name + '.js'));
+}
+load(
+  'level',
+  'model structure dynamics events analysis handoff geometry layout versions space patrol spawn spatial-checks walk-rules walk-space walk walk-events walk-motion walk-time report cases path rule-checks analysis-checks'
+);
+load(
+  'economy',
+  'model formula values tables curves plans edits sheets dependencies operations inventory production rewards calls process routes run scenarios sampling decisions session campaign statistics statement experiments validation batches checks slices'
+);
+let runner;
+self.onmessage = (e) => {
+  try {
+    const { payload, start } = e.data;
+    if (payload) runner = EC.taskSlices(payload, start);
+    self.postMessage(runner.take(65, 100));
+  } catch (err) {
+    self.postMessage({ error: err.message });
+  }
+};

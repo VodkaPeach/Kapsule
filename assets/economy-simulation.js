@@ -416,7 +416,11 @@
       return {
         title: (key ? '编辑' : '新建') + E.labels[k],
         html:
-          submit('simRecord', S.editor(v, k, r), key ? '保存修改' : '添加' + E.labels[k]) +
+          submit(
+            'simRecord',
+            S.editor(v, k, r, p.name === 'sim-form'),
+            key ? '保存修改' : '添加' + E.labels[k]
+          ) +
           (key
             ? line(
                 button('trace', '使用位置', key, 'ec-link', category(k)) +
@@ -1042,6 +1046,10 @@
     L.replayExperiment = async (snapshot, scenarioId, options, title, index) => {
       const ctx = E.prepareExperiment(snapshot, scenarioId, options),
         old = E.records.basis(v.s) !== E.records.basis(snapshot);
+      if (!old) {
+        selectScenario(scenarioId);
+        if (options.strategyId) st.strategy = options.strategyId;
+      }
       L.go('simulation');
       await launch([{ snapshot, ctx, options, title, index, old, designRef: old ? null : v.d }]);
     };

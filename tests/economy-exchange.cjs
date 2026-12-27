@@ -278,8 +278,15 @@ console.log(
     if (E.schema[k].optional.length)
       assert.deepEqual(definition.properties.unset.items.enum, E.schema[k].optional);
     else assert.equal(definition.properties.unset, false, k);
-    for (const f of E.schema[k].fields)
-      if (E.enums[f]) assert.deepEqual(definition.properties[f].enum, Object.keys(E.enums[f]));
+    for (const f of E.schema[k].fields) {
+      const declared = E.schema[k].spec?.[f];
+      const choices = Array.isArray(declared)
+        ? declared
+        : !declared && E.enums[f]
+          ? Object.keys(E.enums[f])
+          : undefined;
+      assert.deepEqual(definition.properties[f].enum, choices, k + '.' + f);
+    }
   }
   const raw = copy(file);
   raw.ecDefinitions.push({ id: 'otherCost', name: '未绑定名称', unit: '金币', formula: '[补给费用]' });

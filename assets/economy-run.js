@@ -32,6 +32,7 @@
       gains = new Map(),
       errors = [],
       adjustments = [],
+      shortfalls = [],
       requested = [];
     const byId = sc.m.ecStocks;
     const add = (map, id, n) => map.set(id, checkCount(sc, byId.get(id), plus(map.get(id) || 0, n)));
@@ -87,6 +88,7 @@
         drained ||= policy !== 'debt';
         adjustments.push({ stockId: id, kind: policy === 'debt' ? 'debt' : 'short', amount: missing });
       } else {
+        shortfalls.push({ stockId: id, amount: missing });
         paused ||= policy === 'pause';
         errors.push(
           (policy === 'pause' ? '暂停 · ' : '') +
@@ -126,6 +128,7 @@
       requested,
       changes: errors.length ? [] : changes,
       ...(details && errors.length ? { proposed: changes, paused } : {}),
+      ...(shortfalls.length ? { shortfalls } : {}),
       adjustments: errors.length ? [] : adjustments
     };
   }

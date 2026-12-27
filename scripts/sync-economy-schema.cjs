@@ -42,7 +42,8 @@ for (const k of E.collections) {
     for (const s of [a, all]) {
       const p = s.$defs[k].properties;
       for (const [key, t] of Object.entries(spec || {})) p[key] = shape(t, false);
-      for (const field of E.schema[k].fields) if (E.enums[field]) p[field].enum = Object.keys(E.enums[field]);
+      for (const field of E.schema[k].fields)
+        if (!spec?.[field] && E.enums[field]) p[field].enum = Object.keys(E.enums[field]);
       if (p.unset) p.unset.items.enum = optional;
     }
     continue;
