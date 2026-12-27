@@ -27,13 +27,38 @@ const types = {
   boolean: { type: 'boolean' },
   value: ref('behaviorValue'),
   color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-  literal: { type: ['boolean', 'number', 'string'] },
+  literal: ref('behaviorValue'),
+  strings: { ...list({ type: 'string' }), uniqueItems: true },
+  whole: { type: 'integer', minimum: 0 },
+  props: { type: 'object', propertyNames: id, additionalProperties: ref('behaviorValue') },
+  blueprint: ref('behaviorBlueprint'),
   external: object({ source: id, key: id, name: { type: 'string', pattern: '\\S' } }),
   points: list({ ...list(number), minItems: 2, maxItems: 2 }),
   ids: { ...list(id), uniqueItems: true },
   overrides: list(object({ inputId: id, value: ref('behaviorValue') }))
 };
+s.$defs.behaviorValue = {
+  anyOf: [{ type: ['number', 'boolean', 'string'] }, object({ x: number, y: number }), types.strings]
+};
+s.$defs.behaviorBlueprint = object(
+  { root: id, ...Object.fromEntries(['items', 'groups', ...B.blueprintKinds].map((k) => [k, list(ref(k))])) },
+  ['root', 'behaviorPlans']
+);
 const behavior = s.allOf.find((c) => c.if.properties.workspace.const === 'behavior').then;
+const typed = {
+  event: false,
+  number,
+  integer: { type: 'integer' },
+  direction: number,
+  time: types.seconds,
+  flag: types.boolean,
+  point: object({ x: number, y: number }),
+  objects: types.strings
+};
+behavior.then.properties.behaviorInputs.items.oneOf = B.fields.behaviorInputs.kind.map((k) => ({
+  properties: { kind: { const: k }, value: typed[k] ?? types.text },
+  ...(k === 'event' ? {} : { required: ['value'] })
+}));
 const block = s.allOf.filter((c) => c.then !== behavior);
 behavior.properties.scope.enum = X.scopes.behavior;
 s.properties.scope.enum = [...new Set([...s.properties.scope.enum, ...X.scopes.behavior])];

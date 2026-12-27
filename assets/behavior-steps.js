@@ -14,6 +14,8 @@
   const kinds = [
     ['always', '无附加条件'],
     ['compare', '比较参数'],
+    ['group', '命名条件组'],
+    ['expression', '条件表达式'],
     ['manual', '人工判断'],
     ['draft', '待完善']
   ];
@@ -24,8 +26,18 @@
   const literal = (key, name, i, v, id = '') =>
     i.kind === 'flag'
       ? select(key, name, boolOpts, String(!!v), id)
-      : field(key, name, v ?? 0, 'number', id, 'required');
-  const parse = (i, v) => (i.kind === 'flag' ? v === true || v === 'true' : +v);
+      : i.kind === 'enum'
+        ? select(
+            key,
+            name,
+            B.parseList(i.choices).map((k) => [k, k]),
+            v,
+            id
+          )
+        : B.numericKinds.includes(i.kind)
+          ? field(key, name, v ?? 0, 'number', id, 'required' + (i.kind === 'time' ? ' min="0"' : ''))
+          : field(key, name, B.valueText(v), 'text', id, i.kind === 'point' ? 'placeholder="12, 5"' : '');
+  const parse = (i, v) => B.parseData(i, v);
   function install(e) {
     const { edit, ui, actions: A, changes: C } = e;
     const inputs = () => e.sc.inputs.filter((a) => a.kind !== 'event');
@@ -51,14 +63,13 @@
       );
     };
     function compare(t) {
-      if (!inputs().length)
-        return note('请先定义数值或布尔参数。') + btn('newInput', '新建参数', 'add', 'number');
+      if (!inputs().length) return note('请先定义行为参数。') + btn('newInput', '新建参数', 'add', 'number');
       const i = e.sc.inputMap.get(t.inputId);
       if (!i) return select('edgeInput', '参数', [['', '选择参数'], ...pairs(inputs())], '');
       const choices = inputs().filter((x) => x.kind === i.kind && x.id !== i.id);
       return (
         select('edgeInput', '参数', pairs(inputs()), i.id) +
-        select('edgeOp', '判断', i.kind === 'flag' ? ops.slice(0, 2) : ops, t.op || 'eq') +
+        select('edgeOp', '判断', !B.numericKinds.includes(i.kind) ? ops.slice(0, 2) : ops, t.op || 'eq') +
         select('compareId', '比较对象', [['', '指定值'], ...pairs(choices)], t.compareId || '') +
         (t.compareId ? '' : literal('edgeValue', '比较值', i, t.value))
       );
@@ -74,12 +85,14 @@
       const i = e.sc.inputMap.get(id);
       if (!i) return;
       t.inputId = i.id;
-      t.op = i.kind === 'flag' ? 'eq' : 'lte';
+      t.op = !B.numericKinds.includes(i.kind) ? 'eq' : 'lte';
       t.value = i.value;
       delete t.compareId;
     }
     function changeCondition(t, v) {
       t.condition = v;
+      if (v !== 'group') delete t.ruleId;
+      if (v !== 'expression') delete t.expression;
       if (v !== 'compare') for (const k of ['inputId', 'op', 'compareId', 'value']) delete t[k];
       else if (!t.inputId) changeInput(t, inputs()[0]?.id);
     }
@@ -93,7 +106,21 @@
         : '') +
       e.resultFields(t) +
       select('edgeCondition', '附加条件', kinds, t.condition || 'always') +
-      (t.condition === 'compare' ? compare(t) : '') +
+      (t.condition === 'compare'
+        ? compare(t)
+        : t.condition === 'group'
+          ? select(
+              'edgeRule',
+              '条件组',
+              [
+                ['', '请选择'],
+                ...pairs(B.planRows(e.d, 'behaviorConditions', e.ui.planId).filter((r) => !r.parentId))
+              ],
+              t.ruleId || ''
+            )
+          : t.condition === 'expression'
+            ? B.area('edgeExpr', '条件表达式', t.expression)
+            : '') +
       B.area('description', t.condition === 'manual' ? '判断问题' : '说明', t.description) +
       field('priority', '优先级', t.priority ?? 50, 'number', '', 'required') +
       field('order', '同级顺序', t.order ?? 0, 'number', '', 'required');
@@ -114,11 +141,23 @@
             for (const key of ['result', 'entryId']) if (key in v) t[key] = v[key];
             if (t.from === t.to) t.retain = !!v.retain;
             if ('seconds' in v) t.seconds = +v.seconds;
+            if ('edgeRule' in v) t.ruleId = v.edgeRule;
+            if ('edgeExpr' in v) t.expression = v.edgeExpr;
             if ('edgeOp' in v) t.op = v.edgeOp;
             if ('edgeValue' in v) t.value = parse(e.sc.inputMap.get(t.inputId), v.edgeValue);
             Object.assign(B.find(d.transitions, id), t);
             const target = B.find(d.transitions, id);
-            for (const key of ['inputId', 'compareId', 'value', 'op', 'seconds', 'eventId', 'result'])
+            for (const key of [
+              'inputId',
+              'compareId',
+              'value',
+              'op',
+              'seconds',
+              'eventId',
+              'result',
+              'ruleId',
+              'expression'
+            ])
               if (!(key in t)) delete target[key];
           });
         },
@@ -139,6 +178,8 @@
         for (const k of ['result', 'entryId']) if (k in values) t[k] = values[k];
         if (t.from === t.to) t.retain = !!values.retain;
         if ('seconds' in values) t.seconds = +values.seconds;
+        if ('edgeRule' in values) t.ruleId = values.edgeRule;
+        if ('edgeExpr' in values) t.expression = values.edgeExpr;
         if ('edgeOp' in values) t.op = values.edgeOp;
         if ('edgeValue' in values) t.value = parse(e.sc.inputMap.get(t.inputId), values.edgeValue);
         if (name === 'edgeTrigger') changeTrigger(t, value);
@@ -188,80 +229,7 @@
       );
     }
     function stepEdit(id, when) {
-      const a = B.find(e.d.behaviorSteps, id);
-      const owner = e.chosen.id;
-      const f = form(
-        a ? '编辑步骤' : '添加' + B.phases[when] + '步骤',
-        select(
-          'kind',
-          '执行内容',
-          [
-            ['describe', '动作或说明'],
-            ['emit', '发出事件'],
-            ['set', '设置参数'],
-            ['call', '调用子行为']
-          ],
-          a?.kind || 'describe'
-        ) +
-          '<div id="sb-step-fields"></div>' +
-          B.area('text', '步骤说明', a?.text) +
-          check('draft', '待完善', a?.draft),
-        (v, cmd) => {
-          if (v.kind === 'call' && !v.targetId && !v.draft) return '请选择要调用的子行为';
-          if (['set', 'emit'].includes(v.kind) && !v.inputId)
-            return '请先在层级添加' + (v.kind === 'emit' ? '事件' : '参数');
-          if (v.kind === 'describe' && !v.capsuleId && !v.text.trim() && !v.draft)
-            return '请选择胶囊、填写说明或标记待完善';
-          edit((d) => {
-            const r = a ? B.find(d.behaviorSteps, id) : B.step(d, owner, when);
-            for (const k of ['inputId', 'value', 'capsuleId', 'capsuleRef']) delete r[k];
-            if (r.targetId !== v.targetId) e.clearArgs(d, 'stepId', r.id);
-            delete r.targetId;
-            r.kind = v.kind;
-            r.text = v.text;
-            r.draft = !!v.draft;
-            if (v.kind === 'call') r.targetId = v.targetId || '';
-            else if (v.kind === 'describe') {
-              if (v.capsuleId) r.capsuleId = v.capsuleId;
-            } else {
-              r.inputId = v.inputId;
-              if (v.kind === 'set') r.value = parse(e.sc.inputMap.get(v.inputId), v.value);
-            }
-            if (cmd === 'another') ui.folds.set('sb-right/' + e.identity() + '/steps-' + when, true);
-          });
-          if (cmd === 'another') setTimeout(() => stepEdit('', when), 0);
-        },
-        [
-          ['ok', '保存'],
-          ['another', '保存并继续添加']
-        ]
-      );
-      f.closest('dialog').classList.add('sb-wide');
-      function show() {
-        const kind = f.elements.kind.value;
-        const opts = kind === 'emit' ? events() : inputs();
-        const i =
-          opts.find((x) => x.id === f.elements.inputId?.value) ||
-          opts.find((x) => x.id === a?.inputId) ||
-          opts[0];
-        f.querySelector('#sb-step-fields').innerHTML =
-          kind === 'call'
-            ? select('targetId', '子行为', [['', '选择要调用的图表'], ...e.chartTypes()], a?.targetId || '') +
-              note('保存后可在步骤旁设置调用参数。')
-            : kind === 'describe'
-              ? select('capsuleId', '引用胶囊', [['', '仅填写说明'], ...pairs(e.s.items)], a?.capsuleId || '') +
-                note('动作在推演中显示为说明，不执行游戏逻辑。')
-              : i
-                ? select('inputId', kind === 'emit' ? '事件' : '参数', pairs(opts), i.id) +
-                  (kind === 'set'
-                    ? literal('value', '设为', i, i.id === a?.inputId ? a.value : i.value)
-                    : note('事件将在下一次单步中参与判断。'))
-                : note('请先在层级中添加' + (kind === 'emit' ? '事件' : '参数') + '。');
-      }
-      f.addEventListener('change', (ev) => {
-        if (['kind', 'inputId'].includes(ev.target.name)) show();
-      });
-      show();
+      return e.stepForm(id, when);
     }
     function reorder(id, delta) {
       const a = B.find(e.d.behaviorSteps, id);
@@ -348,6 +316,8 @@
     Object.assign(C, {
       edgeTrigger: (v) => edgeEdit((t) => changeTrigger(t, v)),
       edgeEvent: (v) => edgeEdit((t, d) => (t.eventId = B.event(d, ui.planId, v))),
+      edgeRule: (v) => edgeEdit((t) => (t.ruleId = v)),
+      edgeExpr: (v) => edgeEdit((t) => (t.expression = v)),
       edgeCondition: (v) => edgeEdit((t) => changeCondition(t, v)),
       edgeInput: (v) => edgeEdit((t) => changeInput(t, v)),
       edgeOp: (v) => edgeEdit((t) => (t.op = v)),

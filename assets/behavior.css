@@ -814,3 +814,190 @@
 #sb-bottom .ld-field:has([name='checkQuery']) {
   flex: 1 1 120px;
 }
+.sb-dialog.sb-config {
+  width: min(860px, 96vw);
+  overflow: hidden;
+}
+.sb-config .ld-content {
+  display: grid;
+  grid-template-columns: 156px 1fr;
+  gap: 0;
+  height: min(590px, 77dvh);
+  padding: 0;
+}
+.sb-config nav,
+.sb-config-main {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+  padding: 14px 18px;
+}
+.sb-config nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 8px;
+  background: var(--bg-canvas);
+  border-right: 1px solid var(--border-subtle);
+}
+.sb-config nav .ld-btn {
+  justify-content: flex-start;
+  border: 0;
+  min-height: 36px;
+}
+.sb-config nav .ld-btn:not(.is-on):not(:hover) {
+  background: transparent;
+}
+.sb-config-main .sb-heading {
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+.sb-config-main .sb-heading:not(:first-child) {
+  margin-top: 20px;
+}
+.sb-config-main > .ld-note {
+  margin: 6px 0 12px;
+}
+.sb-config-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 0 5px calc(var(--depth, 0) * 20px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sb-record {
+  border: 0;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  background: transparent;
+  padding: 7px 6px;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+button.sb-record {
+  cursor: pointer;
+}
+button.sb-record:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+.sb-record b,
+.sb-record small,
+.sb-record p {
+  max-width: 100%;
+}
+.sb-use {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-wrap: anywhere;
+}
+.sb-use small {
+  margin-left: 10px;
+}
+.sb-origin {
+  padding: 5px 12px;
+  background: var(--accent-soft);
+}
+.sb-diff-field {
+  display: grid;
+  grid-template-columns: minmax(65px, 0.6fr) repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+  padding-top: 6px;
+  overflow-wrap: anywhere;
+}
+.sb-diff-field :is(del, ins) {
+  display: block;
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 3px 6px;
+  white-space: pre-wrap;
+}
+.sb-diff-field ins {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+[data-view='overlay'] .sb-diff-field {
+  grid-template-columns: 1fr 3fr;
+  gap: 0;
+}
+[data-view='overlay'] .sb-diff-field del {
+  text-decoration: line-through;
+  color: var(--danger);
+}
+[data-view='overlay'] .sb-diff-field ins {
+  grid-column: 2;
+}
+.sb-config-form .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sb-config-form .modal-body > * {
+  flex-shrink: 0;
+}
+.sb-config-form #sb-step-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.sb-config-form .ld-row > .ld-field {
+  flex: 1 1 156px;
+}
+.sb-config-form .ld-row > .ld-check {
+  flex: 0 1 auto;
+}
+@media (max-width: 1100px) {
+  #behavior-tools [data-sb='settings'] {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .sb-config .ld-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sb-config nav {
+    flex-direction: row;
+    padding: 6px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sb-config-main {
+    padding: 12px;
+  }
+  .sb-config-row {
+    gap: 3px;
+    padding-left: calc(var(--depth, 0) * 10px);
+  }
+  .sb-config-row > .ld-btn:not(.ld-square) {
+    padding-inline: 6px;
+  }
+  .sb-config-row > .ld-btn:not(.ld-square) svg {
+    display: none;
+  }
+  .sb-config-main .sb-heading {
+    gap: 5px;
+  }
+  .sb-config .sb-record {
+    padding-inline: 2px;
+  }
+}
+@media (pointer: coarse) {
+  .sb-config .ld-btn,
+  .sb-config-form .ld-btn {
+    min-height: 40px;
+  }
+  .sb-config .ld-square {
+    min-width: 38px;
+  }
+}

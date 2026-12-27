@@ -10,7 +10,12 @@
     function initial() {
       const effective = e.instance ? B.effective(e.s, e.instance) : null;
       const options = effective?.machine?.id === ui.machineId ? effective : {};
-      const values = new Map([...(options.values || []), ...ui.runValues]);
+      const base = B.inputValues(
+        e.s,
+        ui.planId,
+        e.instance || { capsuleId: ui.subject || e.linked[0]?.capsuleId }
+      );
+      const values = new Map([...(options.values || base.values), ...ui.runValues]);
       return { initialId: options.initialId || e.machine?.initialId, values };
     }
     function restart(show = true) {
@@ -166,6 +171,10 @@
     function locateRef({ k, r }) {
       const p = e.owners.plan(k, r),
         m = e.owners.chart(k, r);
+      if (B.configKinds.includes(k)) {
+        e.goto(p, '', true);
+        return e.openConfig(k, r.id);
+      }
       if (k === 'behaviorOverrides') {
         if (!r.objectSource) e.openInstance(r);
         else toast('对应关卡实例待解析');

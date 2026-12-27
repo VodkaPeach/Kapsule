@@ -195,7 +195,7 @@
           (description && !a.text && !a.capsuleId && !a.capsuleRef) ||
           (!a.inputId && ['emit', 'set'].includes(a.kind)) ||
           (a.kind === 'call' && !a.targetId) ||
-          (a.kind === 'set' && a.value === undefined)
+          (a.kind === 'set' && a.value === undefined && !a.expression)
         )
           add(
             'step-' + a.when + '-' + sc.actions(a.stateId || a.transitionId, a.when).indexOf(a),

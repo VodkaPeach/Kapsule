@@ -6,7 +6,7 @@
   const listEntry = (cmd, id, title, icon, hint = '', active = false, drag = '') =>
     `<button type="button" data-sb="${cmd}" data-val="${esc(id)}" class="sb-entry ${on(active)}" title="${esc(title)}" ${drag ? 'draggable="true" data-drag="' + drag + '"' : ''}>${icon}<span>${esc(title)}</span>${hint ? '<small>' + esc(hint) + '</small>' : ''}</button>`;
   const icon = window.LD.icon;
-  const types = { event: '事件', flag: '布尔', number: '数值' };
+  const types = { ...B.valueKinds, event: '事件' };
   const nodes = [
     ['normal', '普通状态', 'circle'],
     ['final', '结束状态', 'check'],
@@ -99,6 +99,10 @@
               )
               .join('') +
             row(btn('details', '方案属性', 'sliders', 'plan'), btn('copyPlan', '复制方案', 'copy')) +
+            row(
+              btn('settings', '版本与派生', 'layers', 'versions'),
+              btn('settings', '个人行为库', 'book', 'library')
+            ) +
             '</div>';
           body += section(
             '行为主体 · ' + e.linked.length,
@@ -324,49 +328,7 @@
     }
     function newInput(kind) {
       if (!e.plan) return toast('请先创建行为方案');
-      const event = kind === 'event';
-      const f = form(
-        event ? '新建行为事件' : '新建行为参数',
-        field('name', '名称', '', 'text', '', 'required') +
-          (event
-            ? ''
-            : select(
-                'kind',
-                '类型',
-                [
-                  ['number', '数值'],
-                  ['flag', '布尔']
-                ],
-                kind
-              ) +
-              field('value', '默认值', 0, 'number') +
-              check('flag', '默认开启', false)),
-        (v) => {
-          if (!v.name.trim()) return '请填写名称';
-          if (e.sc.inputs.some((a) => a.name === v.name.trim())) return '本方案已使用该名称';
-          edit((d) => {
-            ui.inputId = B.input(
-              d,
-              ui.planId,
-              v.name.trim(),
-              event ? 'event' : v.kind,
-              v.kind === 'flag' ? !!v.flag : +v.value
-            ).id;
-            ui.detail = 'input';
-            ui.tab = 'outline';
-          });
-          host.reveal('right');
-        },
-        '新建'
-      );
-      if (!event) {
-        const sync = () => {
-          f.elements.flag.closest('label').hidden = f.elements.kind.value !== 'flag';
-          f.elements.value.closest('label').hidden = f.elements.kind.value === 'flag';
-        };
-        f.elements.kind.onchange = sync;
-        sync();
-      }
+      e.typedInput(kind);
     }
     function choosePlan(id) {
       e.trail();

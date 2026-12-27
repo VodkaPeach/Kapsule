@@ -46,7 +46,7 @@
     if (!m.chartRef) m.initialId ||= a.id;
     return a;
   }
-  function input(d, planId, name, kind = 'event', value = kind === 'flag' ? false : 0) {
+  function input(d, planId, name, kind = 'event', value = B.initialValue(kind)) {
     return append(d.behaviorInputs, { planId, name, kind, ...(kind === 'event' ? {} : { value }) });
   }
   function event(d, planId, name) {
@@ -157,22 +157,26 @@
     const d = s.behavior,
       local = d.behaviorOverrides.find((r) => !r.objectSource && r.objectId === o.id);
     const inherited = defaultPlan(d, o.capsuleId);
-    const p = find(d.behaviorPlans, local?.planId || inherited);
+    const selected = B.activePlans(s, o),
+      p = selected.find((p) => p.id === local?.planId) || selected.find((p) => p.id === inherited) || selected[0];
     const m = find(d.machines, p?.mainId);
     const initialId = local?.initialId || m?.initialId || '';
     const values = new Map(
       d.behaviorInputs.filter((r) => r.planId === p?.id && r.kind !== 'event').map((r) => [r.id, r.value])
     );
+    for (const i of d.behaviorInputs)
+      if (i.planId === p?.id && i.scope === 'attribute') values.set(i.id, B.attribute(s, i, o).value);
     for (const v of local?.values || []) if (values.has(v.inputId)) values.set(v.inputId, v.value);
     return { local, inherited, plan: p, machine: m, initialId, values };
   }
   function override(s, o, fields) {
     const d = s.behavior,
       prev = d.behaviorOverrides.find((r) => !r.objectSource && r.objectId === o.id);
-    const { planId, initialId, values } = fields;
+    const { planId, initialId, values, plans: active } = fields;
     d.behaviorOverrides = d.behaviorOverrides.filter((r) => r.objectSource || r.objectId !== o.id);
-    if (!planId && !initialId && !values?.length) return;
+    if (!planId && !initialId && !values?.length && !active) return;
     const r = { objectId: o.id, capsuleId: o.capsuleId };
+    if (active) r.plans = [...active];
     if (planId) r.planId = planId;
     if (initialId) r.initialId = initialId;
     if (values?.length) r.values = structuredClone(values);
@@ -206,11 +210,18 @@
       if (r.initialId && states.get(r.initialId)?.machineId !== p.mainId) delete r.initialId;
       if (r.values) {
         r.values = r.values.filter(
-          (a) => inputs.get(a.inputId)?.planId === p.id && B.accepts(inputs.get(a.inputId), a.value)
+          (a) =>
+            inputs.get(a.inputId)?.planId === p.id &&
+            !['attribute', 'public', 'shared'].includes(inputs.get(a.inputId).scope) &&
+            B.accepts(inputs.get(a.inputId), a.value)
         );
         if (!r.values.length) delete r.values;
       }
-      return r.planId || r.initialId || r.values;
+      if (r.plans)
+        r.plans = r.plans.filter((id) =>
+          d.behaviorBindings.some((b) => subjectKey(b) === subjectKey(r) && b.planId === id)
+        );
+      return r.planId || r.initialId || r.values || r.plans;
     });
   }
   // Field-level references are shared by copying, schema validation and workspace exchange.
@@ -263,7 +274,11 @@
     for (const k of collections)
       if (references[k].capsuleId)
         for (const r of d[k])
-          if (r.capsuleId === capsuleId)
+          if (
+            r.capsuleId === capsuleId ||
+            r.targetCapsuleId === capsuleId ||
+            (k === 'behaviorInputs' && r.kind === 'capsule' && r.value === capsuleId)
+          )
             used.push({
               k,
               r,
@@ -282,6 +297,12 @@
       }
   }
   function detach(d, removed) {
+    for (const i of d.behaviorInputs) if (i.kind === 'capsule' && removed.has(i.value)) i.value = '';
+    for (const a of d.behaviorSenses)
+      if (removed.has(a.targetCapsuleId)) {
+        delete a.targetCapsuleId;
+        a.enabled = false;
+      }
     d.behaviorBindings = d.behaviorBindings.filter((a) => !removed.has(a.capsuleId));
     d.behaviorOverrides = d.behaviorOverrides.filter((a) => !removed.has(a.capsuleId));
     for (const k of collections)
@@ -302,6 +323,8 @@
       for (const row of source[k] || []) {
         const copy = translate(k, structuredClone(row), resolve);
         copy.id = resolve(k, row.id);
+        delete copy.baseId;
+        delete copy.ownFields;
         adjust(k, copy, row);
         d[k].push(copy);
       }
@@ -375,6 +398,13 @@
 
   // Cascades operate only on owned rows. Detaching an action never deletes its library capsule.
   function remove(d, removed) {
+    if (!removed.behaviorPlans?.size && d.behaviorPlans.some((p) => p.baseId)) {
+      for (const k of B.inheritedKinds) {
+        const ids = removed[k];
+        if (ids?.size)
+          for (const id of ids) for (const a of d[k]) if (a.baseId === id && !a.ownFields?.length) ids.add(a.id);
+      }
+    }
     const gone = (k, key) => !!key && removed[k]?.has(key);
     const drop = (k, missing) => {
       d[k] = d[k].filter((r) => {

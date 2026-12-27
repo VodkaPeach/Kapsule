@@ -3,14 +3,14 @@
   const B = window.SB;
   const operators = { eq: '=', ne: '≠', gt: '>', gte: '≥', lt: '<', lte: '≤' };
   const predicates = {
-    eq: (a, b) => a === b,
-    ne: (a, b) => a !== b,
+    eq: (a, b) => B.equal(a, b),
+    ne: (a, b) => !B.equal(a, b),
     gt: (a, b) => a > b,
     gte: (a, b) => a >= b,
     lt: (a, b) => a < b,
     lte: (a, b) => a <= b
   };
-  const fmt = (v) => (typeof v === 'boolean' ? (v ? '是' : '否') : (v ?? '未设'));
+  const fmt = (v) => (v == null ? '未设' : B.valueText(v));
   const seconds = (t) => Math.round(t * 1e6) / 1e6;
   function trigger(sc, t) {
     const event = sc.inputMap.get(t.eventId)?.name || '未设事件';
@@ -23,6 +23,8 @@
   function condition(sc, t) {
     if (t.draft || t.condition === 'draft') return '待完善';
     if (t.condition === 'manual') return t.description || '人工判断';
+    if (t.condition === 'group') return B.find(sc.design.behaviorConditions, t.ruleId)?.name || '未选择条件组';
+    if (t.condition === 'expression') return t.expression || '未填写表达式';
     if (t.condition !== 'compare') return '无附加条件';
     return (
       (sc.inputMap.get(t.inputId)?.name || '未设参数') +
@@ -32,7 +34,7 @@
       (sc.inputMap.get(t.compareId)?.name || fmt(t.value))
     );
   }
-  function reason(sc, t, values, answer) {
+  function reason(sc, t, values, answer, ctx) {
     if (t.draft || t.condition === 'draft') return { why: '待完善，未执行', ok: false };
     if (t.condition === 'manual')
       return {
@@ -40,6 +42,7 @@
         ok: answer === true,
         why: '人工判断 · ' + condition(sc, t) + (answer === undefined ? '' : answer ? ' 成立' : ' 不成立')
       };
+    if (['group', 'expression'].includes(t.condition)) return B.conditionResult(sc, t, values, answer, ctx);
     if (t.condition !== 'compare') return { ok: true, why: '自动判断 · ' + condition(sc, t) };
     const left = values.get(t.inputId),
       right = t.compareId ? values.get(t.compareId) : t.value;
@@ -69,9 +72,18 @@
       else if (a.kind === 'emit' && input) {
         r.emitted.push(input.id);
         notes.push(prefix + '下一步发出「' + input.name + '」');
-      } else if (a.kind === 'set' && B.accepts(input, a.value)) {
-        r.values.set(input.id, a.value);
-        notes.push(prefix + input.name + ' ← ' + fmt(a.value));
+      } else if (B.variableOps.includes(a.kind)) {
+        const result = B.operation(sc, a, {
+          ...cmd,
+          values: r.values,
+          time: r.time,
+          elapsed: r.time - r.entered
+        });
+        if (result.error) notes.push(prefix + result.error);
+        else {
+          r.values.set(input.id, result.value);
+          notes.push(prefix + input.name + ' ← ' + fmt(result.value));
+        }
       } else
         notes.push(
           prefix +
@@ -178,7 +190,13 @@
         notes.push(prefix + '，已采用更优先的转换');
         continue;
       }
-      const result = reason(sc, t, r.values, cmd.answers?.get(t.id));
+      const result = reason(sc, t, r.values, cmd.answers?.get(t.id), {
+        ...cmd,
+        events: cmd.inbox || events,
+        time: now,
+        elapsed: now - r.entered,
+        stateId: r.at
+      });
       if (result.ask)
         return { ...prev, pending: { id: t.id, priority: t.priority ?? 50, question: result.why, cmd } };
       const detail = prefix + ' · ' + result.why;
@@ -239,5 +257,5 @@
     answers.set(pending.id, !!answer);
     return tick(sc, r, { ...pending.cmd, answers });
   }
-  Object.assign(B, { operators, phases, fmt, seconds, trigger, condition, begin, timers, tick, respond });
+  Object.assign(B, { operators, phases, fmt, seconds, trigger, condition, reason, begin, timers, tick, respond });
 })();

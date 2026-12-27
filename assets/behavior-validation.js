@@ -5,7 +5,7 @@
     num = Number.isFinite;
   const validId = (v) => string(v) && v.trim() && !['constructor', '__proto__', 'prototype'].includes(v);
   const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
-  const accepts = (i, v) => (i?.kind === 'flag' ? typeof v === 'boolean' : i?.kind === 'number' && num(v));
+  const accepts = (i, v) => B.acceptsValue(i, v);
   const text = 'text',
     bool = 'boolean',
     number = 'number',
@@ -277,7 +277,10 @@
         check(sameState(maps.behaviorPlans.get(planId).mainId, r.initialId), '初始状态覆盖不属于生效方案主图');
       for (const a of r.values || []) {
         const i = maps.behaviorInputs.get(a.inputId);
-        check(i?.planId === planId && accepts(i, a.value), '实例参数覆盖无效');
+        check(
+          i?.planId === planId && !['attribute', 'public', 'shared'].includes(i.scope) && accepts(i, a.value),
+          '实例参数覆盖无效'
+        );
       }
     }
   }

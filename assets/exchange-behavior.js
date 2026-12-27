@@ -3,7 +3,19 @@
   const X = window.WorkspaceIO,
     B = window.SB;
   const { check, token } = X;
-  const layout = ['x', 'y', 'bends', 'curve', 'expanded', 'locked', 'collapsed', 'zoom', 'w', 'h',...B.layoutKeys];
+  const layout = [
+    'x',
+    'y',
+    'bends',
+    'curve',
+    'expanded',
+    'locked',
+    'collapsed',
+    'zoom',
+    'w',
+    'h',
+    ...B.layoutKeys
+  ];
   const optional = Object.fromEntries(
     B.collections.map((k) => [k, Object.keys(B.fields[k]).filter((f) => !B.needs[k].includes(f))])
   );
@@ -18,7 +30,8 @@
             B.labels[k] + ' 增量需要稳定标识'
           );
       }
-    if (d.mode === 'full' && d.scope === 'selection') check(B.selectionKeys(d).length, '请选择要导出的状态、节点、规则或时序内容');
+    if (d.mode === 'full' && d.scope === 'selection')
+      check(B.selectionKeys(d).length, '请选择要导出的状态、节点、规则或时序内容');
   }
   function checkBehaviorRow(d, k, r) {
     const { unset, ...v } = r;
@@ -45,6 +58,8 @@
           if (k === 'states') (c.arrange ??= new Set()).add(c.ref(k, r.id));
         }
       }
+      if (k === 'behaviorVersions' && r.data)
+        r.data = B.mapVersion(r.data, (kind, id) => c.m.resolve(kind, id) || id);
       B.translate(k, r, (kind, key) => (kind === 'objects' ? key : c.ref(kind, key)));
       for (const [key, field] of [
         ['capsuleRef', 'capsuleId'],
@@ -214,6 +229,15 @@
       }
     // Keep malformed incoming edits visible to validation. Repair only previously saved dependants.
     const before = new Map(out.behaviorOverrides.map((r) => [r.id, X.canonical(r)]));
+    const inherited = B.propagate(out, c.m.original, { verify: true });
+    if (inherited.length)
+      c.warnings.push(
+        '派生方案将同步更新 · ' +
+          [...new Set(inherited.map((a) => B.find(out.behaviorPlans, a.planId).name))].join('、') +
+          '（' +
+          inherited.length +
+          ' 项）'
+      );
     const keep = included.behaviorOverrides;
     B.reconcile({ behavior: out, levelDesign: out }, keep);
     const removed = before.size - out.behaviorOverrides.length;
@@ -238,8 +262,8 @@
           plans.add(i.planId);
         }
     const wholePlan = all || scope === 'behaviorPlans';
-    const scopeData={a,out,plans,machines,inputs,wholePlan,all,scope,keys};
-    for(const fn of B.scopedRows)fn(scopeData,'before');
+    const scopeData = { a, out, plans, machines, inputs, wholePlan, all, scope, keys, opt, s };
+    for (const fn of B.scopedRows) fn(scopeData, 'before');
     for (const m of a.machines)
       if (all || machines.has(m.id) || (wholePlan && plans.has(m.planId))) {
         machines.add(m.id);
@@ -258,8 +282,11 @@
     out.behaviorReviews = a.behaviorReviews.filter((r) => machines.has(r.machineId) && scope !== 'selection');
     for (const r of [...out.transitions, ...out.behaviorSteps])
       for (const key of ['eventId', 'inputId', 'compareId']) if (r[key]) inputs.add(r[key]);
-    for(const fn of B.scopedRows)fn(scopeData,'select');
-    for(const k of B.collections)for(const r of out[k])for(const [f,kind] of Object.entries(B.references[k])) if(kind==='behaviorInputs'&&r[f])inputs.add(r[f]);
+    for (const fn of B.scopedRows) fn(scopeData, 'select');
+    for (const k of B.collections)
+      for (const r of out[k])
+        for (const [f, kind] of Object.entries(B.references[k]))
+          if (f !== 'baseId' && kind === 'behaviorInputs' && r[f]) inputs.add(r[f]);
     out.behaviorInputs = a.behaviorInputs.filter((r) => inputs.has(r.id) || (wholePlan && plans.has(r.planId)));
     if (wholePlan) {
       out.behaviorBindings = a.behaviorBindings.filter((b) => all || plans.has(b.planId));
@@ -267,6 +294,8 @@
         (o) => all || plans.has(o.planId || B.defaultPlan(a, o.capsuleId, o.capsuleRef))
       );
     }
+    if (!all) for (const r of out.behaviorOverrides) if (r.plans) r.plans = r.plans.filter((id) => plans.has(id));
+    for (const fn of B.scopedRows) fn(scopeData, 'end');
     const source = s.exchange?.source || opt.source || (out.source = X.uid());
     const hold = (r, field, targets) => {
       const key = r[field];
@@ -287,11 +316,16 @@
     const items = B.byId(a.items);
     for (const k of B.collections)
       for (const r of out[k]) if (r.capsuleId && !exclude.has(r.capsuleId)) used.add(r.capsuleId);
+    for (const r of out.behaviorSenses) if (r.targetCapsuleId) used.add(r.targetCapsuleId);
+    for (const i of out.behaviorInputs) if (i.kind === 'capsule' && i.value) used.add(i.value);
     for (const id of used)
       for (const v of items.get(id)?.attrs || []) if (v.type === 'capsule' && v.value) used.add(v.value);
     for (const k of B.collections)
       for (const r of out[k]) if (r.capsuleId && !used.has(r.capsuleId)) hold(r, 'capsuleId', items);
     X.dependencies(out, a, used, 'behavior');
+    for (const a of out.items)
+      if (a.appearance && !out.behaviorSenses.some((r) => r.rangeId && (!r.capsuleId || r.capsuleId === a.id)))
+        delete a.appearance;
     return out;
   }
   Object.assign(X, {

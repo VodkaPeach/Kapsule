@@ -199,19 +199,29 @@
         i = e.sc.inputMap.get(n.inputId);
       let props = '';
       if (['condition', 'guard'].includes(type)) {
-        props +=
-          select('chart-inputId', '判断参数', maybe('使用表达式', e.chartTargets()), n.inputId || '') +
-          (i
-            ? row(
-                select(
-                  'chart-op',
-                  '运算',
-                  Object.entries(B.operators).slice(0, i.kind === 'flag' ? 2 : 6),
-                  n.op || 'eq'
-                ),
-                B.literal('treeValue', '比较值', i, n.literal)
-              )
-            : field('chart-test', '条件表达式', n.test, 'text', '', 'placeholder="[距离] <= 10"'));
+        props += select(
+          'chart-ruleId',
+          '复用条件组',
+          maybe(
+            '单独判断',
+            B.planRows(e.d, 'behaviorConditions', e.ui.planId).filter((r) => !r.parentId)
+          ),
+          n.ruleId || ''
+        );
+        if (!n.ruleId)
+          props +=
+            select('chart-inputId', '判断参数', maybe('使用表达式', e.chartTargets()), n.inputId || '') +
+            (i
+              ? row(
+                  select(
+                    'chart-op',
+                    '运算',
+                    Object.entries(B.operators).slice(0, i.kind === 'flag' ? 2 : 6),
+                    n.op || 'eq'
+                  ),
+                  B.literal('treeValue', '比较值', i, n.literal)
+                )
+              : field('chart-test', '条件表达式', n.test, 'text', '', 'placeholder="[距离] <= 10"'));
       }
       if (type === 'event')
         props +=
@@ -269,6 +279,20 @@
         props += field('chart-count', '次数', n.count ?? 2, 'number', '', 'min="1"');
       if (['wait', 'cooldown', 'timeout'].includes(type))
         props += field('chart-seconds', '秒数', n.seconds ?? 1, 'number', '', 'min="0"');
+      if (['random', 'weighted'].includes(type))
+        props += select(
+          'chart-randomId',
+          '抽取规则',
+          maybe(
+            '按节点设置',
+            B.planRows(e.d, 'behaviorRandoms', e.ui.planId).filter((a) => a.mode !== 'range')
+          ),
+          n.randomId || ''
+        );
+      if (['random', 'weighted'].includes(parent?.nodeType))
+        props +=
+          field('chart-weightExpr', '动态权重', n.weightExpr) +
+          field('chart-cooldown', '冷却秒数', n.cooldown ?? 0, 'number', '', 'min="0"');
       if (parent?.nodeType === 'weighted')
         props += field('chart-weight', '权重', n.weight ?? 1, 'number', '', 'min="0"');
       const canAdd = B.nodeLimit(type) > t.below(n.id).length;
@@ -500,6 +524,8 @@
           for (const key of [
             'result',
             'literal',
+            'ruleId',
+            'randomId',
             'inputId',
             'eventId',
             'test',

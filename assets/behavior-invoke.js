@@ -18,7 +18,8 @@
     for (const i of inputs) if (!values.has(i.id)) values.set(i.id, i.value);
 
     const rand = cmd.random || B.random(String(cmd.seed ?? 1) + '/' + (prev.turn || 0));
-    const emitted = [];
+    const emitted = [],
+      draws = new Map(prev.draws);
     let custom, reason;
     function visit(n, depth = 0) {
       if (!n || depth > 128) {
@@ -45,9 +46,11 @@
       switch (n.nodeType) {
         case 'condition':
         case 'guard': {
-          const v = n.test
-            ? B.formula(n.test, lookup(values, inputs)).value
-            : B.compare(values.get(n.inputId), n.op, n.literal);
+          const v = n.ruleId
+            ? B.evaluateCondition(d, n.ruleId, { ...cmd, values, time: now }).value
+            : n.test
+              ? B.formula(n.test, lookup(values, inputs)).value
+              : B.compare(values.get(n.inputId), n.op, n.literal);
           if (typeof v !== 'boolean') return fail('条件缺少参数或不能判断');
           return finish(
             v ? (n.nodeType === 'guard' ? first() : 'success') : 'failure',
@@ -81,11 +84,27 @@
         }
         case 'random':
         case 'weighted': {
-          const chosen =
-            tree.map.get(state.chosen) ||
-            (n.nodeType === 'random'
-              ? children[Math.floor(rand() * children.length)]
-              : B.pickWeighted(children, rand));
+          let chosen = tree.map.get(state.chosen);
+          if (!chosen && (n.randomId || children.some((a) => a.weightExpr || a.cooldown))) {
+            const rule = B.find(d.behaviorRandoms, n.randomId) || {
+              id: n.id,
+              mode: n.nodeType === 'weighted' ? 'weighted' : 'uniform'
+            };
+            const roll = B.draw(
+              rule,
+              children,
+              { ...cmd, time: now, nodeId: n.id, values: lookup(values, inputs) },
+              draws.get(n.id)
+            );
+            if (roll.error) return fail(roll.error);
+            chosen = tree.map.get(roll.id);
+            draws.set(n.id, roll.state);
+          }
+          if (!chosen)
+            chosen =
+              n.nodeType === 'random'
+                ? children[Math.floor(rand() * children.length)]
+                : B.pickWeighted(children, rand);
           if (!chosen) return fail('没有可选分支');
           state.chosen = chosen.id;
           return finish(next(chosen), '抽取「' + chosen.name + '」');
@@ -169,6 +188,7 @@
       emitted,
       log,
       memory: mem,
+      draws,
       time: now,
       turn: (prev.turn || 0) + 1
     };

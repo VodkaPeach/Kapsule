@@ -72,6 +72,8 @@
           nameField(p) +
             select('mainId', '主要入口', [['', '未设置'], ...pairs(e.machines)], p.mainId || '') +
             notes(p) +
+            row(btn('settings', '行为设置', 'sliders'), btn('settings', '版本与派生', 'layers', 'versions')) +
+            btn('settings', '行为组合与通道', 'layers', 'behaviorBindings') +
             row(btn('copyPlan', '复制方案', 'copy'), btn('newMachine', '新建状态图', 'add'))
         ) +
         section(
@@ -177,7 +179,14 @@
         section(
           o.name || e.caps.get(ui.subject).title,
           controls +
-            (p ? note('生效方案 · ' + p.name) : note('这枚胶囊还没有关联方案。')) +
+            (p
+              ? note(
+                  '生效方案 · ' +
+                    B.activePlans(e.s, o)
+                      .map((p) => p.name)
+                      .join('、')
+                ) + btn('instanceCombination', '调整本实例组合', 'sliders')
+              : note('这枚胶囊还没有关联方案。')) +
             row(
               btn('details', '管理主体方案', 'link', 'subject'),
               ui.origin === 'level' ? btn('return', '返回关卡', 'back') : ''
@@ -188,6 +197,16 @@
               '实例参数',
               inputs
                 .map((i) => {
+                  if (i.scope === 'attribute')
+                    return note(
+                      i.name +
+                        ' · ' +
+                        B.fmt(values.get(i.id)) +
+                        '（' +
+                        (B.attribute(e.s, i, o).source || '缺少属性') +
+                        '）'
+                    );
+                  if (['public', 'shared'].includes(i.scope)) return note(i.name + ' · ' + B.scopes[i.scope]);
                   const own = local?.values?.some((a) => a.inputId === i.id);
                   return row(
                     literal('instanceValue', i.name, i, values.get(i.id), i.id),
@@ -241,7 +260,14 @@
         section(
           B.inputLabels[a.kind],
           nameField(a) +
-            (a.kind === 'event' ? '' : literal('defaultValue', '默认值', a, a.value)) +
+            (a.kind === 'event'
+              ? note('触发来源 · ' + B.topics[a.topic || 'custom']) +
+                btn('settings', '事件参数', 'sliders', 'behaviorEventFields')
+              : note(B.scopes[a.scope || 'parameter'] + (a.unit ? ' · ' + a.unit : '')) +
+                (a.scope === 'attribute'
+                  ? note('读取属性 · ' + (a.attrKey || '未指定'))
+                  : literal('defaultValue', '默认值', a, a.value))) +
+            btn('inputEdit', a.kind === 'event' ? '编辑事件' : '编辑参数与范围', 'sliders', a.id) +
             ref(a, '来源胶囊') +
             notes(a) +
             btn('inputRefs', '查找引用', 'link', a.id)
@@ -300,6 +326,12 @@
             select('to', '目标状态', states(), t.to, t.id) +
             e.edgeFields(t) +
             row(check('draft', '待完善', t.draft), btn('quick', '展开编辑', 'sliders', t.id))
+        ) +
+        section(
+          '条件与随机',
+          btn('settings', '管理条件组', 'sliders', 'behaviorConditions') +
+            btn('edgeChance', '概率与冷却', 'clock', t.id),
+          false
         ) +
         e.steps(t.id, 'effect') +
         section(
@@ -458,6 +490,10 @@
         path +
         (ui.filterOpen ? field('filter', '筛选', ui.filter, 'search') : '') +
         '</div>';
+      const originKind = custom ? e.chartKind : k,
+        original = custom ? e.chartItem : r;
+      if (original?.baseId && !many && !['instance', 'subject'].includes(kind))
+        html = e.originBar(originKind, original) + html;
       if (e.plan && e.linked.length > 1 && !['instance', 'subject'].includes(kind))
         html = '<p class="sb-shared">共用方案 · ' + e.linked.length + ' 个主体</p>' + html;
       e.replace(root, header + '<div class="sb-scroll" data-scroll>' + html + '</div>', e.identity());

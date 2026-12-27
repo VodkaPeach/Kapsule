@@ -8,7 +8,8 @@
 2. 在新工程导入[完整示例](examples/full.behavior.json)。声源距离为 6 米，听觉范围为 10 米，听见异响后进入调查。5 秒内发现玩家就转入追踪，原调查计时随之取消。失去目标进入搜索，等待 4 秒后返回，到达路线后继续巡逻。
 3. 预览[增量示例](examples/delta.behavior.json)。它应只修改调查超时和听觉范围。接收后，6 米处发出的异响超出 4 米范围，巡游鱼留在巡逻。临时把声源距离设为 3 米，再触发异响。等待 2 秒，巡游鱼应从调查转入返回。
 4. 在空白工程导入[沉船行为组合示例](examples/combination.behavior.json)。打开「搜索附近」单步，核对调用「是否调查」后返回「成功搜索」。在「水密门通行」中试算已供电、未解锁，应得到「保持锁定」。在状态图注入「警报」，推进 3 秒再注入「关门」，打开「警报与关门」对照。与设计的 2 秒相比，实际延迟了 1 秒。
-5. 重复导入相同文件不会再建一套方案。可在「导入记录」恢复导入前的版本。测试临时参数不会改写方案默认值。
+5. 用[两种巡游鱼](examples/advanced.behavior.json)核对派生。普通型的追踪时长是 8 秒，胆小型是 2 秒。修改普通型的调查条件，两者一起更新。修改普通型的追踪时长，胆小型继续使用自己的值。
+6. 重复导入相同文件不会再建一套方案。可在「导入记录」恢复导入前的版本。测试临时参数不会改写方案默认值。
 
 ## 文件与范围
 
@@ -35,7 +36,7 @@
 | `groups`、`items` | 沿用工程胶囊及分组。名称用 `title`，属性用原有的 `attrs`。关卡的实例属性覆盖仍在关卡里 |
 | `behaviorPlans` | 行为方案需要 `name`。可用 `mainId` 选本方案的主图 |
 | `machines` | 图表用 `kind` 指定状态图 `state`（默认）、行为树 `tree`、规则表 `rules` 或时序图 `sequence`。需要 `name` 和 `planId`。可设同图 `initialId`、目录 `folder`、排序 `order`、收藏和备注 |
-| `behaviorInputs` | 需要 `planId`、`name`、`kind`。事件 `event` 没有默认值。布尔 `flag`、数值 `number` 必须带对应类型的 `value` |
+| `behaviorInputs` | 需要 `planId`、`name`、`kind`。事件 `event` 没有默认值。其他输入必须带对应类型的 `value`，类型和范围见下文 |
 | `states` | 需要 `machineId` 和 `name`。位置用 `x`、`y`。可设置 `final`、`draft`、`description`、`notes`、`locked`、`expanded`、同方案子图 `linkId` 和关联胶囊 `capsuleId`。仅有子图链接时用于编辑导航。同时设置 `child: true` 后作为子状态机执行 |
 | `transitions` | 需要 `machineId`、同图的 `from` 和 `to`。可以连回自身。触发、条件、优先级和顺序决定行为。折点 `bends` 和曲线偏移 `curve` 只影响连线外观 |
 | `behaviorSteps` | 进入、持续、离开用 `stateId` 和 `when` 的 `enter`、`during`、`exit`。转换步骤用 `transitionId` 和 `effect`。同一位置用 `order` 升序排列 |
@@ -61,10 +62,34 @@
 
 状态的 `entryId` 可指定默认子状态，转换的 `entryId` 可指定本次进入的位置。`history` 取 `start`、`shallow` 或 `deep`，分别表示重新开始、恢复直接子状态和恢复完整路径。子状态与上层规则竞争时，优先级相同时子状态优先。结束状态的 `result` 可供上层或调用方以 `trigger: "result"` 接收。自身转换设置 `retain: true` 可以仅执行转换步骤，保留当前进度。
 
+## 参数、条件与行为设置
+
+`behaviorInputs` 的 `scope` 为行为参数 `parameter`、只读胶囊属性 `attribute`、同一对象的共享变量 `shared`、局部变量 `local` 或关卡公共状态 `public`。胶囊属性按 `capsuleId` 和 `attrKey` 读取 `items[].attrs`。未指定胶囊时使用当前主体。关卡实例的属性覆盖优先，不改写原始文本。共享变量和公共状态可通过 `sharedKey` 指定同名数据。
+
+- 小数 `number`、整数 `integer`、时间 `time` 和方向 `direction` 用数字。时间是非负秒数，方向用度。布尔 `flag` 用 true 或 false。
+- 文本 `text`、枚举 `enum`、具体对象 `object` 和胶囊 `capsule` 用字符串。枚举需在 `choices` 中用逗号列出有效选项。对象集合 `objects` 是不重复的标识数组。坐标 `point` 写成 `{"x":3,"y":5}`。
+- 事件用 `topic` 选择内置来源或自定义。用 `behaviorEventFields` 定义 `eventId`、参数名、类型、默认值和 `required`。发送步骤的 `payload` 按参数名填值，`receiver` 选择自身、指定对象、同类、附近、参与者、协作组或全部。连续传递保留来源与途经对象。
+
+下列集合使用 `planId`、`name`，可附 `order` 和 `notes`。
+
+| 集合 | 写法 |
+| --- | --- |
+| `behaviorConditions` | `operator` 取 `all`、`any`、`not` 时用 `parentId` 组织子条件，取反只接一项。可用 `compare`、`range`、`contains`、`exists`、`event`、`state`、`time`、`space` 和 `expr`。以 `ref` 和 `groupId` 复用命名条件，禁止循环。缺数据时保留「无法判断」 |
+| `behaviorSenses` | `kind` 为视觉、听觉、接触、距离或自定义。用 `rangeId` 引用作用范围。渐进模式 `gradual` 的 `gain`、`decay` 按秒计，`delay` 延迟衰减。约束为 `low ≤ leave ≤ enter ≤ high`。记忆使用 `ttl`、`confidence` 与 `loss`。未开启 `omniscient` 时不能追踪不可见对象的实时位置 |
+| `behaviorTargets` | `sources` 可包含当前感知、记忆、事件、指定集合与报告。按 `strategy` 排序，`weights` 以指标名映射系数。数量 `limit` 为 0 表示全选。用 `hold`、`margin`、`untilInvalid`、`pursue` 和 `forceEventId` 控制换目标 |
+| `behaviorTeams` | 同名协作组以 `shareTargets`、`sharePosition`、`shareAlert`、`shareTasks` 区分共享内容。报告有独立可信度和有效期 |
+| `behaviorChannels` | 同名通道用 `exclusive` 或 `shared` 声明使用方式。可用 `stateId` 限定状态。按 `priority` 竞争，`interrupt` 选择暂停、取消、等待或保护 |
+| `behaviorRandoms` | `uniform` 等概率、`weighted` 加权、`bag` 无放回、`range` 数值区间。可设 `repeat`、`cooldown`、动态 `expression` 和 `integer`。抽取按种子、对象、规则与抽取序号分别记录 |
+| `behaviorVersions` | 单方案快照包含 `time` 与独立的 `data`，其中 `root` 指定方案，其他集合保存当时内容。快照不递归包含快照，AI 上下文默认省略它们 |
+
+方案绑定的 `combination` 取 `choice` 时按 `slot` 择一，`parallel` 单独启停。实例用 `plans` 显式选择启用的组合。派生方案及每条继承记录以 `baseId` 指向直接父方案中同一集合的来源，`ownFields` 只列主动覆盖的字段。导出指定方案时默认带父方案，可勾选合并生效内容为独立方案。父方案变化先核对直接和间接影响。个人行为库留在本机。
+
+执行步骤用 `ruleId` 指定前提，`completionId` 指定完成条件，`execution` 指定立即、持续、人工或外部处理，`deadline` 为超时秒数。支持变量增减与清空、事件、计时、等待、转换、启停、移动、转向、查找和切换目标、交互、动作及子行为。步骤按所属状态或转换的 `order` 排列。动作胶囊和游戏侧逻辑需要明确指定如何完成。
+
 ## 一次单步
 
 - 触发方式 `trigger` 可为收到事件 `event`、检查条件 `condition`、进入状态后超时 `timeout`、收到事件后延迟 `delay`。事件用 `eventId`，计时用非负 `seconds`。离开状态取消该状态的未到期计时。
-- 附加条件 `condition` 使用 `always`、`compare`、`manual` 或 `draft`。比较左侧用 `inputId`，右侧用常量 `value` 或同类型参数 `compareId`。布尔支持 `eq`、`ne`，数值另支持 `lt`、`lte`、`gt`、`gte`。在 `description` 里写人工判断问题。待完善的转换跳过。
+- 附加条件 `condition` 使用 `always`、`compare`、`manual`、`draft`、`group` 或 `expression`。命名条件用 `ruleId`，表达式写入 `expression`。比较左侧用 `inputId`，右侧用常量 `value` 或同类型参数 `compareId`。布尔支持 `eq`、`ne`，数值另支持 `lt`、`lte`、`gt`、`gte`。在 `description` 里写人工判断问题。待完善的转换跳过。
 - 一次单步读取同一批输入，按 `priority` 降序、`order` 升序选择首条成立的转换。默认优先级为 50，默认顺序为 0。完全并列时按稳定标识排序，建议显式写清顺序。一次最多切换一个状态。结束状态保留终态。
 - 开始时执行初始状态的进入步骤。每步判断后处理持续步骤。发生转换时再依次处理离开、转换和新状态的进入步骤。步骤 `kind` 为 `describe` 时仅展示文字或动作胶囊。用 `set` 和 `inputId`、`value` 设置本次推演参数。用 `emit` 和事件 `inputId` 在下一步发出事件。
 - 本阶段按手动输入验证决策。不会自动移动实际关卡实例、执行游戏动作或模拟感知。临时输入、计时和单步记录均不进入交换文件。

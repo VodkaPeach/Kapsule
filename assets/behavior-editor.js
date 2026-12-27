@@ -228,6 +228,7 @@
       const next = { ...current, behavior: structuredClone(current.behavior), items: current.items.slice() };
       try {
         fn(next.behavior, next);
+        B.propagate(next.behavior, current.behavior);
         B.reconcile(next);
         B.validate(next);
       } catch (error) {
@@ -237,16 +238,21 @@
         render();
         return false;
       }
-      const interrupted = !!ui.run;
-      host.commit(next);
-      ui.run = null;
-      ui.runValues = new Map();
-      if (interrupted && ui.bottom === 'run') ui.bottom = '';
-      sync();
-      render();
-      if (msg || interrupted)
-        host.toast(msg + (msg && interrupted ? ' · ' : '') + (interrupted ? '设计已修改，请重新推演' : ''));
-      return true;
+      const commit = () => {
+        const interrupted = !!ui.run;
+        host.commit(next);
+        ui.run = null;
+        ui.runValues = new Map();
+        if (interrupted && ui.bottom === 'run') ui.bottom = '';
+        sync();
+        render();
+        if (msg || interrupted)
+          host.toast(msg + (msg && interrupted ? ' · ' : '') + (interrupted ? '设计已修改，请重新推演' : ''));
+        document.querySelector('.sb-config[open]')?.refresh?.();
+        return true;
+      };
+      if (e.approveChange?.(current, next, commit)) return true;
+      return commit();
     }
     const identity = () =>
       [ui.machineId, ui.detail, ui.inputId, ...ui.ids, ...ui.lines, ui.mark, e.chartItem?.id].join('/');

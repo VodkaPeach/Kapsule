@@ -147,6 +147,10 @@
       },
       jumpCheck: (i) => {
         const a = filtered[i];
+        if (B.configKinds.includes(a.focusKind) || a.focusKind === 'behaviorInputs') {
+          e.goto(a.planId, a.machineId, true);
+          return e.openConfig(a.focusKind, a.focusId);
+        }
         e.locate(
           a.machineId,
           a.focusId || a.transitionId || a.stateId,

@@ -69,6 +69,11 @@
               btn('copyPlan', '复制方案', 'copy') +
               btn('newMachine', '新建图表', 'route')
             : '') +
+          (e.plan
+            ? btn('settings', '行为设置', 'sliders') + btn('settings', '版本与派生', 'layers', 'versions')
+            : '') +
+          btn('settings', '个人行为库', 'book', 'library') +
+          btn('advanced', '两种巡游鱼示例', 'fish') +
           btn('sample', '沉船打捞示例', 'fish') +
           btn('combination', '沉船行为组合示例', 'layers') +
           '<hr>' +

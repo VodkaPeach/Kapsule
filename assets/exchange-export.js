@@ -116,6 +116,7 @@
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
         if (w === 'progression') fields += window.PG.scopeManifest(a, data, opt, state);
         if (w === 'behavior' && !basis) {
+          if(scope==='behaviorPlans'&&a.behaviorPlans.some(r=>r.baseId&&opt.ids.includes(r.id)))fields+=box('independent','导出为独立方案，合并当前生效的继承内容',opt.independent);
           const omitted = a.states.length - data.states.length;
           const offered = opt.excludeCapsules?.length ? X.exportData(state, w, {...opt, excludeCapsules: []}).items : data.items;
           const attached = data.items.map(i => i.id);
@@ -183,7 +184,7 @@
           return render();
         }
         if (key === 'scope') {
-          if (w === 'behavior') opt.excludeCapsules = [];
+          if (w === 'behavior') {opt.excludeCapsules = [];opt.independent=false;}
           if (w === 'progression') opt.extra = {};
           if (w === 'level') window.LD.scopeUI.clear(opt);
           opt.scope = el.value;

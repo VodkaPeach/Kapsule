@@ -301,6 +301,7 @@
               btn('view', '转换列表', 'list', 'list', on(table))
             : '') +
           ib('search', 'search', '查找与定位 (⌘/Ctrl K)') +
+          (e.plan ? btn('settings', '行为设置', 'sliders') : '') +
           btn('task', 'AI 任务', 'json') +
           ib('more', 'more', '更多操作')
       );

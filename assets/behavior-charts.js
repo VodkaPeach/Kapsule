@@ -340,7 +340,7 @@
         }
         if (!chartRows.includes(k)) continue;
         for (const [key, target] of Object.entries(B.references[k]))
-          if (r[key] && chartRows.includes(target) && key !== 'portId')
+          if (r[key] && chartRows.includes(target) && key !== 'portId' && key !== 'baseId')
             check(maps[target].get(r[key]).machineId === m.id, '不能关联其他图中的' + B.labels[target]);
         for (const field of ['count', 'threshold'])
           if (r[field] != null) check(Number.isSafeInteger(r[field]), '次数和数量需要正整数');
@@ -417,7 +417,8 @@
             ))
       );
       for (const r of d[k])
-        for (const [f, target] of Object.entries(B.references[k])) if (gone(target, r[f])) delete r[f];
+        for (const [f, target] of Object.entries(B.references[k]))
+          if (f !== 'baseId' && gone(target, r[f])) delete r[f];
     }
     for (const r of [...d.states, ...d.transitions, ...d.behaviorSteps]) {
       if (gone('machines', r.targetId)) {
@@ -486,6 +487,7 @@
         }
       return;
     }
+    if (phase !== 'select') return;
     const steps = new Set(out.behaviorSteps.map((r) => r.id));
     for (const k of chartRows)
       out[k] = a[k].filter((r) => {

@@ -146,7 +146,8 @@
         );
       if (n.nodeType === 'call' && !n.targetId) warn(n, 'target', '请选择子行为');
       if (n.nodeType === 'event' && !n.eventId) warn(n, 'event', '请选择等候的事件');
-      if (['guard', 'condition'].includes(n.nodeType) && !n.inputId && !n.test) warn(n, 'test', '请填写条件');
+      if (['guard', 'condition'].includes(n.nodeType) && !n.inputId && !n.test && !n.ruleId)
+        warn(n, 'test', '请填写条件');
       if (n.nodeType === 'weighted' && count && t.below(n.id).every((r) => r.weight === 0))
         warn(n, 'weight', '没有可选权重');
       if (n.nodeType === 'parallel' && n.mode === 'count' && n.threshold > count)

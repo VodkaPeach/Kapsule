@@ -53,7 +53,7 @@
     const data = X.exportData(s, 'behavior', opt);
     const out = {};
     for (const k of X.allowed.behavior) {
-      if (k === 'behaviorReviews' || !data[k].length) continue;
+      if (k === 'behaviorReviews' || B.privateCollections?.includes(k) || !data[k].length) continue;
       const publicFields = { items: ['id', 'title', 'groupId'], groups: ['id', 'name', 'fixedRole'] }[k];
       out[k] = data[k].map((r) =>
         Object.fromEntries(
@@ -85,7 +85,9 @@
   const rules =
     B.generation.join('\n') +
     '\n' +
-    'behaviorPlans 是行为方案，mainId 指向主图。machines 用 planId 指向方案，initialId 指向图内状态。states 写 machineId、name，x、y 为左上角。transitions 需 machineId、from、to。trigger 为 event、condition、delay、timeout 或 result。eventId 引用 behaviorInputs 中的 event，seconds 为非负秒数。condition 为 always、manual、draft 或 compare。比较时用 inputId 指向 number 或 flag，op 用 eq、ne、lt、lte、gt、gte，右值为 value 或 compareId。优先级 priority 大者优先，同级按 order 升序。behaviorSteps 用 stateId 和 enter、during、exit，或用 transitionId 和 effect。kind 为 describe、set、emit 或 call。引用胶囊用 capsuleId，不得创建画布实例。';
+    'behaviorPlans 是行为方案，mainId 指向主图。machines 用 planId 指向方案，initialId 指向图内状态。states 写 machineId、name，x、y 为左上角。transitions 需 machineId、from、to。trigger 为 event、condition、delay、timeout 或 result。eventId 引用 behaviorInputs 中的 event，seconds 为非负秒数。condition 为 always、manual、draft、compare、group 或 expression。group 通过 ruleId 引用命名条件，expression 通过 expression 写布尔公式。比较时用 inputId 指向参数，op 用 eq、ne、lt、lte、gt、gte，右值为 value 或 compareId。优先级 priority 大者优先，同级按 order 升序。behaviorSteps 用 stateId 和 enter、during、exit，或用 transitionId 和 effect。kind 可选 ' +
+    Object.keys(B.operations).join('、') +
+    '。引用胶囊用 capsuleId，不得创建画布实例。';
   function task(s, options) {
     const {
       goal,
@@ -305,7 +307,15 @@
         check(before && after && allowed, '回传会间接改动受保护的' + X.labels[k] + ' · ' + id);
         for (const f of new Set([...Object.keys(before), ...Object.keys(after)]))
           if (X.canonical(before[f]) !== X.canonical(after[f]))
-            check(allowed.includes(f), '越界字段 · ' + k + ' · ' + f);
+            check(
+              allowed.includes(f) ||
+                (f === 'ownFields' &&
+                  before.baseId &&
+                  (after.ownFields || []).every(
+                    (field) => before.ownFields?.includes(field) || allowed.includes(field)
+                  )),
+              '越界字段 · ' + k + ' · ' + f
+            );
       }
     c.denied = denied;
     c.taskChecks = B.checks(c.result).filter((a) =>

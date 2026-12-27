@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v25';
+const CACHE_NAME = 'capsule-board-static-v26';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -66,6 +66,14 @@ const CORE_ASSETS = [
   './assets/behavior-invoke.js',
   './assets/behavior-hierarchy.js',
   './assets/behavior-combination.js',
+  './assets/behavior-data.js',
+  './assets/behavior-decisions.js',
+  './assets/behavior-senses.js',
+  './assets/behavior-targets.js',
+  './assets/behavior-parallel.js',
+  './assets/behavior-derive.js',
+  './assets/behavior-versions.js',
+  './assets/behavior-advanced-sample.js',
   './assets/behavior-run.js',
   './assets/behavior-checks.js',
   './assets/behavior-layout.js',
@@ -247,6 +255,9 @@ const CORE_ASSETS = [
   './assets/behavior-tree-view.js',
   './assets/behavior-rules-view.js',
   './assets/behavior-timing-view.js',
+  './assets/behavior-config-ui.js',
+  './assets/behavior-reuse-ui.js',
+  './assets/behavior-actions-ui.js',
   './assets/exchange-ai.js',
   './app.js',
   './manifest.webmanifest',

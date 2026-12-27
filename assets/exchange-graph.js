@@ -11,7 +11,9 @@
   adapters.items = (c, r, p) => {
     if (c.d.workspace === 'level') X.translateLevel('items', r, c.ref);
     else {
-      delete r.appearance;
+      // Behavior may carry only the referenced ranges of a new subject. An existing level remains authoritative.
+      if(c.d.workspace==='behavior'&&!p&&r.appearance?.ranges)r.appearance={ranges:r.appearance.ranges};
+      else delete r.appearance;
       delete r.engineRefs;
       if (['progression', 'economy', 'behavior'].includes(c.d.workspace)) X.translateLevel('items', r, c.ref);
     }
@@ -42,7 +44,8 @@
         const item = copy(i);
         if (w !== 'mapping') delete item.mappingColor;
         if (w !== 'level') {
-          delete item.appearance;
+          if(w==='behavior'&&item.appearance?.ranges)item.appearance={ranges:item.appearance.ranges};
+          else delete item.appearance;
           delete item.engineRefs;
         }
         return item;
@@ -82,7 +85,7 @@
     const part = X.exporters[w](a, scope, ids, opt, s);
     if (w !== 'level')
       for (const a of part.items || []) {
-        delete a.appearance;
+        if(w!=='behavior')delete a.appearance;
         delete a.engineRefs;
       }
     const source = s.exchange?.source || opt.source;
