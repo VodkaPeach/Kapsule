@@ -136,8 +136,13 @@
   const versions = (data) => [data, ...(data.snapshots || []).map((s) => s.data)];
   function mediaEntries(v) {
     const refs = Object.keys(v.controls?.media || {}).map(id => [v.controls.media, id]);
+    for (const row of v.workbench?.images || []) if (row.data) refs.push([row, 'data']);
     for (const row of v.levelDesign?.levelMedia || []) if (row.data) refs.push([row, 'data']);
     for (const row of v.uiDesign?.uiFiles || []) if (row.data) refs.push([row, 'data', row.mime]);
+    for (const entry of [...(v.uiDesign?.versions || []), ...(v.uiDesign?.templates || [])]) {
+      for (const row of entry.data.media || []) if (row.data) refs.push([row, 'data']);
+      for (const row of entry.data.uiFiles || []) if (row.data) refs.push([row, 'data', row.mime]);
+    }
     return refs;
   }
   function pack(state) {

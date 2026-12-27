@@ -146,6 +146,7 @@
           'delete',
           'refs',
           'baseline',
+          'sharedBookmarks',
           'attachments',
           ...(w === 'progression' ? ['growthRefs', 'growthScope', 'growthEdits', 'growthTaskId'] : []),
           ...(w === 'ui' ? ['uiScope', 'uiTaskId'] : []),
@@ -343,6 +344,7 @@
     if (w === 'ui') window.UID.scopeManifest(d);
     if (w === 'economy') window.EC.selectionInfo(d);
     if (placeEconomy) d.ecNodes = window.EC.startLayout(d);
+    if (d.sharedBookmarks !== undefined) window.KapsuleWorkbench.checkScope(d);
     return d;
   }
   Object.assign(X, {

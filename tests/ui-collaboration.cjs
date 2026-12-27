@@ -68,6 +68,17 @@ async function shelf(p) {
   assert.match(await p.innerText(D), /打捞工具/);
   assert.equal((await state(p)).uiDesign.templates.length, 1);
   await close(p);
+  await p.click('#ia-project');
+  await p.click('[data-tool=templates]');
+  await p.waitForSelector('#ia-template-results[data-ready=true]');
+  await p.selectOption('#ia-template-area', 'ui');
+  assert.equal(await p.locator('[data-template]').count(), 2);
+  await p.locator('[data-template]').filter({ hasText: '打捞工具' }).click();
+  assert.match(await p.innerText('#ia-body'), /独立设计/);
+  await p.click('#ia-template-use');
+  await p.fill(key('name'), '从工程模板库创建');
+  await submit(p);
+  assert((await state(p)).uiDesign.uiPages.some((r) => r.name === '从工程模板库创建'));
   console.log(
     'PASS compare snapshot, restore and detach, personal and project templates, scope follows selected page after rename'
   );

@@ -95,7 +95,7 @@
         return err.message;
       }
     };
-    function shelf(initial = 'growthTemplates') {
+    function shelf(initial = 'growthTemplates', preferred = '') {
       const d = dialog('模板与快照', '', 'pg-shelf'),
         root = d.querySelector('.pg-content');
       const tabsBox = document.createElement('div');
@@ -132,6 +132,10 @@
       }
       function render() {
         const entries = [...list()].sort((x, y) => y.created - x.created);
+        if (preferred && entries.some(t => t.id === preferred)) {
+          selected = preferred;
+          preferred = '';
+        }
         if (!get())
           selected = entries.find((t) => P.versionGraph(t) === ui.graphId)?.id || entries[0]?.id || '';
         const active = get();
@@ -424,6 +428,7 @@
       });
       show(tab);
     }
+    P.openShelf = shelf;
     actions.shelf = shelf;
   });
 })();

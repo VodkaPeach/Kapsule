@@ -40,7 +40,7 @@ async function run(p) {
   assert.equal(await p.locator(layer('图片')).count(), 2);
   await chooseAsset('assetHere', '#ui-right', '阀门.png');
   const [a, b] = await assets();
-  assert(a.id !== b.id && a.mediaId === b.mediaId);
+  assert(a.id !== b.id && a.mediaId !== b.mediaId);
   await p.click('#ui-tabs [data-id=assets]');
   await p.fill('#ui-asset-search', '供氧');
   await cmd(p, 'assetEdit', '#ui-left');
@@ -78,6 +78,9 @@ async function run(p) {
   }
   const archive = await p.evaluate(async () => {
     const project = structuredClone(K.projectView.get());
+    const c = UID.context(project);
+    UID.saveVersion(c, '当前图片');
+    project.uiDesign.templates = [UID.libraryEntry(c, { name: '图片模板' })];
     const copy = structuredClone(project);
     delete copy.snapshots;
     project.snapshots = [{ data: copy }];
@@ -87,11 +90,13 @@ async function run(p) {
     const files = unpacked.uiDesign.uiFiles;
     return {
       same: JSON.stringify(unpacked) === JSON.stringify(project),
+      inline: new TextDecoder().decode(rows.get('project.json')).includes('data:image/'),
       count: files.length,
       binary: [...rows.keys()].filter((p) => /\.(ttf|wav)$/.test(p)).length
     };
   });
   assert(archive.same);
+  assert(!archive.inline);
   assert.equal(archive.count, archive.binary);
   console.log('PASS offline audio duration and archive binary entries including snapshots', archive.count);
   console.log(

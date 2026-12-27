@@ -63,7 +63,8 @@
       );
       const controls = c.state.controls;
       const media = (controls.media ??= {});
-      attrs.mediaId = Object.keys(media).find((id) => media[id] === data) || U.uid();
+      // Separate uploads are separate project images. Archive packing alone deduplicates bytes.
+      attrs.mediaId = U.uid();
       media[attrs.mediaId] = data;
       (controls.mediaNames ??= {})[attrs.mediaId] ??= name;
     } else {

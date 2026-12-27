@@ -230,6 +230,10 @@
               '</div>';
         }
         const counts = X.kinds.filter((k) => data[k]?.length).map((k) => X.labels[k] + ' ' + data[k].length);
+        if (!basis && state.workbench?.bookmarks?.some(b => b.target.area === w)) {
+          fields += box('sharedBookmarks', '附带范围内的共享书签', opt.sharedBookmarks);
+          if (opt.sharedBookmarks) counts.push('共享书签 ' + (data.sharedBookmarks?.length || 0));
+        }
         if (data.growthEdits?.length) counts.push('逐级修改 ' + data.growthEdits.length);
         if (basis) counts.push('删除 ' + Object.values(data.delete).flat().length);
         src = JSON.stringify(data, null, 2);

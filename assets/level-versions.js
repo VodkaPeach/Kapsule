@@ -264,9 +264,7 @@ window.LD.readerModule(() => {
       maps = { items: new Map(), groups: new Map(), levelMedia: new Map() };
     const ref = (type, k) => maps[type]?.get(k) || live?.(type, k) || k;
     for (const m of source.levelMedia) {
-      const found = d.levelMedia.find(
-        (a) => a.id === live?.('levelMedia', m.id) || (m.data && a.data === m.data)
-      );
+      const found = d.levelMedia.find((a) => a.id === live?.('levelMedia', m.id));
       const key = found?.id || id();
       if (!found) d.levelMedia.push({ ...clone(m), id: key });
       maps.levelMedia.set(m.id, key);

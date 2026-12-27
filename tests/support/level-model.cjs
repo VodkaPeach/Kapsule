@@ -185,6 +185,8 @@ require('../../assets/ui-scope.js');
 require('../../assets/ui-differences.js');
 require('../../assets/ui-task.js');
 require('../../assets/ui-versions.js');
+require('../../assets/workbench.js');
+require('../../assets/workbench-images.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

@@ -478,7 +478,7 @@
       const file = $('#ui-file'),
         ctx = E.c,
         target = icon && main();
-      if (icon && !E.canEdit(target, ['icon'])) return;
+      if (icon && !E.canEdit(target, ['icon', 'assetId'])) return;
       file.value = '';
       file.onchange = async () => {
         const pick = file.files[0];
@@ -494,16 +494,20 @@
           });
           await img.decode();
           if (E.area.hidden || E.c !== ctx) return toast('画布已变化，请重新选择图片');
-          const id =
-            Object.entries(ctx.state.controls.media || {}).find(([, url]) => url === img.src)?.[0] || uid();
+          const id = uid();
           commit((c) => {
             const controls = c.state.controls;
             (controls.media ??= {})[id] = img.src;
             (controls.mediaNames ??= {})[id] ??= pick.name;
-            if (target) U.edit(c, target, { icon: id }, s.scope);
+            if (target)
+              U.edit(
+                c,
+                target,
+                { icon: id, ...(U.project(c, target).assetId ? { assetId: '' } : {}) },
+                s.scope
+              );
             else {
               U.setBackground(c, {
-                id,
                 x: 0,
                 y: 0,
                 left: 0,
@@ -511,7 +515,9 @@
                 top: 0,
                 bottom: 0,
                 alpha: 100,
-                scale: 100
+                scale: 100,
+                ...U.strip(U.background(c) || {}, ['assetId']),
+                id
               });
               s.image = 'game';
             }

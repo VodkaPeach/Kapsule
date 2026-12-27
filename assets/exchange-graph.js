@@ -88,6 +88,10 @@
         if(w!=='behavior')delete a.appearance;
         delete a.engineRefs;
       }
+    if (opt.sharedBookmarks && s.workbench?.bookmarks?.length) {
+      const marks = window.KapsuleWorkbench.forExport(s, w, scope, part);
+      if (marks.length) part.sharedBookmarks = X.copy(marks);
+    }
     const source = s.exchange?.source || opt.source;
     const baseline = {};
     for (const k of X.kinds) for (const r of part[k] || []) baseline[token(k, r.id)] = baseOf(r, k);

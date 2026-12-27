@@ -110,6 +110,7 @@ async function repair(p) {
     const project = X.preview(base, doc).result,
       c = UID.context(project);
     const img = doc.media[0].data;
+    for (const plan of project.controls.plans) delete plan.backgrounds;
     const a = UID.storeAsset(c, { kind: '图片', name: '氧气', filename: 'air.png', data: img });
     UID.edit(c, UID.nodes(c)[0], { assetId: a.id });
     const payload = X.exportData(project, 'ui', { light: true });

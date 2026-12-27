@@ -1140,7 +1140,7 @@
           pick(definitionId ? 'ecDefinitions' : 'ecBindings', definitionId || bindingId);
         } else if (E.schema[t.kind]?.extended) {
           const modal = ['ecQueries', 'ecTemplates', 'ecSubjects'].includes(t.kind);
-          lab.locate(t.kind, t.id, modal);
+          lab.locate(t.kind, t.id, modal && !t.openTemplate);
         }
         else {
           const node = v.d.ecNodes.find(n => n.ruleId === t.id || n.stockId === t.id);

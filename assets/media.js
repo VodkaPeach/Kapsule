@@ -74,6 +74,8 @@
   };
   function collect(c) {
     const used = window.UID.mediaIds(c.state);
+    for (const row of c.state.workbench?.images || [])
+      for (const ref of row.links) if (ref.space === 'controls') used.add(ref.id);
     for (const key of ['media', 'missing', 'mediaNames'])
       for (const id in c.controls[key]) if (!used.has(id)) delete c.controls[key][id];
   }
@@ -105,7 +107,6 @@
         if (n) T.store(n, { icon: id }, T.screen(c), c);
         else if (!missing)
           window.UID.setBackground(c.layout, {
-            id,
             x: 0,
             y: 0,
             alpha: 65,
@@ -113,7 +114,9 @@
             left: 0,
             right: 0,
             top: 0,
-            bottom: 0
+            bottom: 0,
+            ...backdrop(c),
+            id
           });
         collect(c);
       });

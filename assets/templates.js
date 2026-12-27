@@ -44,7 +44,7 @@
   const builtinList = samples.map(builtin);
   let local = [],
     db;
-  async function library(action, item) {
+  async function library(action, item, quiet = false) {
     if (!db)
       db = await new Promise((resolve, reject) => {
         const open = indexedDB.open('KapsuleTemplates', 1);
@@ -60,7 +60,8 @@
       tx.oncomplete = () => resolve(all.result);
       tx.onabort = () => reject(tx.error);
     });
-    if (ui.resource === 'templates') redraw();
+    if (!quiet && ui.resource === 'templates') redraw();
+    return local;
   }
   const save = (item) => library('put', item).catch(() => K.toast('模板未能写入本地库'));
   const types = ['控制方案', '键鼠', '手柄', '触屏布局', '控件组合', '胶囊组', '操作组合'];
@@ -169,9 +170,8 @@
     return template;
   }
   const find = (id) => [...builtinList, ...local].find((t) => t.id === id);
-  function apply(id) {
-    const template = find(id),
-      c = K.ctx;
+  function applyTemplate(template) {
+    const c = K.ctx;
     const { items, kind } = template;
     const matches = (n) => c.state.items.filter((it) => (K.role(c.state, it) || 'mechanism') === n.role);
     const rows = items.map((n, i) => {
@@ -303,8 +303,11 @@
       K.toast('模板导入失败 · ' + e.message);
     }
   };
+  K.layoutTemplates = {
+    builtins: builtinList, personal: () => library(null, null, true), apply: applyTemplate
+  };
   Object.assign(K.actions, {
-    apply,
+    apply: id => applyTemplate(find(id)),
     importTemplate() {
       file.value = '';
       file.click();

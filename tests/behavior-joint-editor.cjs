@@ -128,8 +128,17 @@ suite(async (browser) => {
     .tap();
   assert((await links()).some((a) => a.id === point.id && a.kind === 'player' && a.px === undefined));
   await p.setViewportSize({ width: 1280, height: 800 });
+
+  // Restoring desktop columns and measuring the backing canvas happen on different frames.
+  await p.waitForFunction(() => {
+    const rect = sb.board.getBoundingClientRect();
+    const [x,y] = sb.screen([sb.pose().x,sb.pose().y]);
+    return !document.querySelector('#behavior-area .sidebar.is-collapsed') &&
+      Math.abs(rect.width - 2*x) < 1 && Math.abs(rect.height - 2*y) < 1;
+  });
   const pt = await node('调查');
   await p.mouse.click(...pt);
+  assert.deepEqual(await p.evaluate(()=>[...sb.ui.ids].map(id=>sb.sc.stateMap.get(id).name)),['调查']);
   await cmd('stepAdd', 'during');
   await form({
     kind: 'move',

@@ -9,7 +9,7 @@ const c = U.context(project),
 const a = U.storeAsset(c, { kind: '图标', name: '氧气瓶', data: img, author: '甲', license: '项目内' });
 const b = U.storeAsset(c, { kind: '图标', name: '指示牌', data: img });
 assert.notEqual(a.id, b.id);
-assert.equal(a.mediaId, b.mediaId);
+assert.notEqual(a.mediaId, b.mediaId);
 const [meter, map, bar] = nodes;
 U.edit(c, meter, { assetId: a.id });
 U.edit(c, map, { assetId: a.id });
@@ -20,7 +20,8 @@ const old = a.mediaId,
 U.storeAsset(c, { ...a, data: next }, a);
 assert.notEqual(a.mediaId, old);
 assert.equal(U.project(c, map).icon, a.mediaId);
-assert.equal(U.project(c, bar).icon, old);
+assert.equal(U.project(c, bar).icon, b.mediaId);
+assert.equal(U.fileFor(project, b), img);
 const voice = U.storeAsset(c, { kind: '语音', name: '缺氧', data: 'data:audio/wav;base64,UklGRgAAAABXQVZF' });
 const other = U.storeAsset(c, { kind: '音效', name: '水泡', data: 'data:audio/wav;base64,UklGRgAAAABXQVZF' });
 assert.equal(voice.fileId, other.fileId);
@@ -36,9 +37,7 @@ assert.equal(
 const bad = structuredClone(saved);
 bad.uiDesign.uiFiles[0].data = 'https://untrusted.invalid/x.wav';
 assert.throws(() => P.normalize(bad), /文件/);
-console.log(
-  'PASS independent asset identity, deduplicated image and sound files, light and full exports, guarded inputs'
-);
+console.log('PASS independent image references, shared sound bytes, light and full exports, guarded inputs');
 {
   const doc = structuredClone(require('../docs/ai/examples/library.ui.json'));
   const result = X.preview(blank(), doc);

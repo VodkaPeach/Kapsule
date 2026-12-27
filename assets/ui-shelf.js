@@ -371,12 +371,17 @@
           )
         )
         .join('');
-      const count = X.allowed.ui.reduce((n, k) => n + (entry.data[k]?.length || 0), 0);
+      const count = entry.data.uiScope.ids.length;
       const f = decide(
         '从「' + entry.name + '」创建',
         '<div class="ui-shelf">' +
           field('name', '新内容名称', entry.name + ' · 副本') +
-          line('共 ' + count + ' 项，复用本地依赖时保留本地定义。每次创建都会生成独立内容。') +
+          line(
+            X.labels[entry.data.scope] +
+              ' × ' +
+              count +
+              '。副本可独立修改。复用的样式和素材与原设计保持同步。'
+          ) +
           (lines
             ? '<details ' +
               (inProject ? '' : 'open') +
@@ -432,6 +437,7 @@
       f.onchange = countPreview;
       countPreview();
     }
+    U.openTemplate = use;
     Object.assign(E.actions, {
       versions,
       saveVersion,

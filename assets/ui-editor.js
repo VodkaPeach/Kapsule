@@ -327,7 +327,7 @@
       fromMapping,
       locate(t) {
         E.changeView('canvas');
-        s.page = '';
+        s.page = t.page || '';
         if (t.sheet) Object.assign(s, { sheet: t.sheet, plan: t.plan, game: '' });
         if (t.position) {
           const { x, y, z, game = '', device = '', plan = t.plan, rotated = false } = t.position;
@@ -337,7 +337,7 @@
         if (t.device) s.device = t.device;
         s.search = '';
         s.selected = [];
-        if (t.kind === 'hud' || t.kind === 'control') {
+        if (t.kind === 'hud' || t.kind === 'control' || t.kind === 'page') {
           const scope = host
             .get()
             .uiDesign.uiLayouts.find(
@@ -345,7 +345,11 @@
                 r.kind === t.kind &&
                 r.nodeId === t.id &&
                 r.created &&
-                (t.kind === 'hud' ? r.uiId === t.sheet : r.planId === t.plan)
+                (t.kind === 'page'
+                  ? r.pageId === t.page
+                  : t.kind === 'hud'
+                    ? r.uiId === t.sheet
+                    : r.planId === t.plan)
             );
           if (scope)
             Object.assign(s, {

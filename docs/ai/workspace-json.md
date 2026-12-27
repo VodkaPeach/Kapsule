@@ -32,6 +32,8 @@
 | 检查与验证 | [最小验证用例](examples/minimal.analysis.level.json) | [潜行与撤离](examples/full.level.json) | [修改用例](examples/delta.analysis.level.json) |
 | 局部协作与交付 | [按种子散布并保存配置](examples/minimal.handoff.level.json) | [含资源标识的沉船](examples/full.level.json) | [改货舱并调整图纸](examples/delta.handoff.level.json) |
 
+导出时，`full` 模式可选附带 `sharedBookmarks`。它只包含当前工作区、实际导出对象或视角对应的共享书签。书签的名称、分组和目标按工程中的原值传递。导入时按预览中的对象对应关系重定向，遇到同一标识的不同书签会保留本地内容并提示。个人书签、偏好和草稿不会附带。增量与 AI 任务无需生成此字段。请勿把书签当作局部编辑指令。
+
 文件固定使用 `type: "kapsule-workspace"`、数字 `version: 1`，工作区 `workspace` 选 graph、cycle、mapping、ui、level、progression、economy 或 behavior。新设计使用新的稳定 `source`。中英文 `id` 在同一集合中唯一。方案内部的场景、映射和控件标识各自在本方案内唯一。需要引用或以后会修改的对象应显式给出标识。可省略未引用对象的标识和新对象的位置、颜色。颜色写作 #RRGGBB。
 
 - 关系画布用 items 的 title 定义胶囊，instances 的 capsuleId 引用它，roleTag 只描述当前实例。groups 和 relationTypes 需要 name。关系 edges 的 from、to 是两个不同实例，relationTypeId 引用关系种类，label 写具体动词。方向可用 forward、backward、both、none。系统 systems 的 nodeIds 不能为空，每个实例只能属于一个系统。关系不得跨系统边界。

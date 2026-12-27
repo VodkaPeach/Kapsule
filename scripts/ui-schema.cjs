@@ -611,8 +611,12 @@ for (const [k, { required, optional }] of Object.entries(window.UID.records)) {
 const keys = Object.keys(specs),
   props = schema.properties;
 if (!props.workspace.enum.includes('ui')) props.workspace.enum.push('ui');
-schema.allOf = schema.allOf.filter((c) => c.if.properties.workspace.const !== 'ui');
-const rule = structuredClone(schema.allOf.find((c) => c.if.properties.workspace.const === 'mapping'));
+schema.allOf = schema.allOf.filter((c) => c.if?.properties?.workspace?.const !== 'ui');
+const workspaces = schema.allOf.filter((c) => c.if?.properties?.workspace?.const);
+const bookmarks = schema.allOf.find((c) => c.if?.required?.includes('sharedBookmarks'));
+if (bookmarks && !bookmarks.then.not.anyOf.some((c) => c.required.includes('uiTaskId')))
+  bookmarks.then.not.anyOf.push({ required: ['uiTaskId'] });
+const rule = structuredClone(workspaces.find((c) => c.if.properties.workspace.const === 'mapping'));
 rule.if.properties.workspace.const = 'ui';
 const body = rule.then;
 const uiScopes = Object.keys(window.UID.exchangeScopes);
@@ -627,7 +631,7 @@ props.uiScope = object(
 );
 props.uiTaskId = id;
 for (const k of ['uiScope', 'uiTaskId']) {
-  for (const c of schema.allOf) c.then.properties[k] = false;
+  for (const c of workspaces) c.then.properties[k] = false;
   delete body.properties[k];
 }
 body.then.anyOf = keys.map((k) => ({ required: [k] }));
@@ -636,7 +640,7 @@ for (const [k, [fields, required]] of Object.entries(specs)) {
   props[k] = list({ $ref: '#/$defs/' + k });
   props.delete.properties[k] = list(id);
   schema.$defs[k] = object(fields);
-  for (const c of schema.allOf) {
+  for (const c of workspaces) {
     c.then.properties[k] = false;
     c.then.properties.delete.properties[k] = false;
   }

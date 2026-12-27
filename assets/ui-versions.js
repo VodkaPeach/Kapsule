@@ -42,6 +42,7 @@
       d.mode === 'full' &&
       !d.delete &&
       !d.uiTaskId &&
+      !d.sharedBookmarks &&
       Object.hasOwn(U.exchangeScopes, d.scope) &&
       d.scope !== 'all' &&
       Array.isArray(d.uiScope?.ids) &&
