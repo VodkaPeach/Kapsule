@@ -88,7 +88,9 @@
     const meta = [
       revName(idx, r),
       r.lang,
-      r.variant === 'default' ? '' : r.variant,
+      r.variant === 'default'
+        ? ''
+        : G.related(idx, 'variants', r.entryId).find((v) => v.key === r.variant)?.name || r.variant,
       G.sources[r.source],
       r.author,
       batch?.name,

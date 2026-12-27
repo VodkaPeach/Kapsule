@@ -40,3 +40,5 @@
 - `texts` 中每条新稿使用独立标识。同一次比选的候选可手动合成。批准合成稿时保留原稿来源和同组审阅结果。
 - `feedback` 中每项写 `id`、`entryId`、`message`，可附 `lang`、`variant`、`quote`、`basis`、`suggestion`、`category` 和 `confidence`。只要求审校的任务中，提交正文会被排除。审校建议跟随被检查的原版本，仍需人判断。
 - 退回稿可在「批次」中准备返修。共同要求、逐条意见、标注的词句与范例会显示在外发预览里。返修稿保留原依据，单独进入审核。
+
+变量、条件分支、表达版本和设备用例见[动态文案说明](writing-dynamic.md)与[随身氧气示例](examples/dynamic.writing.json)。

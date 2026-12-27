@@ -124,8 +124,15 @@
     function choose(k, revision = '', usage = '') {
       if (k !== s.id) {
         right.scrollTop = 0;
-        s.detail = 'context';
+        if (s.detail !== 'preview' || !s.previewPin) s.detail = 'context';
       }
+      if (
+        k !== s.id &&
+        s.variant !== 'default' &&
+        !c.idx.newest(k, c.lang, s.variant) &&
+        !G.related?.(c.idx, 'variants', k).some((v) => v.key === s.variant)
+      )
+        s.variant = 'default';
       s.id = k || '';
       s.revision = revision || '';
       s.usage = usage || '';

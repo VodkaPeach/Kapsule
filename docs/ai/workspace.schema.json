@@ -3548,7 +3548,10 @@
               "manuscripts",
               "destinations",
               "deliveryPlans",
-              "scans"
+              "scans",
+              "variables",
+              "variants",
+              "previewCases"
             ]
           },
           "value": {
@@ -3560,7 +3563,385 @@
           "kind",
           "value"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "variables"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "name",
+                    "type"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "type": {
+                      "enum": [
+                        "name",
+                        "text",
+                        "number",
+                        "stock",
+                        "time",
+                        "ratio",
+                        "key",
+                        "action",
+                        "input",
+                        "state",
+                        "switch",
+                        "external"
+                      ]
+                    },
+                    "timing": {
+                      "enum": [
+                        "simulation",
+                        "runtime",
+                        "record",
+                        "attribute",
+                        "economy"
+                      ]
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "digits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "factor": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "branches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entryId"
+                        ],
+                        "properties": {
+                          "entryId": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "min": {
+                            "type": "number"
+                          },
+                          "max": {
+                            "type": "number"
+                          },
+                          "otherwise": {
+                            "type": "boolean"
+                          },
+                          "openMin": {
+                            "type": "boolean"
+                          },
+                          "openMax": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "trigger",
+                          "entryId"
+                        ],
+                        "properties": {
+                          "entryId": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "trigger": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "platform": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "variants"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "name",
+                    "key"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "key": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "limit": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "media": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "previewCases"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "checkText": {
+                      "type": "boolean"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "formal": {
+                      "type": "boolean"
+                    },
+                    "expected": {
+                      "type": "string"
+                    },
+                    "env": {
+                      "type": "object"
+                    },
+                    "settings": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "ids": {

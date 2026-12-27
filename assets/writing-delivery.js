@@ -140,6 +140,7 @@
       variant,
       revisionId: r?.id || '',
       stamp: u?.stamp || '',
+      expression: r && G.dynamicProof ? G.dynamicProof(t.project, r, t.idx) : '',
       passed: !!passed,
       attachments,
       markers: reportMarkers(t.w, plan, source)
@@ -293,16 +294,18 @@
           v.lang === plan.lang &&
           v.variant === variant
       );
+      const expression = G.dynamicProof?.(p, r, idx) || '';
       const proof = relevant.findLast(
         (v) =>
           v.type === 'usage' &&
           current(v, plan) &&
           v.stamp === u.stamp &&
           v.revisionId === r.id &&
+          (v.expression || '') === expression &&
           canonical(v.markers) === canonical(reportMarkers(w, plan, ''))
       );
       if (
-        !(proof ? proof.passed : recovery.confirmed.has(slot(u.id, plan.lang, variant))) &&
+        !(proof ? proof.passed : !expression && recovery.confirmed.has(slot(u.id, plan.lang, variant))) &&
         !recovery.mustSync.has(slot(u.id, plan.lang, variant))
       )
         add(issue('unverified', '缺少对应位置、正式稿和工程版本的核对依据'));
@@ -310,7 +313,11 @@
       const cases = new Map();
       for (const v of relevant) if (v.type === 'device') cases.set(v.condition, v);
       for (const v of cases.values()) {
-        const live = current(v, plan) && v.revisionId === r.id && v.stamp === u.stamp;
+        const live =
+          current(v, plan) &&
+          v.revisionId === r.id &&
+          v.stamp === u.stamp &&
+          (v.expression || '') === expression;
         runtime.push({
           ...issue('device', v.condition),
           proofId: v.id,

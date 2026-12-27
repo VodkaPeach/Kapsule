@@ -91,7 +91,12 @@
   function editDestination(c, k) {
     const u = c.idx.usages.get(k),
       d = c.idx.destinations.get(k) || {},
-      variants = G.strings(['default', ...c.idx.all(u.entryId).map((v) => v.variant)]);
+      variants = G.strings(['default', ...c.idx.all(u.entryId).map((v) => v.variant)]).map((id) => [
+        id,
+        id === 'default'
+          ? '标准'
+          : G.related(c.idx, 'variants', u.entryId).find((v) => v.key === id)?.name || id
+      ]);
     dialog({
       title: '交付位置 · ' + u.name,
       content:

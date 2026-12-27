@@ -130,7 +130,13 @@
     for (const f of G.features) f.afterReview?.(t, r, d, opts);
     return d;
   }
-  function gap(p, u, idx = index(p.writing), lang = p.writing.language, variant = 'default') {
+  function gap(
+    p,
+    u,
+    idx = index(p.writing),
+    lang = p.writing.language,
+    variant = idx.destinations?.get(u.id)?.variant || 'default'
+  ) {
     if (u.archived) return '';
     if (
       !u.entryId ||

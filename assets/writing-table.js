@@ -537,6 +537,7 @@
         for (const row of stage.querySelectorAll('tr[aria-selected]'))
           row.setAttribute('aria-selected', String(el === row));
         c.right.innerHTML = G.inspector(c);
+        c.updatePreview?.();
         c.remember();
         if (c.narrow) c.host.reveal('right');
       },

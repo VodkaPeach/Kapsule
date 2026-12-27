@@ -166,11 +166,13 @@
         w[name].push(row);
       }
       map.set(row.id, row);
+      G.invalidateRelated?.(idx, name);
       return row;
     }
     function remove(name, k) {
       check(!['decisions', 'revisions'].includes(name), '历史记录不可删除');
       idx[name].delete(k);
+      G.invalidateRelated?.(idx, name);
       w[name] = w[name].filter((v) => v.id !== k);
       changed.add(name);
       touched.delete(name);
@@ -287,6 +289,7 @@
         title: opts.title ?? src.title + ' · 副本',
         favorite: false
       });
+      for (const f of G.features) f.fork?.(t, entryId, row.id);
       for (const k of positionIds) {
         const u = idx.usages.get(k);
         check(u && !u.archived && u.entryId === entryId, '共享范围已变化，请重新核对');
@@ -302,8 +305,10 @@
       check(!affected.length || replacement, '仍有使用位置，请先替换或解除关联');
       for (const u of affected) usage({ id: u.id, entryId: replacement });
       const historic = idx.all(entryId).length > 0;
-      if (deleted && !historic) remove('entries', entryId);
-      else entry({ id: entryId, archived: true, deleted: !!deleted });
+      if (deleted && !historic) {
+        for (const f of G.features) f.removeEntry?.(t, entryId);
+        remove('entries', entryId);
+      } else entry({ id: entryId, archived: true, deleted: !!deleted });
     }
     Object.assign(t, {
       entry,

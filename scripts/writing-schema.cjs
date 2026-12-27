@@ -59,7 +59,15 @@ const texts = list(
     ['id', 'entryId', 'text']
   )
 );
-const materialKinds = ['manuscripts', 'destinations', 'deliveryPlans', 'scans'];
+const materialKinds = [
+  'manuscripts',
+  'destinations',
+  'deliveryPlans',
+  'scans',
+  'variables',
+  'variants',
+  'previewCases'
+];
 const materials = list(
   object(
     {
@@ -71,6 +79,87 @@ const materials = list(
     ['id', 'kind', 'value']
   )
 );
+const materialValue = (kind, properties, required) => ({
+  if: { properties: { kind: { const: kind } } },
+  then: {
+    required: ['entryId'],
+    properties: {
+      value: {
+        type: 'object',
+        required: ['id', 'entryId', ...required],
+        properties: { id, entryId: id, ...properties }
+      }
+    }
+  }
+});
+materials.items.allOf = [
+  materialValue(
+    'variables',
+    {
+      name: id,
+      type: {
+        enum: [
+          'name',
+          'text',
+          'number',
+          'stock',
+          'time',
+          'ratio',
+          'key',
+          'action',
+          'input',
+          'state',
+          'switch',
+          'external'
+        ]
+      },
+      timing: { enum: ['simulation', 'runtime', 'record', 'attribute', 'economy'] },
+      required: flag,
+      example: string,
+      limit: number,
+      digits: { type: 'integer', minimum: 0, maximum: 10 },
+      factor: { type: 'number', exclusiveMinimum: 0 },
+      branches: list({
+        type: 'object',
+        required: ['entryId'],
+        properties: {
+          entryId: id,
+          min: { type: 'number' },
+          max: { type: 'number' },
+          otherwise: flag,
+          openMin: flag,
+          openMax: flag
+        }
+      }),
+      templates: list({
+        type: 'object',
+        required: ['trigger', 'entryId'],
+        properties: { entryId: id, trigger: id, platform: string }
+      })
+    },
+    ['name', 'type']
+  ),
+  materialValue(
+    'variants',
+    { name: id, key: id, limit: number, required: flag, device: string, media: string },
+    ['name', 'key']
+  ),
+  materialValue(
+    'previewCases',
+    {
+      name: id,
+      lang: id,
+      variant: id,
+      checkText: flag,
+      required: flag,
+      formal: flag,
+      expected: string,
+      env: { type: 'object' },
+      settings: { type: 'object' }
+    },
+    ['name']
+  )
+];
 const fields = {
   feedback: list(
     object(
@@ -172,6 +261,84 @@ for (const [k, d] of Object.entries({
     texts: [{ id: 'v1', entryId: 'door', text: '打开舱门' }]
   },
   full: sample,
+  dynamic: {
+    ...sample,
+    name: '沉船打捞 · 氧气读数与条件文案',
+    source: 'ship-oxygen',
+    entries: [
+      { id: 'gauge', title: '随身瓶读数', category: '状态告警' },
+      ...['供氧正常', '偏低', '紧急', '耗尽'].map((title, i) => ({ id: 'status-' + i, title }))
+    ],
+    usages: [{ id: 'air-meter', name: '随身瓶 HUD', entryId: 'gauge' }],
+    texts: [
+      { id: 'screen', entryId: 'gauge', text: '氧气剩余 {余量} / {容量}（{比例}）{告警}' },
+      { id: 'small', entryId: 'gauge', text: '{比例} · {告警}', variant: 'phone' },
+      ...['氧气供应正常。', '氧气储量偏低。', '氧气不足，请立即撤离。', '氧气已耗尽。'].map((text, i) => ({
+        id: 'branch-' + i,
+        entryId: 'status-' + i,
+        text
+      }))
+    ],
+    materials: [
+      [
+        'variables',
+        {
+          id: 'amount',
+          name: '余量',
+          type: 'stock',
+          timing: 'runtime',
+          field: 'portable.current',
+          digits: 3,
+          example: '17.952'
+        }
+      ],
+      [
+        'variables',
+        {
+          id: 'capacity',
+          name: '容量',
+          type: 'number',
+          timing: 'runtime',
+          field: 'portable.capacity',
+          example: '120'
+        }
+      ],
+      [
+        'variables',
+        { id: 'ratio', name: '比例', type: 'ratio', from: '余量', over: '容量', format: 'percent' }
+      ],
+      [
+        'variables',
+        {
+          id: 'switch',
+          name: '告警',
+          type: 'switch',
+          from: '比例',
+          branches: [
+            { entryId: 'status-0', min: 0.3, openMin: true },
+            { entryId: 'status-1', min: 0.15, max: 0.3 },
+            { entryId: 'status-2', min: 0, openMin: true, max: 0.15, openMax: true },
+            { entryId: 'status-3', min: 0, max: 0 }
+          ]
+        }
+      ],
+      ['variants', { id: 'short', key: 'phone', name: '手机窄屏', device: '手机' }],
+      ...[96, 80, 18, 17.952, 0].map((value) => [
+        'previewCases',
+        {
+          id: 'case-' + value,
+          name: '余量 ' + value + ' / 120',
+          env: { values: { amount: value } },
+          settings: { noEllipsis: true, width: 480 }
+        }
+      ])
+    ].map(([kind, v]) => ({
+      kind,
+      id: kind + '/' + v.id,
+      entryId: 'gauge',
+      value: { ...v, entryId: 'gauge' }
+    }))
+  },
   inspection: {
     ...sample,
     name: '沉船打捞 · 交付范围',

@@ -22,7 +22,9 @@
     options
   } = G.ui;
   const prefs = () => read('manuscript-style', { font: 18, spacing: 1.95, width: 700 });
-  const key = (k) => 'writing.manuscript.' + k;
+  const key = (c, k) =>
+    'writing.manuscript.' +
+    (c.lang === c.w.language && c.s.variant === 'default' ? k : JSON.stringify([k, c.lang, c.s.variant]));
   const get = (c) => c.idx.manuscripts.get(c.s.chapter);
   function part(c, k) {
     return get(c)?.parts.find((v) => v.entryId === k);
@@ -37,8 +39,8 @@
   }
   function line(c, k) {
     const e = c.idx.entries.get(k),
-      r = G.working(c.idx, k, c.w.language),
-      saved = c.host.drafts.get(key(k));
+      r = G.working(c.idx, k, c.lang, c.s.variant),
+      saved = c.host.drafts.get(key(c, k));
     const current = saved && !G.conflict(c, saved) ? saved.pending : null;
     return {
       e,
@@ -55,7 +57,7 @@
     return n + ' 字 · ' + paragraphs + ' 段 · 约 ' + Math.max(1, Math.ceil(n / 400)) + ' 分钟';
   }
   function save(c, keys, submit = false, redraw = true) {
-    const changed = keys.map((k) => c.host.drafts.get(key(k))).filter(Boolean);
+    const changed = keys.map((k) => c.host.drafts.get(key(c, k))).filter(Boolean);
     if (submit) G.check(line(c, keys[0]).text.trim(), '请先填写正文');
     if (!changed.length) {
       if (submit) {
@@ -92,9 +94,11 @@
           if (pending.text !== (r?.text || ''))
             last = t.revise(entryId, pending.text, {
               baseId,
+              lang: d.lang,
+              variant: d.variant,
               author: c.by,
               submit,
-              draft: !submit && !t.idx.formal(entryId)
+              draft: !submit && !t.idx.formal(entryId, d.lang, d.variant)
             }).id;
           else if (submit && r) {
             if (t.idx.status(r) === 'draft')
@@ -205,7 +209,7 @@
     const targets = m.parts.slice(i, i + (join ? 2 : 1)),
       caret = c.s.caret;
     G.check(
-      !targets.some((v) => c.host.drafts.get(key(v.entryId))),
+      !targets.some((v) => c.host.drafts.get(key(c, v.entryId))),
       '请先保存涉及的正文，再核对拆分或合并范围'
     );
     const rows = targets.map((v) => line(c, v.entryId));
@@ -392,7 +396,7 @@
         speaker: page.querySelector('[name=speaker]')?.value ?? e.speaker,
         direction: page.querySelector('[name=direction]')?.value ?? ''
       };
-      const prior = host.drafts.get(key(k));
+      const prior = host.drafts.get(key(c, k));
       if (prior && G.conflict(c, prior)) {
         c.toast('原稿已改变，请核对本机草稿');
         return;
@@ -400,13 +404,13 @@
       const record = {
         mode: 'manuscript',
         area: 'writing',
-        key: key(k),
+        key: key(c, k),
         chapter: s.chapter || '',
         entryId: k,
         title: title(e, c.idx),
-        lang: c.w.language,
-        variant: 'default',
-        latest: c.idx.newest(k)?.id || '',
+        lang: c.lang,
+        variant: c.s.variant,
+        latest: c.idx.newest(k, c.lang, c.s.variant)?.id || '',
         baseId: r?.id || '',
         meta: window.WorkspaceIO.fingerprint(e),
         pending
@@ -437,6 +441,7 @@
         if (add) add.dataset.key = k;
         c.choose(k);
         c.right.innerHTML = G.inspector(c);
+        c.updatePreview?.(page.querySelector('textarea')?.value);
         for (const el of stage.querySelectorAll('[data-page-id]'))
           el.setAttribute('aria-current', el === page);
       }
@@ -477,7 +482,7 @@
       'send-page': () => save(c, [s.id], true),
       'insert-line': (k) => insert(c, k),
       'replace-page': () => {
-        G.check(!host.drafts.get(key(s.id)), '请先保存当前编辑版本，再进行替换');
+        G.check(!host.drafts.get(key(c, s.id)), '请先保存当前编辑版本，再进行替换');
         G.replaceText(c, c.e);
       },
       'move-up': (k) => move(k, -1),
@@ -523,6 +528,8 @@
   G.resumeText = (c, d) => {
     if (d.mode !== 'manuscript') return false;
     c.s.chapter = d.chapter;
+    c.s.variant = d.variant || 'default';
+    c.s.language = d.lang || '';
     c.s.reading = false;
     c.go('write', d.entryId);
     focus(c, d.entryId);

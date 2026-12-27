@@ -171,6 +171,11 @@ require('../../assets/writing-assistance.js');
 require('../../assets/writing-editing.js');
 require('../../assets/writing-recovery.js');
 require('../../assets/writing-delivery.js');
+require('../../assets/writing-materials.js');
+require('../../assets/writing-variables.js');
+require('../../assets/writing-render.js');
+require('../../assets/writing-dynamic.js');
+require('../../assets/writing-scenarios.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

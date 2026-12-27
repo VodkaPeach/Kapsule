@@ -127,6 +127,7 @@
         text,
         'rows="5" placeholder="写下玩家会看到或听到的内容"'
       ) +
+      (old ? G.tokenBar?.(c, key) || '' : '') +
       (positions.length
         ? `<fieldset><legend>影响 ${positions.length} 个位置</legend>
        ${
@@ -168,6 +169,7 @@
                 .includes(helper.value.toLocaleLowerCase());
           };
         buf.restore(form);
+        if (old) G.bindTokenBar?.(c, form, key, { ...r, entryId: key, lang, variant });
         if (!buf.saved) field.focus();
         const capture = () => buf.capture(form);
         form.addEventListener('input', capture);
@@ -214,6 +216,7 @@
               revision = t.idx.newest(entry.id, lang, variant);
             } else {
               entry = t.entry({ ...next, ...(old ? { id: key } : {}) });
+              if (copy) for (const f of G.features) f.fork?.(t, copy.id, entry.id);
               if ((data.text !== r?.text && !!(data.text || r)) || copy || opts.restore) {
                 revision = t.revise(entry.id, data.text, {
                   lang,
@@ -389,7 +392,8 @@
     const out = `<div class="gw-section gw-key"><h3>${esc(title(e, idx))}${btn('favorite', e.favorite ? '★' : '☆', e.id, 'gw-star', 'aria-label="收藏条目"')}</h3>
       <small>${esc([e.folder, e.category, ...e.tags.map((v) => '#' + v)].filter(Boolean).join(' · '))}</small>
       ${e.archived ? btn('unarchive', '恢复条目', e.id) : actions(btn('edit', '编辑', e.id), r ? btn('review', '审阅 ' + stamp(r), r.id, 'gw-primary') : '', btn('copy', '复制', e.id))}
-      </div><nav class="gw-tabs">${tabs('detail', { context: '详情', history: '版本 ' + idx.all(e.id).length, checks: '检查' }, s.detail)}</nav>`;
+      </div><nav class="gw-tabs">${tabs('detail', { context: '详情', history: '版本 ' + idx.all(e.id).length, checks: '检查', preview: '预览' }, s.detail)}</nav>`;
+    if (s.detail === 'preview' && G.livePanel) return out + G.livePanel(c);
     if (s.detail === 'history') return out + history(c, e);
     if (s.detail === 'checks')
       return (
@@ -417,7 +421,7 @@
           (!q.text ||
             [u.name, u.condition, idx.entries.get(u.entryId)?.title].some((t) => t?.includes(q.text)))
       )
-      .map((u) => ({ u, gap: G.gap(c.p, u, idx, c.lang, s.variant) }))
+      .map((u) => ({ u, gap: G.gap(c.p, u, idx, c.lang) }))
       .filter((v) =>
         q.todo === 'gap' ? v.gap && v.u.required : q.todo === 'missing' ? v.gap === '待撰写' : true
       );
