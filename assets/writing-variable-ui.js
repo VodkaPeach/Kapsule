@@ -281,7 +281,7 @@
           if (b.dataset.gw === 'remove-var') {
             dialog({
               title: '移除变量',
-              content: '<p>现有正文中的占位符会标为未声明，需要重新处理。</p>',
+              content: '<p>现有正文中的占位符会标为未声明，对应的语言标签与语法设置也会移除。</p>',
               submit: '移除',
               save() {
                 c.change((t) => t.remove('variables', id));

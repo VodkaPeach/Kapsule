@@ -171,6 +171,7 @@
     }
     function remove(name, k) {
       check(!['decisions', 'revisions'].includes(name), '历史记录不可删除');
+      for (const feature of G.features) feature.remove?.(t, name, k);
       idx[name].delete(k);
       G.invalidateRelated?.(idx, name);
       w[name] = w[name].filter((v) => v.id !== k);

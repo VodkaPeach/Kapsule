@@ -122,7 +122,7 @@
           let graphic = U.graphic(a, map, i, false);
           // Artwork uses illustrative meter values. Keep the geometry but replace the sample label as a whole.
           if (hit)
-            graphic = `<g class="gw-sample-art">${graphic}</g><foreignObject x="${-a.w / 2}" y="${-a.h / 2}" width="${a.w}" height="${a.h}"><div class="gw-caption-layer" lang="${esc(lang)}" dir="auto" style="font-size:${l.size}px;font-family:${esc(family(l))};white-space:${l.wrap ? 'pre-wrap' : 'pre'};color:${l.color}">${esc(text)}</div></foreignObject>`;
+            graphic = `<g class="gw-sample-art">${graphic}</g><foreignObject x="${-a.w / 2}" y="${-a.h / 2}" width="${a.w}" height="${a.h}"><div class="gw-caption-layer" lang="${esc(lang)}" dir="${l.dir || 'auto'}" style="font-size:${l.size}px;font-family:${esc(family(l))};white-space:${l.wrap ? 'pre-wrap' : 'pre'};color:${l.color}">${esc(text)}</div></foreignObject>`;
           const outline = hit
             ? `<rect x="${-a.w / 2}" y="${-a.h / 2}" width="${a.w}" height="${a.h}" class="selected" fill="none" stroke="#8af6d5" stroke-width="2" vector-effect="non-scaling-stroke"/>`
             : '';
@@ -140,7 +140,7 @@
     return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="组件在界面中的位置" class="gw-map">${rects}</svg>`;
   }
   function previewBlock(c, r, settings, env, { compare = false } = {}) {
-    const layout = G.projectLayout(c.p, settings),
+    const layout = G.projectLayout(c.p, settings, r.lang),
       v = G.renderCopy(c.p, r, env, c.idx),
       measure = measureCopy(v.text, layout, r.lang);
     const l = layout;

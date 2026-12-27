@@ -142,7 +142,7 @@
       !u.entryId ||
       (!idx.newest(u.entryId, lang, variant)?.text.trim() && !idx.formal(u.entryId, lang, variant))
     )
-      return '待撰写';
+      return lang === p.writing.language ? '待撰写' : '尚未翻译';
     const r = idx.formal(u.entryId, lang, variant);
     if (!r) return '尚无正式稿';
     if (!idx.confirmed(u, r)) return '使用位置待确认';

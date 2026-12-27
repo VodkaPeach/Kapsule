@@ -1356,3 +1356,71 @@ body:has(#writing-area:not([hidden])) #toast {
     width: 168px;
   }
 }
+
+/* Keep the same line and its translation together as the reading columns narrow. */
+#writing-area :is(.gw-locale-head, .gw-local-line) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  padding: 12px var(--gw-gap);
+  border-bottom: 1px solid var(--gw-line);
+}
+#writing-area .gw-locale-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--gw-surface);
+  padding-block: 8px;
+  color: var(--gw-muted);
+  font-size: 12px;
+}
+#writing-area .gw-local-line[aria-current='true'] {
+  background: var(--gw-active);
+  box-shadow: inset 3px 0 var(--accent);
+}
+#writing-area .gw-local-line .gw-check {
+  font-weight: 600;
+}
+#writing-area .gw-local-line .gw-body {
+  margin: 7px 0;
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.65;
+}
+#writing-area .gw-local-line .gw-row-link {
+  padding: 0 4px;
+  min-height: 24px;
+  color: var(--accent);
+  font-weight: 600;
+}
+#writing-area .gw-local-line .gw-dim {
+  display: block;
+  margin: 7px 0;
+  color: var(--gw-muted);
+}
+@container (max-width:480px) {
+  #writing-area .gw-local-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+@media (max-width: 640px) {
+  #writing-area .gw-local-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #writing-area .gw-locale-head {
+    position: static;
+  }
+}
+
+#writing-right .gw-locale-item {
+  padding: 7px 0;
+}
+#writing-right .gw-locale-item > small {
+  display: block;
+}
+#writing-right .gw-locale-item + .gw-locale-item {
+  border-top: 1px solid var(--gw-line);
+}

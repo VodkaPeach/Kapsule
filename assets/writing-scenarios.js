@@ -45,7 +45,7 @@
     );
     return a;
   }
-  function projectLayout(p, settings = {}) {
+  function projectLayout(p, settings = {}, lang = p.writing?.language) {
     const a = layoutSettings(settings),
       notes = [];
     const layout = { ...a, notes, source: 'simulation', caption: '模拟排版', boxes: [] };
@@ -105,6 +105,12 @@
         notes.push(e.message + '，改用模拟容器');
       }
     }
+    const style = p.writing && G.languageStyle?.(p.writing, lang);
+    if (style) {
+      layout.dir = style.dir;
+      layout.family = style.font || layout.family;
+      layout.font = style.size || layout.font;
+    }
     layout.size = (layout.font * layout.scale) / 100;
     if (layout.size < a.minFont) notes.push('缩放后的字号低于 ' + a.minFont + ' px');
     return layout;
@@ -144,7 +150,7 @@
       ? idx.formal(test.entryId, test.lang, test.variant)
       : G.working(idx, test.entryId, test.lang, test.variant);
     const view = r ? G.renderCopy(p, r, test.env, idx) : null;
-    const layout = projectLayout(p, test.settings);
+    const layout = projectLayout(p, test.settings, test.lang);
     const text = view?.text || '';
     const notes = [...layout.notes];
     const metric = measure?.(text, layout, r?.lang);

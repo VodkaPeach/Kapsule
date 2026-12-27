@@ -216,7 +216,10 @@
       evidence = [],
       runtime = [];
     const add = (v) => blocks.push(v);
-    const selected = w.usages.filter((u) => inScope(idx, u, plan)),
+    const supported = (u) =>
+      !G.supportsLanguage ||
+      G.supportsLanguage(w, plan.lang, idx.destinations.get(u.id)?.media || plan.media || '界面', idx);
+    const selected = w.usages.filter((u) => inScope(idx, u, plan) && supported(u)),
       active = new Set(selected.map((u) => u.id));
     if (!selected.length) add({ name: plan.name, reason: '没有符合范围的使用位置', status: 'empty' });
     for (const k of plan.usageIds)
@@ -278,6 +281,17 @@
           text: candidate.text,
           approved: candidate === r
         });
+      else if (plan.lang !== w.language) {
+        const fallback = idx.formal(u.entryId, w.language, variant);
+        candidates.push({
+          ...base,
+          revisionId: fallback?.id || '',
+          text: fallback?.text || '〔缺少译文〕',
+          approved: false,
+          missing: true,
+          fallback: fallback?.lang || ''
+        });
+      }
       if (!u.required && !r && !rows.some((v) => v.usageId === u.id)) continue;
       const gap = dest.placeholder ? '仍为临时占位内容' : G.gap(p, u, idx, plan.lang, variant);
       if (gap) {

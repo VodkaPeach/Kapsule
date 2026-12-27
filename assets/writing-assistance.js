@@ -40,7 +40,8 @@
       const scope = targetKey(right);
       if (known.has(scope)) return;
       if (type === 'revision') check(r && idx.status(r) === 'returned', '只能将已退回的候选送交返修');
-      if (type === 'translate') check(lang !== w.language && r, '请指定译入语言和原文');
+      if (type === 'translate')
+        check(lang !== w.language && r?.lang === w.language, '请指定译入语言和主要创作语言的原文');
       check(!e?.archived, '已归档的条目不能进入任务');
       const target = {
         entryId,

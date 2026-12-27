@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v45';
+const CACHE_NAME = 'capsule-board-static-v46';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -176,6 +176,10 @@ const CORE_ASSETS = [
   './assets/writing-standards.js',
   './assets/writing-proofreading.js',
   './assets/writing-references.js',
+  './assets/writing-locales.js',
+  './assets/writing-translation.js',
+  './assets/writing-memory.js',
+  './assets/writing-grammar.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -402,6 +406,8 @@ const CORE_ASSETS = [
   './assets/writing-table.js',
   './assets/writing-forms.js',
   './assets/writing-audit.js',
+  './assets/writing-language-settings.js',
+  './assets/writing-localization.js',
   './assets/writing-standard-form.js',
   './assets/writing-standard-library.js',
   './assets/writing-reference-panel.js',

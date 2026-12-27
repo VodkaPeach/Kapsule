@@ -8,7 +8,9 @@
       ' '
     );
   const usageKeys = 'id name condition required owner entryId'.split(' ');
-  const textKeys = 'id entryId text lang variant source author baseId parents ai group'.split(' ');
+  const textKeys = 'id entryId text lang variant source author baseId parents ai group translationOf'.split(
+    ' '
+  );
   const pick = (row, keys) =>
     Object.fromEntries(keys.filter((k) => Object.hasOwn(row, k)).map((k) => [k, row[k]]));
   const token = (kind, key) => kind + '/' + key;
@@ -78,6 +80,7 @@
             valid(row.entryId) &&
               typeof row.text === 'string' &&
               (!row.lang || valid(row.lang)) &&
+              (!row.translationOf || valid(row.translationOf)) &&
               (!row.variant || valid(row.variant)) &&
               (!row.parents || G.list(row.parents)),
             '稿件缺少条目、正文或有效语言'
@@ -300,7 +303,11 @@
           : !row.text.trim()
             ? '正文为空'
             : G.incomingReason?.(t, d, row, opt);
-      const late = parent && formal && formal.id !== parent;
+      const originalSource = G.originalSource?.(t, row, opt, lookup, parent, lang, variant);
+      const primary = idx.formal(row.entryId, w.language, variant);
+      const late = originalSource
+        ? primary && primary.id !== originalSource.id
+        : parent && formal && formal.id !== parent;
       const ai = !!(d.taskId || opt.ai || row.ai || ['ai', 'rewrite'].includes(row.source));
       const label = late ? '依据旧稿' : latest ? '改稿' : '新稿';
       const line = add(
@@ -314,6 +321,7 @@
             ...G.incomingOptions?.(t, d, row, opt),
             id: !original ? row.id : id('rev'),
             origin,
+            translationOf: originalSource?.id || '',
             lang,
             variant,
             baseId,
@@ -337,7 +345,10 @@
               : ''
         }
       );
-      if (late) line.base = idx.revisions.get(parent)?.text;
+      if (late) {
+        line.base = originalSource?.text ?? idx.revisions.get(parent)?.text;
+        if (originalSource) line.currentSource = primary.text;
+      }
       line.title = e?.title;
     }
     for (const row of d.materials)

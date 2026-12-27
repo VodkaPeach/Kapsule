@@ -181,6 +181,10 @@ require('../../assets/workbench-images.js');
 require('../../assets/writing-standards.js');
 require('../../assets/writing-proofreading.js');
 require('../../assets/writing-references.js');
+require('../../assets/writing-locales.js');
+require('../../assets/writing-translation.js');
+require('../../assets/writing-memory.js');
+require('../../assets/writing-grammar.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

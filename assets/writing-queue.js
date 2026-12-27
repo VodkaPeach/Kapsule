@@ -378,6 +378,15 @@
       s = c.s;
     c.reviewSet = G.reviewSet();
     c.reviewQueue = () => sequence(c);
+    c.reviewSubset = (items, lang) => {
+      G.check(items.length, '请先选择需要审核的译文');
+      c.reviewSet.clear();
+      s.query = { lang };
+      s.reviewList = true;
+      s.queue = 'all';
+      start(c, items);
+      c.go('review', items[0].entryId, items[0].id);
+    };
     c.resetQueue = () => {
       if (c.run) end(c);
     };

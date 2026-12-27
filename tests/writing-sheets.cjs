@@ -43,6 +43,7 @@ browserTest(async (p) => {
     [...xlsx]
   );
   assert.equal(table.unchanged, 0);
+  assert(table.rows[0].includes('原文版本'));
   assert.equal(table.rows[1][5], doc.texts[0].text);
   await field(p, 'sheet-file').setInputFiles({
     name: 'translation.csv',

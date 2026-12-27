@@ -50,6 +50,7 @@ const texts = list(
       variant: id,
       text: string,
       author: string,
+      translationOf: id,
       source: { enum: ['human', 'edit', 'ai', 'rewrite', 'external', 'unknown', 'engine'] },
       baseId: string,
       parents: ids,
@@ -76,7 +77,9 @@ const materialKinds = [
   'variants',
   'previewCases',
   'writingContexts',
-  'standards'
+  'standards',
+  'languageForms',
+  'locales'
 ];
 const materials = list(
   object(
@@ -103,6 +106,38 @@ const materialValue = (kind, properties, required) => ({
   }
 });
 materials.items.allOf = [
+  materialValue(
+    'languageForms',
+    {
+      variableId: id,
+      lang: id,
+      alias: string,
+      grammar: { enum: Object.keys(G.grammars) },
+      choices: ids,
+      format: { enum: Object.keys(G.localizedFormats) },
+      currency: string,
+      unit: string
+    },
+    ['lang', 'variableId']
+  ),
+  {
+    if: { properties: { kind: { const: 'locales' } } },
+    then: {
+      properties: {
+        entryId: { const: '' },
+        value: object({
+          id,
+          name: id,
+          stage: { enum: Object.keys(G.localeStages) },
+          media: ids,
+          direction: { enum: Object.keys(G.localeDirections) },
+          font: string,
+          size: number
+        })
+      }
+    }
+  },
+
   materialValue(
     'writingContexts',
     {
@@ -306,6 +341,72 @@ for (const [k, d] of Object.entries({
     texts: [{ id: 'v1', entryId: 'door', text: '打开舱门' }]
   },
   full: sample,
+  locales: {
+    ...sample,
+    source: 'tank-i18n',
+    name: '获得氧气瓶 · 中英日',
+    entries: [{ id: 'tank', title: '获得氧气瓶', category: '物品与技能' }],
+    usages: [{ id: 'pickup', entryId: 'tank', name: '取得提示' }],
+    texts: [
+      { id: 'original', entryId: 'tank', lang: 'zh-CN', text: '获得氧气瓶 × {数量}' },
+      {
+        id: 'eng',
+        entryId: 'tank',
+        lang: 'en-US',
+        text: 'Obtained {count} {count|plural|one:oxygen tank|other:oxygen tanks}.',
+        source: 'ai',
+        translationOf: 'original'
+      },
+      {
+        id: 'jpn',
+        entryId: 'tank',
+        lang: 'ja',
+        text: '酸素ボンベを{個数}本入手した。',
+        source: 'ai',
+        translationOf: 'original'
+      }
+    ],
+    materials: [
+      {
+        kind: 'variables',
+        id: 'variables/number',
+        entryId: 'tank',
+        value: {
+          id: 'number',
+          name: '数量',
+          entryId: 'tank',
+          type: 'stock',
+          timing: 'runtime',
+          field: 'count',
+          example: '2',
+          required: true
+        }
+      },
+      ...[
+        ['en-US', '英语', 'count'],
+        ['ja', '日语', '個数']
+      ].flatMap(([lang, name, alias]) => [
+        {
+          kind: 'languageForms',
+          id: 'languageForms/' + lang,
+          entryId: 'tank',
+          value: {
+            id: lang,
+            entryId: 'tank',
+            variableId: 'number',
+            lang,
+            alias,
+            grammar: lang === 'ja' ? '' : 'plural'
+          }
+        },
+        {
+          kind: 'locales',
+          id: 'locales/' + lang,
+          value: { id: lang, name, stage: 'active', media: ['界面', '字幕'] }
+        }
+      ])
+    ]
+  },
   lore: {
     ...sample,
     name: '七号站 · 第一章无线电',

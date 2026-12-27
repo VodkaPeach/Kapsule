@@ -111,7 +111,11 @@ browserTest(async (p) => {
   });
   await snapshot(p, 'phone');
   assert.equal(await rows.first().inputValue(), last.text);
-  assert.equal(await rows.first().evaluate((el) => getComputedStyle(el).fontSize), '20px');
+  // Navigation may replace this node during a responsive reflow. Read the connected editor in one frame.
+  await p.waitForFunction((text) => {
+    const field = document.querySelector('#writing-stage [name=writing]');
+    return field?.isConnected && field.value === text && getComputedStyle(field).fontSize === '20px';
+  }, last.text);
   await click('aside', 'left');
   await click('manuscript', before.manuscripts[0].id);
   await snapshot(p, 'phone-dialogue');

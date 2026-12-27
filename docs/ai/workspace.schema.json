@@ -3577,6 +3577,18 @@
           "author": {
             "type": "string"
           },
+          "translationOf": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
           "source": {
             "enum": [
               "human",
@@ -3652,7 +3664,9 @@
               "variants",
               "previewCases",
               "writingContexts",
-              "standards"
+              "standards",
+              "languageForms",
+              "locales"
             ]
           },
           "value": {
@@ -3666,6 +3680,212 @@
         ],
         "additionalProperties": false,
         "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "languageForms"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "lang",
+                    "variableId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variableId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "alias": {
+                      "type": "string"
+                    },
+                    "grammar": {
+                      "enum": [
+                        "",
+                        "plural",
+                        "gender",
+                        "address",
+                        "polite",
+                        "select"
+                      ]
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "format": {
+                      "enum": [
+                        "",
+                        "date",
+                        "time",
+                        "datetime",
+                        "currency",
+                        "unit"
+                      ]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "locales"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "entryId": {
+                  "const": ""
+                },
+                "value": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "stage": {
+                      "enum": [
+                        "active",
+                        "planned",
+                        "retired"
+                      ]
+                    },
+                    "media": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "\\S",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype",
+                            "__proto__"
+                          ]
+                        }
+                      },
+                      "uniqueItems": true
+                    },
+                    "direction": {
+                      "enum": [
+                        "auto",
+                        "ltr",
+                        "rtl"
+                      ]
+                    },
+                    "font": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           {
             "if": {
               "properties": {

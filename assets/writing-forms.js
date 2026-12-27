@@ -466,6 +466,7 @@
       conflict: (r) => conflict(c, r),
       resume(r) {
         c.host.switchTo('writing');
+        if (r.mode === 'translation' && G.resumeTranslation?.(c, r)) return;
         if (r.mode && G.resumeText?.(c, r)) return;
         editEntry(c, r.entryId, {
           baseId: r.baseId,

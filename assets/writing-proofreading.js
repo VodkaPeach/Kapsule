@@ -58,6 +58,7 @@
       if (rank < 0) continue;
       if (
         ['term', 'world', 'document', 'example'].includes(rule.kind) &&
+        !G.translationTerm?.(p, idx, r, rule) &&
         !x.links.includes(rule.id) &&
         !rule.capsules.some((k) => e.refs.includes(k)) &&
         !rule.representative.includes(r.id) &&
@@ -144,6 +145,18 @@
           '精确计数'
         );
       if (a.overridden) continue;
+      const counterpart = G.translationTerm?.(p, idx, r, v);
+      if (
+        counterpart &&
+        ![v.name, ...v.aliases, v.full, v.short].some((word) => word && r.text.includes(word))
+      )
+        note(
+          'terms',
+          '',
+          '请核对「' + counterpart.name + '」的标准译法「' + v.name + '」',
+          '结合语境核对标准译法或允许别名',
+          a
+        );
       for (const w of [...v.avoid, ...v.historic])
         if (r.text.includes(w)) {
           const kept = G.related(idx, 'wording', r.entryId).some(

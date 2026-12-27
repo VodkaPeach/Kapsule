@@ -169,7 +169,7 @@
     known: (v, idx) =>
       G.related(idx, 'variables', v.entryId).some((x) => x.id !== v.id && x.name === v.name)
         ? '同一条目内变量名重复'
-        : ''
+        : G.localeVariableConflict?.(v, idx) || ''
   });
   const expression = G.material('variants', '表达版本', {
     normalize(v) {

@@ -24,6 +24,11 @@
     const rev = liveRevision(c, text),
       selected = c.idx.revisions.get(c.s.previewRevision);
     const r = selected?.entryId === c.s.id ? selected : rev;
+    if (!r && c.lang !== c.w.language) {
+      const preview = G.languagePreview?.(c.p, c.s.id, c.lang, c.s.variant);
+      if (preview?.fallback)
+        return `<p class="gw-warn">${esc(preview.label)}</p>${G.previewBlock(c, preview.revision, settings, env)}`;
+    }
     if (!r) return '<p>写下正文后可查看预览。</p>';
     const formal = c.idx.formal(r.entryId, r.lang, r.variant);
     const compare = c.s.previewCompare && formal && (formal.id !== r.id || formal.text !== r.text);
@@ -92,7 +97,7 @@
     try {
       const { settings } = liveInputs(c);
       node.innerHTML = renderPanel(c, text);
-      const l = G.projectLayout(c.p, settings);
+      const l = G.projectLayout(c.p, settings, node.querySelector('[data-rendered]')?.lang || c.lang);
       G.fitPreview(node, l);
       c.liveResize?.disconnect();
       let width = node.clientWidth;

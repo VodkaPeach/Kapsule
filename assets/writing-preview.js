@@ -38,7 +38,8 @@
       const row = (
         v
       ) => `<article class="gw-change ${v.blocked ? 'gw-blocked' : ''}">${box('receive', v.label + ' · ' + (v.title || v.id), v.key, v.selected, v.blocked ? 'disabled' : '')}${v.conflict ? '<strong>需选择是否采用外部资料</strong>' : ''}${v.message || v.blocked ? `<p>${esc(v.blocked || v.message)}</p>` : ''}
-          ${v.base != null ? `<div>改稿基准<pre>${esc(v.base)}</pre></div>` : ''}
+          ${v.currentSource != null ? `<div class="gw-change-pair"><div>翻译依据<pre>${esc(v.base)}</pre></div><div>当前原文<pre>${esc(v.currentSource)}</pre></div></div>` : ''}
+          ${v.base != null && v.currentSource == null ? `<div>改稿基准<pre>${esc(v.base)}</pre></div>` : ''}
           <div class="gw-change-pair">${v.before != null ? `<div>当前内容<pre>${esc(describe(v.before))}</pre></div>` : ''}<div>文件内容<pre>${esc(describe(v.after))}</pre></div></div></article>`;
       const all = ctx.rows.length,
         counts = ctx.counts;

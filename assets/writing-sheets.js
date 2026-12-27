@@ -12,7 +12,8 @@
     '原文参考',
     '正式稿参考',
     '审核进度',
-    '语境'
+    '语境',
+    '原文版本'
   ];
   const safe = (v) => (/^(?:'|[\s\u0000]*[=+@-])/.test(v) ? "'" + v : v);
   const restore = (v) => (/^'(?:'|[\s\u0000]*[=+@-])/.test(v) ? v.slice(1) : v);
@@ -34,7 +35,8 @@
           src?.text || '',
           formal?.text || '',
           r ? G.labels[idx.status(r)] : '待撰写',
-          e.context
+          e.context,
+          src?.id || ''
         ];
       })
     ];
@@ -65,6 +67,7 @@
       const lang = read('语种').trim() || p.writing.language,
         variant = read('表达版本').trim() || 'default',
         baseId = read('依据版本').trim();
+      const translationOf = lang !== p.writing.language ? read('原文版本').trim() : '';
       const key = G.slot(entryId, lang, variant);
       const e = idx.entries.get(entryId),
         base = idx.revisions.get(baseId);
@@ -83,6 +86,7 @@
           lang,
           variant,
           baseId,
+          ...(translationOf ? { translationOf } : {}),
           source: 'external',
           text
         });

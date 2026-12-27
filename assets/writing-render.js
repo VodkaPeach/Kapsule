@@ -51,7 +51,10 @@
       const key = JSON.stringify([addr, slots]);
       if (memo.has(key)) return memo.get(key);
       stack.add(addr);
-      const variables = new Map(G.related(idx, 'variables', r.entryId).map((v) => [v.name, v]));
+      const variables =
+        G.localizedVariables?.(idx, r) ||
+        new Map(G.related(idx, 'variables', r.entryId).map((v) => [v.name, v]));
+      const labels = G.tokenMap?.(idx, r);
       const values = new Map(),
         resolving = new Set(),
         definitions = new Map(),
@@ -76,6 +79,11 @@
           return '〔缺正式稿〕';
         }
         check(ref.text.trim(), '引用的正式稿为空');
+        const locale = G.translationState?.(p, ref, idx);
+        if (locale?.stale || locale?.provisional)
+          missing('引用的译文需要复核 · ' + idx.entries.get(id).title);
+        const requirement = G.ruleNotes?.(p, ref, idx).find((a) => a.level === 'block');
+        if (requirement) missing('引用内容不符合写作规范 · ' + requirement.message);
         deps.set(k, ref);
         return render(ref, provided);
       }
@@ -180,7 +188,7 @@
           if (G.numeric.includes(v.type)) {
             const other = v.format === 'range' ? number(v.upper) : null;
             if (raw != null && (v.format !== 'range' || other != null)) {
-              const fmt = G.formatValue(raw, v, other, r.lang);
+              const fmt = (G.localizedFormat || G.formatValue)(raw, v, other, r.lang);
               display = fmt.text;
               displayed = fmt.displayed;
               numericChecks(r.text, v, raw, displayed, display, warn);
@@ -231,9 +239,14 @@
                 part = String(slots[t.name]);
               }
             } else {
-              const item = resolve(t.name);
-              check(item.type !== 'state', '状态变量仅可用于选择条件文案');
-              part = item.display;
+              const variable = labels?.get(t.name) || labels?.get(t.name.split('|')[0]);
+              if (variable && (variable.locale || t.name.includes('|')))
+                part = G.inflect(variable, t.name, resolve, r.lang);
+              else {
+                const item = resolve(t.name);
+                check(item.type !== 'state', '状态变量仅可用于选择条件文案');
+                part = item.display;
+              }
             }
           } catch (e) {
             block(t.name + ' · ' + e.message.replace(/^文案 · /, ''));

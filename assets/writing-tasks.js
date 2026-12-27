@@ -142,7 +142,7 @@
           ),
           select('type', '任务', screens, type),
           select('scope', '可改范围', choices, scope),
-          languageOptions.length ? select('lang', '译入语言', languageOptions) : '',
+          languageOptions.length ? select('lang', '译入语言', languageOptions, c.lang) : '',
           area('goal', '目标和要求', '', 'rows="3" placeholder="例如减少形容词，保持设备说明书的语气"'),
           box('allowText', '审校同时允许另提改稿'),
           box('includeContext', '附带条目的上下文与禁止表达', '1', true)
@@ -174,7 +174,7 @@
                 : (scope === 'filtered' ? G.entries(c).map((e) => e.id) : chosen)
                     .map((k) => c.idx.newest(k, c.lang, c.s.variant))
                     .filter(Boolean);
-          refs = G.referenceOptions?.(c, current, kind.value) || [];
+          refs = G.referenceOptions?.(c, current, kind.value, form.elements.lang?.value) || [];
           const restricted = refs.some((v) => v.restricted);
           form.querySelector('[data-rule-options]').innerHTML =
             (kind.value === 'inspect'
@@ -189,6 +189,7 @@
               : '');
         }
         form.elements.scope.onchange = sync;
+        if (form.elements.lang) form.elements.lang.onchange = sync;
         kind.onchange = sync;
         sync();
       },
@@ -199,7 +200,7 @@
           includeContext: !!data.includeContext,
           allowSecrets: !!data.allowSecrets,
           topics: values(form, 'topics'),
-          sourceLang: c.lang,
+          sourceLang: data.type === 'translate' ? c.w.language : c.lang,
           variant: c.s.variant,
           allowText: !!data.allowText,
           references: reference.map((v) => v.value),

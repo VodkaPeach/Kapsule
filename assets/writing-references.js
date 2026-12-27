@@ -4,7 +4,7 @@
     { check, valid, plain } = G;
   const canonical = (v) => window.WorkspaceIO.canonical(v);
   // A role sheet, a writing example and a secret are separate grants. The pins on screen grant no access.
-  function readingList(p, revisions, type) {
+  function readingList(p, revisions, type, lang) {
     const idx = G.index(p.writing),
       contexts = revisions
         .filter(Boolean)
@@ -111,6 +111,7 @@
         );
       }
     }
+    if (type === 'translate') list.push(...(G.pairReferences?.(p, lang) || []));
     return list;
   }
   function task(p, request, packet, grant) {
@@ -118,7 +119,7 @@
       targets = packet.targets.map(
         (a) => idx.revisions.get(a.baseId) || { ...a, lang: a.lang, text: a.text }
       );
-    const opts = readingList(p, targets, request.type);
+    const opts = readingList(p, targets, request.type, request.lang);
     const allowed = new Map(opts.map((a) => [canonical(a.value), a]));
     const chosen = [];
     for (const row of request.references || []) {
@@ -235,5 +236,9 @@
       }
     }
   });
-  Object.assign(G, { readingList, adopt, referenceOptions: (c, rows, type) => readingList(c.p, rows, type) });
+  Object.assign(G, {
+    readingList,
+    adopt,
+    referenceOptions: (c, rows, type, lang) => readingList(c.p, rows, type, lang)
+  });
 })();

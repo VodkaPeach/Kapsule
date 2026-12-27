@@ -17,7 +17,7 @@
 | --- | --- |
 | `entries` | 每条一个 `id`，可有内部 `title`、斜杠分隔的 `folder`、`category`、`tags`、`refs`、`purpose`、`speaker`、`listener`、`tone`、`limit`、`duration`、`context` 和 `reference` |
 | `usages` | 每处一个 `id` 和 `name`。`entryId` 可暂空，`condition` 记触发条件，`owner` 是相关胶囊标识，`required` 默认真 |
-| `texts` | 每稿一个 `id`、`entryId` 和 `text`。可传 `source`、`author`、`baseId`、`parents`、`ai`、`lang`、`variant` 和 `group`。版本号由接收工程分配 |
+| `texts` | 每稿一个 `id`、`entryId` 和 `text`。可传 `source`、`author`、`baseId`、`translationOf`、`parents`、`ai`、`lang`、`variant` 和 `group`。版本号由接收工程分配 |
 | `batch` | 本批名称及来源说明，不能充当授权 |
 | `baseline` | 导出时的比较基准，仅用于判断改动 |
 | `delete` | 按集合列出建议移除的标识。导入不会删除位置、正文或历史 |
@@ -46,3 +46,5 @@
 完整模式可勾选「附带范围内的共享书签」。只交换所含条目、位置和具体稿件的共享书签。未接收的目标会跳过，同标识书签有冲突时保留本地内容。
 
 角色、术语、剧透和授权资料见[写作规范与专项审校](writing-standards.md)。[第一章示例](examples/lore.writing.json)展示如何分别接收剧情语境和待核对规范。
+
+翻译基准、术语、数量形式与语言媒介覆盖见[多语言写作](writing-localization.md)和[中英日示例](examples/locales.writing.json)。

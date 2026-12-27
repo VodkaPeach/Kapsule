@@ -207,7 +207,9 @@
         activeView === s.view
           ? [stage.scrollTop, stage.scrollLeft, left.scrollTop, right.scrollTop]
           : [s.scroll, s.sideScroll, s.left, s.right];
-      if (!G.views[s.view]) s.view = 'library';
+      if (!G.views[s.view] || G.views[s.view].visible?.(c) === false) s.view = 'library';
+      if (s.language && G.activeLanguages && !G.activeLanguages(c).some((v) => v.id === s.language))
+        s.language = '';
       if (s.id && !c.e) choose('');
       if (s.revision && !c.r) s.revision = '';
       if (s.usage && !c.u) s.usage = '';
@@ -237,6 +239,7 @@
         `<span>${esc(result.foot || '')}</span>` +
         actions(
           c.e ? btn('aside', '详情', 'right', 'gw-mobile') : '',
+          ...G.plugins.map((plugin) => plugin.foot?.(c) || ''),
           btn('signature', c.by ? '审阅者 · ' + c.by : '设置署名')
         );
       view.bind?.(c);
