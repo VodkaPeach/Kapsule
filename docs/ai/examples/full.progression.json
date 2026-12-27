@@ -311,6 +311,7 @@
     {
       "id": "hold",
       "art": "hold",
+      "required": true,
       "name": "开放货舱探索",
       "graphId": "access",
       "x": 0,
@@ -937,6 +938,112 @@
       "id": "finish",
       "planId": "sortie",
       "kind": "end",
+      "outcome": "success"
+    }
+  ],
+  "growthCases": [
+    {
+      "id": "manufacture",
+      "name": "补足两块再制造",
+      "graphId": "tech",
+      "category": "制造",
+      "planId": "work"
+    },
+    {
+      "id": "entrance",
+      "name": "任务授予与货舱资格",
+      "category": "路线",
+      "graphId": "access",
+      "profileIds": [
+        "quest"
+      ]
+    },
+    {
+      "id": "specialist",
+      "name": "专精改选",
+      "category": "路线",
+      "graphId": "skills",
+      "planId": "specialize"
+    },
+    {
+      "id": "return",
+      "name": "撤离后结算",
+      "category": "结算",
+      "graphId": "skills",
+      "planId": "sortie"
+    }
+  ],
+  "growthChecks": [
+    {
+      "id": "supplied",
+      "caseId": "manufacture",
+      "step": 1,
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "value": 10
+    },
+    {
+      "id": "tool",
+      "caseId": "manufacture",
+      "kind": "obtained",
+      "targetId": "get",
+      "value": true
+    },
+    {
+      "id": "left",
+      "caseId": "manufacture",
+      "kind": "balance",
+      "capsuleId": "scrap",
+      "value": 0
+    },
+    {
+      "id": "cabin",
+      "caseId": "entrance",
+      "kind": "route",
+      "targetId": "hold",
+      "pathId": "rescue",
+      "value": true
+    },
+    {
+      "id": "learn",
+      "caseId": "specialist",
+      "step": 2,
+      "kind": "ability",
+      "capsuleId": "cut",
+      "value": true
+    },
+    {
+      "id": "mutex",
+      "caseId": "specialist",
+      "kind": "limit",
+      "targetId": "speciality",
+      "value": 1
+    },
+    {
+      "id": "gift",
+      "caseId": "specialist",
+      "kind": "rewards",
+      "targetId": "guild-award",
+      "value": 1
+    },
+    {
+      "id": "rank",
+      "caseId": "return",
+      "kind": "rank",
+      "targetId": "diver",
+      "value": 3
+    },
+    {
+      "id": "saved",
+      "caseId": "return",
+      "kind": "xp",
+      "targetId": "diver",
+      "value": 310
+    },
+    {
+      "id": "ending",
+      "caseId": "return",
+      "kind": "outcome",
       "outcome": "success"
     }
   ],

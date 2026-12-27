@@ -58,8 +58,8 @@
   function removeRows(d, removed) {
     P.dependents(d, removed);
     const a = P.index(d);
-    for (const { r, key, kind } of P.walkRemoval(a, removed).pending) {
-      r.pending = { key: r[key], name: a.caption(kind, r[key]) || r[key], source: '本工程' };
+    for (const { r, key, kind, pendingField = 'pending' } of P.walkRemoval(a, removed).pending) {
+      r[pendingField] = { key: r[key], name: a.caption(kind, r[key]) || r[key], source: '本工程' };
       r[key] = '';
     }
     for (const k of P.collections) if (removed[k]?.size) d[k] = d[k].filter((r) => !removed[k].has(r.id));

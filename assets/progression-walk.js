@@ -293,7 +293,13 @@ window.PG.module(function progressionWalk() {
       const k = token(state.subject, n.id);
       if (!q.autoLocks.includes(k)) q.autoLocks.push(k);
     }
-    t.emit('eligible', n.name + ' · ' + path.name + '，前置已满足', { id: n.id, pathId: id, auto });
+    const funds = P.walletGates(p, q.book.holdings);
+    t.emit('eligible', n.name + ' · ' + path.name + '，前置已满足', {
+      id: n.id,
+      pathId: id,
+      auto,
+      ...(funds.length ? { funds } : {})
+    });
     const paid = p.costs.map(({ id, amount, base, rate }) => ({ id, amount, base, rate }));
     for (const c of paid)
       t.asset('balance', c.id, -c.amount, path.name, {

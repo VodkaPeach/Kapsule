@@ -151,6 +151,7 @@ window.PG.module(function progressionWalkSession() {
         }
       }
       const manual = t.events.some((v) => v.manual);
+      if (manual) q.intervened = true;
       const confirmation =
         t.events.some((v) =>
           ['payment', 'fee', 'choice', 'settlement', 'reset', 'respec'].includes(v.type)

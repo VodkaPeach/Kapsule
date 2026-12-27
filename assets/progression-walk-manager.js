@@ -193,9 +193,9 @@
     );
   }
   P.modules.push((e) => {
-    function manage(first = 'growthProfiles', onClose) {
+    function manage(first = 'growthProfiles', onClose, initialId = '') {
       let k = first,
-        index = '';
+        index = initialId;
       const d = dialog('走查设计', '', 'pg-sim-manager'),
         root = d.querySelector('.pg-content');
       d.addEventListener('close', () => onClose?.());

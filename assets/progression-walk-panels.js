@@ -392,7 +392,7 @@
               ' · ' +
               w.position +
               '/' +
-              a.steps(w.planId).length +
+              (w.guide?.steps || a.steps(w.planId)).length +
               '　' +
               (w.next ? '下一步 ' + P.walkTitle(a, w.next) : '已完成')
           ) +

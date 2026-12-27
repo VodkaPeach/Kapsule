@@ -174,7 +174,7 @@
         x: 0,
         y: 0
       },
-      { id: 'hold', art: 'hold', name: '开放货舱探索', graphId: 'access', x: 0, y: 0 },
+      { id: 'hold', art: 'hold', required: true, name: '开放货舱探索', graphId: 'access', x: 0, y: 0 },
       {
         id: 'salvage',
         owner: 'actor',
@@ -402,6 +402,30 @@
       { id: 'experience', planId: 'sortie', kind: 'gainXp', targetId: 'diver', amount: 80 },
       { id: 'finish', planId: 'sortie', kind: 'end', outcome: 'success' }
     ],
+    growthCases: [
+      { id: 'manufacture', name: '补足两块再制造', graphId: 'tech', category: '制造', planId: 'work' },
+      {
+        id: 'entrance',
+        name: '任务授予与货舱资格',
+        category: '路线',
+        graphId: 'access',
+        profileIds: ['quest']
+      },
+      { id: 'specialist', name: '专精改选', category: '路线', graphId: 'skills', planId: 'specialize' },
+      { id: 'return', name: '撤离后结算', category: '结算', graphId: 'skills', planId: 'sortie' }
+    ],
+    growthChecks: [
+      { id: 'supplied', caseId: 'manufacture', step: 1, kind: 'balance', capsuleId: 'scrap', value: 10 },
+      { id: 'tool', caseId: 'manufacture', kind: 'obtained', targetId: 'get', value: true },
+      { id: 'left', caseId: 'manufacture', kind: 'balance', capsuleId: 'scrap', value: 0 },
+      { id: 'cabin', caseId: 'entrance', kind: 'route', targetId: 'hold', pathId: 'rescue', value: true },
+      { id: 'learn', caseId: 'specialist', step: 2, kind: 'ability', capsuleId: 'cut', value: true },
+      { id: 'mutex', caseId: 'specialist', kind: 'limit', targetId: 'speciality', value: 1 },
+      { id: 'gift', caseId: 'specialist', kind: 'rewards', targetId: 'guild-award', value: 1 },
+      { id: 'rank', caseId: 'return', kind: 'rank', targetId: 'diver', value: 3 },
+      { id: 'saved', caseId: 'return', kind: 'xp', targetId: 'diver', value: 310 },
+      { id: 'ending', caseId: 'return', kind: 'outcome', outcome: 'success' }
+    ],
     growthRefs: [{ kind: 'objects', id: 'cargo', name: '沉船残骸 / 货舱', source: 'kapsule-wreck' }]
   });
   P.deltaSample = () => ({ ...base(), mode: 'delta', growthCosts: [{ id: 'metal', amount: 12 }] });
@@ -418,11 +442,22 @@
     growthSeeds: [{ id: 'eight', amount: 10 }],
     growthSettlements: [{ id: 'saved-xp', amount: 40 }]
   });
+  P.caseSample = () => ({
+    ...P.walkSample(),
+    growthCases: [{ id: 'proof', name: '已研究图纸', planId: 'research' }],
+    growthChecks: [{ id: 'drawn', caseId: 'proof', kind: 'obtained', targetId: 'plan', value: true }]
+  });
+  P.caseDelta = () => ({
+    ...base(),
+    mode: 'delta',
+    growthItems: [{ id: 'get', required: true }],
+    growthChecks: [{ id: 'left', compare: 'gte', value: 0 }]
+  });
   P.context = (s, source) => {
     const a = P.index(s),
       out = { source };
     for (const k of ['groups', 'items', 'levels', 'objects', ...P.collections]) {
-      if (k === 'growthRuns') continue;
+      if (['growthRuns', 'growthReviews'].includes(k)) continue;
       out[k] = [...a[k].values()].map((r) => {
         if (P.walkKinds.includes(k)) return structuredClone(r);
         const v = { id: r.id, name: a.caption(k, r.id) };
@@ -435,6 +470,7 @@
         if (k === 'objects') v.levelId = a.floors.get(r.floorId)?.levelId;
         for (const key of [
           'graphId',
+          'required',
           'itemId',
           'pathId',
           'kind',
@@ -503,6 +539,7 @@
     'growthStats 以 name 匹配 stat 的 key。基础值可指定 base，或用 capsuleId 与 attrKey 引用胶囊原有 attrs。statOp 选 set、add、percent、multiply、lower、upper。set 先取最高 priority，同级冲突须处理。单位 unit 与计算、显示精度 precision、display 分离。',
     'growthSubjects 定义 actor 或 object。growthProfiles 指定 actorId、objectId、members 与 startRun。growthSeeds 以 profileId 归属起点，scope 为 base、carry 或 run。balance、holding、ability 用 capsuleId，grantItem、xp、rank、discount 用 targetId。数量用 amount，布尔与枚举用 value。discount 表示折后支付百分比。',
     'growthPlans 以 profileId 选择起点，growthSteps 按数组顺序执行。take 指向具体途径，switch 切换模拟对象，gainXp 和 advance 指向等级体系，均用 targetId。start 开局，end 指定 outcome。手动操作借用起点字段，operation 选 set、add 或 sub。',
+    'growthItems 的 required 表示必须可达。growthCases 指定 name、graphId、category、planId 和 profileIds，growthChecks 用 caseId、kind、step、compare、value 定义原步骤的预期。step 为 0 表示起点，-1 表示最终。route 预期可用 pathId 限定必经途径。不要用手动授予证明可达，不替换既有用例的步骤。growthReviews 只由策划确认。',
     'growthOutcomes 新增命名结局。growthRetentions 按胶囊指定保留方式。growthSettlements 指定 outcome、source（brought、earned、spent）、target、mode（keep、drop、ratio、fixed、convert、effect）。growthRespecs 和 growthRefunds 管理洗点与分资源退款。growthResets 定义 scope、keepIds 和奖励。growthRuns 只由走查保存，保留当时的结果，不重写历史。',
     '已有工程用同一 source 和稳定 id。只引用胶囊时无需返回 items。禁止删除共享胶囊。缺少外部目标保留来源和名称，等待手动解析。'
   ].join('\n');

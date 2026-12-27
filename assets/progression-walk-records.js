@@ -120,9 +120,23 @@ window.PG.module(function progressionWalkRecords() {
     const history = w.log.slice(0, w.cursor);
     translateState(w.initial, register);
     translateState(w.state, register);
-    for (const l of history) translateAction(l.action, register);
+    for (const l of history) {
+      translateAction(l.action, register);
+      for (const e of l.events) {
+        if (e.effectId) register('growthEffects', e.effectId);
+        if (e.pathId) register('growthPaths', e.pathId);
+        if (e.kind === 'item') register('growthItems', e.id);
+      }
+    }
     const snapshot = (state) => {
       const f = P.facts(a, state);
+      for (const [field, kind] of Object.entries({
+        levels: 'growthItems',
+        balances: 'items',
+        abilities: 'items',
+        tracks: 'growthTracks'
+      }))
+        for (const id of Object.keys(f[field])) register(kind, id);
       return {
         attributes: f.attributes,
         levels: f.levels,
@@ -136,6 +150,7 @@ window.PG.module(function progressionWalkRecords() {
     return P.create('growthRuns', {
       name,
       created: Date.now(),
+      snapshotKeys: true,
       bindings: [...seen.values()],
       initial: structuredClone(w.initial),
       state: structuredClone(w.state),
@@ -203,12 +218,46 @@ window.PG.module(function progressionWalkRecords() {
         '走查步骤不完整'
       );
       translateAction(l.action, ref);
+      for (const e of l.events) {
+        if (e.funds !== undefined)
+          check(
+            Array.isArray(e.funds) &&
+              e.funds.every(
+                (g) =>
+                  valid(g.id) &&
+                  Array.isArray(g.ranges) &&
+                  g.ranges.every(
+                    (b) =>
+                      Array.isArray(b) &&
+                      b.length === 2 &&
+                      b.every(Number.isFinite) &&
+                      b[0] >= 0 &&
+                      b[1] >= b[0]
+                  )
+              ),
+            '走查的余额条件无效'
+          );
+        if (r.snapshotKeys) {
+          if (e.effectId) ref('growthEffects', e.effectId);
+          if (e.pathId) ref('growthPaths', e.pathId);
+          if (e.kind === 'item') ref('growthItems', e.id);
+        }
+      }
     }
-    for (const s of r.snapshots)
+    for (const s of r.snapshots) {
       check(
         ['attributes', 'levels', 'abilities', 'access', 'balances', 'tracks'].every((f) => object(s[f])),
         '走查结果不完整'
       );
+      if (r.snapshotKeys)
+        for (const [field, kind] of Object.entries({
+          levels: 'growthItems',
+          balances: 'items',
+          abilities: 'items',
+          tracks: 'growthTracks'
+        }))
+          for (const id of Object.keys(s[field])) ref(kind, id);
+    }
     for (const q of [r.initial, r.state]) {
       check(
         ['camp', 'run'].includes(q.phase) &&

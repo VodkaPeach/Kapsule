@@ -60,6 +60,15 @@
     X.adapters[k] = (c, r, prev) => {
       const full = { ...(prev || P.defaults[k]()), ...r };
       const t = P.target(k, full);
+      if (k === 'growthChecks' && r.pathId) {
+        if (!c.ref.maybe('growthPaths', r.pathId)) {
+          const key = r.pathId,
+            name = c.d.growthRefs?.find((v) => v.kind === 'growthPaths' && v.id === key)?.name || key;
+          r.pendingPath = { key, name, source: c.m.source };
+          r.pathId = '';
+          c.warnings.push('指定路线的途径待解析 · ' + name);
+        } else if (prev?.pendingPath) r.pendingPath = null;
+      }
       if (k === 'growthEffects' && r.requirePathId) {
         if (!c.ref.maybe('growthPaths', r.requirePathId)) {
           const key = r.requirePathId,
@@ -142,6 +151,14 @@
     }
     P.dependents(out, remove);
     if (!Object.values(remove).some((ids) => ids.size)) return;
+    for (const entry of P.walkRemoval(P.index(out), remove).pending) {
+      if (!entry.pendingField) continue;
+      const { r, kind, key, pendingField } = entry;
+      const name = out[kind].find((x) => x.id === r[key])?.name || r[key];
+      r[pendingField] = { source: c.exchange.source, name, key: r[key] };
+      r[key] = '';
+      c.warnings.push('指定路线的途径待解析 · ' + name);
+    }
     const impact = P.removal(out, remove, c.exchange.source);
     impact.rows.forEach((entry, i) => {
       if (!remove[entry.k].has(entry.r.id)) c.warnings.push(impact.lines[i]);

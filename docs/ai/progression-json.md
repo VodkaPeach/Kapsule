@@ -103,3 +103,25 @@
 - `growthRespecs` 使用 `gate` 设定 `free`、`deny`、`fee` 或 `require`。费用以 `capsuleId` 和 `fee` 指定。条件引用 `requirePathId` 的前置部分。`depend` 选 `block`、`cascade` 或 `keep`，分别阻止、连带退回或保留下游。`refund` 选 `full`、`ratio`、`fixed` 或 `none`，比例和固定量用 `amount`。`growthRefunds` 用 `respecId` 和 `capsuleId` 单独覆盖。每笔退款以当时实付数量为上限，费用单列。
 - `growthEffects` 中即时发放的 `policy` 选 `first`、`each`、`run` 或 `condition`。最后一种以 `requirePathId` 指定再次领取的前置，缺失时保留 `pendingGate`。持续效果根据当前生效条件计算，不会再次记账。
 - `growthResets` 以 `id`、`name` 和 `scope` 定义周期重置。`level`、`item`、`branch` 的 `targetId` 指向成长项，`graph` 指向成长图，`actor`、`object` 指向指定模拟对象，`all` 覆盖全部。`keepIds` 列出保留项。`requirePathId` 指定触发条件，`effectId` 指定额外奖励，`convertId` 指定转换目标资源所用的奖励，`amount` 为每级转换数量。
+
+## 成长验证
+
+[最小用例](examples/minimal.case.progression.json)按方案取得图纸并检查最终状态。[沉船打捞](examples/full.progression.json)附带四份用例。[验证增量](examples/delta.case.progression.json)将取得切割器标为必须可达，并调整制造后的余额预期。切割器被其他图和用例引用，先核对共享影响，再确认是否更新所有使用方。
+
+- `growthItems.required` 可标记必须可达的目标。多目标要求最终同时持有。整张图的各项从相同起点独立检查。`growthSteps.kind` 也接受 `sync`，用于原样重放检查自动取得的操作。
+- `growthCases` 用 `id` 和 `name` 标识验证用例。`graphId`、`category` 指定归属与分类。`planId` 引用原操作方案，不填则只检查初始条件。`profileIds` 中的每个起点单独执行一次。留空时沿用方案起点。`runId` 可指定一份记录的原始起点，这时不要同时指定 `profileIds`。
+- `growthChecks` 以 `caseId` 归属用例。`step` 为 0 表示起点检查自动取得后，正整数表示方案中第几步之后，默认 −1 表示最终。`compare` 支持 `eq`、`ne`、`gt`、`gte`、`lt`、`lte` 和 `between`，区间上限为 `high`。布尔值只接受 `eq`、`ne`。缺失的检查目标保留为 `pending`，缺失的必经途径保留为 `pendingPath`。未解析的预期不能通过。
+
+| 预期 `kind` | 目标 | 预期结果 |
+| --- | --- | --- |
+| `obtained`、`level`、`blocked` | `targetId` 指向成长项 | 是否取得、当前等级、是否因组内名额被锁定 |
+| `balance`、`holding`、`ability` | `capsuleId` 指向胶囊 | 余额、持有数量、是否拥有能力 |
+| `rank`、`xp`、`trackRewards` | `targetId` 指向等级体系 | 体系等级、累计经验、升级奖励发放次数 |
+| `attribute`、`runs` | 属性使用 `key`，局数不需要目标 | 计算后的属性值、局数 |
+| `limit`、`rewards`、`path` | `targetId` 分别指向互斥组、成长效果、取得途径 | 已选数量、效果发放次数、通过该途径取得的次数 |
+| `route` | `targetId` 指向成长项。`level` 默认 1，`pathId` 可约束必经途径 | 此步的状态下是否存在指定路线。该搜索不改变用例后续步骤 |
+| `outcome` | `outcome` 为内置结局或自定义结局标识 | 最近完成的结局 |
+
+记录中的 `snapshotKeys` 表示同时保存了各步结果的身份对应关系。`growthReviews` 仅保存策划的处理选择，`stamp` 记录当时的检查依据，`status` 为 `confirmed` 或 `ignored`，`notes` 可写说明。恢复待处理时移除对应记录。生成设计增量时保留记录和处理决定，不凭空补写。
+
+搜索按起点、实际折扣和取得途径进行。默认不洗点、不假定收入。可以显式加入洗点规则以及一套从开局至结算的每局方案，中途只允许按规则取得、切换模拟对象、获得经验或升级。估算备款局数使用指定资源的启动资金除以每局收入并向上取整，每局收入不会记入余额。各资源分开计算，只有明确给出每种资源的换算权重才汇总消耗。最低启动资金按已验证的操作顺序衡量，逐种资源保持其他投入不变，计入余额前置、实付顺序与返还。

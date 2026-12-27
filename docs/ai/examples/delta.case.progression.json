@@ -1,0 +1,20 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "kapsule-wreck-growth",
+  "mode": "delta",
+  "growthItems": [
+    {
+      "id": "get",
+      "required": true
+    }
+  ],
+  "growthChecks": [
+    {
+      "id": "left",
+      "compare": "gte",
+      "value": 0
+    }
+  ]
+}

@@ -80,6 +80,8 @@
 10. 点「走查」，选「已掌握图纸 · 8 块废金属」。在「自行制造」旁点加号补足 2 块，预览后支付。检查切割器、货舱探索资格和走查历史。
 11. 切换到「按方案走查」。用「救援与专精改选」核对半价退款和互斥，用「一次下潜与撤离」在结束前创建存档点，分别预览撤离、死亡、放弃。手动干预会单独标记，临时存档点可随时返回。
 12. 在「走查设计」里编辑起点、步骤、结局、洗点和周期重置规则。走查中点「保存记录」，下次可从这次结果继续。点顶部「导出本图」或「JSON」交换设计，完整工作区包含已保存记录。详见[成长 JSON 指南](docs/ai/progression-json.md)。
+13. 选「获得切割器」后点「验证」。先用 8 块废金属的起点检查制造缺口，再用已完成救援的起点检查任务路线。按结果走查或存为方案。检查整图时，达到一个目标后会从原始起点另查下一个目标。
+14. 在「设计检查」定位问题并跟踪处理状态。在「验证用例」运行四份示例，改动制造成本后重跑检查原步骤。在「记录对比」选两次走查，对照取得时间、收支与结局。
 
 ## 数值推演
 
@@ -136,7 +138,7 @@
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)。
 
-成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)、[PG-04 走查与结算](docs/verification/progression-pg04.md)。
+成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)、[PG-04 走查与结算](docs/verification/progression-pg04.md)、[PG-05 可达性与验证](docs/verification/progression-pg05.md)。
 
 [关卡设计规格](docs/specs/level-design.md)与分阶段验收记录
 

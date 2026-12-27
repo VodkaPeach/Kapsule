@@ -58,8 +58,8 @@
         a = e.a.root || e.a;
       w.facts = P.facts(a, w.state);
       w.quotes = new Map();
-      w.next = a.steps(w.planId)[w.position];
-      w.plan = a.growthPlans.get(w.planId);
+      w.next = (w.guide?.steps || a.steps(w.planId))[w.position];
+      w.plan = w.guide || a.growthPlans.get(w.planId);
       e.refreshCards();
     }
     function update(id = '') {
@@ -73,6 +73,7 @@
     function enter(options) {
       const a = e.a.root || e.a;
       const w = P.newWalk(a, options);
+      if (options.guide) w.guide = options.guide;
       stop();
       e.cancel();
       host.dismiss();
@@ -119,6 +120,7 @@
           [
             ['profile', '自由走查'],
             ['plan', '按方案走查'],
+            ...(!ui.walk ? [['target', '按目标找路线']] : []),
             ['record', '从历史结果继续']
           ],
           mode
@@ -132,6 +134,10 @@
           ),
         (v) => {
           try {
+            if (v.source === 'target') {
+              e.openVerify('routes', { profileId: v.key });
+              return;
+            }
             if (v.source !== 'profile' && !v.key)
               return v.source === 'record' ? '请先保存走查记录' : '请先添加走查方案';
             const a = e.a.root || e.a;
@@ -151,7 +157,7 @@
       f.closest('dialog').classList.add('pg-sim-launch');
       const box = f.querySelector('.pg-sim-fields');
       function draw() {
-        const m = f.elements.source.value,
+        const m = f.elements.source.value === 'target' ? 'profile' : f.elements.source.value,
           a = e.a.root || e.a;
         const list = m === 'profile' ? a.d.growthProfiles : m === 'plan' ? a.d.growthPlans : a.d.growthRuns;
         const key = focus && list.some((r) => r.id === focus) ? focus : list[0]?.id || '';
@@ -197,6 +203,8 @@
       }
       f.elements.source.onchange = () => {
         focus = '';
+        f.querySelector('[type=submit]').textContent =
+          f.elements.source.value === 'target' ? '选择目标' : '开始走查';
         draw();
       };
       bind(f, {
@@ -390,7 +398,9 @@
         resume: () => {
           try {
             const state = P.resumeWalk(e.a, r);
-            for (const el of document.querySelectorAll('dialog.pg-sim-manager,dialog.pg-sim-launch'))
+            for (const el of document.querySelectorAll(
+              'dialog.pg-sim-manager,dialog.pg-sim-launch,dialog.pg-verify'
+            ))
               el.close();
             d.close();
             enter({ state });

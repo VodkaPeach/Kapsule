@@ -23,6 +23,7 @@ window.PG.module(function progressionWalkDesign() {
   };
   const operations = {
     take: '取得成长项',
+    sync: '检查自动取得',
     gainXp: '增加经验',
     advance: '直接升级',
     switch: '切换模拟对象',
@@ -100,6 +101,18 @@ window.PG.module(function progressionWalkDesign() {
   register('growthPlans', '走查方案', () => ({ profileId: '' }));
   register('growthSteps', '走查步骤', () => ({ amount: 1 }), ['planId', 'growthPlans']);
   register('growthRuns', '走查记录');
+  register('growthCases', '成长验证用例', () => ({
+    graphId: '',
+    category: '',
+    planId: '',
+    runId: '',
+    profileIds: []
+  }));
+  register('growthChecks', '成长预期', () => ({ step: -1, compare: 'eq', value: 1 }), [
+    'caseId',
+    'growthCases'
+  ]);
+  register('growthReviews', '成长检查处理记录', () => ({ status: 'confirmed', notes: '' }));
   const targets = {
     take: 'growthPaths',
     grantItem: 'growthItems',
@@ -126,6 +139,21 @@ window.PG.module(function progressionWalkDesign() {
     if (['growthSubjects', 'growthRetentions', 'growthRefunds'].includes(k))
       return k !== 'growthSubjects' || r.capsuleId || r.pending ? ['capsuleId', 'items'] : null;
     if (k === 'growthRespecs' && r.gate === 'fee') return ['capsuleId', 'items'];
+    if (k === 'growthChecks') {
+      const target = {
+        obtained: 'growthItems',
+        level: 'growthItems',
+        route: 'growthItems',
+        path: 'growthPaths',
+        limit: 'growthLimits',
+        rewards: 'growthEffects',
+        rank: 'growthTracks',
+        xp: 'growthTracks',
+        trackRewards: 'growthTracks'
+      };
+      if (Object.hasOwn(target, r.kind)) return ['targetId', target[r.kind]];
+      if (['balance', 'holding', 'ability'].includes(r.kind)) return ['capsuleId', 'items'];
+    }
     if (k === 'growthSettlements') type = r.target;
     if (k === 'growthResets') type = r.scope;
     if (k === 'growthSeeds' || k === 'growthSteps') type = r.kind === 'respec' ? r.scope || 'level' : r.kind;
@@ -153,6 +181,13 @@ window.PG.module(function progressionWalkDesign() {
       effectId: 'growthEffects',
       convertId: 'growthEffects'
     },
+    growthCases: {
+      graphId: 'growthGraphs',
+      planId: 'growthPlans',
+      runId: 'growthRuns',
+      profileIds: 'growthProfiles'
+    },
+    growthChecks: { outcome: 'growthOutcomes', pathId: 'growthPaths' },
     growthPlans: { profileId: 'growthProfiles' },
     growthEffects: { requirePathId: 'growthPaths' }
   };
@@ -171,6 +206,16 @@ window.PG.module(function progressionWalkDesign() {
       'scope',
       'retention'
     );
+  P.optionalFields.growthChecks.push(
+    'pendingPath',
+    'targetId',
+    'capsuleId',
+    'key',
+    'outcome',
+    'level',
+    'high'
+  );
+  P.optionalFields.growthItems.push('required');
   P.optionalFields.growthGraphs = ['retention'];
   P.optionalFields.growthEffects.push('policy', 'retention', 'pendingGate');
   for (const k of ['growthResets', 'growthSettlements', 'growthRespecs'])
@@ -192,6 +237,7 @@ window.PG.module(function progressionWalkDesign() {
       }
   };
   P.indexers.push((a) => {
+    a.checks = P.group(a.d.growthChecks, 'caseId');
     a.seeds = P.group(a.d.growthSeeds, 'profileId');
     a.steps = P.group(a.d.growthSteps, 'planId');
     a.refunds = P.group(a.d.growthRefunds, 'respecId');
@@ -277,8 +323,12 @@ window.PG.module(function progressionWalkDesign() {
           const [key, kind] = t;
           pending.push({ k, r, key, kind });
         }
-        for (const { key, kind } of walkRefs(k, r))
+        for (const { key, kind, field } of walkRefs(k, r))
           if (all[kind]?.has(key)) {
+            if (k === 'growthChecks' && field === 'pathId') {
+              pending.push({ k, r, key: field, kind, pendingField: 'pendingPath' });
+              continue;
+            }
             const owner = P.owners[k],
               label = r.name || (owner && a.caption(owner[1], r[owner[0]])) || '';
             blockers.push(
@@ -300,7 +350,8 @@ window.PG.module(function progressionWalkDesign() {
             'growthRespecs',
             'growthResets',
             'growthPlans',
-            'growthRuns'
+            'growthRuns',
+            'growthCases'
           ].includes(k)
         )
           check(valid(r.name), P.labels[k] + '需要名称');
