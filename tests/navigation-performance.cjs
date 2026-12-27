@@ -46,6 +46,33 @@ async function measure(page, size) {
       await frame();
       return performance.now() - start;
     };
+
+    // Cold catalog construction and warm text searches have separate timing budgets.
+    const query = document.querySelector('#ia-query');
+    const searches = [];
+    click('#ia-search');
+    const lookup = async q => {
+      const start = performance.now();
+      query.value = q;
+      query.dispatchEvent(new Event('input', { bubbles: true }));
+      while (!document.querySelector('#ia-count[data-complete=true]')) {
+        await frame();
+        if (performance.now() - start > 15000) throw Error('未完成查找 ' + q);
+      }
+      const count = +document.querySelector('#ia-count').dataset.total;
+      if (!count || !document.querySelector('#ia-results [data-hit]')) throw Error('没有首批结果 ' + q);
+      await frame();
+      return performance.now() - start;
+    };
+    const first = await lookup('补给点');
+    const built = +document.querySelector('#ia-count').dataset.indexTime;
+    if (!Number.isFinite(built) || !built) throw Error('未记录首次建立索引的用时');
+    const terms = ['补给点','沉船 补给','bjd','耗氧参数','补给点 00','buji','haoyang','氧气瓶','沉船 01','补给点 0'];
+    for (let i = 0; i < 20; i++) {
+      await frame();
+      searches.push(await lookup(terms[i % terms.length]));
+    }
+    click('#ia-close');
     for (let i = 0; i < 24; i++) {
       click('#ia-project');
       click('[data-tool=capsules]');
@@ -71,7 +98,8 @@ async function measure(page, size) {
     }
     const p95 = values => +values.sort((a,b) => a-b)[Math.ceil(values.length * 0.95)-1].toFixed(1);
     return {
-      size, samples: times.length, openP95: p95(times), referenceListP95: p95(lists),
+      size, samples: times.length, indexMs: +built.toFixed(1), firstSearchMs: +first.toFixed(1),
+      openP95: p95(times), searchP95: p95(searches), referenceListP95: p95(lists),
       locateP95: p95(visits), returnP95: p95(backs)
     };
   }, size);
@@ -86,6 +114,7 @@ async function main() {
       const result = await measure(page, size);
       console.log(b.version(), result);
       assert(result.openP95 <= (size === 10000 ? 100 : 150));
+      assert(result.searchP95 <= (size === 10000 ? 100 : 300));
       assert(result.locateP95 <= (size === 10000 ? 300 : 500));
       assert(result.returnP95 <= (size === 10000 ? 200 : 400));
       await page.context().close();

@@ -187,6 +187,6 @@
       if (!panel.open) panel.showModal();
       body.querySelector('button').focus({ preventScroll: true });
     }
-    return { links, open, references };
+    return { links, open, references, titles };
   };
 })();

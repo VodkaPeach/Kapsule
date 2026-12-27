@@ -397,7 +397,7 @@
     new MutationObserver(() => {
       if (e.active()) invalidate();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const view = K.scene(ui, 'levelId floorId layerId view tab selected poses grid snap snaps names footprints tiles overlay clip graphId dock dockHeight barId barHidden personal', 'filter search solo kitSearch kitGroup revealed navigationPeek');
+    const view = K.scene(ui, 'levelId floorId layerId view tab selected poses grid snap snaps names footprints tiles overlay clip graphId dock dockHeight barId barHidden personal routeId generatorId caseId journeyId playerId', 'filter search solo kitSearch kitGroup revealed navigationPeek');
     return {
       draw,
       reset,
@@ -409,7 +409,21 @@
         const filtered = ui.search || ui.filter || ui.solo;
         ui.search = ui.filter = '';
         go(t.levelId || ui.levelId, t.floorId, o ? [o.id] : [], false, hidden ? o.id : '');
-        if (t.kind === 'layers') { ui.layerId = t.id; render(); }
+        if (t.kind === 'layers') {
+          ui.layerId = t.id;
+          ui.tab = 'layers';
+          render();
+          host.reveal('left');
+        }
+        if (t.kind === 'routes') actions.routeJump(t.id);
+        if (t.kind === 'generators') actions.spawnJump(t.id);
+        if (t.kind === 'triggers') actions.eventJump(t.id);
+        if (t.kind === 'cases') actions.openCase(t.id);
+        if (t.kind === 'players' || t.kind === 'journeys') {
+          ui.playerId = t.kind === 'players' ? t.id : t.row.playerId;
+          ui.journeyId = t.kind === 'journeys' ? t.id : '';
+          e.openDock('trips');
+        }
         if (t.kind === 'palettes') {
           ui.barId = t.id;
           ui.barHidden = false;

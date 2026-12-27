@@ -4411,7 +4411,7 @@
       lost: entry => entry.selectedNodeIds?.some(id => !ui.selectedNodeIds.has(id))
     },
     cycle, level, progression, economy, behavior, interfaceEditor,
-    getState: () => state, escapeHtml, project: () => current.id, toast: showToast,
+    getState: () => state, revision: () => revision, escapeHtml, project: () => current.id, toast: showToast,
     onSwitch() {
       ui.spacePressed = false;
       dom.canvasViewport.classList.remove('is-panning');
