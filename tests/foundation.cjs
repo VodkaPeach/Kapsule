@@ -571,7 +571,8 @@ async function installed(manifestId) {
     const economy = await app.evaluate(() => K.projectView.get().economy);
     assert.equal(economy.ecBindings.at(-1).capsuleId, fish);
     await app.click('[data-area=behavior]');
-    await app.click('#sb-empty [data-sb=sample]');
+    await app.click('#behavior-tools [data-sb=more]');
+    await app.click('.sb-menu [data-sb=combination]');
     await app.click('#exchange [data-io=apply]');
     await app.locator('#exchange').waitFor({ state: 'hidden' });
     const behavior = await app.evaluate(() => K.projectView.get().behavior);
@@ -617,7 +618,22 @@ async function installed(manifestId) {
     await reopened.click('#btn-undo');
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().behavior), behavior);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
-    console.log('PASS installed PWA preserves behavior definitions, clears the temporary run and allows offline editing');
+    const openChart = async name => {
+      const id = behavior.machines.find(m => m.name === name).id;
+      await reopened.click('#sb-left [data-sb=machine][data-val="' + id + '"]');
+    };
+    await openChart('搜索附近');
+    await reopened.click(start);
+    await reopened.click('#sb-bottom [data-sb=treeStep]');
+    assert.match(await reopened.innerText('#sb-bottom'), /成功搜索/);
+    await openChart('水密门通行');
+    await reopened.click(start);
+    await reopened.click('#sb-bottom [data-sb=ruleTry]');
+    assert.match(await reopened.innerText('#sb-bottom'), /保持锁定/);
+    await openChart('警报与关门');
+    assert.match(await reopened.innerText('#sb-chart'), /等待撤离/);
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().behavior), behavior);
+    console.log('PASS installed PWA preserves four linked behavior diagrams, clears temporary runs and supports offline editing');
     await reopened.click('[data-area=progression]');
     await reopened.locator('.pg-node').first().waitFor();
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);

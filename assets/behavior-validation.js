@@ -249,6 +249,7 @@
           if (i.kind === 'flag' && r.op) check(['eq', 'ne'].includes(r.op), '布尔参数仅可比较是否相等');
         }
       }
+    for (const validateExtension of B.integrity) validateExtension(s, maps, check);
     const bindings = new Set(),
       defaults = new Set(),
       used = new Set();
@@ -280,5 +281,5 @@
       }
     }
   }
-  Object.assign(B, { accepts, fields, needs, validateRow, validate });
+  Object.assign(B, { accepts, fields, needs, validateRow, validate, types, check, object });
 })();

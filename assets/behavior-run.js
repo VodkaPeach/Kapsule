@@ -14,6 +14,7 @@
   const seconds = (t) => Math.round(t * 1e6) / 1e6;
   function trigger(sc, t) {
     const event = sc.inputMap.get(t.eventId)?.name || '未设事件';
+    if (t.trigger === 'result') return '返回 ' + (t.result || '任意结果');
     if (t.trigger === 'condition') return '检查条件';
     if (t.trigger === 'timeout') return '超时 ' + (t.seconds || 0) + ' 秒';
     if (t.trigger === 'delay') return event + ' 后 ' + (t.seconds || 0) + ' 秒';
@@ -59,11 +60,12 @@
     };
   }
   const phases = { enter: '进入', during: '持续', exit: '离开', effect: '转换' };
-  function execute(sc, r, id, when, notes) {
+  function execute(sc, r, id, when, notes, cmd = {}) {
     for (const a of sc.actions(id, when)) {
       const input = sc.inputMap.get(a.inputId);
       const prefix = phases[when] + ' · ';
       if (a.draft) notes.push(prefix + '待完善，未执行');
+      else if (a.kind === 'call') B.stepCall(sc, r, a, when, notes, cmd);
       else if (a.kind === 'emit' && input) {
         r.emitted.push(input.id);
         notes.push(prefix + '下一步发出「' + input.name + '」');
@@ -79,7 +81,7 @@
         );
     }
   }
-  function begin(sc, { initialId = sc.machine.initialId, values = new Map() } = {}) {
+  function begin(sc, { initialId = sc.machine.initialId, values = new Map(), stack = [sc.machine.id] } = {}) {
     if (!sc.stateMap.has(initialId)) throw Error('请先选择初始状态');
     const r = {
       time: 0,
@@ -93,7 +95,8 @@
     };
     for (const a of sc.inputs) if (a.kind !== 'event') r.values.set(a.id, values.get(a.id) ?? a.value);
     const notes = [];
-    execute(sc, r, initialId, 'enter', notes);
+    execute(sc, r, initialId, 'enter', notes, { stack });
+    B.enterChild(sc, r, sc.stateMap.get(initialId), '', stack);
     r.log.push({ time: 0, at: initialId, reason: '从初始状态开始', notes, events: [] });
     return r;
   }
@@ -101,6 +104,10 @@
     const due = (sc.outgoing.get(r.at) || [])
       .filter((t) => t.trigger === 'timeout' && !r.fired.includes(t.id))
       .map((t) => ({ id: t.id, at: seconds(r.entered + (t.seconds || 0)) }));
+    if (r.child) {
+      const child = B.scene(sc.design, sc.stateMap.get(r.at).linkId);
+      for (const task of timers(child, r.child)) due.push({ ...task, at: r.time + task.at - r.child.time });
+    }
     return [...due, ...r.waiting].sort((a, b) => a.at - b.at);
   }
   // A decision reads one input snapshot. Even zero-time events emitted by a step wait until the next decision.
@@ -115,6 +122,9 @@
     const now = seconds(prev.time + advance);
     const r = {
       ...prev,
+      calls: new Map(prev.calls),
+      memory: new Map(prev.memory),
+      callResult: null,
       time: now,
       values: new Map(prev.values),
       waiting: [],
@@ -125,6 +135,8 @@
       if (!B.accepts(sc.inputMap.get(key), v)) throw Error('推演参数类型不匹配');
       r.values.set(key, v);
     }
+    const stack = cmd.stack || [sc.machine.id];
+    const nested = B.proposeChild(sc, prev, r, cmd, events, stack);
     const due = new Set(),
       notes = [],
       candidates = [];
@@ -145,42 +157,79 @@
           r.fired.push(t.id);
           candidates.push(t);
         }
+      } else if (t.trigger === 'result') {
+        const result = nested?.result || prev.callResult;
+        if (result && (!t.result || t.result === result)) candidates.push(t);
       } else if (t.trigger === 'condition' || events.includes(t.eventId)) candidates.push(t);
     }
     candidates.sort((a, b) => (b.priority ?? 50) - (a.priority ?? 50) || B.byOrder(a, b));
     let winner,
       why = '';
+    const childPriority = nested?.last?.priority;
+    if (nested?.child?.pending && (candidates[0]?.priority ?? -Infinity) <= (nested.child.pending.priority ?? 50))
+      return { ...prev, pending: { ...nested.child.pending, cmd } };
     for (const t of candidates) {
+      if (childPriority != null && childPriority >= (t.priority ?? 50)) {
+        notes.push('采用更优先的子状态转换');
+        continue;
+      }
       const prefix = trigger(sc, t) + ' · 优先级 ' + (t.priority ?? 50);
       if (winner) {
         notes.push(prefix + '，已采用更优先的转换');
         continue;
       }
       const result = reason(sc, t, r.values, cmd.answers?.get(t.id));
-      if (result.ask) return { ...prev, pending: { id: t.id, question: result.why, cmd } };
+      if (result.ask)
+        return { ...prev, pending: { id: t.id, priority: t.priority ?? 50, question: result.why, cmd } };
       const detail = prefix + ' · ' + result.why;
       if (result.ok) {
         winner = t;
         why = detail;
       } else notes.push(detail);
     }
+    if (!winner && nested?.child?.pending) return { ...prev, pending: { ...nested.child.pending, cmd } };
+    if (!winner && nested?.child) {
+      r.child = nested.child;
+      r.values = new Map(r.child.values);
+      r.emitted.push(...r.child.emitted);
+      why = nested.name + ' · ' + nested.last.reason;
+      notes.push(...nested.last.notes);
+    }
     const decision =
       why || notes.shift() || (events.length ? '当前状态没有匹配的转换' : '未触发转换，保留当前状态');
-    execute(sc, r, prev.at, 'during', notes);
-    if (winner) {
+    const input = { ...cmd, events, stack };
+    execute(sc, r, prev.at, 'during', notes, input);
+    if (winner?.retain && winner.to === prev.at) {
+      execute(sc, r, winner.id, 'effect', notes, input);
+    } else if (winner) {
       for (const t of timers(sc, r))
         notes.push('离开「' + node.name + '」，取消剩余 ' + seconds(t.at - now) + ' 秒的计时');
-      execute(sc, r, prev.at, 'exit', notes);
-      execute(sc, r, winner.id, 'effect', notes);
+      if (prev.child) r.memory.set(node.id, prev.child);
+      execute(sc, r, prev.at, 'exit', notes, input);
+      r.calls.clear();
+      r.callResult = null;
+      execute(sc, r, winner.id, 'effect', notes, input);
       r.at = winner.to;
       r.entered = now;
       r.waiting = [];
       r.fired = [];
-      execute(sc, r, r.at, 'enter', notes);
+      execute(sc, r, r.at, 'enter', notes, input);
+      B.enterChild(sc, r, sc.stateMap.get(r.at), winner.entryId, stack);
     }
     r.log = [
       ...prev.log,
-      { time: now, at: r.at, from: prev.at, edge: winner?.id, events, reason: decision, notes }
+      {
+        time: now,
+        at: r.at,
+        from: prev.at,
+        edge: winner?.id,
+        events,
+        reason: decision,
+        notes,
+        priority: winner ? (winner.priority ?? 50) : childPriority,
+        path: B.pathOf(sc, r),
+        nestedEdge: !winner ? nested?.last?.edge : undefined
+      }
     ];
     return r;
   }

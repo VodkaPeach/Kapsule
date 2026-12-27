@@ -67,9 +67,10 @@
           (e.plan
             ? btn('details', '方案属性', 'sliders', 'plan') +
               btn('copyPlan', '复制方案', 'copy') +
-              btn('newMachine', '新建状态图', 'route')
+              btn('newMachine', '新建图表', 'route')
             : '') +
           btn('sample', '沉船打捞示例', 'fish') +
+          btn('combination', '沉船行为组合示例', 'layers') +
           '<hr>' +
           btn('import', '导入 JSON', 'json') +
           btn('export', '导出 JSON', 'download') +
@@ -78,7 +79,7 @@
             ? '<hr>' +
               btn('bottom', '检查行为', 'inspect', 'checks') +
               btn('bottom', '查找引用', 'link', 'refs') +
-              btn('fit', '适应全图', 'fit')
+              (e.view ? btn('chartZoom', '适应全图', 'fit', 'fit') : btn('fit', '适应全图', 'fit'))
             : '') +
           '<hr>' +
           row(btn('undo', '撤销', 'undo'), btn('redo', '重做', 'redo')),
@@ -180,7 +181,7 @@
               common +
               btn('selectAll', '全选状态', 'multi') +
               btn('addMark', '添加注释', 'text', 'note') +
-              btn('fit', '适应全图', 'fit'),
+              (e.view ? btn('chartZoom', '适应全图', 'fit', 'fit') : btn('fit', '适应全图', 'fit')),
         [x, y],
         {
           at,

@@ -72,7 +72,7 @@
             }
           body +=
             '<div class="sb-pad">' +
-            heading('状态图', ib('newMachine', 'add', '新建状态图')) +
+            heading('图表', ib('newMachine', 'add', '新建图表')) +
             [...folders]
               .map(
                 ([key, ms]) =>
@@ -86,7 +86,7 @@
                             entry(
                               'machine',
                               m,
-                              m.favorite ? 'star' : 'route',
+                              m.favorite ? 'star' : B.chartIcon(m),
                               m.id === e.plan.mainId ? '主图' : '',
                               m.id === ui.machineId,
                               'machine'
@@ -171,47 +171,52 @@
         if (!count) body += note('没有匹配的胶囊。可新建胶囊或调整筛选。');
       }
       if (ui.tab === 'nodes') {
-        const list = nodes
-          .filter(([, v]) => has(v))
-          .sort(([a], [b]) => Number(ui.favorites.includes(b)) - Number(ui.favorites.includes(a)));
-        body += section(
-          '状态',
-          list
-            .map(([id, name, glyph]) =>
-              line(
-                listEntry('place', id, name, icon(glyph), '', ui.placing?.[id], 'node'),
-                ib('starNode', 'star', '收藏节点', id, on(ui.favorites.includes(id)))
+        if (e.view) body += e.view.palette(has);
+        else {
+          const list = nodes
+            .filter(([, v]) => has(v))
+            .sort(([a], [b]) => Number(ui.favorites.includes(b)) - Number(ui.favorites.includes(a)));
+          body += section(
+            '状态',
+            list
+              .map(([id, name, glyph]) =>
+                line(
+                  listEntry('place', id, name, icon(glyph), '', ui.placing?.[id], 'node'),
+                  ib('starNode', 'star', '收藏节点', id, on(ui.favorites.includes(id)))
+                )
               )
-            )
-            .join('') + check('continuous', '连续创建', ui.continuous)
-        );
-        body += section(
-          '图上标记',
-          btn('addMark', '注释', 'text', 'note') +
-            btn('addMark', '分区', 'region', 'zone') +
-            btn('addMark', '书签', 'bookmark', 'bookmark')
-        );
+              .join('') + check('continuous', '连续创建', ui.continuous)
+          );
+          body += section(
+            '图上标记',
+            btn('addMark', '注释', 'text', 'note') +
+              btn('addMark', '分区', 'region', 'zone') +
+              btn('addMark', '书签', 'bookmark', 'bookmark')
+          );
+        }
         body += section(
           '行为事件与参数',
           btn('newInput', '新建事件', 'event', 'event') + btn('newInput', '新建参数', 'add', 'number')
         );
       }
       if (ui.tab === 'outline') {
-        body += section(
-          '状态 · ' + sc.states.length,
-          sc.states
-            .filter((n) => has(n.name, n.notes, n.description))
-            .map((n) =>
-              entry(
-                'locateNode',
-                n,
-                n.final ? 'check' : 'circle',
-                n.id === e.machine?.initialId ? '初始' : '',
-                ui.ids.has(n.id)
+        if (e.view) body += e.view.outline(has);
+        else
+          body += section(
+            '状态 · ' + sc.states.length,
+            sc.states
+              .filter((n) => has(n.name, n.notes, n.description))
+              .map((n) =>
+                entry(
+                  'locateNode',
+                  n,
+                  n.final ? 'check' : 'circle',
+                  n.id === e.machine?.initialId ? '初始' : '',
+                  ui.ids.has(n.id)
+                )
               )
-            )
-            .join('') + btn('add', '添加状态', 'add')
-        );
+              .join('') + btn('add', '添加状态', 'add')
+          );
         body += section(
           '事件与参数',
           sc.inputs
@@ -224,15 +229,16 @@
             )
             .join('') + row(btn('newInput', '事件', 'add', 'event'), btn('newInput', '参数', 'add', 'number'))
         );
-        body += section(
-          '分区、注释与书签',
-          sc.marks
-            .filter((r) => has(r.name, r.notes))
-            .map((r) =>
-              entry('mark', r, r.kind === 'bookmark' ? 'bookmark' : r.kind === 'zone' ? 'region' : 'text')
-            )
-            .join('') + btn('addMark', '收藏当前位置', 'bookmark', 'bookmark')
-        );
+        if (!e.view)
+          body += section(
+            '分区、注释与书签',
+            sc.marks
+              .filter((r) => has(r.name, r.notes))
+              .map((r) =>
+                entry('mark', r, r.kind === 'bookmark' ? 'bookmark' : r.kind === 'zone' ? 'region' : 'text')
+              )
+              .join('') + btn('addMark', '收藏当前位置', 'bookmark', 'bookmark')
+          );
       }
       e.replace(left, html + '<div class="sb-scroll" data-scroll>' + body + '</div>', ui.tab);
     }
@@ -391,7 +397,7 @@
         e.render();
       },
       machine: (id) => {
-        e.goto(ui.planId, id, true);
+        e.openTab(id);
         host.dismiss();
       },
       detailsFor: (id) => {
@@ -494,7 +500,7 @@
         }),
       locateCap: (id) => host.locate(id),
       place: (key) => {
-        if (!e.machine) return toast('请先新建状态图');
+        if (!e.machine) return toast('请先新建图表');
         e.tool('place');
         ui.placing = { [key]: true };
         e.render();
@@ -579,7 +585,7 @@
     };
     Object.assign(e, { library, dropCapsule, capsuleForm });
   }
-  B.types = types;
+  B.inputLabels = types;
   B.entry = listEntry;
   B.modules.push(install);
 })();

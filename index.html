@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./assets/progression.css">
   <link rel="stylesheet" href="./assets/economy.css">
   <link rel="stylesheet" href="./assets/behavior.css">
+  <link rel="stylesheet" href="./assets/behavior-charts.css">
 </head>
 <body>
   <div id="app" class="app-shell" inert>
@@ -372,13 +373,20 @@
     <div class="workspace-body" id="behavior-area" hidden>
       <aside class="sidebar sidebar-left" aria-label="行为资源"><div id="sb-left"></div></aside>
       <main id="sb-main">
-        <nav id="sb-controls" aria-label="状态机工具"></nav>
-        <section id="sb-stage" aria-label="状态图">
-          <canvas id="sb-board" tabindex="0" aria-label="状态图，可用转换列表或层级浏览"></canvas>
-          <div id="sb-path"></div><div id="sb-empty" hidden></div>
-          <div id="sb-zoom"></div><div id="sb-hint" hidden></div>
-        </section>
-        <section id="sb-table" aria-label="转换列表" hidden></section>
+        <nav id="sb-tabs" aria-label="已打开的图表" hidden></nav>
+        <nav id="sb-controls" aria-label="图表工具"></nav>
+        <div id="sb-panes">
+          <div id="sb-primary">
+            <section id="sb-stage" aria-label="状态图">
+              <canvas id="sb-board" tabindex="0" aria-label="状态图，可用转换列表或层级浏览"></canvas>
+              <div id="sb-path"></div><div id="sb-empty" hidden></div>
+              <div id="sb-zoom"></div><div id="sb-hint" hidden></div>
+            </section>
+            <section id="sb-table" aria-label="转换列表" hidden></section>
+            <section id="sb-chart" aria-label="图表编辑区" hidden></section>
+          </div>
+          <section id="sb-reference" aria-label="对照图表" hidden></section>
+        </div>
         <section id="sb-bottom" aria-label="行为调试" hidden></section>
         <nav id="sb-status" aria-label="行为工具与状态"></nav>
       </main>
@@ -541,6 +549,15 @@
   <script src="./assets/economy-sample.js"></script>
   <script src="./assets/behavior-model.js"></script>
   <script src="./assets/behavior-validation.js"></script>
+  <script src="./assets/behavior-charts.js"></script>
+  <script src="./assets/behavior-formula.js"></script>
+  <script src="./assets/behavior-tree.js"></script>
+  <script src="./assets/behavior-rules.js"></script>
+  <script src="./assets/behavior-rule-checks.js"></script>
+  <script src="./assets/behavior-timing.js"></script>
+  <script src="./assets/behavior-invoke.js"></script>
+  <script src="./assets/behavior-hierarchy.js"></script>
+  <script src="./assets/behavior-combination.js"></script>
   <script src="./assets/behavior-run.js"></script>
   <script src="./assets/behavior-checks.js"></script>
   <script src="./assets/behavior-layout.js"></script>
@@ -707,6 +724,11 @@
   <script src="./assets/behavior-debug.js"></script>
   <script src="./assets/behavior-ai.js"></script>
   <script src="./assets/behavior-tools.js"></script>
+  <script src="./assets/behavior-panes.js"></script>
+  <script src="./assets/behavior-ports.js"></script>
+  <script src="./assets/behavior-tree-view.js"></script>
+  <script src="./assets/behavior-rules-view.js"></script>
+  <script src="./assets/behavior-timing-view.js"></script>
   <script src="./assets/exchange-ai.js"></script>
   <script src="./assets/economy-view.js"></script>
   <script src="./assets/economy-diagram.js"></script>

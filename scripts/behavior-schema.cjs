@@ -1,0 +1,66 @@
+// Regenerate only the behavior part of the shared workspace schema from the browser data model.
+// From the repository root: node scripts/behavior-schema.cjs
+'use strict';
+const { readFileSync, writeFileSync } = require('node:fs');
+const { X } = require('../tests/support/level-model.cjs');
+const B = window.SB,
+  file = 'docs/ai/workspace.schema.json',
+  s = JSON.parse(readFileSync(file, 'utf8'));
+const ref = (name) => ({ $ref: '#/$defs/' + name });
+const id = ref('behaviorId'),
+  list = (items) => ({ type: 'array', items }),
+  number = { type: 'number' };
+const object = (properties, required = Object.keys(properties)) => ({
+  type: 'object',
+  properties,
+  required,
+  additionalProperties: false
+});
+const types = {
+  id,
+  ref: ref('behaviorRef'),
+  name: { type: 'string', pattern: '\\S' },
+  text: { type: 'string' },
+  number,
+  seconds: { type: 'number', minimum: 0 },
+  positive: { type: 'number', exclusiveMinimum: 0 },
+  boolean: { type: 'boolean' },
+  value: ref('behaviorValue'),
+  color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+  literal: { type: ['boolean', 'number', 'string'] },
+  external: object({ source: id, key: id, name: { type: 'string', pattern: '\\S' } }),
+  points: list({ ...list(number), minItems: 2, maxItems: 2 }),
+  ids: { ...list(id), uniqueItems: true },
+  overrides: list(object({ inputId: id, value: ref('behaviorValue') }))
+};
+const behavior = s.allOf.find((c) => c.if.properties.workspace.const === 'behavior').then;
+const block = s.allOf.filter((c) => c.then !== behavior);
+behavior.properties.scope.enum = X.scopes.behavior;
+s.properties.scope.enum = [...new Set([...s.properties.scope.enum, ...X.scopes.behavior])];
+for (const k of B.collections) {
+  s.properties[k] = list(ref(k));
+  s.properties.delete.properties[k] = ref('behaviorIdList');
+  for (const c of block) {
+    c.then.properties[k] = false;
+    c.then.properties.delete.properties[k] = false;
+  }
+  if (!behavior.anyOf.some((a) => a.required.includes(k))) behavior.anyOf.push({ required: [k] });
+  const properties = { id };
+  for (const [key, t] of Object.entries(B.fields[k])) {
+    if (!Array.isArray(t) && !types[t]) throw Error(k + '.' + key + ' needs schema for ' + t);
+    properties[key] = Array.isArray(t) ? { enum: t } : types[t];
+  }
+  const fields = X.behaviorOptional[k];
+  if (fields.length) properties.unset = { ...list({ enum: fields }), uniqueItems: true };
+  const def = (s.$defs[k] = { type: 'object', properties, additionalProperties: false });
+  for (const [hint, key] of [
+    ['capsuleRef', 'capsuleId'],
+    ['chartRef', B.chartFields[k]]
+  ])
+    if (properties[hint])
+      (def.allOf ??= []).push({ if: { required: [hint] }, then: { properties: { [key]: { const: '' } } } });
+  const full = (behavior.then.properties[k] ??= { items: { properties: { unset: false } } });
+  full.items.required = B.needs[k].filter((name) => !['x', 'y'].includes(name));
+  behavior.else.properties[k] = { items: { required: ['id'] } };
+}
+writeFileSync(file, JSON.stringify(s, null, 2) + '\n');

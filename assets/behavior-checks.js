@@ -93,8 +93,11 @@
         };
         c.review = d.behaviorReviews.find((r) => match(r, c) && r.stamp === stamp);
         result.push(c);
+        return c;
       };
-      if (!m.initialId) add('initial', '选择一个初始状态后即可推演。', null, null, '错误');
+      for (const fn of B.diagnostics) fn(s, sc, add, result);
+      if (B.chartType(m) === 'state' && !m.initialId)
+        add('initial', '选择一个初始状态后即可推演。', null, null, '错误');
       function missing(r, n, t) {
         for (const k of ['chartRef', 'capsuleRef'])
           if (r[k]) {
@@ -110,12 +113,24 @@
             );
           }
       }
+      for (const k of B.chartRows)
+        for (const r of d[k])
+          if (r.machineId === m.id && r.capsuleRef)
+            B.checkRow(
+              add,
+              '引用',
+              k,
+              r,
+              'ref-capsule',
+              '「' + r.capsuleRef.name + '」待解析，请在引用位置指定对应对象。'
+            );
       missing(m);
       if (sc.plan.mainId === m.id || !sc.plan.mainId) {
         missing(sc.plan);
         for (const b of d.behaviorBindings) if (b.planId === m.planId) missing(b);
         for (const i of sc.inputs) missing(i);
       }
+      if (B.chartType(m) !== 'state') continue;
       const reached = new Set(m.initialId ? [m.initialId] : []);
       for (const id of reached)
         if (!sc.stateMap.get(id)?.final) for (const t of sc.outgoing.get(id) || []) reached.add(t.to);
@@ -178,7 +193,8 @@
         if (
           a.draft ||
           (description && !a.text && !a.capsuleId && !a.capsuleRef) ||
-          (!a.inputId && a.kind && a.kind !== 'describe') ||
+          (!a.inputId && ['emit', 'set'].includes(a.kind)) ||
+          (a.kind === 'call' && !a.targetId) ||
           (a.kind === 'set' && a.value === undefined)
         )
           add(

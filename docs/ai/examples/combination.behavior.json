@@ -1,0 +1,745 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "behavior",
+  "source": "kapsule-wreck",
+  "name": "沉船打捞 · 行为组合",
+  "groups": [
+    {
+      "id": "enemy",
+      "name": "敌人",
+      "color": "#c04335"
+    },
+    {
+      "id": "parts",
+      "name": "关卡构件",
+      "color": "#506a85"
+    },
+    {
+      "id": "loot",
+      "name": "道具",
+      "fixedRole": "item",
+      "color": "#b45309"
+    },
+    {
+      "id": "actions",
+      "name": "动作",
+      "fixedRole": "action",
+      "color": "#2563eb"
+    }
+  ],
+  "items": [
+    {
+      "id": "fish",
+      "title": "巡游鱼",
+      "groupId": "enemy"
+    },
+    {
+      "id": "door",
+      "title": "水密门",
+      "groupId": "parts"
+    },
+    {
+      "id": "bait",
+      "title": "声响诱饵",
+      "groupId": "loot"
+    },
+    {
+      "id": "diver",
+      "title": "潜水员"
+    },
+    {
+      "id": "swim",
+      "title": "沿路线巡游",
+      "groupId": "actions"
+    },
+    {
+      "id": "listen",
+      "title": "游向声源",
+      "groupId": "actions"
+    },
+    {
+      "id": "follow",
+      "title": "跟随目标",
+      "groupId": "actions"
+    },
+    {
+      "id": "seek",
+      "title": "搜索附近",
+      "groupId": "actions"
+    },
+    {
+      "id": "return",
+      "title": "返回路线",
+      "groupId": "actions"
+    }
+  ],
+  "behaviorPlans": [
+    {
+      "id": "watch",
+      "name": "警戒巡逻",
+      "mainId": "main",
+      "notes": "靠近沉船的声源会引起调查。"
+    }
+  ],
+  "machines": [
+    {
+      "id": "main",
+      "name": "沉船外巡逻",
+      "planId": "watch",
+      "initialId": "patrol"
+    },
+    {
+      "id": "search-tree",
+      "kind": "tree",
+      "planId": "watch",
+      "order": 1,
+      "name": "搜索附近"
+    },
+    {
+      "id": "noise-rules",
+      "kind": "rules",
+      "planId": "watch",
+      "order": 2,
+      "name": "是否调查",
+      "policy": "first"
+    },
+    {
+      "id": "door-rules",
+      "kind": "rules",
+      "planId": "watch",
+      "order": 3,
+      "name": "水密门通行",
+      "policy": "first"
+    },
+    {
+      "id": "door-time",
+      "kind": "sequence",
+      "planId": "watch",
+      "order": 4,
+      "name": "警报与关门",
+      "timing": "exact"
+    },
+    {
+      "id": "focus",
+      "planId": "watch",
+      "order": 5,
+      "name": "调查过程",
+      "initialId": "approach"
+    }
+  ],
+  "behaviorBindings": [
+    {
+      "id": "fish-watch",
+      "planId": "watch",
+      "capsuleId": "fish",
+      "primary": true
+    }
+  ],
+  "behaviorInputs": [
+    {
+      "id": "heard",
+      "name": "听见异响",
+      "planId": "watch",
+      "kind": "event",
+      "capsuleId": "bait"
+    },
+    {
+      "id": "seen",
+      "name": "发现玩家",
+      "planId": "watch",
+      "kind": "event",
+      "capsuleId": "diver"
+    },
+    {
+      "id": "lost",
+      "name": "失去目标",
+      "planId": "watch",
+      "kind": "event"
+    },
+    {
+      "id": "arrived",
+      "name": "到达路线",
+      "planId": "watch",
+      "kind": "event"
+    },
+    {
+      "id": "distance",
+      "name": "声源距离（米）",
+      "planId": "watch",
+      "kind": "number",
+      "value": 6
+    },
+    {
+      "id": "limit",
+      "name": "听觉范围（米）",
+      "planId": "watch",
+      "kind": "number",
+      "value": 10
+    },
+    {
+      "id": "power",
+      "planId": "watch",
+      "kind": "flag",
+      "name": "已供电",
+      "value": true
+    },
+    {
+      "id": "unlocked",
+      "planId": "watch",
+      "kind": "flag",
+      "name": "已解锁",
+      "value": false
+    },
+    {
+      "id": "alert",
+      "planId": "watch",
+      "kind": "event",
+      "name": "警报"
+    },
+    {
+      "id": "shut",
+      "planId": "watch",
+      "kind": "event",
+      "name": "关门"
+    },
+    {
+      "id": "near",
+      "planId": "watch",
+      "kind": "event",
+      "name": "到达声源"
+    },
+    {
+      "id": "allow",
+      "planId": "watch",
+      "kind": "flag",
+      "name": "需要调查",
+      "value": false
+    }
+  ],
+  "states": [
+    {
+      "id": "patrol",
+      "machineId": "main",
+      "name": "巡逻",
+      "x": 0,
+      "y": 0,
+      "description": "沿沉船外侧巡游。"
+    },
+    {
+      "id": "investigate",
+      "machineId": "main",
+      "name": "调查",
+      "x": 325,
+      "y": 0,
+      "description": "在声源附近停留 5 秒。",
+      "linkId": "focus",
+      "child": true,
+      "history": "deep"
+    },
+    {
+      "id": "chase",
+      "machineId": "main",
+      "name": "追踪",
+      "x": 650,
+      "y": 0,
+      "description": "持续跟随目标。"
+    },
+    {
+      "id": "search",
+      "machineId": "main",
+      "name": "搜索",
+      "x": 650,
+      "y": 245,
+      "description": "搜索最后看到玩家的位置。"
+    },
+    {
+      "id": "back",
+      "machineId": "main",
+      "name": "返回",
+      "x": 325,
+      "y": 245,
+      "description": "回到最近的路线点。",
+      "capsuleId": "door"
+    },
+    {
+      "id": "approach",
+      "name": "靠近声源",
+      "machineId": "focus",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "listen-here",
+      "name": "仔细聆听",
+      "machineId": "focus",
+      "x": 330,
+      "y": 0,
+      "final": true,
+      "result": "已到达"
+    }
+  ],
+  "transitions": [
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 1,
+      "condition": "compare",
+      "id": "investigate-noise",
+      "from": "patrol",
+      "to": "investigate",
+      "eventId": "heard",
+      "inputId": "distance",
+      "op": "lte",
+      "compareId": "limit"
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 90,
+      "order": 2,
+      "condition": "always",
+      "id": "spot",
+      "from": "investigate",
+      "to": "chase",
+      "eventId": "seen"
+    },
+    {
+      "machineId": "main",
+      "trigger": "timeout",
+      "priority": 30,
+      "order": 3,
+      "condition": "always",
+      "id": "timeout",
+      "from": "investigate",
+      "to": "back",
+      "seconds": 5
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 4,
+      "condition": "always",
+      "id": "lose",
+      "from": "chase",
+      "to": "search",
+      "eventId": "lost"
+    },
+    {
+      "machineId": "main",
+      "trigger": "timeout",
+      "priority": 50,
+      "order": 5,
+      "condition": "always",
+      "id": "return-home",
+      "from": "search",
+      "to": "back",
+      "seconds": 4
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 6,
+      "condition": "always",
+      "id": "resume",
+      "from": "back",
+      "to": "patrol",
+      "eventId": "arrived",
+      "bends": [
+        [
+          92,
+          290
+        ]
+      ]
+    },
+    {
+      "id": "to-listen",
+      "machineId": "focus",
+      "from": "approach",
+      "to": "listen-here",
+      "eventId": "near",
+      "trigger": "event"
+    }
+  ],
+  "behaviorSteps": [
+    {
+      "id": "patrol-act",
+      "stateId": "patrol",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "swim"
+    },
+    {
+      "id": "investigate-act",
+      "stateId": "investigate",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "listen"
+    },
+    {
+      "id": "chase-act",
+      "stateId": "chase",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "follow"
+    },
+    {
+      "id": "search-act",
+      "stateId": "search",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "seek"
+    },
+    {
+      "id": "back-act",
+      "stateId": "back",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "return"
+    },
+    {
+      "id": "start-tree",
+      "stateId": "search",
+      "when": "during",
+      "kind": "call",
+      "targetId": "search-tree",
+      "order": 2
+    }
+  ],
+  "behaviorNodes": [
+    {
+      "machineId": "search-tree",
+      "order": 1,
+      "id": "search-root",
+      "name": "选择搜索方向",
+      "nodeType": "selector"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 2,
+      "id": "towards",
+      "name": "核对声源",
+      "parentId": "search-root",
+      "nodeType": "sequence"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 3,
+      "id": "check-noise",
+      "name": "判断距离",
+      "parentId": "towards",
+      "nodeType": "call",
+      "targetId": "noise-rules"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 4,
+      "id": "check-allow",
+      "name": "需要调查",
+      "parentId": "towards",
+      "nodeType": "condition",
+      "inputId": "allow",
+      "op": "eq",
+      "literal": true
+    },
+    {
+      "machineId": "search-tree",
+      "order": 5,
+      "id": "close-by",
+      "name": "沿声源搜索",
+      "parentId": "towards",
+      "nodeType": "action",
+      "capsuleId": "seek",
+      "result": "成功搜索"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 6,
+      "id": "follow-route",
+      "name": "沿路线返回",
+      "parentId": "search-root",
+      "nodeType": "action",
+      "capsuleId": "return",
+      "result": "继续巡逻"
+    }
+  ],
+  "behaviorColumns": [
+    {
+      "machineId": "noise-rules",
+      "order": 1,
+      "id": "noise-dist",
+      "name": "距离",
+      "role": "in",
+      "itemType": "number",
+      "inputId": "distance"
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 2,
+      "id": "invest",
+      "name": "调查",
+      "role": "out",
+      "itemType": "flag",
+      "inputId": "allow"
+    },
+    {
+      "machineId": "door-rules",
+      "order": 1,
+      "id": "powered",
+      "name": "已供电",
+      "role": "in",
+      "itemType": "flag",
+      "inputId": "power"
+    },
+    {
+      "machineId": "door-rules",
+      "order": 2,
+      "id": "opened",
+      "name": "已解锁",
+      "role": "in",
+      "itemType": "flag",
+      "inputId": "unlocked"
+    },
+    {
+      "machineId": "door-rules",
+      "order": 3,
+      "id": "response",
+      "name": "处理结果",
+      "role": "out",
+      "itemType": "text"
+    }
+  ],
+  "behaviorRows": [
+    {
+      "machineId": "noise-rules",
+      "order": 1,
+      "id": "inside",
+      "name": "范围内"
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 2,
+      "id": "outside",
+      "name": "忽略",
+      "fallback": true
+    },
+    {
+      "machineId": "door-rules",
+      "order": 1,
+      "id": "pass",
+      "name": "允许通行",
+      "priority": 80
+    },
+    {
+      "machineId": "door-rules",
+      "order": 2,
+      "id": "deny",
+      "name": "等待解锁",
+      "priority": 40
+    },
+    {
+      "machineId": "door-rules",
+      "order": 3,
+      "id": "offline",
+      "name": "断电",
+      "fallback": true
+    }
+  ],
+  "behaviorCells": [
+    {
+      "id": "inside-noise-dist",
+      "machineId": "noise-rules",
+      "rowId": "inside",
+      "columnId": "noise-dist",
+      "test": "formula",
+      "formula": "[距离] <= [听觉范围（米）]"
+    },
+    {
+      "id": "inside-invest",
+      "machineId": "noise-rules",
+      "rowId": "inside",
+      "columnId": "invest",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "outside-invest",
+      "machineId": "noise-rules",
+      "rowId": "outside",
+      "columnId": "invest",
+      "literal": false,
+      "test": "eq"
+    },
+    {
+      "id": "pass-powered",
+      "machineId": "door-rules",
+      "rowId": "pass",
+      "columnId": "powered",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "pass-opened",
+      "machineId": "door-rules",
+      "rowId": "pass",
+      "columnId": "opened",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "pass-response",
+      "machineId": "door-rules",
+      "rowId": "pass",
+      "columnId": "response",
+      "literal": "开门",
+      "test": "eq"
+    },
+    {
+      "id": "deny-powered",
+      "machineId": "door-rules",
+      "rowId": "deny",
+      "columnId": "powered",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "deny-opened",
+      "machineId": "door-rules",
+      "rowId": "deny",
+      "columnId": "opened",
+      "literal": false,
+      "test": "eq"
+    },
+    {
+      "id": "deny-response",
+      "machineId": "door-rules",
+      "rowId": "deny",
+      "columnId": "response",
+      "literal": "保持锁定",
+      "test": "eq"
+    },
+    {
+      "id": "offline-response",
+      "machineId": "door-rules",
+      "rowId": "offline",
+      "columnId": "response",
+      "literal": "保持关闭",
+      "test": "eq"
+    }
+  ],
+  "behaviorPorts": [
+    {
+      "machineId": "noise-rules",
+      "order": 1,
+      "id": "dist-in",
+      "name": "声源距离",
+      "inputId": "distance",
+      "role": "in",
+      "required": true
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 2,
+      "id": "limit-in",
+      "name": "听觉范围",
+      "inputId": "limit",
+      "role": "in",
+      "literal": 10
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 3,
+      "id": "decision",
+      "name": "是否调查",
+      "inputId": "allow",
+      "role": "out"
+    }
+  ],
+  "behaviorArgs": [
+    {
+      "machineId": "search-tree",
+      "order": 1,
+      "id": "arg-distance",
+      "portId": "dist-in",
+      "inputId": "distance",
+      "nodeId": "check-noise"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 2,
+      "id": "arg-limit",
+      "portId": "limit-in",
+      "inputId": "limit",
+      "nodeId": "check-noise"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 3,
+      "id": "arg-allow",
+      "portId": "decision",
+      "inputId": "allow",
+      "nodeId": "check-noise"
+    }
+  ],
+  "behaviorActors": [
+    {
+      "machineId": "door-time",
+      "order": 1,
+      "id": "alarm",
+      "name": "警报器"
+    },
+    {
+      "machineId": "door-time",
+      "order": 2,
+      "id": "door-actor",
+      "name": "水密门",
+      "capsuleId": "door"
+    },
+    {
+      "machineId": "door-time",
+      "order": 3,
+      "id": "diver-actor",
+      "name": "潜水员",
+      "capsuleId": "diver"
+    }
+  ],
+  "behaviorMessages": [
+    {
+      "machineId": "door-time",
+      "order": 1,
+      "id": "raise",
+      "name": "警报",
+      "fromId": "alarm",
+      "toId": "door-actor",
+      "kind": "message",
+      "eventId": "alert"
+    },
+    {
+      "machineId": "door-time",
+      "order": 2,
+      "id": "pause",
+      "name": "等待撤离",
+      "kind": "wait",
+      "duration": 2,
+      "fromId": "door-actor"
+    },
+    {
+      "machineId": "door-time",
+      "order": 3,
+      "id": "close",
+      "name": "关门",
+      "kind": "self",
+      "eventId": "shut",
+      "fromId": "door-actor",
+      "toId": "door-actor"
+    }
+  ]
+}

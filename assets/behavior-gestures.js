@@ -354,6 +354,7 @@
         e.select();
         return;
       }
+      if (e.view && !(mod && key === 'k')) return e.view.key?.(ev, key, mod);
       if (key === ' ' && ev.target.tagName !== 'BUTTON') {
         ev.preventDefault();
         ui.space = true;

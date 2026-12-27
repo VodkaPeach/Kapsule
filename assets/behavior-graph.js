@@ -199,6 +199,7 @@
     const setPose = (a, persist = false) => {
       ui.poses.set(ui.machineId, { ...a, z: clamp(a.z, 0.01, 2.6) });
       invalidate();
+      e.followPose?.(a);
       if (persist) e.remember();
     };
     function zoom(factor, pt = [w / 2, h / 2]) {

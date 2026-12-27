@@ -4,7 +4,7 @@
     X = window.WorkspaceIO;
   const { check, token, fingerprint } = X;
   const fields = {
-    text: ['name', 'description', 'text'],
+    text: ['name', 'description', 'text', ...B.textKeys],
     rules: [
       'trigger',
       'eventId',
@@ -22,9 +22,10 @@
       'to',
       'initialId',
       'kind',
-      'capsuleId'
+      'capsuleId',
+      ...B.logicKeys
     ],
-    layout: ['x', 'y', 'curve', 'bends']
+    layout: ['x', 'y', 'curve', 'bends', ...B.layoutKeys]
   };
   const editable = [
     'behaviorPlans',
@@ -33,7 +34,8 @@
     'transitions',
     'behaviorSteps',
     'behaviorInputs',
-    'behaviorMarks'
+    'behaviorMarks',
+    ...B.copyKinds
   ];
   const privacy = new Set([
     'notes',
@@ -62,7 +64,9 @@
     return out;
   }
   function ownership(index, k, r) {
-    return fingerprint([index.plan(k, r), index.chart(k, r), r.stateId, r.transitionId]);
+    const own = [index.plan(k, r), index.chart(k, r), r.stateId, r.transitionId];
+    if (B.chartRows.includes(k)) own.push(r.nodeId, r.stepId, r.portId, r.rowId, r.columnId, r.parentId);
+    return fingerprint(own);
   }
   function users(s, planId) {
     const d = s.behavior;
@@ -79,7 +83,9 @@
     ];
   }
   const rules =
-    'behaviorPlans 是行为方案，mainId 指向主图。machines 用 planId 指向方案，initialId 指向图内状态。states 写 machineId、name，x、y 为左上角。transitions 需 machineId、from、to。trigger 为 event、condition、delay 或 timeout。eventId 引用 behaviorInputs 中的 event，seconds 为非负秒数。condition 为 always、manual、draft 或 compare。比较时用 inputId 指向 number 或 flag，op 用 eq、ne、lt、lte、gt、gte，右值为 value 或 compareId。优先级 priority 大者优先，同级按 order 升序。behaviorSteps 用 stateId 和 enter、during、exit，或用 transitionId 和 effect。kind 为 describe、set 或 emit。引用胶囊用 capsuleId，不得创建画布实例。';
+    B.generation.join('\n') +
+    '\n' +
+    'behaviorPlans 是行为方案，mainId 指向主图。machines 用 planId 指向方案，initialId 指向图内状态。states 写 machineId、name，x、y 为左上角。transitions 需 machineId、from、to。trigger 为 event、condition、delay、timeout 或 result。eventId 引用 behaviorInputs 中的 event，seconds 为非负秒数。condition 为 always、manual、draft 或 compare。比较时用 inputId 指向 number 或 flag，op 用 eq、ne、lt、lte、gt、gte，右值为 value 或 compareId。优先级 priority 大者优先，同级按 order 升序。behaviorSteps 用 stateId 和 enter、during、exit，或用 transitionId 和 effect。kind 为 describe、set、emit 或 call。引用胶囊用 capsuleId，不得创建画布实例。';
   function task(s, options) {
     const {
       goal,
@@ -117,13 +123,16 @@
             scope === 'behaviorPlans' ||
             (scope === 'machines' && own.chart(k, r) === machineId) ||
             (scope === 'selection' &&
-              ((k === 'states' && keys.has(r.id)) ||
+              ((B.selectedKinds.includes(k) && keys.has(r.id)) ||
+                (k === 'behaviorCells' && keys.has(r.rowId)) ||
+                (k === 'behaviorArgs' && keys.has(r.nodeId)) ||
                 (k === 'transitions' && edges.has(r.id)) ||
                 (k === 'behaviorSteps' && (keys.has(r.stateId) || edges.has(r.transitionId)))));
           if (!selected) continue;
           const writable = Object.keys(B.fields[k]).filter(
             (f) =>
               allowed.has(f) &&
+              !(k === 'machines' && f === 'kind') &&
               !(k === 'behaviorInputs' && f === 'kind') &&
               !(k === 'behaviorMarks' && f === 'kind')
           );

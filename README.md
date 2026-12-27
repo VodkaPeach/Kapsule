@@ -105,6 +105,12 @@
 5. 从关卡里选中一条巡游鱼，点属性栏中的方案名或「配置行为」，可以只改它的方案、初始状态和参数。作用范围、属性和路线沿用关卡配置。点「返回关卡」回到原位置。
 6. 点「检查」定位缺少初始状态、不可达、并列优先级和零时间循环等问题。用「JSON」交换方案，用「AI 任务」限定可改内容，在本机预览后再自行传递。详见[行为 JSON 与任务回传](docs/ai/behavior-json.md)。
 
+点「更多操作」里的「沉船行为组合示例」导入多张相互调用的图。试试这三个操作。
+
+- 在「搜索附近」把「沿路线返回」移到「核对声源」前，再点单步。改为横向、整理图表后再运行，执行顺序保持不变。选中分支可提取为共享子行为，或复制成独立图。
+- 在「水密门通行」试算供电和解锁组合。拖动行会改变匹配顺序。按备注查看时只改变显示顺序。可在首列勾选多行，填充、复制或启停规则。
+- 在「沉船外巡逻」推演，选择「警报」并单步，再选择「关门」并推进 3 秒。打开「警报与关门」查看对照，关门比预期晚 1 秒。标签栏可固定、改序和分屏。
+
 ## 关系画布
 
 - 双击关系编辑说明。选择「仅说明」时空说明仍显示种类。关系种类面板可批量归并，确认前检查冲突与方向。
@@ -141,7 +147,7 @@
 
 [数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)。
 
-状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)。
+状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)、[SB-02 多种行为表达](docs/verification/state-behavior-sb02.md)。
 
 成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)、[PG-04 走查与结算](docs/verification/progression-pg04.md)、[PG-05 可达性与验证](docs/verification/progression-pg05.md)、[PG-06 模板、快照与回传](docs/verification/progression-pg06.md)、[PG-07 离线交付与完整回归](docs/verification/progression-pg07.md)。
 

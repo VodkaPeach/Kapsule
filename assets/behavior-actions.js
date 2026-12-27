@@ -10,11 +10,12 @@
       form(
         '新建行为方案',
         field('name', '方案名称', '', 'text', '', 'required') +
+          select('kind', '主图类型', Object.entries(B.chartNames), 'state') +
           (attach ? check('attach', '关联「' + e.caps.get(ui.subject).title + '」', true) : ''),
-        ({ name, attach }) => {
+        ({ name, attach, kind }) => {
           if (!name.trim()) return '请填写方案名称';
           edit((d) => {
-            const p = B.plan(d, name.trim());
+            const p = B.plan(d, name.trim(), kind);
             if (attach) B.bind(d, ui.subject, p.id);
             ui.planId = p.id;
             ui.machineId = p.mainId;
@@ -295,7 +296,7 @@
           : '') +
           (e.plan ? select('plan', '行为方案', pairs(e.d.behaviorPlans), ui.planId, '', true) : '') +
           ib('newPlan', 'add', '新建行为方案') +
-          (e.plan
+          (e.plan && !e.view
             ? btn('view', '状态图', 'route', 'graph', on(!table)) +
               btn('view', '转换列表', 'list', 'list', on(table))
             : '') +
@@ -305,18 +306,29 @@
       );
       e.replace(
         '#sb-controls',
-        !e.machine
-          ? btn('import', '导入行为方案', 'json') + fill + btn('task', '从描述新建', 'book', 'new')
-          : (!table
-              ? '<div class="sb-seg">' +
-                btn('tool', '选择', 'point', 'select', on(ui.tool === 'select')) +
-                btn('tool', '连线', 'line', 'connect', on(ui.tool === 'connect')) +
-                '</div>' +
-                btn('add', '状态', 'add') +
-                ib('toggle', 'multi', '多选', 'multi', on(ui.multi)) +
-                ib('layout', 'tiles', '整理图表') +
-                ib('viewMenu', 'eye', '显示选项')
-              : btn('newLine', '添加转换', 'add') + btn('view', '回到状态图', 'route', 'graph')) +
+        e.view
+          ? e.view.controls() +
+              fill +
+              ib(
+                'bottom',
+                'inspect',
+                '检查行为' + (pending ? ' · 待处理 ' + pending + ' 项' : ''),
+                'checks',
+                on(ui.bottom === 'checks') + (pending ? ' sb-warning' : '')
+              ) +
+              e.view.runButton()
+          : !e.machine
+            ? btn('import', '导入行为方案', 'json') + fill + btn('task', '从描述新建', 'book', 'new')
+            : (!table
+                ? '<div class="sb-seg">' +
+                  btn('tool', '选择', 'point', 'select', on(ui.tool === 'select')) +
+                  btn('tool', '连线', 'line', 'connect', on(ui.tool === 'connect')) +
+                  '</div>' +
+                  btn('add', '状态', 'add') +
+                  ib('toggle', 'multi', '多选', 'multi', on(ui.multi)) +
+                  ib('layout', 'tiles', '整理图表') +
+                  ib('viewMenu', 'eye', '显示选项')
+                : btn('newLine', '添加转换', 'add') + btn('view', '回到状态图', 'route', 'graph')) +
               (count
                 ? '<span class="sb-subtle sb-hide">' +
                   count +
@@ -346,15 +358,13 @@
         btn('left', '资源', 'panelL', '', 'sb-mini') +
           btn('details', '属性', 'panelR', '', 'sb-mini') +
           '<span class="sb-label sb-hide">' +
-          esc(label) +
-          ' · ' +
-          e.sc.states.length +
-          ' 个状态 · ' +
-          e.sc.transitions.length +
-          ' 条转换</span>' +
+          (e.view
+            ? esc(e.view.status())
+            : esc(label) + ' · ' + e.sc.states.length + ' 个状态 · ' + e.sc.transitions.length + ' 条转换') +
+          '</span>' +
           fill +
           [
-            ['run', '推演', 'play'],
+            ['run', e.view?.label || '推演', 'play'],
             ['log', '记录', 'list'],
             ['inputs', '变量', 'sliders'],
             ['checks', '检查' + (e.unreviewed() ? ' ' + e.unreviewed() : ''), 'inspect'],
@@ -366,20 +376,25 @@
     }
     Object.assign(A, {
       newPlan,
-      newMachine: () =>
-        ask(
-          '新建状态图',
-          '图名',
-          '',
-          (name) =>
+      newMachine: (kind) =>
+        form(
+          '新建图表',
+          field('value', '图名', '', 'text', '', 'required') +
+            select('kind', '图表类型', Object.entries(B.chartNames), kind || 'state'),
+          ({ value, kind }) => {
+            if (!value.trim()) return '请填写图名';
+            e.rememberChart();
             edit((d) => {
               const p = B.find(d.behaviorPlans, ui.planId);
-              ui.machineId = B.machine(d, p, name).id;
+              ui.machineId = B.machine(d, p, value.trim(), kind).id;
               ui.detail = 'machine';
               ui.view = 'graph';
+              ui.bottom = '';
               ui.ids.clear();
               ui.lines.clear();
-            }),
+            });
+            host.dismiss();
+          },
           '创建'
         ),
       add: () => addAt(),
@@ -458,12 +473,13 @@
         e.cancel();
         tool('select');
       },
+      combination: () => window.WorkspaceIO.openData(B.combination()),
       sample: () => window.WorkspaceIO.openData(B.ship()),
       import: () => window.WorkspaceIO.openImport(),
       export: () =>
         window.WorkspaceIO.openBehavior({
-          scope: ui.ids.size ? 'selection' : e.plan ? 'behaviorPlans' : 'all',
-          ids: ui.ids.size ? [...ui.ids] : [ui.planId]
+          scope: (e.view ? e.v.ids : ui.ids).size ? 'selection' : e.plan ? 'behaviorPlans' : 'all',
+          ids: (e.view ? e.v.ids : ui.ids).size ? [...(e.view ? e.v.ids : ui.ids)] : [ui.planId]
         }),
       return: () => {
         const from = ui.origin;

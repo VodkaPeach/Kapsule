@@ -208,32 +208,38 @@
     function machine(m) {
       return (
         section(
-          '状态图',
+          B.chartNames[B.chartType(m)],
           nameField(m) +
             field('folder', '目录', m.folder) +
             check('favorite', '收藏此图', m.favorite) +
-            select('initialId', '初始状态', [['', '未设置'], ...states()], m.initialId) +
+            (e.view
+              ? e.view.options()
+              : select('initialId', '初始状态', [['', '未设置'], ...states()], m.initialId)) +
             (e.plan.mainId === m.id ? note('这是方案的主要入口。') : btn('setMain', '设为主要入口', 'pin')) +
             row(btn('reorder', '前移', 'up', '-1'), btn('reorder', '后移', 'down', '1')) +
             notes(m)
         ) +
-        section(
-          '画布标记',
-          row(
-            btn('addMark', '注释', 'text', 'note'),
-            btn('addMark', '分区', 'region', 'zone'),
-            btn('addMark', '书签', 'bookmark', 'bookmark')
-          )
-        ) +
+        e.ports(m) +
+        (!e.view
+          ? section(
+              '画布标记',
+              row(
+                btn('addMark', '注释', 'text', 'note'),
+                btn('addMark', '分区', 'region', 'zone'),
+                btn('addMark', '书签', 'bookmark', 'bookmark')
+              )
+            )
+          : '') +
         '<div class="sb-pad">' +
-        danger('deleteMachine', '移除状态图') +
+        btn('cloneChart', '复制为独立图', 'copy') +
+        danger('deleteMachine', '移除' + B.chartNames[B.chartType(m)]) +
         '</div>'
       );
     }
     function input(a) {
       return (
         section(
-          B.types[a.kind],
+          B.inputLabels[a.kind],
           nameField(a) +
             (a.kind === 'event' ? '' : literal('defaultValue', '默认值', a, a.value)) +
             ref(a, '来源胶囊') +
@@ -241,7 +247,7 @@
             btn('inputRefs', '查找引用', 'link', a.id)
         ) +
         '<div class="sb-pad">' +
-        danger('deleteInput', '移除' + B.types[a.kind], a.id) +
+        danger('deleteInput', '移除' + B.inputLabels[a.kind], a.id) +
         '</div>'
       );
     }
@@ -276,17 +282,10 @@
           next + row(btn('connectFrom', '添加转换', 'line', n.id), btn('timer', '超时转换', 'clock', n.id))
         ) +
         ['enter', 'during', 'exit'].map((when) => e.steps(n.id, when)).join('') +
+        e.nested(n) +
         section(
           '显示与引用',
-          row(check('locked', '锁定位置', n.locked), check('expanded', '详细显示', n.expanded)) +
-            select(
-              'linkId',
-              '打开子图',
-              [['', '无'], ...pairs(e.machines.filter((m) => m.id !== ui.machineId))],
-              n.linkId || ''
-            ) +
-            (n.linkId ? btn('machine', '进入子图', 'route', n.linkId) : '') +
-            notes(n),
+          row(check('locked', '锁定位置', n.locked), check('expanded', '详细显示', n.expanded)) + notes(n),
           false
         ) +
         config()
@@ -409,9 +408,15 @@
       let [k, r] = target();
       const many = !ui.detail && (e.nodes.length > 1 || e.edges.length > 1);
       const kind = ui.detail === 'subject' || ui.detail === 'instance' ? ui.detail : k;
-      const label = many ? '多选' : { subject: '行为主体', instance: '实例配置' }[kind] || B.labels[k];
-      let html =
-        kind === 'instance'
+      const custom = e.view && !ui.detail;
+      const label = custom
+        ? B.labels[e.chartKind] || B.chartNames[B.chartType(e.machine)]
+        : many
+          ? '多选'
+          : { subject: '行为主体', instance: '实例配置' }[kind] || B.labels[k];
+      let html = custom
+        ? e.view.inspector(e.chartItem)
+        : kind === 'instance'
           ? instance()
           : kind === 'subject'
             ? subject()
@@ -432,14 +437,16 @@
       const path = !e.plan
         ? ''
         : row(
-            btn('details', '方案', 'layers', 'plan', 'sb-plain ' + on(kind === 'behaviorPlans')),
+            btn('details', '方案', 'layers', 'plan', 'sb-plain ' + on(!custom && kind === 'behaviorPlans')),
             e.machine ? btn('details', '图', 'route', 'machine', 'sb-plain ' + on(kind === 'machines')) : '',
             e.instance
               ? btn('details', '实例', 'pin', 'instance', 'sb-plain ' + on(kind === 'instance'))
               : ui.subject
                 ? btn('details', '主体', 'capsule', 'subject', 'sb-plain ' + on(kind === 'subject'))
                 : '',
-            e.chosen ? btn('auto', '选中项', '', '', 'sb-plain ' + on(!ui.detail)) : ''
+            e.chosen || e.view
+              ? btn('auto', e.view && !e.chartItem ? '编辑' : '选中项', '', '', 'sb-plain ' + on(!ui.detail))
+              : ''
           );
       const title = heading(
         label,
@@ -492,6 +499,12 @@
       'initialId',
       'mainId',
       'linkId',
+      'child',
+      'entryId',
+      'history',
+      'result',
+      'retain',
+      'folded',
       'curve',
       'w',
       'h',
@@ -505,6 +518,15 @@
             if (!v) throw Error('请填写名称');
             if (k === 'behaviorInputs' && e.sc.inputs.some((i) => i.id !== r.id && i.name === v))
               throw Error('此名称已被占用');
+          }
+          if (key === 'linkId' || (key === 'child' && !v)) {
+            if (key === 'linkId') {
+              delete r.chartRef;
+              delete r.child;
+            }
+            delete r.entryId;
+            delete r.history;
+            for (const t of d.transitions) if (t.to === r.id) delete t.entryId;
           }
           r[key] = v;
         });

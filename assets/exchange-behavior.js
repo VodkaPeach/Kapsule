@@ -3,7 +3,7 @@
   const X = window.WorkspaceIO,
     B = window.SB;
   const { check, token } = X;
-  const layout = ['x', 'y', 'bends', 'curve', 'expanded', 'locked', 'collapsed', 'zoom', 'w', 'h'];
+  const layout = ['x', 'y', 'bends', 'curve', 'expanded', 'locked', 'collapsed', 'zoom', 'w', 'h',...B.layoutKeys];
   const optional = Object.fromEntries(
     B.collections.map((k) => [k, Object.keys(B.fields[k]).filter((f) => !B.needs[k].includes(f))])
   );
@@ -18,7 +18,7 @@
             B.labels[k] + ' 增量需要稳定标识'
           );
       }
-    if (d.mode === 'full' && d.scope === 'selection') check(d.states?.length, '请选择要导出的状态');
+    if (d.mode === 'full' && d.scope === 'selection') check(B.selectionKeys(d).length, '请选择要导出的状态、节点、规则或时序内容');
   }
   function checkBehaviorRow(d, k, r) {
     const { unset, ...v } = r;
@@ -238,6 +238,8 @@
           plans.add(i.planId);
         }
     const wholePlan = all || scope === 'behaviorPlans';
+    const scopeData={a,out,plans,machines,inputs,wholePlan,all,scope,keys};
+    for(const fn of B.scopedRows)fn(scopeData,'before');
     for (const m of a.machines)
       if (all || machines.has(m.id) || (wholePlan && plans.has(m.planId))) {
         machines.add(m.id);
@@ -256,6 +258,8 @@
     out.behaviorReviews = a.behaviorReviews.filter((r) => machines.has(r.machineId) && scope !== 'selection');
     for (const r of [...out.transitions, ...out.behaviorSteps])
       for (const key of ['eventId', 'inputId', 'compareId']) if (r[key]) inputs.add(r[key]);
+    for(const fn of B.scopedRows)fn(scopeData,'select');
+    for(const k of B.collections)for(const r of out[k])for(const [f,kind] of Object.entries(B.references[k])) if(kind==='behaviorInputs'&&r[f])inputs.add(r[f]);
     out.behaviorInputs = a.behaviorInputs.filter((r) => inputs.has(r.id) || (wholePlan && plans.has(r.planId)));
     if (wholePlan) {
       out.behaviorBindings = a.behaviorBindings.filter((b) => all || plans.has(b.planId));

@@ -80,7 +80,7 @@
         ? ''
         : token(
             d.scope,
-            (d[d.scope] || (d.workspace === 'level' ? d.objects : d.workspace === 'progression' ? d.growthItems : d.workspace === 'behavior' ? d.states : d.instances)).map((r) => r.id).sort()
+            (d.workspace === 'behavior' && d.scope === 'selection' ? window.SB.selectionKeys(d) : (d[d.scope] || (d.workspace === 'level' ? d.objects : d.workspace === 'progression' ? d.growthItems : d.instances)).map((r) => r.id)).sort()
           );
     const indexed = new Map();
     for (const l of links) {

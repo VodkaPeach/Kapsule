@@ -28,7 +28,48 @@
     x: '横坐标',
     y: '纵坐标',
     curve: '曲率',
-    bends: '折点'
+    bends: '折点',
+    group: '分组',
+    caption: '标题',
+    choices: '枚举值',
+    nodeType: '节点类型',
+    parentId: '父节点',
+    count: '次数',
+    threshold: '成功阈值',
+    weight: '权重',
+    targetId: '调用目标',
+    literal: '固定值',
+    low: '下限',
+    high: '上限',
+    mode: '执行方式',
+    reaction: '反应时间',
+    delay: '延迟',
+    duration: '时长',
+    policy: '匹配方式',
+    result: '返回结果',
+    entryId: '子状态入口',
+    history: '恢复方式',
+    child: '子状态',
+    retain: '保持进度',
+    enabled: '启用',
+    fallback: '默认行',
+    fromId: '发送方',
+    toId: '接收方',
+    actorId: '参与者',
+    role: '输入或输出',
+    required: '必填',
+    test: '判断规则',
+    boundary: '区间边界',
+    join: '条件组合',
+    formula: '公式',
+    timing: '时序模式',
+    amount: '数量',
+    itemType: '列类型',
+    width: '宽度',
+    hidden: '隐藏',
+    direction: '排列方向',
+    folded: '折叠',
+    pinned: '冻结'
   };
   const kinds = { edit: '修改已有内容', new: '新建独立方案', analysis: '只做分析' };
   const statuses = { open: '未完成', applied: '已应用', cancelled: '已取消' };
@@ -64,7 +105,7 @@
       };
       function compose() {
         tab('compose');
-        const selection = ui.ids.size + ui.lines.size;
+        const selection = e.view ? e.v.ids.size : ui.ids.size + ui.lines.size;
         const local = e.instance && B.effective(e.s, e.instance);
         const asInstance = local?.plan?.id === e.plan?.id && e.instance;
         const instance = asInstance ? [['instance', '仅此实例 · ' + (e.instance.name || e.instance.id)]] : [];
@@ -149,7 +190,7 @@
             objectId: e.instance?.id,
             inputIds: [...d.querySelectorAll('[name=local]:checked')].map((el) => el.dataset.key),
             allowInitial: $('[name=initial]')?.checked,
-            ids: [...ui.ids],
+            ids: [...(e.view ? e.v.ids : ui.ids)],
             edgeIds: [...ui.lines],
             kind: $('[name=kind]').value,
             scope: $('[name=scope]').value,

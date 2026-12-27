@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v23';
+const CACHE_NAME = 'capsule-board-static-v24';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './assets/level.css',
   './assets/economy.css',
   './assets/behavior.css',
+  './assets/behavior-charts.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -48,6 +49,15 @@ const CORE_ASSETS = [
   './assets/economy-sample.js',
   './assets/behavior-model.js',
   './assets/behavior-validation.js',
+  './assets/behavior-charts.js',
+  './assets/behavior-formula.js',
+  './assets/behavior-tree.js',
+  './assets/behavior-rules.js',
+  './assets/behavior-rule-checks.js',
+  './assets/behavior-timing.js',
+  './assets/behavior-invoke.js',
+  './assets/behavior-hierarchy.js',
+  './assets/behavior-combination.js',
   './assets/behavior-run.js',
   './assets/behavior-checks.js',
   './assets/behavior-layout.js',
@@ -218,6 +228,11 @@ const CORE_ASSETS = [
   './assets/behavior-debug.js',
   './assets/behavior-ai.js',
   './assets/behavior-tools.js',
+  './assets/behavior-panes.js',
+  './assets/behavior-ports.js',
+  './assets/behavior-tree-view.js',
+  './assets/behavior-rules-view.js',
+  './assets/behavior-timing-view.js',
   './assets/exchange-ai.js',
   './app.js',
   './manifest.webmanifest',

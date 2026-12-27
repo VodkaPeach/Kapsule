@@ -8,7 +8,8 @@
     ['event', '收到事件'],
     ['condition', '检查条件'],
     ['timeout', '状态超时'],
-    ['delay', '事件延迟']
+    ['delay', '事件延迟'],
+    ['result', '子行为完成']
   ];
   const kinds = [
     ['always', '无附加条件'],
@@ -64,6 +65,7 @@
     }
     function changeTrigger(t, v) {
       t.trigger = v;
+      if (v !== 'result') delete t.result;
       if (!['event', 'delay'].includes(v)) delete t.eventId;
       if (!['timeout', 'delay'].includes(v)) delete t.seconds;
       else t.seconds ??= 1;
@@ -89,6 +91,7 @@
       (['timeout', 'delay'].includes(t.trigger)
         ? field('seconds', '等待秒数', t.seconds ?? 0, 'number', '', 'min="0" required')
         : '') +
+      e.resultFields(t) +
       select('edgeCondition', '附加条件', kinds, t.condition || 'always') +
       (t.condition === 'compare' ? compare(t) : '') +
       B.area('description', t.condition === 'manual' ? '判断问题' : '说明', t.description) +
@@ -108,12 +111,14 @@
             t.priority = +v.priority;
             t.order = +v.order;
             t.description = v.description;
+            for (const key of ['result', 'entryId']) if (key in v) t[key] = v[key];
+            if (t.from === t.to) t.retain = !!v.retain;
             if ('seconds' in v) t.seconds = +v.seconds;
             if ('edgeOp' in v) t.op = v.edgeOp;
             if ('edgeValue' in v) t.value = parse(e.sc.inputMap.get(t.inputId), v.edgeValue);
             Object.assign(B.find(d.transitions, id), t);
             const target = B.find(d.transitions, id);
-            for (const key of ['inputId', 'compareId', 'value', 'op', 'seconds', 'eventId'])
+            for (const key of ['inputId', 'compareId', 'value', 'op', 'seconds', 'eventId', 'result'])
               if (!(key in t)) delete target[key];
           });
         },
@@ -131,6 +136,8 @@
         t.priority = +values.priority;
         t.order = +values.order;
         t.description = values.description;
+        for (const k of ['result', 'entryId']) if (k in values) t[k] = values[k];
+        if (t.from === t.to) t.retain = !!values.retain;
         if ('seconds' in values) t.seconds = +values.seconds;
         if ('edgeOp' in values) t.op = values.edgeOp;
         if ('edgeValue' in values) t.value = parse(e.sc.inputMap.get(t.inputId), values.edgeValue);
@@ -164,6 +171,9 @@
               window.LD.icon(a.kind === 'emit' ? 'event' : a.kind === 'set' ? 'sliders' : 'link'),
               a.draft ? '草稿' : ''
             ) +
+            (a.kind === 'call' && a.targetId
+              ? ib('args', 'sliders', '调用参数', a.id) + ib('machine', 'route', '打开调用目标', a.targetId)
+              : '') +
             (i ? ib('stepUp', 'up', '前移', a.id) : '') +
             (i < list.length - 1 ? ib('stepDown', 'down', '后移', a.id) : '') +
             ib('stepDelete', 'close', '移除步骤', a.id) +
@@ -188,7 +198,8 @@
           [
             ['describe', '动作或说明'],
             ['emit', '发出事件'],
-            ['set', '设置参数']
+            ['set', '设置参数'],
+            ['call', '调用子行为']
           ],
           a?.kind || 'describe'
         ) +
@@ -196,17 +207,21 @@
           B.area('text', '步骤说明', a?.text) +
           check('draft', '待完善', a?.draft),
         (v, cmd) => {
-          if (v.kind !== 'describe' && !v.inputId)
+          if (v.kind === 'call' && !v.targetId && !v.draft) return '请选择要调用的子行为';
+          if (['set', 'emit'].includes(v.kind) && !v.inputId)
             return '请先在层级添加' + (v.kind === 'emit' ? '事件' : '参数');
           if (v.kind === 'describe' && !v.capsuleId && !v.text.trim() && !v.draft)
             return '请选择胶囊、填写说明或标记待完善';
           edit((d) => {
             const r = a ? B.find(d.behaviorSteps, id) : B.step(d, owner, when);
             for (const k of ['inputId', 'value', 'capsuleId', 'capsuleRef']) delete r[k];
+            if (r.targetId !== v.targetId) e.clearArgs(d, 'stepId', r.id);
+            delete r.targetId;
             r.kind = v.kind;
             r.text = v.text;
             r.draft = !!v.draft;
-            if (v.kind === 'describe') {
+            if (v.kind === 'call') r.targetId = v.targetId || '';
+            else if (v.kind === 'describe') {
               if (v.capsuleId) r.capsuleId = v.capsuleId;
             } else {
               r.inputId = v.inputId;
@@ -230,15 +245,18 @@
           opts.find((x) => x.id === a?.inputId) ||
           opts[0];
         f.querySelector('#sb-step-fields').innerHTML =
-          kind === 'describe'
-            ? select('capsuleId', '引用胶囊', [['', '仅填写说明'], ...pairs(e.s.items)], a?.capsuleId || '') +
-              note('动作在推演中显示为说明，不执行游戏逻辑。')
-            : i
-              ? select('inputId', kind === 'emit' ? '事件' : '参数', pairs(opts), i.id) +
-                (kind === 'set'
-                  ? literal('value', '设为', i, i.id === a?.inputId ? a.value : i.value)
-                  : note('事件将在下一次单步中参与判断。'))
-              : note('请先在层级中添加' + (kind === 'emit' ? '事件' : '参数') + '。');
+          kind === 'call'
+            ? select('targetId', '子行为', [['', '选择要调用的图表'], ...e.chartTypes()], a?.targetId || '') +
+              note('保存后可在步骤旁设置调用参数。')
+            : kind === 'describe'
+              ? select('capsuleId', '引用胶囊', [['', '仅填写说明'], ...pairs(e.s.items)], a?.capsuleId || '') +
+                note('动作在推演中显示为说明，不执行游戏逻辑。')
+              : i
+                ? select('inputId', kind === 'emit' ? '事件' : '参数', pairs(opts), i.id) +
+                  (kind === 'set'
+                    ? literal('value', '设为', i, i.id === a?.inputId ? a.value : i.value)
+                    : note('事件将在下一次单步中参与判断。'))
+                : note('请先在层级中添加' + (kind === 'emit' ? '事件' : '参数') + '。');
       }
       f.addEventListener('change', (ev) => {
         if (['kind', 'inputId'].includes(ev.target.name)) show();
@@ -348,7 +366,13 @@
         e.select([], ui.lines);
       },
       from: (v, id) => edit((d) => (B.find(d.transitions, id).from = v)),
-      to: (v, id) => edit((d) => (B.find(d.transitions, id).to = v))
+      to: (v, id) =>
+        edit((d) => {
+          const r = B.find(d.transitions, id);
+          r.to = v;
+          delete r.entryId;
+          delete r.retain;
+        })
     });
     Object.assign(A, {
       page: (v) => {

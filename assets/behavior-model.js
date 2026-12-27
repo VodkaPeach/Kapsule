@@ -4,7 +4,7 @@
   const { id, byId } = window.LD;
   const labels = {
     behaviorPlans: '行为方案',
-    machines: '状态图',
+    machines: '图表',
     behaviorInputs: '事件与参数',
     states: '状态',
     transitions: '转换',
@@ -24,14 +24,20 @@
     rows.push(a);
     return a;
   };
-  function machine(d, p, name) {
-    const m = append(d.machines, { planId: p.id, name, initialId: '', order: d.machines.length });
+  function machine(d, p, name, kind = 'state') {
+    const m = append(d.machines, {
+      planId: p.id,
+      name,
+      initialId: '',
+      order: d.machines.length,
+      ...(kind === 'state' ? {} : { kind })
+    });
     if (!p.chartRef) p.mainId ||= m.id;
     return m;
   }
-  function plan(d, name) {
+  function plan(d, name, kind = 'state') {
     const p = append(d.behaviorPlans, { name });
-    machine(d, p, '主状态图');
+    machine(d, p, kind === 'state' ? '主状态图' : name, kind);
     return p;
   }
   function state(d, machineId, name, x = 0, y = 0, extra = {}) {
@@ -99,6 +105,7 @@
     }
     for (const s of steps) add(actions, s.when + ':' + (s.stateId || s.transitionId), s);
     return {
+      design: d,
       machine,
       plan,
       states,
@@ -234,6 +241,7 @@
   };
   function translate(k, r, resolve) {
     for (const [key, target] of Object.entries(references[k])) if (r[key]) r[key] = resolve(target, r[key], key);
+    for (const transform of B.translators) transform(k, r, resolve);
     if (k === 'behaviorOverrides' && r.values)
       for (const v of r.values) v.inputId = resolve('behaviorInputs', v.inputId, 'inputId');
     if (k === 'behaviorMarks' && r.members) r.members = r.members.map((a) => resolve('states', a, 'members'));
@@ -309,7 +317,8 @@
       'states',
       'transitions',
       'behaviorSteps',
-      'behaviorMarks'
+      'behaviorMarks',
+      ...B.copyKinds
     ])
       source[k] = d[k].filter((r) => own.plan(k, r) === planId);
     const resolve = cloneRows(d, source),
@@ -322,11 +331,16 @@
       transitions = sc.transitions.filter((t) => ids.has(t.from) && ids.has(t.to));
     const chosen = new Set(transitions.map((t) => t.id));
     const steps = sc.steps.filter((s) => (s.stateId ? ids.has(s.stateId) : chosen.has(s.transitionId)));
-    const uses = new Set([...transitions, ...steps].flatMap((t) => [t.inputId, t.eventId, t.compareId]));
+    const stepIds = new Set(steps.map((r) => r.id));
+    const behaviorArgs = sc.design.behaviorArgs.filter((a) => stepIds.has(a.stepId) || ids.has(a.stateId));
+    const uses = new Set(
+      [...transitions, ...steps, ...behaviorArgs].flatMap((t) => [t.inputId, t.eventId, t.compareId])
+    );
     return structuredClone({
       states,
       transitions,
       behaviorSteps: steps,
+      behaviorArgs,
       behaviorInputs: sc.inputs.filter((r) => uses.has(r.id)),
       outside: sc.transitions
         .filter((t) => ids.has(t.from) && !ids.has(t.to))
@@ -345,7 +359,11 @@
       if (k === 'states') {
         r.x += dx;
         r.y += dy;
-        if (r.linkId && find(d.machines, r.linkId)?.planId !== m.planId) delete r.linkId;
+        if (r.linkId && find(d.machines, r.linkId)?.planId !== m.planId) {
+          delete r.linkId;
+          delete r.child;
+          delete r.entryId;
+        }
         delete r.locked;
       }
       if (r.bends) r.bends = r.bends.map(([x, y]) => [x + dx, y + dy]);
@@ -376,10 +394,17 @@
         (r) => gone('states', r.stateId) || gone('transitions', r.transitionId) || gone('machines', r.machineId)
       );
     drop('behaviorOverrides', (r) => gone('behaviorPlans', r.planId));
+    for (const cleanup of B.cleanups) cleanup(d, removed, gone, drop);
     for (const p of d.behaviorPlans)
       if (gone('machines', p.mainId)) p.mainId = d.machines.find((m) => m.planId === p.id)?.id || '';
     for (const m of d.machines) if (gone('states', m.initialId)) m.initialId = '';
-    for (const n of d.states) if (gone('machines', n.linkId)) delete n.linkId;
+    for (const n of d.states)
+      if (gone('machines', n.linkId)) {
+        delete n.linkId;
+        delete n.child;
+        delete n.history;
+        delete n.entryId;
+      }
     for (const a of d.behaviorMarks) if (a.members) a.members = a.members.filter((v) => !gone('states', v));
     for (const t of [...d.transitions, ...d.behaviorSteps])
       for (const f of ['eventId', 'inputId', 'compareId'])
@@ -427,6 +452,13 @@
     remove,
     subjectKey,
     pending,
-    chartFields
+    chartFields,
+    append,
+    copyKinds: [],
+    cleanups: [],
+    integrity: [],
+    diagnostics: [],
+    scopedRows: [],
+    translators: []
   });
 })();

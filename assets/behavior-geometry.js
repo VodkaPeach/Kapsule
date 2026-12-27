@@ -166,6 +166,10 @@
   }
   function stepLabel(sc, a) {
     const input = sc.inputMap.get(a.inputId);
+    if (a.kind === 'call')
+      return (
+        '调用 · ' + (sc.charts?.get(a.targetId)?.name || B.find(sc.design.machines, a.targetId)?.name || '未指定')
+      );
     if (a.kind === 'emit') return '发出 · ' + (input?.name || '未指定事件');
     if (a.kind === 'set') return (input?.name || '未指定参数') + ' ← ' + B.fmt(a.value);
     return sc.caps?.get(a.capsuleId)?.title || a.capsuleRef?.name || a.text || '待完善';
@@ -174,7 +178,9 @@
     const lines = steps.map((a) => B.phases[a.when] + ' · ' + stepLabel(sc, a));
     if (n.description) lines.push(n.description);
     if (n.notes && ui.showNotes) lines.push('备注 · ' + n.notes);
-    if (n.linkId) lines.push('子图 · ' + sc.charts?.get(n.linkId)?.name);
+    if (n.linkId) lines.push((n.child ? '子状态 · ' : '子图 · ') + sc.charts?.get(n.linkId)?.name);
+    if (n.child && !n.folded && sc.design)
+      for (const r of sc.design.states.filter((a) => a.machineId === n.linkId)) lines.push('  ↳ ' + r.name);
     if (n.chartRef) lines.push('待解析 · ' + n.chartRef.name);
     for (const t of sc.outgoing.get(n.id) || []) {
       if (['timeout', 'delay'].includes(t.trigger)) lines.push(B.trigger(sc, t));

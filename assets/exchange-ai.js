@@ -179,7 +179,7 @@
       rules[w],
       ...(w === 'progression' ? ['完整示例', JSON.stringify(window.PG.ship()), '增量示例', JSON.stringify(window.PG.deltaSample())] : []),
       ...(w === 'economy' ? ['完整示例', JSON.stringify(window.EC.ship()), '增量示例', JSON.stringify(window.EC.deltaSample())] : []),
-      ...(w === 'behavior' ? ['沉船打捞示例', JSON.stringify(window.SB.ship()), '增量示例', JSON.stringify(window.SB.deltaSample())] : []),
+      ...(w === 'behavior' ? ['沉船打捞示例', JSON.stringify(window.SB.ship()), '多图组合示例', JSON.stringify(window.SB.combination()), '增量示例', JSON.stringify(window.SB.deltaSample())] : []),
       ...(w === 'level'
         ? [
             '完整示例',

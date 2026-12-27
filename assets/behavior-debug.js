@@ -36,7 +36,7 @@
       if (ui.run && !ui.run.pending)
         ui.runEvent = ui.run.emitted.length
           ? ''
-          : (e.sc.outgoing.get(ui.run.at) || []).find((a) => a.eventId)?.eventId || '';
+          : B.childEvents(e.sc, ui.run).find((a) => a.eventId)?.eventId || '';
     }
     function step(cmd) {
       try {
@@ -54,7 +54,7 @@
     const summary = (r) => {
       const event = r.events.map((key) => e.sc.inputMap.get(key)?.name).join('、');
       return `<div class="sb-record"><button type="button" class="sb-time" data-sb="trace" data-val="${esc(r.at)}">${r.time} s</button>
-        <div><strong>${esc((event ? event + ' → ' : '') + e.sc.stateMap.get(r.at)?.name)}</strong><p>${esc(r.reason)}</p>${r.notes.map((s) => '<small>' + esc(s) + '</small>').join('')}</div></div>`;
+        <div><strong>${esc((event ? event + ' → ' : '') + (r.path?.join(' › ') || e.sc.stateMap.get(r.at)?.name))}</strong><p>${esc(r.reason)}</p>${r.notes.map((s) => '<small>' + esc(s) + '</small>').join('')}</div></div>`;
     };
     function run() {
       const r = ui.run;
@@ -64,7 +64,7 @@
       const done = e.sc.stateMap.get(r.at)?.final;
       const next = t ? B.seconds(Math.max(0, t.at - r.time)) : 0;
       const events = new Set(
-        (e.sc.outgoing.get(r.at) || [])
+        B.childEvents(e.sc, r)
           .filter((a) => !a.draft && ['event', 'delay'].includes(a.trigger || 'event'))
           .map((a) => a.eventId)
           .filter(Boolean)
@@ -184,31 +184,37 @@
       root.hidden = !ui.bottom;
       if (root.hidden) return;
       root.style.setProperty('--sb-height', ui.height + 'px');
-      if (ui.bottom === 'run' && !ui.run) restart(false);
+      if (!e.view && ui.bottom === 'run' && !ui.run) restart(false);
       const tabsMarkup = Object.entries(tabs)
-        .map(([id, label]) => btn('bottom', label, '', id, 'sb-plain ' + on(ui.bottom === id)))
+        .map(([id, label]) =>
+          btn('bottom', id === 'run' && e.view ? e.view.label : label, '', id, 'sb-plain ' + on(ui.bottom === id))
+        )
         .join('');
       const head =
         '<div class="sb-grip" role="separator" tabindex="0" aria-label="调整调试栏高度"></div><div class="sb-bottom-header"><div class="sb-tabs">' +
         tabsMarkup +
         '</div>' +
-        (['run', 'log', 'inputs'].includes(ui.bottom) ? ib('restart', 'reset', '重新开始') : '') +
+        (['run', 'log', 'inputs'].includes(ui.bottom)
+          ? ib(e.view ? 'resetView' : 'restart', 'reset', '重新开始')
+          : '') +
         ib('closeBottom', 'close', '收起调试栏') +
         '</div>';
       const content =
-        ui.bottom === 'run'
-          ? run()
-          : ui.bottom === 'log'
-            ? ui.run?.log
-                .slice()
-                .reverse()
-                .map((a) => summary(a))
-                .join('') || note('开始推演后可查看每步判断。')
-            : ui.bottom === 'inputs'
-              ? inputs()
-              : ui.bottom === 'checks'
-                ? e.checks()
-                : refs();
+        e.view && ['run', 'log', 'inputs'].includes(ui.bottom)
+          ? e.view.debug(ui.bottom)
+          : ui.bottom === 'run'
+            ? run()
+            : ui.bottom === 'log'
+              ? ui.run?.log
+                  .slice()
+                  .reverse()
+                  .map((a) => summary(a))
+                  .join('') || note('开始推演后可查看每步判断。')
+              : ui.bottom === 'inputs'
+                ? inputs()
+                : ui.bottom === 'checks'
+                  ? e.checks()
+                  : refs();
       e.replace(root, head + '<div class="sb-scroll sb-pad" data-scroll>' + content + '</div>', ui.bottom);
       const tape = root.querySelector('.sb-tape');
       if (tape) tape.scrollLeft = tape.scrollWidth;

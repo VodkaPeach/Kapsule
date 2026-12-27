@@ -80,6 +80,12 @@
       tableQuery: '',
       bottom: '',
       height: 230,
+      tabs: [],
+      pins: [],
+      chartViews: new Map(),
+      split: null,
+      closedTab: '',
+      lastTrace: null,
       poses: new Map(),
       trail: [],
       recent: [],
@@ -114,6 +120,8 @@
     'height',
     'recent',
     'favorites',
+    'tabs',
+    'pins',
     'subject'
   ];
   function createEditor(host) {
@@ -176,6 +184,7 @@
         ui.run = null;
         ui.runValues = new Map();
         e.checkCache = new Map();
+        e.resetCharts?.();
       }
       e.owners = B.owners(d);
       e.caps = B.byId(s.items);
@@ -190,6 +199,7 @@
       const m = (e.machine =
         B.find(e.machines, ui.machineId) || B.find(e.machines, plan?.mainId) || e.machines[0]);
       ui.machineId = m?.id || '';
+      e.view = e.views?.[B.chartType(m)];
       const sc = (e.sc = B.scene(d, ui.machineId, ui.planId));
       sc.caps = e.caps;
       sc.charts = B.byId(e.machines);
@@ -206,6 +216,7 @@
       e.chosen = e.nodes[0] || e.edges[0] || B.find(sc.marks, ui.mark);
       e.linked = d.behaviorBindings.filter((b) => b.planId === ui.planId);
       e.mark = B.find(sc.marks, ui.mark);
+      e.syncChart();
       if (ui.planId)
         ui.recent = [
           ui.planId,
@@ -237,7 +248,8 @@
         host.toast(msg + (msg && interrupted ? ' · ' : '') + (interrupted ? '设计已修改，请重新推演' : ''));
       return true;
     }
-    const identity = () => [ui.machineId, ui.detail, ui.inputId, ...ui.ids, ...ui.lines, ui.mark].join('/');
+    const identity = () =>
+      [ui.machineId, ui.detail, ui.inputId, ...ui.ids, ...ui.lines, ui.mark, e.chartItem?.id].join('/');
     function replace(selector, html, scope = '') {
       const root = typeof selector === 'string' ? $(selector) : selector;
       if (root._markup === html && root._scope === scope) return;
@@ -278,14 +290,17 @@
         return;
       }
       queued = false;
+      e.panes();
       e.toolbar();
       e.library();
       e.inspector();
       e.bottom();
-      const table = ui.view === 'list' && !!e.machine;
-      e.stage.hidden = table;
+      const table = !e.view && ui.view === 'list' && !!e.machine;
+      e.stage.hidden = table || !!e.view;
+      $('#sb-chart').hidden = !e.view;
       $('#sb-table').hidden = !table;
-      if (table) e.table();
+      if (e.view) e.drawChart();
+      else if (table) e.table();
       else e.graph();
       e.status();
       remember();
@@ -298,6 +313,7 @@
     }
     function goto(planId, machineId = '', keep = false) {
       if (keep) trail();
+      e.rememberChart();
       Object.assign(ui, {
         planId,
         machineId,
@@ -342,8 +358,20 @@
     function locate(m, key = '', kind = 'states') {
       const machine = B.find(e.d.machines, m);
       if (!machine) return;
+      if (kind === 'behaviorSteps') {
+        const step = B.find(e.d.behaviorSteps, key);
+        if (step) {
+          kind = step.stateId ? 'states' : 'transitions';
+          key = step.stateId || step.transitionId;
+        }
+      }
       trail();
       goto(machine.planId, m);
+      if (e.view) {
+        e.pickChart(kind, key, false, true);
+        host.dismiss();
+        return;
+      }
       const edge = kind === 'transitions' && e.sc.edgeMap.get(key);
       select(kind === 'states' ? [key] : [], edge ? [key] : [], kind === 'behaviorMarks' ? key : '');
       if (e.chosen) e.fit(edge ? [edge.from, edge.to] : [key]);
@@ -358,6 +386,7 @@
       e.closeMenu?.();
       ui.space = false;
       pressing = false;
+      e.rememberChart();
       remember();
       // Other workspaces can detach references in place while this editor is hidden.
       e.lastDesign = null;
@@ -482,7 +511,11 @@
       imported,
       checkTask: e.checkTask,
       completeTask: e.completeTask,
-      selection: () => ({ ids: [...ui.ids], behaviorPlans: ui.planId, machines: ui.machineId })
+      selection: () => ({
+        ids: [...(e.view ? e.v.ids : ui.ids)],
+        behaviorPlans: ui.planId,
+        machines: ui.machineId
+      })
     };
   }
   Object.assign(B, {

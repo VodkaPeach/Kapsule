@@ -147,8 +147,12 @@
       },
       jumpCheck: (i) => {
         const a = filtered[i];
-        e.locate(a.machineId, a.transitionId || a.stateId, a.transitionId ? 'transitions' : 'states');
-        if (!a.transitionId && !a.stateId) A.details('machine');
+        e.locate(
+          a.machineId,
+          a.focusId || a.transitionId || a.stateId,
+          a.focusKind || (a.transitionId ? 'transitions' : 'states')
+        );
+        if (!a.focusId && !a.transitionId && !a.stateId) A.details('machine');
       },
       fixInitial: (i) => previewInitial(filtered[i]),
       review: (i) => review([filtered[i]]),
