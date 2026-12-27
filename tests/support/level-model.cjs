@@ -169,6 +169,8 @@ require('../../assets/writing-exchange.js');
 require('../../assets/writing-batch.js');
 require('../../assets/writing-assistance.js');
 require('../../assets/writing-editing.js');
+require('../../assets/writing-recovery.js');
+require('../../assets/writing-delivery.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

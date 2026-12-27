@@ -45,12 +45,15 @@
   }
   function preview(c, request) {
     const { grant, packet } = G.prepare(c.p, c.host.project(), request);
+    taskPacket(c, packet, grant);
+  }
+  function taskPacket(c, packet, grant) {
     const raw = JSON.stringify(packet, null, 2);
     dialog({
       title: '核对外发资料 · ' + grant.name,
       wide: true,
       content:
-        `<p>共 ${grant.rights.length} 个目标。以下是复制或下载时的完整内容。工作台不会自动发送给 AI。</p>` +
+        `<p>共 ${grant.paths?.length ?? grant.rights.length} 个目标。以下是复制或下载时的完整内容。工作台不会自动发送给 AI。</p>` +
         area('packet', '任务文件', raw, 'rows="14" readonly spellcheck="false"'),
       other: btn('copy-request', '复制任务'),
       submit: '下载任务 JSON',
@@ -191,7 +194,7 @@
           .map(
             (
               q
-            ) => `<article class="gw-history"><h3>${esc(q.name)}</h3><p>${esc(when(q.at))} · ${q.rights.length} 项 · ${esc(q.goal)}</p>
+            ) => `<article class="gw-history"><h3>${esc(q.name)}</h3><p>${esc(when(q.at))} · ${q.paths?.length ?? q.rights.length} 项 · ${esc(q.goal)}</p>
       ${actions(btn('reply', '核对回传', q.id, 'gw-primary'), btn('revoke', '停止接收', q.id))}</article>`
           )
           .join('') || empty('本机没有已发任务', '从「AI 任务」预览并复制或下载后建立授权。'),
@@ -202,7 +205,8 @@
           const { gw, key } = ev.target.closest('button')?.dataset || {};
           if (gw === 'reply') {
             el.close();
-            window.WorkspaceIO.openImport({ expectedTask: key });
+            if (lookupGrant(owner, key)?.type === 'scan') G.verifyTools.scanFile(c, key);
+            else window.WorkspaceIO.openImport({ expectedTask: key });
           }
           if (gw === 'revoke' && confirm('停止接收这项任务的回传？已接收的稿件和审核记录会保留。')) {
             if (
@@ -253,5 +257,5 @@
     sidebar: () =>
       `<div class="gw-section"><h3>AI 协作</h3>${actions(btn('ai-task', 'AI 任务'), btn('ai-history', '已发任务'))}</div>`
   });
-  Object.assign(G, { lookupGrant, verifyGrant, taskSummary });
+  Object.assign(G, { lookupGrant, verifyGrant, taskSummary, taskPacket });
 })();

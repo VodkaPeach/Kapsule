@@ -1,0 +1,5 @@
+%YAML 1.1
+--- !u!114 &85
+MonoBehaviour:
+  m_text: "\u4e0a\u6d6e"
+  m_Text: "确认"

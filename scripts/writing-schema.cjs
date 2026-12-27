@@ -59,7 +59,7 @@ const texts = list(
     ['id', 'entryId', 'text']
   )
 );
-const materialKinds = ['manuscripts'];
+const materialKinds = ['manuscripts', 'destinations', 'deliveryPlans', 'scans'];
 const materials = list(
   object(
     {
@@ -172,6 +172,43 @@ for (const [k, d] of Object.entries({
     texts: [{ id: 'v1', entryId: 'door', text: '打开舱门' }]
   },
   full: sample,
+  inspection: {
+    ...sample,
+    name: '沉船打捞 · 交付范围',
+    usages: [{ ...sample.usages[0], id: 'hud-oxygen' }],
+    materials: [
+      {
+        kind: 'destinations',
+        id: 'destinations/hud-oxygen',
+        entryId: 'oxygen',
+        value: {
+          id: 'hud-oxygen',
+          entryId: 'oxygen',
+          scope: 'dive',
+          platform: 'PC',
+          variant: 'default',
+          placeholder: false
+        }
+      },
+      {
+        kind: 'deliveryPlans',
+        id: 'deliveryPlans/dive',
+        entryId: '',
+        value: {
+          id: 'dive',
+          name: '潜水试玩',
+          project: 'ship',
+          scope: 'dive',
+          revision: 'r1',
+          build: 'pc',
+          platform: 'PC',
+          lang: 'zh-CN',
+          requiredSources: ['script', 'scene', 'ui', 'config', 'locale', 'prefab'],
+          usageIds: []
+        }
+      }
+    ]
+  },
   dialogue: {
     ...sample,
     name: '沉船打捞 · 水下无线电',
@@ -204,3 +241,59 @@ for (const [k, d] of Object.entries({
   delta
 }))
   fs.writeFileSync('docs/ai/examples/' + k + '.writing.json', JSON.stringify(d, null, 2) + '\n');
+
+const all = (properties) => object(properties, Object.keys(properties));
+const source = { enum: Object.keys(G.sourceNames) },
+  integer = { type: 'integer', minimum: 0 };
+const reportFields = {
+  type: { const: 'kapsule-writing-report' },
+  version: { const: 1 },
+  id,
+  project: id,
+  scope: id,
+  revision: id,
+  build: string,
+  engine: id,
+  source: { enum: ['scanner', 'manual', 'ai'] },
+  language: id,
+  partial: flag,
+  sources: list(
+    all({ key: source, status: { enum: ['checked', 'incomplete', 'empty', 'failed'] }, count: integer })
+  ),
+  files: list(all({ path: string, source, digest: id })),
+  problems: list(all({ source, path: string, reason: string })),
+  findings: list(
+    all({
+      id,
+      source,
+      path: string,
+      line: integer,
+      object: string,
+      field: string,
+      entryId: string,
+      usageId: string,
+      lang: id,
+      variant: id,
+      kind: { enum: Object.keys(G.findingKinds) },
+      text: string,
+      evidence: string
+    })
+  )
+};
+const scanSchema = {
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  title: 'Kapsule 工程文案回收报告 v1',
+  ...object(
+    {
+      ...reportFields,
+      taskId: id,
+      filters: list(string),
+      changes: all({ previous: id, added: ids, changed: ids, removed: ids })
+    },
+    Object.keys(reportFields)
+  ),
+  if: { properties: { source: { const: 'ai' } } },
+  then: { required: ['taskId'], properties: { partial: { const: true } } },
+  else: { properties: { taskId: false } }
+};
+fs.writeFileSync('docs/ai/writing-report.schema.json', JSON.stringify(scanSchema, null, 2) + '\n');

@@ -230,7 +230,13 @@
       if (old && hash(pick(old, Object.keys(u))) === hash(u)) continue;
       const missing = !!u.owner && !capsules.has(u.owner);
       const reason =
-        u.entryId && !idx.entries.has(u.entryId) ? '请先接收关联条目' : old?.archived ? '位置已停用' : '';
+        old && d.scope === 'selection' && !d.ids.includes(old.entryId)
+          ? '原使用位置不在选区内'
+          : u.entryId && !idx.entries.has(u.entryId)
+            ? '请先接收关联条目'
+            : old?.archived
+              ? '位置已停用'
+              : '';
       add(
         'usages',
         u,

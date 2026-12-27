@@ -1,0 +1,10 @@
+%YAML 1.1
+--- !u!1 &41
+GameObject:
+  m_Name: OxygenWarning
+--- !u!114 &52
+MonoBehaviour:
+  m_GameObject: {fileID: 41}
+  m_Text: "氧气不足，请尽快返回。"
+  writingEntry: oxygen
+  writingUsage: hud-oxygen

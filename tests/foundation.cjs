@@ -779,7 +779,8 @@ async function offline(browser) {
     '.css': 'text/css',
     '.webmanifest': 'application/manifest+json',
     '.png': 'image/png',
-    '.svg': 'image/svg+xml'
+    '.svg': 'image/svg+xml',
+    '.py': 'text/plain'
   };
   const server = http.createServer(async (req, res) => {
     const asset = req.url === '/Kapsule/' ? 'index.html' : req.url.replace(/^\/Kapsule\//, '');
@@ -814,6 +815,15 @@ async function offline(browser) {
     await page.click('#ui-stage [data-ui=example]');
     await page.waitForSelector('#ui-board [data-kind="地图"]');
     await activate(page, 'writing');
+    await page.click('#writing-tools [data-key=delivery]');
+    await page.click('#writing-stage [data-gw=scan-help]');
+    const scanner = page.waitForEvent('download');
+    await page.click('.gw-dialog a[download]');
+    const script = await scanner;
+    assert.equal(script.suggestedFilename(), 'scan-writing-unity.py');
+    assert.deepEqual(await fs.readFile(await script.path()), await fs.readFile(path.join(root, 'assets/scan-writing-unity.py')));
+    await page.keyboard.press('Escape');
+    await page.click('#writing-tools [data-key=library]');
     await page.click('#writing-stage [data-gw=sample]');
     await page.click('#exchange [data-io=apply]');
     await page.click('#writing-stage [data-gw=approve]');

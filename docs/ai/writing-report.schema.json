@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kapsule 工程文案回收报告 v1",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "kapsule-writing-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "project": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "scope": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "revision": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "build": {
+      "type": "string"
+    },
+    "engine": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "source": {
+      "enum": [
+        "scanner",
+        "manual",
+        "ai"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "partial": {
+      "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "enum": [
+              "script",
+              "scene",
+              "prefab",
+              "ui",
+              "locale",
+              "config",
+              "image",
+              "voice",
+              "runtime",
+              "other"
+            ]
+          },
+          "status": {
+            "enum": [
+              "checked",
+              "incomplete",
+              "empty",
+              "failed"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "key",
+          "status",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "script",
+              "scene",
+              "prefab",
+              "ui",
+              "locale",
+              "config",
+              "image",
+              "voice",
+              "runtime",
+              "other"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          }
+        },
+        "required": [
+          "path",
+          "source",
+          "digest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "script",
+              "scene",
+              "prefab",
+              "ui",
+              "locale",
+              "config",
+              "image",
+              "voice",
+              "runtime",
+              "other"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "path",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "source": {
+            "enum": [
+              "script",
+              "scene",
+              "prefab",
+              "ui",
+              "locale",
+              "config",
+              "image",
+              "voice",
+              "runtime",
+              "other"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "object": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "usageId": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "variant": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "kind": {
+            "enum": [
+              "literal",
+              "reference",
+              "dynamic",
+              "unknown",
+              "internal",
+              "temporary",
+              "free"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "path",
+          "line",
+          "object",
+          "field",
+          "entryId",
+          "usageId",
+          "lang",
+          "variant",
+          "kind",
+          "text",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "taskId": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "filters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changes": {
+      "type": "object",
+      "properties": {
+        "previous": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "\\S",
+          "not": {
+            "enum": [
+              "constructor",
+              "prototype",
+              "__proto__"
+            ]
+          }
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "previous",
+        "added",
+        "changed",
+        "removed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "version",
+    "id",
+    "project",
+    "scope",
+    "revision",
+    "build",
+    "engine",
+    "source",
+    "language",
+    "partial",
+    "sources",
+    "files",
+    "problems",
+    "findings"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "source": {
+        "const": "ai"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "taskId"
+    ],
+    "properties": {
+      "partial": {
+        "const": true
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "taskId": false
+    }
+  }
+}

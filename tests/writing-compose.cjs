@@ -105,13 +105,15 @@ browserTest(async (p) => {
   await form(p, 'submit');
   await snapshot(p, 'journal');
   await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForFunction(() => {
+    const el = document.querySelector('#writing-stage [name=writing]');
+    return el && innerWidth === 390 && getComputedStyle(el).fontSize === '20px';
+  });
   await snapshot(p, 'phone');
   assert.equal(await rows.first().inputValue(), last.text);
   assert.equal(await rows.first().evaluate((el) => getComputedStyle(el).fontSize), '20px');
-  await click('manuscript', before.manuscripts[0].id).catch(async () => {
-    await click('aside', 'left');
-    await click('manuscript', before.manuscripts[0].id);
-  });
+  await click('aside', 'left');
+  await click('manuscript', before.manuscripts[0].id);
   await snapshot(p, 'phone-dialogue');
   console.log(
     'PASS radio script, individual edits, draft resume, split, join, replace, undo/redo, journal and phone'
