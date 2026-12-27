@@ -13,7 +13,7 @@ for (let version = 2; version <= 7; version++) {
     upgraded = P.normalize(before);
   assert.deepEqual(before, original);
   for (const s of [upgraded, upgraded.snapshots[0].data]) {
-    assert.equal(s.version, 9);
+    assert.equal(s.version, 10);
     assert.deepEqual(s.behavior, B.empty());
     assert.deepEqual(P.normalize(s), s);
   }

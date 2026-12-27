@@ -4,10 +4,19 @@
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const mod = mac ? '⌘' : 'Ctrl';
   const alt = mac ? 'Option' : 'Alt';
-  const labels = { ui: '界面设计', common: '通用', level:'关卡设计', progression:'成长与解锁', economy:'数值推演', behavior:'状态与行为', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
+  const labels = { writing: '文案策划', ui: '界面设计', common: '通用', level:'关卡设计', progression:'成长与解锁', economy:'数值推演', behavior:'状态与行为', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
 
   // Each entry contains an action, the displayed gesture, instructions and optional search terms.
   const topics = {
+    writing: [
+      ['写作与定稿', [
+        ['从位置开始', '', '在「使用位置」登记场景和触发条件。点待撰写的位置关联已有条目，或写新稿。'],
+        ['连续录入', 'F2 / Tab', '双击正文开始编辑。回车提交本格，Shift 加回车换行，Esc 放弃本次输入。'],
+        ['审核改稿', '', '打开审核台对比候选稿和正式稿。只有人可以批准眼前的具体版本。确认导入后稿件仍待审。'],
+        ['核对位置', '', '同一句话在不同场景可能有不同含义。请逐处确认适用性，或在批准时勾选已核对的位置。'],
+        ['收回批准', '', '在版本历史中撤销批准，或明确恢复另一份已批准的稿件。普通撤销不会删除决定。']
+      ]]
+    ],
     ui: [
       ['游戏界面', [
         ['新建布局', '', '从组件或胶囊库拖入画面，也可点选后在画面中放置。试用沉船示例会新增两套方案，可整体撤销。'],

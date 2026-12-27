@@ -138,6 +138,7 @@ require('../assets/behavior-sample.js');
 require('../assets/ui-model.js');
 require('../assets/ui-layout.js');
 require('../assets/ui-relations.js');
+for(const name of ['model','library','review','validation','exchange']) require('../assets/writing-'+name+'.js');
 require('../assets/projects.js');
 require('../assets/exchange-format.js');
 require('../assets/exchange-match.js');
@@ -301,6 +302,21 @@ for (const w of Object.keys(X.names)) {
   const base = X.preview(empty(), example(w)).result;
   const next = structuredClone(base);
   next.snapshots = [{ id: 'baseline', data: base }];
+  if(w==='writing'){
+    next.writing.entries[0].title='新名';
+    for (const opt of [{snapshot:'baseline'},{origin:example(w).source}]){
+      const patch=X.delta(next,w,opt);
+      assert.deepEqual(patch,X.delta(next,w,opt));
+      assert.equal(patch.entries.length,1);
+      assert.equal(patch.texts.length,0);
+      const received=X.preview(base,patch,{accept:['entries/oxygen']});
+      assert.deepEqual(received.problems,[]);
+      assert.equal(received.result.writing.entries[0].title,'新名');
+      assert.equal(received.result.writing.decisions.length,0);
+      assert(!X.preview(received.result,patch).changed);
+    }
+    continue;
+  }
   const collection = { ui: 'uiPlans', progression: 'growthGraphs', economy: 'ecModels', behavior: 'behaviorPlans', level: 'levels', cycle: 'phases', graph: 'items', mapping: 'plans' }[w];
   const obj = (s) => X.rows(s)[collection][0];
   const key = w === 'graph' ? 'title' : 'name';

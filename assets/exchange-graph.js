@@ -76,6 +76,7 @@
     return out;
   }
   function exportData(s, w, opt = {}) {
+    if (w === 'writing') return window.GW.exportFile(s, opt);
     const scope = opt.scope || 'all',
       ids = opt.ids || [],
       a = X.rows(s);

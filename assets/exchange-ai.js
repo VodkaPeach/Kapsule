@@ -170,7 +170,7 @@
     }
     return out;
   }
-  X.prompt = (w, state, source) =>
+  X.prompt = (w, state, source) => w === 'writing' ? window.GW.prompt(state, source) :
     [
       '请只返回一个可导入 Kapsule 的' +
         X.names[w] +

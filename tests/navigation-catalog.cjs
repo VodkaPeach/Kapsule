@@ -2,7 +2,7 @@
 const { chromium, webkit } = require('playwright');
 const { open, errors } = require('./foundation.cjs');
 const assert = require('node:assert/strict');
-const files = ['graph', 'cycle', 'mapping', 'ui', 'level', 'behavior', 'progression', 'economy'];
+const files = ['writing', 'graph', 'cycle', 'mapping', 'ui', 'level', 'behavior', 'progression', 'economy'];
 (async () => {
   const browser = await (process.env.LD_WEBKIT ? webkit.launch() : chromium.launch({ channel: 'chrome' }));
   try {

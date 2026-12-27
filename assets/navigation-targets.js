@@ -14,6 +14,21 @@
         refs: refs.length ? [...new Set(refs.filter(id => items.has(id)))] : [], ...extra
       };
     }
+    if ((!only || only === 'writing') && s.writing) {
+      const w = s.writing, idx = window.GW.index(w);
+      const name = e => e.title || idx.newest(e.id)?.text.split('\n')[0].slice(0, 48) || '未命名条目';
+      for (const e of w.entries) if (!e.deleted)
+        yield target('writing', 'entries', e, '文案条目', name(e), path(e.folder, e.category), e.refs);
+      for (const u of w.usages) if (!u.archived) {
+        const e = idx.entries.get(u.entryId);
+        yield target('writing', 'usages', u, '使用位置', u.name, path(e && name(e), u.condition), [u.owner, ...(e?.refs || [])]);
+      }
+      for (const r of w.revisions) {
+        const e = idx.entries.get(r.entryId);
+        if (!e.deleted) yield target('writing', 'revisions', r, '文案版本', name(e) + ' · V' + r.number,
+          path(r.lang, r.text.slice(0, 96)), e.refs, { owner: e.id });
+      }
+    }
     if (!only || only === 'graph') {
       const groups = index(s.groups), instances = index(s.instances), types = index(s.relationTypes);
       const systems = new Map(), counts = new Map();

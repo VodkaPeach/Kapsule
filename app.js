@@ -73,6 +73,7 @@
       economy: window.EC.empty(),
       behavior: window.SB.empty(),
       uiDesign: window.UID.empty(),
+      writing: window.GW.empty(),
       levelDesign: window.LD.empty(),
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
@@ -472,6 +473,11 @@
     for (const f of state.cycle.flows)
       inspect(f, 'media', owners, '流转 ' + name(f.from) + ' → ' + name(f.to) + ' ' + f.label);
     if (owners.size) {
+      const used = window.GW.usage(state, owners);
+      if (used) {
+        lines.push(used + ' 等将解除胶囊关联，保留文案与审核记录');
+        changes.push(() => { state.writing = window.GW.detach(state, owners); });
+      }
       const references = window.UID.usage(state, owners);
       if (references.length) {
         lines.push('界面引用 · ' + references.length + ' 处将解除胶囊关联，保留布局');
@@ -790,8 +796,10 @@
     try {
       const raw = typeof text==='string' ? JSON.parse(text) : text;
       if (raw?.type === 'kapsule-workspace') throw Error('请从「导入工作区 JSON」打开此文件');
-      const data = normalizeState(raw);
       const owner = state;
+      if (window.GW.hasLibrary(raw) && !(await writingEditor.openFile(raw, fileName))) return;
+      if (state !== owner) return;
+      const data = normalizeState(raw);
       await window.KapsuleProjects.validateMedia([data, ...(data.snapshots || []).map(s => s.data)]);
       if (state !== owner) return;
       // Opening a legacy file never makes it the implicit save target.
@@ -877,7 +885,8 @@
   }
 
   function snapshotData() {
-    return clone({
+    // Writing transactions replace immutable collections. Keep the book shared across unrelated edits.
+    return { writing: state.writing, ...clone({
       meta: state.meta,
       groups: state.groups,
       relationTypes: state.relationTypes,
@@ -886,7 +895,7 @@
       edges: state.edges,
       progression: state.progression, economy: state.economy, behavior: state.behavior, uiDesign: state.uiDesign,
       levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
-    });
+    }) };
   }
 
   function pushHistory() {
@@ -912,6 +921,7 @@
     state.economy = snap.economy;
     state.behavior = snap.behavior;
     state.uiDesign = snap.uiDesign;
+    state.writing = snap.writing;
     if (snap.exchange) state.exchange = snap.exchange;
     else delete state.exchange;
     clearClosureViolation();
@@ -1890,6 +1900,7 @@
           ? '<button id="btn-cap-return" class="btn-outline" type="button">从画布移除</button>'
           : '<button id="btn-cap-place" class="btn-outline" type="button">投放到画布</button>')
       + '<button id="cap-references" class="btn-outline" type="button">引用位置</button>'
+      + '<button id="to-writing" class="btn-outline" type="button">关联文案</button>'
       + '<button id="to-behavior" class="btn-outline" type="button">状态与行为</button>'
       + (K.role(state,item) ? '<button id="to-mapping" class="btn-outline">操作映射</button>' : '')
       + '<button id="btn-cap-duplicate" class="btn-outline" type="button">复制</button>'
@@ -1898,6 +1909,9 @@
 
     bindCapsuleInspectorEvents(item.id);
     document.getElementById('cap-references').onclick = () => workspace.references(ownerId(item.id));
+    document.getElementById('to-writing').onclick = () => workspace.switchTo('writing', {
+      temporary: true, visit: () => writingEditor.fromCapsule(ownerId(item.id))
+    });
     document.getElementById('to-behavior').onclick = () => openBehavior(ownerId(item.id));
     const link = document.getElementById('to-mapping');
     if (link) link.onclick = () => K.show('gamepad',ownerId(item.id));
@@ -4355,6 +4369,26 @@
       persistState();
     }
   });
+  const writingEditor = window.GW.createEditor({
+    drafts,
+    get: () => state, project: () => current.id, toast: showToast, download: downloadFile,
+    locate: locateCapsule, reveal: side => workspace.reveal(side), dismiss: () => workspace.dismiss(),
+    switchTo: area => workspace.switchTo(area),
+    undo, redo, flush, revision: () => revision,
+    commit(next) {
+      if (next.decisions.length > state.writing.decisions.length || window.GW.permanent?.(state.writing, next)) {
+        // A human decision is an audit boundary. Preserve undo for adjacent unrelated edits.
+        const keep = [];
+        for (let i = history.past.length - 1; i >= 0 && history.past[i].writing === state.writing; i--)
+          keep.unshift({ ...history.past[i], writing: next });
+        history.past = keep;
+        history.future = [];
+        updateHistoryButtons();
+      } else pushHistory();
+      state.writing = next;
+      persistState();
+    }
+  });
   function openBehavior(capsuleId, objectId) {
     workspace.switchTo('behavior', {
       temporary: true, visit: () => behavior.open(capsuleId, objectId), reveal: 'right'
@@ -4410,7 +4444,7 @@
       },
       lost: entry => entry.selectedNodeIds?.some(id => !ui.selectedNodeIds.has(id))
     },
-    cycle, level, progression, economy, behavior, interfaceEditor,
+    cycle, level, progression, economy, behavior, interfaceEditor, writingEditor,
     getState: () => state, escapeHtml, project: () => current.id, toast: showToast,
     onSwitch() {
       ui.spacePressed = false;
@@ -4468,6 +4502,7 @@
     progression: () => progression.selection(),
     economy: () => economy.selection(),
     ui: () => interfaceEditor.selection(),
+    writing: () => writingEditor.selection(),
     behavior: () => behavior.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,
@@ -4508,6 +4543,10 @@
         } else report('已自动保存');
         if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
         workspace.switchTo(ctx.d.workspace);
+        if (ctx.d.workspace === 'writing') {
+          writingEditor.imported(ctx);
+          writingEditor.draw();
+        }
         if (ctx.d.workspace === 'behavior') {
           behavior.imported(ctx);
           behavior.draw();

@@ -161,6 +161,11 @@ require('../../assets/behavior-sample.js');
 require('../../assets/ui-model.js');
 require('../../assets/ui-layout.js');
 require('../../assets/ui-relations.js');
+require('../../assets/writing-model.js');
+require('../../assets/writing-library.js');
+require('../../assets/writing-review.js');
+require('../../assets/writing-validation.js');
+require('../../assets/writing-exchange.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

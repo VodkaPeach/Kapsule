@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v38';
+const CACHE_NAME = 'capsule-board-static-v39';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './assets/behavior-lab.css',
   './assets/behavior-verify.css',
   './assets/ui-design.css',
+  './assets/writing.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -154,6 +155,11 @@ const CORE_ASSETS = [
   './assets/ui-model.js',
   './assets/ui-layout.js',
   './assets/ui-relations.js',
+  './assets/writing-model.js',
+  './assets/writing-library.js',
+  './assets/writing-review.js',
+  './assets/writing-validation.js',
+  './assets/writing-exchange.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -368,6 +374,12 @@ const CORE_ASSETS = [
   './assets/ui-management.js',
   './assets/ui-gestures.js',
   './assets/ui-editor.js',
+  './assets/writing-components.js',
+  './assets/writing-preview.js',
+  './assets/writing-editor.js',
+  './assets/writing-table.js',
+  './assets/writing-forms.js',
+  './assets/writing-audit.js',
   './assets/behavior-editor.js',
   './assets/behavior-geometry.js',
   './assets/behavior-graph.js',

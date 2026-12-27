@@ -10,7 +10,8 @@ async function navigation(page) {
   const panel = page.getByRole('dialog', { name: '工作区导航器' });
   assert.match(await panel.textContent(), /系统设计/);
   assert.match(await panel.textContent(), /空间与交互/);
-  assert.doesNotMatch(await panel.textContent(), /文案策划/);
+  assert.match(await panel.textContent(), /内容与叙事/);
+  assert.match(await panel.textContent(), /文案策划/);
   await panel.getByRole('button', { name: '关卡设计', exact: true }).click();
   assert.equal(await active(), 'level');
   assert(await panel.isHidden());

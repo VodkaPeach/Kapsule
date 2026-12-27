@@ -11,6 +11,7 @@
 | 关系画布 | [胶囊和实例](examples/minimal.graph.json) | [系统内消耗关系](examples/full.graph.json) | [修改源胶囊标题](examples/delta.graph.json) |
 | 核心循环 | [搜索到撤离](examples/minimal.cycle.json) | [系统引用与共享胶囊](examples/full.cycle.json) | [修改阶段名称](examples/delta.cycle.json) |
 | 操作映射 | [键盘下潜](examples/minimal.mapping.json) | [三端输入和场景停用](examples/full.mapping.json) | [修改方案名称](examples/delta.mapping.json) |
+| [文案策划](writing-json.md) | [门禁提示](examples/minimal.writing.json) | [低氧告警与使用位置](examples/full.writing.json) | [供退回的错误改稿](examples/delta.writing.json) |
 | 界面设计 | [深度数字](examples/minimal.ui.json) | [探索、打捞和触屏道具栏](examples/full.ui.json) | [只缩小打捞地图](examples/delta.ui.json) |
 | 成长与解锁 | [基础工程学与图纸](examples/minimal.progression.json) | [沉船打捞三张成长图](examples/full.progression.json) | [将制造成本改为 12](examples/delta.progression.json) |
 | 等级与成长曲线 | [潜水员训练](examples/minimal.levels.progression.json) | [装备强化与经验](examples/full.progression.json) | [调整曲线、升级与奖励](examples/delta.levels.progression.json) |

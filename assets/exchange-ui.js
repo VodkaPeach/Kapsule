@@ -54,6 +54,7 @@
     X.openBehavior = (opt) => open('export', null, { behaviorExport: opt });
     X.openLevels = (ids) => open('export', ids);
     X.openProgression = (growth) => open('export', null, {growth});
+    X.openWriting = () => open('export');
     X.openImport = (options) => open('import', null, options);
     X.currentSource = host.source;
     X.rememberSource = host.rememberSource;

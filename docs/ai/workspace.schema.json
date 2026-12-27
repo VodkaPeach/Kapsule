@@ -17,7 +17,8 @@
         "progression",
         "economy",
         "behavior",
-        "ui"
+        "ui",
+        "writing"
       ]
     },
     "scope": {
@@ -1169,6 +1170,70 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "usages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "texts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -3212,6 +3277,331 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/uiLayouts"
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "\\S",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype",
+                  "__proto__"
+                ]
+              }
+            },
+            "uniqueItems": true
+          },
+          "category": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "\\S",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype",
+                  "__proto__"
+                ]
+              }
+            },
+            "uniqueItems": true
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "listener": {
+            "type": "string"
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reference": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "usages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "lang": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "variant": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "human",
+              "edit",
+              "ai",
+              "rewrite",
+              "external",
+              "unknown",
+              "engine"
+            ]
+          },
+          "baseId": {
+            "type": "string"
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "\\S",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype",
+                  "__proto__"
+                ]
+              }
+            },
+            "uniqueItems": true
+          },
+          "ai": {
+            "type": "boolean"
+          },
+          "group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entryId",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "\\S",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "kind": false,
+          "value": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 256,
+        "pattern": "\\S",
+        "not": {
+          "enum": [
+            "constructor",
+            "prototype",
+            "__proto__"
+          ]
+        }
+      },
+      "uniqueItems": true
+    },
+    "language": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "\\S",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype",
+          "__proto__"
+        ]
+      }
+    },
+    "batch": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "\\S",
+          "not": {
+            "enum": [
+              "constructor",
+              "prototype",
+              "__proto__"
+            ]
+          }
+        }
       }
     }
   },
@@ -21607,7 +21997,11 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "attachments": false,
@@ -21774,7 +22168,14 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -22062,7 +22463,11 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "levels": false,
@@ -22227,7 +22632,14 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -22562,7 +22974,11 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "attachments": false,
@@ -22729,7 +23145,14 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -22976,7 +23399,11 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "growthRefs": false,
@@ -23109,7 +23536,14 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -23745,7 +24179,11 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "taskId": false,
@@ -23822,7 +24260,14 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -24658,7 +25103,11 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "taskId": false,
@@ -24729,7 +25178,14 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -26600,7 +27056,11 @@
               "gameScenes": false,
               "uiPlans": false,
               "uiDevices": false,
-              "uiLayouts": false
+              "uiLayouts": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "growthShared": false,
@@ -26676,7 +27136,14 @@
           "gameScenes": false,
           "uiPlans": false,
           "uiDevices": false,
-          "uiLayouts": false
+          "uiLayouts": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -28120,7 +28587,11 @@
               "items": false,
               "groups": false,
               "plans": false,
-              "media": false
+              "media": false,
+              "entries": false,
+              "usages": false,
+              "texts": false,
+              "materials": false
             }
           },
           "attachments": false,
@@ -28283,7 +28754,14 @@
           "behaviorPartial": false,
           "ecScope": false,
           "ecTargets": false,
-          "ecDeliveries": false
+          "ecDeliveries": false,
+          "entries": false,
+          "usages": false,
+          "texts": false,
+          "materials": false,
+          "ids": false,
+          "language": false,
+          "batch": false
         },
         "anyOf": [
           {
@@ -28454,6 +28932,402 @@
                   "unset": false
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "workspace": {
+            "const": "writing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "refs": false,
+          "attachments": false,
+          "groups": false,
+          "items": false,
+          "relationTypes": false,
+          "instances": false,
+          "edges": false,
+          "systems": false,
+          "phases": false,
+          "flows": false,
+          "loops": false,
+          "plans": false,
+          "media": false,
+          "levels": false,
+          "floors": false,
+          "layers": false,
+          "objects": false,
+          "levelMedia": false,
+          "passages": false,
+          "portals": false,
+          "kits": false,
+          "palettes": false,
+          "bookmarks": false,
+          "schemes": false,
+          "filters": false,
+          "versions": false,
+          "routes": false,
+          "patrols": false,
+          "generators": false,
+          "triggers": false,
+          "players": false,
+          "journeys": false,
+          "cases": false,
+          "runs": false,
+          "reviews": false,
+          "deliveries": false,
+          "scopeInfo": false,
+          "placements": false,
+          "growthGraphs": false,
+          "growthItems": false,
+          "growthPaths": false,
+          "growthConditions": false,
+          "growthCosts": false,
+          "growthEffects": false,
+          "growthRefs": false,
+          "growthZones": false,
+          "growthLimits": false,
+          "growthBookmarks": false,
+          "ecUnits": false,
+          "ecDefinitions": false,
+          "ecResources": false,
+          "ecBindings": false,
+          "ecModels": false,
+          "ecOverrides": false,
+          "ecStocks": false,
+          "ecRules": false,
+          "ecNodes": false,
+          "taskId": false,
+          "behaviorPlans": false,
+          "machines": false,
+          "behaviorInputs": false,
+          "states": false,
+          "transitions": false,
+          "behaviorSteps": false,
+          "behaviorMarks": false,
+          "behaviorBindings": false,
+          "behaviorOverrides": false,
+          "behaviorReviews": false,
+          "growthShared": false,
+          "growthCurves": false,
+          "growthTracks": false,
+          "growthRewards": false,
+          "growthStats": false,
+          "growthTiers": false,
+          "growthSubjects": false,
+          "growthProfiles": false,
+          "growthSeeds": false,
+          "growthOutcomes": false,
+          "growthRetentions": false,
+          "growthSettlements": false,
+          "growthRespecs": false,
+          "growthRefunds": false,
+          "growthResets": false,
+          "growthPlans": false,
+          "growthSteps": false,
+          "growthRuns": false,
+          "growthCases": false,
+          "growthChecks": false,
+          "growthReviews": false,
+          "growthScope": false,
+          "growthTaskId": false,
+          "growthEdits": false,
+          "growthTemplates": false,
+          "growthVersions": false,
+          "growthPresets": false,
+          "behaviorNodes": false,
+          "behaviorColumns": false,
+          "behaviorRows": false,
+          "behaviorCells": false,
+          "behaviorActors": false,
+          "behaviorMessages": false,
+          "behaviorPorts": false,
+          "behaviorArgs": false,
+          "ecSubjects": false,
+          "ecAssignments": false,
+          "ecTemplates": false,
+          "ecTables": false,
+          "ecColumns": false,
+          "ecRows": false,
+          "ecCells": false,
+          "ecQueries": false,
+          "ecCurves": false,
+          "ecPoints": false,
+          "ecPlans": false,
+          "ecAdjustments": false,
+          "ecPins": false,
+          "behaviorEventFields": false,
+          "behaviorConditions": false,
+          "behaviorSenses": false,
+          "behaviorTargets": false,
+          "behaviorChannels": false,
+          "behaviorTeams": false,
+          "behaviorRandoms": false,
+          "behaviorVersions": false,
+          "ecBins": false,
+          "ecLots": false,
+          "ecRecipes": false,
+          "ecParts": false,
+          "ecStores": false,
+          "ecOffers": false,
+          "ecPrices": false,
+          "ecDrops": false,
+          "ecRewards": false,
+          "ecEndings": false,
+          "ecDisposals": false,
+          "ecChannels": false,
+          "ecPorts": false,
+          "ecLinks": false,
+          "ecZones": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false,
+          "behaviorCases": false,
+          "behaviorExpectations": false,
+          "behaviorBreaks": false,
+          "behaviorExperiments": false,
+          "behaviorRecords": false,
+          "behaviorResults": false,
+          "ecBatches": false,
+          "ecCases": false,
+          "behaviorLinks": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false,
+          "behaviorPartial": false,
+          "ecDeliveries": false,
+          "ecScope": false,
+          "ecTargets": false,
+          "gameScenes": false,
+          "uiPlans": false,
+          "uiDevices": false,
+          "uiLayouts": false,
+          "scope": {
+            "enum": [
+              "all",
+              "selection"
+            ]
+          },
+          "delete": {
+            "properties": {
+              "groups": false,
+              "items": false,
+              "relationTypes": false,
+              "instances": false,
+              "edges": false,
+              "systems": false,
+              "phases": false,
+              "flows": false,
+              "loops": false,
+              "plans": false,
+              "media": false,
+              "levels": false,
+              "floors": false,
+              "layers": false,
+              "objects": false,
+              "levelMedia": false,
+              "passages": false,
+              "portals": false,
+              "kits": false,
+              "palettes": false,
+              "bookmarks": false,
+              "schemes": false,
+              "filters": false,
+              "versions": false,
+              "routes": false,
+              "patrols": false,
+              "generators": false,
+              "triggers": false,
+              "players": false,
+              "journeys": false,
+              "cases": false,
+              "runs": false,
+              "reviews": false,
+              "deliveries": false,
+              "growthGraphs": false,
+              "growthItems": false,
+              "growthPaths": false,
+              "growthConditions": false,
+              "growthCosts": false,
+              "growthEffects": false,
+              "growthZones": false,
+              "growthLimits": false,
+              "growthBookmarks": false,
+              "ecUnits": false,
+              "ecDefinitions": false,
+              "ecResources": false,
+              "ecBindings": false,
+              "ecModels": false,
+              "ecOverrides": false,
+              "ecStocks": false,
+              "ecRules": false,
+              "ecNodes": false,
+              "behaviorPlans": false,
+              "machines": false,
+              "behaviorInputs": false,
+              "states": false,
+              "transitions": false,
+              "behaviorSteps": false,
+              "behaviorMarks": false,
+              "behaviorBindings": false,
+              "behaviorOverrides": false,
+              "behaviorReviews": false,
+              "growthShared": false,
+              "growthCurves": false,
+              "growthTracks": false,
+              "growthRewards": false,
+              "growthStats": false,
+              "growthTiers": false,
+              "growthSubjects": false,
+              "growthProfiles": false,
+              "growthSeeds": false,
+              "growthOutcomes": false,
+              "growthRetentions": false,
+              "growthSettlements": false,
+              "growthRespecs": false,
+              "growthRefunds": false,
+              "growthResets": false,
+              "growthPlans": false,
+              "growthSteps": false,
+              "growthRuns": false,
+              "growthCases": false,
+              "growthChecks": false,
+              "growthReviews": false,
+              "growthTemplates": false,
+              "growthVersions": false,
+              "growthPresets": false,
+              "behaviorNodes": false,
+              "behaviorColumns": false,
+              "behaviorRows": false,
+              "behaviorCells": false,
+              "behaviorActors": false,
+              "behaviorMessages": false,
+              "behaviorPorts": false,
+              "behaviorArgs": false,
+              "ecSubjects": false,
+              "ecAssignments": false,
+              "ecTemplates": false,
+              "ecTables": false,
+              "ecColumns": false,
+              "ecRows": false,
+              "ecCells": false,
+              "ecQueries": false,
+              "ecCurves": false,
+              "ecPoints": false,
+              "ecPlans": false,
+              "ecAdjustments": false,
+              "ecPins": false,
+              "behaviorEventFields": false,
+              "behaviorConditions": false,
+              "behaviorSenses": false,
+              "behaviorTargets": false,
+              "behaviorChannels": false,
+              "behaviorTeams": false,
+              "behaviorRandoms": false,
+              "behaviorVersions": false,
+              "ecBins": false,
+              "ecLots": false,
+              "ecRecipes": false,
+              "ecParts": false,
+              "ecStores": false,
+              "ecOffers": false,
+              "ecPrices": false,
+              "ecDrops": false,
+              "ecRewards": false,
+              "ecEndings": false,
+              "ecDisposals": false,
+              "ecChannels": false,
+              "ecPorts": false,
+              "ecLinks": false,
+              "ecZones": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false,
+              "behaviorCases": false,
+              "behaviorExpectations": false,
+              "behaviorBreaks": false,
+              "behaviorExperiments": false,
+              "behaviorRecords": false,
+              "behaviorResults": false,
+              "ecBatches": false,
+              "ecCases": false,
+              "behaviorLinks": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false,
+              "ecDeliveries": false,
+              "gameScenes": false,
+              "uiPlans": false,
+              "uiDevices": false,
+              "uiLayouts": false
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "entries"
+            ]
+          },
+          {
+            "required": [
+              "usages"
+            ]
+          },
+          {
+            "required": [
+              "texts"
+            ]
+          },
+          {
+            "required": [
+              "materials"
+            ]
+          },
+          {
+            "required": [
+              "delete"
+            ]
+          }
+        ],
+        "if": {
+          "required": [
+            "scope"
+          ],
+          "properties": {
+            "scope": {
+              "const": "selection"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "ids"
+          ],
+          "properties": {
+            "ids": {
+              "minItems": 1
             }
           }
         }

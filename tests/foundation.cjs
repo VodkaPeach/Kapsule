@@ -108,7 +108,7 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 9);
+  assert.equal(original.version, 10);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
@@ -360,7 +360,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v9 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v10 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -390,12 +390,12 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 9],
-    ['save-1', 9],
-    ['save-2', 9]
+    ['save-1', 10],
+    ['save-1', 10],
+    ['save-2', 10]
   ]);
   await page.evaluate(() => {
-    const { levelDesign, progression, economy, behavior, uiDesign, ...v6 } = K.projectView.get();
+    const { levelDesign, progression, economy, behavior, uiDesign, writing, ...v6 } = K.projectView.get();
     v6.version = 6;
     v6.meta.title = 'v6 旧文件';
     v6.snapshots = [{ id: 'old', name: '旧工程', time: Date.now(), data: structuredClone(v6) }];
@@ -411,19 +411,23 @@ async function fileTargets(page) {
   await page.click('[data-action=import-json]');
   await page.getByText(/old-v6.json/).waitFor();
   assert.equal(await page.inputValue(title), 'v6 旧文件');
-  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 9);
+  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 10);
   await page.keyboard.press('Control+s');
-  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 9]]);
-  for (const current of [7, 8, 9]) {
+  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 10]]);
+  for (const current of [7, 8, 9, 10]) {
     await page.evaluate((version) => {
-      const { progression, economy, behavior, uiDesign, snapshots, ...legacy } = K.projectView.get();
+      const { progression, economy, behavior, uiDesign, writing, snapshots, ...legacy } = K.projectView.get();
       legacy.version = 7;
       legacy.meta.title = '快照升级 ' + version;
       const raw = {...legacy, version, snapshots:[{id:'pg', name:'升级前', data:legacy}]};
       if (version >= 8) Object.assign(raw, { progression, economy, behavior });
-      if (version === 9) {
+      if (version >= 9) {
         raw.uiDesign = uiDesign;
         Object.assign(legacy,{version:8,progression,economy,behavior});
+      }
+      if (version === 10) {
+        raw.writing = writing;
+        Object.assign(legacy, {version: 9, uiDesign});
       }
       window.showOpenFilePicker = async () => [{
         name: 'old-' + version + '.json',
@@ -435,9 +439,9 @@ async function fileTargets(page) {
     await page.click('[data-action=import-json]');
     await page.getByText('已打开工程文件：old-' + current + '.json', {exact:false}).waitFor();
     await page.keyboard.press('Control+s');
-    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 9]);
+    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 10]);
   }
-  console.log('PASS legacy file protection including v7/v8 snapshots and per-project target isolation (mock handles)');
+  console.log('PASS legacy file protection including v7/v8/v9 snapshots and per-project target isolation (mock handles)');
 }
 
 async function writeFailures(page) {
@@ -800,7 +804,16 @@ async function offline(browser) {
     await page.click('[data-area=ui]');
     await page.click('#ui-stage [data-ui=example]');
     await page.waitForSelector('#ui-board [data-kind="地图"]');
+    await activate(page, 'writing');
+    await page.click('#writing-stage [data-gw=sample]');
+    await page.click('#exchange [data-io=apply]');
+    await page.click('#writing-stage [data-gw=approve]');
+    await page.fill('.gw-dialog [name=by]', '离线审核');
+    await page.check('.gw-dialog [name=positions]');
+    await page.click('.gw-dialog [data-gw=submit]');
+    await reload(page);
     const original = await download(page);
+    assert.equal(original.writing.decisions[0].by, '离线审核');
     const archive = page.waitForEvent('download');
     await page.click('#btn-io-menu');
     await page.click('[data-action=archive-as]');
@@ -808,6 +821,7 @@ async function offline(browser) {
     const other = await open(browser);
     await other.context().setOffline(true);
     await other.setInputFiles('#archive-file', { name:'沉船.kapsule', mimeType:'application/zip', buffer });
+    await other.click('.gw-dialog [data-gw=trust]');
     await other.getByText(/已打开工程文件/).waitFor();
     await reload(other);
     assert.deepEqual(await download(other), original);
@@ -816,7 +830,7 @@ async function offline(browser) {
     assert.equal(await other.locator('#ui-board [data-kind="道具栏"]').count(), 0);
     await other.waitForSelector('#ui-board [data-kind="进度条"]');
     await other.context().close();
-    console.log('PASS offline HUD, shared controls, media and scenes round-trip through a .kapsule archive');
+    console.log('PASS offline human writing approval, HUD, shared controls, media and scenes round-trip through a .kapsule archive');
     await edit(page, title, '断网修改');
     await reload(page);
     assert.equal(await page.inputValue(title), '断网修改');

@@ -137,7 +137,7 @@
         select(
           'scope',
           '导出范围',
-          X.scopes[w].map((k) => [k, w === 'economy' && k === 'selection' ? '当前数值选区' : ['level', 'progression', 'behavior'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
+          X.scopes[w].map((k) => [k, w === 'economy' && k === 'selection' ? '当前数值选区' : ['level', 'progression', 'behavior', 'writing'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
           scope
         ) +
         select('basis', '内容与比较基准', bases, basis) +
@@ -184,6 +184,7 @@
         opt.origin = basis.startsWith('o') ? basis.slice(1) : undefined;
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
+        if (w === 'writing') fields += '<p>正文、使用位置和语境供协作使用。接收方须重新审核，胶囊只传标识。</p>';
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
         if (w === 'economy') fields += economyLists(data);
         if (w === 'progression') fields += window.PG.scopeManifest(a, data, opt, state);
@@ -227,6 +228,7 @@
               '</div>';
         }
         const counts = X.kinds.filter((k) => data[k]?.length).map((k) => X.labels[k] + ' ' + data[k].length);
+        if (w === 'writing') counts.push(...window.GW.fileCounts(data));
         if (data.growthEdits?.length) counts.push('逐级修改 ' + data.growthEdits.length);
         if (basis) counts.push('删除 ' + Object.values(data.delete).flat().length);
         src = JSON.stringify(data, null, 2);
@@ -292,7 +294,7 @@
           opt.scope = el.value;
           opt.ids =
             opt.scope === 'selection'
-              ? w === 'level'
+              ? w === 'writing' ? host.writing() : w === 'level'
                 ? host.level().ids
                 : w === 'progression' ? host.progression().ids
                 : w === 'economy' ? host.economy() : w === 'behavior' ? host.behavior().ids : host.selection()
