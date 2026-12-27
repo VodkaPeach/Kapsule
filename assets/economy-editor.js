@@ -348,6 +348,7 @@
     }
     // Validate a detached edit before taking the single project undo step.
     function save(change, selection = v.sel, settings = {}) {
+      if (!K.canEdit('economy')) return false;
       const draft = host.drafts.get(v.draftId);
       if (draft && conflict(draft)) throw Error('原对象已有变化，请打开本地编辑草稿核对');
       pause();
@@ -511,6 +512,14 @@
         }
       }
       v.sel = { k, id, nodeId };
+      if (k === 'items') {
+        const pending = host.drafts.forCapsule(id).find(r => r.area === 'economy' && !conflict(r));
+        if (pending) {
+          v.dirty = true;
+          v.draftId = pending.key;
+          v.pending = structuredClone(pending.pending);
+        }
+      }
       v.connect = null;
       if (k === 'ecModels') v.view = 'flow';
       if (onFlow && v.modelId === currentModel) {
@@ -1042,6 +1051,7 @@
       e.dataTransfer.effectAllowed = 'copy';
     });
     area.addEventListener('keydown', (e) => {
+      if (!K.acceptsKey('economy', e)) return;
       if (e.isComposing || area.hidden || F.keydown(v, e)) return;
       if (lab.active() && lab.keydown(e)) return;
       if (e.key === 'Escape') {
@@ -1097,6 +1107,47 @@
 
     const location = K.scene(v, 'modelId view library sel speed mapView', 'query filters idx tableLimit temporary draftId');
     return {
+      useCapsule(id, point) {
+        const resource = v.d.ecResources.find(r=>r.capsuleId===id);
+        const options = [['resource',resource?'查看已有资源定义':'新建资源定义'],['stock','创建库存']];
+        const title = v.sc.m.items.get(id).title;
+        const where = graph.dropPoint(point);
+        K.form('在数值推演中使用「'+title+'」',
+          K.choice('use','用途',options,where?'stock':'resource'),
+          ({use})=>{
+            if (use==='stock') addStock(id, where);
+            else if (resource) pick('ecResources',resource.id);
+            else create('ecResources',{capsuleId:id});
+          },[['ok','继续']]);
+      },
+      editingItem() {
+        return !lab.active() && !v.edit && v.sel?.k === 'items' && at('ec-form') ? v.sel.id : null;
+      },
+      replaceDraft(previous, next) {
+        if (v.draftId !== previous.key) return;
+        if (next) v.pending = structuredClone(next.pending);
+        else clearEdit(true);
+        if (!area.hidden) showInspector();
+      },
+      acceptField(name, value) {
+        const field = at('ec-form')?.elements.namedItem(name);
+        if (!field) return false;
+        field.value = value;
+        if (field.value !== value) return false;
+        v.dirty = true;
+        return saveDraft();
+      },
+      resumeDraft: resume,
+      current() {
+        const [k,id]=lab.active()?JSON.parse(lab.selection()[0]||'[]'):[v.sel?.k,v.sel?.id];
+        const row=v.sc?.m[k]?.get(id);
+        if(!row)return K.paneObject('ecModels',v.sc?.model);
+        if(k==='items')return K.paneObject(k,row,[id]);
+        const refs=E.refs(k,row,v.d).filter(([kind])=>kind==='items').map(([,target])=>target);
+        if(k==='ecStocks')refs.unshift(v.sc.m.ecResources.get(row.resourceId)?.capsuleId);
+        if(k==='ecDefinitions')for(const b of v.d.ecBindings)if(b.definitionId===id)refs.push(b.capsuleId);
+        return K.paneObject(k,row,refs,{name:E.display(v.sc.m,k,row)});
+      },
       draw, reset, leave, imported, selection: lab.selection,
       capture(disk) {
         return { ...location.capture(disk), camera: graph.capture(), lab: lab.capture(disk) };

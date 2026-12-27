@@ -32,7 +32,7 @@
     };
   };
 
-  K.createTrail = ({ active, switchTo, areas, panes, editors, toast, inspection }) => {
+  K.createTrail = ({ active, switchTo, areas, panes, editors, toast, inspection, split }) => {
     const back = $('#ia-back'), forward = $('#ia-forward'), stay = $('#ia-stay');
     const past = [], future = [];
     const stored = new WeakSet();
@@ -40,12 +40,29 @@
     const regular = new Map(), parked = new Set(), disk = new Map();
     const initialPanes = structuredClone(panes);
     let storageKey, saving = 0;
-    let temporary = false;
+    const temporary = new Set();
+    function both(forDisk = false) {
+      const point = capture(active(), forDisk);
+      const other = split.other();
+      return other ? { ...point, pair: split.snapshot(), peer: capture(other, forDisk) } : point;
+    }
+    function mark(id, visiting) {
+      if (visiting) temporary.add(id);
+      else { temporary.delete(id); parked.delete(id); }
+    }
+    function keep(point) {
+      const { peer, pair, ...entry } = point;
+      if (entry.temporary) parked.add(entry.id);
+      else {
+        regular.set(entry.id, entry);
+        disk.set(entry.id, capture(entry.id, true));
+      }
+    }
     function capture(id = active(), forDisk = false) {
       const config = panes[id];
       const list = [...areas[id].querySelectorAll('.sidebar, .sidebar [id], #ec-content, #sb-bottom')];
       return {
-        id, temporary: id === active() && temporary,
+        id, temporary: temporary.has(id),
         panes: { ...config, hidden: [...config.hidden] },
         scroll: list.filter(el => el.scrollTop || el.scrollLeft || el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth).map(el => [
           el.id || (el.classList.contains('sidebar-left') ? ':left' : ':right'), el.scrollLeft, el.scrollTop
@@ -57,36 +74,42 @@
     function update() {
       back.disabled = !past.length;
       forward.disabled = !future.length;
-      stay.hidden = !temporary;
+      stay.hidden = !temporary.has(active());
     }
     function begin(id, options) {
       if (options.reset) {
-        parked.delete(id);
+        mark(id, options.saved?.temporary);
         return options.saved?.scene ? options.saved : regular.get(id);
       }
-      const from = capture();
-      if (temporary) parked.add(from.id);
-      else {
-        regular.set(from.id, from);
-        disk.set(from.id, capture(from.id, true));
-      }
+      const from = options.origin || both();
+      keep(from);
+      if (from.peer) keep(from.peer);
       if (options.entry) {
         const returning = options.entry === past.at(-1);
         (returning ? past : future).pop();
         (returning ? future : past).push(from);
-      } else if (from.id !== id || options.visit || options.after) {
+      } else if (from.id !== id || options.visit || options.after || options.layout) {
         past.push(from);
         if (past.length > 100) past.shift();
         future.length = 0;
       }
+      if (options.single) return;
       if (options.temporary && !regular.has(id)) {
         regular.set(id, capture(id));
         disk.set(id, capture(id, true));
       }
-      temporary = !!(options.entry?.temporary || options.temporary);
       const restore = options.entry || (parked.has(id) && regular.get(id));
-      if (!temporary) parked.delete(id);
+      mark(id, options.entry?.temporary || options.temporary);
       return restore;
+    }
+    function peer(id, entry) {
+      if (entry?.id === id) {
+        mark(id, entry.temporary);
+        return entry;
+      }
+      if (!parked.has(id)) return;
+      mark(id, false);
+      return regular.get(id);
     }
     function restore(entry, render) {
       if (!entry) return render();
@@ -104,7 +127,7 @@
         regular.delete(id);
         disk.delete(id);
         parked.delete(id);
-        temporary = false;
+        temporary.delete(id);
         render();
         toast('上次的编辑位置已失效，已打开工作区');
         return false;
@@ -130,8 +153,9 @@
     back.onclick = () => move(past);
     forward.onclick = () => move(future);
     stay.onclick = () => {
-      temporary = false;
+      temporary.delete(active());
       regular.set(active(), capture());
+      split.size();
       parked.delete(active());
       update();
       schedule();
@@ -141,8 +165,10 @@
       clearTimeout(saving);
       if (!storageKey) return;
       try {
-        const last = capture(active(), true);
-        if (!temporary) disk.set(last.id, last);
+        const last = both(true);
+        const { peer, pair, ...point } = last;
+        if (!point.temporary) disk.set(point.id, point);
+        if (peer && !peer.temporary) disk.set(peer.id, peer);
         localStorage.setItem(storageKey, JSON.stringify({ last, places: [...disk.values()] }));
       } catch {
         toast('未能在本机保存编辑位置，工程内容仍可单独保存');
@@ -163,7 +189,7 @@
     function checkpoint() {
       remember();
       for (const id of regular.keys()) parked.add(id);
-      return capture();
+      return both();
     }
     function reset(project, previous) {
       clearTimeout(saving);
@@ -174,7 +200,7 @@
       past.length = future.length = 0;
       regular.clear();
       parked.clear();
-      temporary = false;
+      temporary.clear();
       update();
       try {
         const settings = JSON.parse(localStorage.getItem(storageKey));
@@ -187,13 +213,19 @@
           }
           if (valid(settings.last)) {
             stored.add(settings.last);
-            temporary = !!settings.last.temporary;
+            const { last } = settings;
+            if (!split.valid(last.pair, last.id) || !valid(last.peer) ||
+                last.peer.id === last.id || !last.pair.ids.includes(last.peer.id)) {
+              delete last.peer;
+              delete last.pair;
+            } else stored.add(last.peer);
             return settings.last;
           }
         }
       } catch {}
       return { id: 'graph' };
     }
-    return { begin, restore, finish, reset, remember, checkpoint, capture, back: () => temporary && move(past) };
+    return { both, begin, peer, restore, finish, reset, remember, checkpoint, capture, schedule, update,
+      temporary: id => temporary.has(id), back: () => temporary.has(active()) && move(past) };
   };
 })();

@@ -231,6 +231,10 @@
       if (!started || K.ctx !== c || !svg.isConnected) return;
       ignoreClick = true;
       if (!commit || !changed) return redraw();
+      if (!corner && K.crossPane('mapping', moving.length === 1 && n.capsuleId, current)) {
+        if (K.ctx === c) redraw();
+        return;
+      }
       ui.key = T.viewId(c,n);
       if (!ui.multi?.includes(ui.key)) ui.multi = [ui.key];
       update(() => {
@@ -303,6 +307,7 @@
     }
     if (
       e.type !== 'keydown' ||
+      !K.acceptsKey('mapping', e) ||
       ui.view !== 'touch' ||
       !stage.offsetWidth ||
       e.ctrlKey ||

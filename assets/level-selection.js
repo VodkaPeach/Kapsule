@@ -144,6 +144,7 @@
     };
     const editableTarget = (target) => target.closest('input,textarea,select,[contenteditable=true],#guide');
     window.addEventListener('keydown', (ev) => {
+      if (!K.acceptsKey('level', ev)) return;
       if (
         !e.active() ||
         document.querySelector('dialog[open]') ||

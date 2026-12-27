@@ -383,6 +383,7 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     position();
   }).observe(board);
   window.addEventListener('keydown', (ev) => {
+    if (!K.acceptsKey('cycle', ev)) return;
     if (
       area.hidden ||
       !u.walk ||
@@ -429,7 +430,7 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     choose();
     return l;
   }
-  function action(cmd, id) {
+  function action(cmd, id, placement) {
     const c = cycle(),
       l = current(),
       p = phase(),
@@ -485,8 +486,8 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
       if (cmd === 'add') {
         const owner = l || newLoop(),
           id = uid();
-        let x = (60 - u.x) / u.z,
-          y = (70 - u.y) / u.z;
+        let x = placement?.x ?? (60 - u.x) / u.z,
+          y = placement?.y ?? (70 - u.y) / u.z;
         while (c.phases.some((a) => Math.abs(a.x - x) < 200 && Math.abs(a.y - y) < 95)) {
           x += 280;
           if (x * u.z + u.x + 190 > board.clientWidth) {
@@ -501,7 +502,7 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
           name: '阶段 ' + (c.phases.length + 1),
           kind: 'normal',
           systems: [],
-          capsules: []
+          capsules: placement ? [placement.cap] : []
         });
         owner.phases.push(id);
         owner.start ||= id;
@@ -688,6 +689,43 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     paint();
   };
   return {
+    useCapsule(cap, point) {
+      if (u.walk || !u.edit) return toast('请回到核心循环编辑视图再使用胶囊');
+      const item = getState().items.find(r => r.id === cap), c = cycle(), loop = current();
+      const place = { cap };
+      if (point) {
+        if (!board.contains(point.hit)) return toast('请把胶囊拖到阶段、流转或环路画布内');
+        const b = board.getBoundingClientRect();
+        place.x = (point.clientX - b.x - u.x) / u.z - 95;
+        place.y = (point.clientY - b.y - u.y) / u.z - 40;
+      }
+      const phaseId = point ? point.hit.closest('[data-phase]')?.dataset.phase : u.phase;
+      const flowId = point ? point.hit.closest('[data-flow]')?.dataset.flow : u.flow;
+      const rows = [
+        ...c.phases.filter(p=>loop?.phases.includes(p.id)).map(p=>({p,field:'capsules',label:'阶段引用 · '+p.name})),
+        ...c.flows.filter(f=>loop?.flows.includes(f.id)).map(p=>({p,field:'media',label:'流转媒介 · '+name(p.from)+' → '+name(p.to)}))
+      ];
+      const choices = [['new','新增阶段并引用'],...rows.map(({label},i)=>[String(i),label])];
+      const index = rows.findIndex(r=>r.p.id===(r.field==='media'?flowId:phaseId));
+      K.form('在核心循环中使用「'+item.title+'」',
+        K.choice('use','用途',choices,index<0?'new':String(index)),
+        ({use})=>{
+          if(c!==cycle()||current()!==loop)return '环路已变化，请重新选择';
+          if(use==='new') { action('add',null,place); return; }
+          const {p,field}=rows[Number(use)];
+          if(p[field].includes(cap))return '这里已经引用了这枚胶囊，请选择其他位置';
+          commit(()=>{
+            p[field].push(cap);
+            if(field==='media')choose('',p.id);
+            else choose(p.id);
+          });
+        },[['ok','添加引用']]);
+    },
+    current() {
+      if(phase())return K.paneObject('phases',phase(),phase().capsules,{systems:phase().systems});
+      if(flow())return K.paneObject('flows',flow(),flow().media,{fallback:'流转'});
+      return K.paneObject('loops',current());
+    },
     ...K.scene(() => u, 'loop phase flow edit focus x y z', 'walk'),
     leave() {
       board.onpointercancel?.();

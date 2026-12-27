@@ -111,11 +111,12 @@
         const label = (pinned ? '取消收藏' : '收藏') + ' · ' + name(id);
         return `<div class="ia-row">
           <button data-go="${id}" aria-current="${active() === id}">${name(id)}</button>
+          ${id === active() ? '' : K.besideButton(id, '在另一侧打开' + name(id))}
           <button data-star="${id}" aria-pressed="${pinned}" aria-label="${label}" title="${label}">${pinned ? '★' : '☆'}</button>
         </div>`;
       };
       body.innerHTML = `<section><div class="ia-row"><h3>工作区收藏</h3>
-        <button id="ia-defaults">设为新工程默认</button></div>
+        <button id="ia-defaults">设为新工程默认</button><button id="ia-layouts">并排布局…</button></div>
         <div id="ia-pins" class="ia-row">${pins.map(pin).join('') || '<p>点工作区旁的星标，在顶部优先显示。</p>'}</div>
       </section>
       <div class="ia-domains">${domains.map(([label, ids]) =>
@@ -217,6 +218,7 @@
         add(label, () => { search.clear(); tools.open(id); });
       for (const [label, id] of [['工程库', 'btn-projects'], ['工作台设置','btn-settings']])
         add(label, () => { panel.close(); $('#' + id).click(); });
+      add('并排布局', () => { panel.close(); host.layouts.open(); }, '工作台', '', '双工作区 左右分屏 上下排列 另一侧');
       add('工程书签', () => { search.clear(); bookmarks.list(); });
       const local = {
         graph: [['按系统整理', '#layout-systems'], ['按分组整理','#btn-auto-layout']],
@@ -278,6 +280,14 @@
       if (!button) return;
       const { go: target, star, move } = button.dataset;
       if (button.dataset.tool) return tools.open(button.dataset.tool);
+      if (button.id === 'ia-layouts') {
+        panel.close();
+        return host.layouts.open();
+      }
+      if (button.dataset.beside) {
+        panel.close();
+        return switchTo(button.dataset.beside, {beside: true});
+      }
       if (target) go(target);
       if (button.dataset.run) execute(button.dataset.run);
       if (star) changePins(star);
@@ -285,7 +295,7 @@
       if (button.id === 'ia-defaults' && save(defaults, pins)) button.textContent = '已保存默认收藏';
 
     };
-    return { sync, reset, references: tools.references, remember: search.remember,
+    return { sync, reset, menu, references: tools.references, remember: search.remember,
       inspection: search.inspection, restoreInspection: search.restoreInspection };
   };
 })();

@@ -780,6 +780,7 @@
             } else {
               await store.remove(record, current.id);
             }
+            workspace.forgetLayout(record.id);
             drafts.forget(record.id);
             saves.forget(record.id);
             K.taskJournal.forget(record.id).catch(() => showToast('部分本机任务记录未清理，请检查浏览器存储'));
@@ -896,8 +897,10 @@
     });
   }
 
-  function pushHistory(local) {
+  function pushHistory(local, area, label) {
     const before = snapshotData();
+    before.action = workspace.action(area, label);
+    workspace.changed(before.action.area);
     // Local bookmark moves are reversible in this session only. Never serialize personal state.
     if (local?.undo && local.redo) before.local = local;
     history.past.push(before);
@@ -929,6 +932,7 @@
     clearClosureViolation();
     sanitizeUiSelection();
     persistState();
+    workspace.changed();
     renderAll();
   }
 
@@ -936,7 +940,7 @@
     if (historyPaused) return;
     if (history.past.length === 0) return;
     const snap = history.past.pop();
-    history.future.push({ ...snapshotData(), local: snap.local });
+    history.future.push({ ...snapshotData(), local: snap.local, action: snap.action });
     snap.local?.undo();
     restoreSnapshot(snap);
     showToast('已撤销');
@@ -946,7 +950,7 @@
     if (historyPaused) return;
     if (history.future.length === 0) return;
     const snap = history.future.pop();
-    history.past.push({ ...snapshotData(), local: snap.local });
+    history.past.push({ ...snapshotData(), local: snap.local, action: snap.action });
     snap.local?.redo();
     restoreSnapshot(snap);
     showToast('已重做');
@@ -955,6 +959,12 @@
   function updateHistoryButtons() {
     dom.btnUndo.disabled = historyPaused || history.past.length === 0;
     dom.btnRedo.disabled = historyPaused || history.future.length === 0;
+    const previous = history.past.at(-1)?.action, next = history.future.at(-1)?.action;
+    dom.btnUndo.title = previous ? '撤销 · ' + previous.label : '撤销 (Ctrl/Cmd+Z)';
+    dom.btnRedo.title = next ? '重做 · ' + next.label : '重做 (Ctrl/Cmd+Shift+Z)';
+    dom.btnUndo.setAttribute('aria-description', dom.btnUndo.title);
+    dom.btnRedo.setAttribute('aria-description', dom.btnRedo.title);
+    document.getElementById('ia-undo-label').textContent = !historyPaused && previous ? dom.btnUndo.title : '';
   }
 
   function sanitizeUiSelection() {
@@ -1923,13 +1933,15 @@
     const item = capsule(ownerId(itemId));
     if (!item) return;
 
-    let historyCaptured = false;
+    let historyCaptured;
     function ensureEditHistory() {
-      if (!historyCaptured) {
+      if (!historyCaptured || historyCaptured !== history.past.at(-1)) {
         pushHistory();
-        historyCaptured = true;
-      }
+        historyCaptured = history.past.at(-1);
+      } else workspace.changed();
     }
+    for (const el of document.querySelectorAll('#pane-props input,#pane-props textarea'))
+      el.addEventListener('blur', () => { historyCaptured = null; });
 
     const jumpSysBtn = document.getElementById('btn-jump-own-sys');
     if (jumpSysBtn) {
@@ -2653,6 +2665,7 @@
     clearClosureViolation();
     sanitizeUiSelection();
     persistState();
+    workspace.changed();
     renderAll();
   }
 
@@ -2920,6 +2933,7 @@
       reset();
       if (dragging) {
         lastClick = null;
+        if (K.crossPane('graph', id, e) || !workspace.canChange('graph')) return;
         const target = groupAt(e);
         if (target) return changeGroup(ids, target.dataset.libraryGroup || null);
         const vp = dom.canvasViewport.getBoundingClientRect();
@@ -2939,7 +2953,7 @@
       } else if (lastClick?.id === id && e.timeStamp - lastClick.time < 400) {
         lastClick = null;
         if (instancesOf(id).length) locateNodeOnCanvas(id);
-        else placeItemAtCenter(id);
+        else if (workspace.canChange('graph')) placeItemAtCenter(id);
       } else {
         lastClick = { id, time: e.timeStamp };
         selectSingleNode(id, true);
@@ -3032,6 +3046,7 @@
       // 1. Inline delete button on selected edge
       const delEdgeBtn = e.target.closest('[data-edge-delete]');
       if (delEdgeBtn) {
+        if (!workspace.canChange('graph')) return;
         e.stopPropagation();
         deleteEdge(delEdgeBtn.getAttribute('data-edge-delete'));
         return;
@@ -3040,6 +3055,7 @@
       // 2. Port drag -> create edge
       const portEl = e.target.closest('.node-port');
       if (portEl) {
+        if (!workspace.canChange('graph')) return;
         e.stopPropagation();
         const nodeEl = portEl.closest('.capsule-node');
         const fromId = nodeEl.dataset.nodeId;
@@ -3060,6 +3076,11 @@
       if (nodeEl) {
         e.stopPropagation();
         const nodeId = nodeEl.dataset.nodeId;
+        if (workspace.locked('graph')) {
+          selectSingleNode(nodeId, true);
+          interaction = { type: 'reference', nodeId };
+          return;
+        }
 
         if (ui.mode === 'connect') {
           if (!ui.connectSourceId) {
@@ -3142,6 +3163,7 @@
         e.stopPropagation();
         const edge=getEdge(edgeGroup.dataset.edgeId);
         selectEdge(edge.id);
+        if(workspace.locked('graph')) return;
         if(ui.lastEdge===edge.id && Date.now()-ui.edgeTime<480){
           ui.lastEdge=null;
           e.preventDefault();
@@ -3160,6 +3182,7 @@
         const sys = getSystem(sysId);
         if (!sys) return;
         selectSystem(sysId, true);
+        if (workspace.locked('graph')) return;
         const origins = Object.create(null);
         sys.nodeIds.forEach(function (nid) {
           const it = getItem(nid);
@@ -3288,6 +3311,8 @@
             setTimeout(function () { ui.suppressNextContextMenu = false; }, 60);
           }
         }
+      } else if (act.type === 'reference') {
+        K.crossPane('graph', getInstance(act.nodeId)?.capsuleId, e);
       } else if (act.type === 'drag-nodes') {
         const remove = act.removable && hitsZone(e);
         zone.hidden = true;
@@ -3295,6 +3320,12 @@
         // Only commit on release. Pending autosaves must never include a drag preview.
         const positions = ui.dragPositions;
         ui.dragPositions = new Map();
+        if (!act.historyAlreadyPushed && K.crossPane('graph', act.dragIds.length === 1 && act.removable && getInstance(act.dragIds[0])?.capsuleId, e)) {
+          renderCanvasNodes();
+          renderCanvasSystems();
+          renderCanvasEdges();
+          return;
+        }
         if (remove) return removeInstances(act.dragIds);
         if (!act.historyAlreadyPushed) pushHistory();
         for (const [id, pos] of positions) {
@@ -3359,7 +3390,7 @@
     // Right-click Context Menu (suppressed when right-drag panning occurred)
     dom.canvasViewport.addEventListener('contextmenu', function (e) {
       e.preventDefault();
-      if (ui.suppressNextContextMenu) return;
+      if (ui.suppressNextContextMenu || workspace.locked('graph')) return;
 
       // In connect mode, plain right-click exits connect mode immediately
       if (ui.mode === 'connect') {
@@ -4133,7 +4164,7 @@
         redo();
         return;
       }
-      if (!workspace.isGraph()) return;
+      if (!K.acceptsKey('graph', e)) return;
       if (mod && key === 'd') {
         const placedIds = Array.from(ui.selectedNodeIds).filter(getInstance);
         if (placedIds.length > 0) {
@@ -4259,6 +4290,9 @@
   // ==================== Full Render & Bootstrap ====================
   function renderAll() {
     workspace.draw();
+    drawGraph();
+  }
+  function drawGraph() {
     syncSystemsIntegrity();
     renderTopbarControls();
     renderCanvasFilterBar();
@@ -4280,7 +4314,8 @@
       else showToast('引用已失效');
     },
     commit(change, keepEditor = false) {
-      pushHistory();
+      if (!workspace.canChange('cycle')) return false;
+      pushHistory(null, 'cycle');
       change();
       persistState();
       cycle.draw(keepEditor);
@@ -4297,7 +4332,8 @@
     dismiss: () => workspace.dismiss(),
     toast: showToast, undo, redo,
     commit(next) {
-      pushHistory();
+      if (!workspace.canChange('behavior')) return false;
+      pushHistory(null, 'behavior');
       state.behavior = next.behavior;
       state.items = next.items;
       persistState();
@@ -4317,7 +4353,8 @@
       updateHistoryButtons();
     },
     commit(change) {
-      pushHistory();
+      if (!workspace.canChange('level')) return false;
+      pushHistory(null, 'level');
       change(state);
       persistState();
     },
@@ -4333,7 +4370,8 @@
     undo, redo,
     source: () => state.exchange?.source || current.id,
     commit(change) {
-      pushHistory();
+      if (!workspace.canChange('progression')) return false;
+      pushHistory(null, 'progression');
       change(state);
       persistState();
     }
@@ -4350,7 +4388,8 @@
     reveal: side => workspace.reveal(side),
     dismiss: () => workspace.dismiss(),
     commit(change) {
-      pushHistory();
+      if (!workspace.canChange('economy')) return false;
+      pushHistory(null, 'economy');
       change(state);
       persistState();
     },
@@ -4367,27 +4406,28 @@
     reveal: side => workspace.reveal(side),
     dismiss: () => workspace.dismiss(),
     commit(change) {
-      pushHistory();
+      if (!workspace.canChange('ui')) return false;
+      pushHistory(null, 'ui');
       change(state);
       persistState();
     }
   });
-  function openBehavior(capsuleId, objectId) {
+  function openBehavior(capsuleId, objectId, beside = false) {
     workspace.switchTo('behavior', {
-      temporary: true, visit: () => behavior.open(capsuleId, objectId), reveal: 'right'
+      beside, temporary: true, visit: () => behavior.open(capsuleId, objectId), reveal: 'right'
     });
   }
   const graphView = K.scene(ui,
     'selectedNodeIds selectedEdgeId selectedSystemId activeTab collapsed locations snapToGrid activeRelationTypeId',
     'poolGroupFilter poolSearch canvasGroupFilter canvasRelationFilter');
   const workspace = window.createWorkspaces({
-    saves, useSnapshot,
+    drafts, saves, useSnapshot,
     editProject(patch, local) {
       if (historyPaused) {
         alert('请先结束关卡走查，再修改工程。');
         return false;
       }
-      pushHistory(local);
+      pushHistory(local, 'project', local ? '调整工程书签' : '修改工程内容');
       Object.assign(state, patch);
       local?.redo();
       persistState();
@@ -4395,6 +4435,30 @@
       return true;
     },
     graph: {
+      current() {
+        if(ui.selectedNodeIds.size>1)return {name:`已选 ${ui.selectedNodeIds.size} 个对象`};
+        const [id]=ui.selectedNodeIds;
+        const instance=getInstance(id),item=capsule(instance?.capsuleId||id);
+        if(item)return K.paneObject(instance?'instances':'items',instance||item,[item.id],{name:instance?.roleTag||item.title});
+        if(ui.selectedSystemId)return K.paneObject('systems',getSystem(ui.selectedSystemId));
+        if(ui.selectedEdgeId)return K.paneObject('edges',getEdge(ui.selectedEdgeId),[],{fallback:'关系'});
+      },
+      useCapsule(id, point) {
+        if (!point) return placeItemAtCenter(id);
+        if (!dom.canvasViewport.contains(point.hit)) return showToast('请把胶囊拖到关系画布内');
+        const pos = screenToWorld(point.clientX, point.clientY);
+        placeItemAt(id, pos.x - 80, pos.y - 22);
+      },
+      applyField(item, index, value) {
+        const label = index === null ? '胶囊名称' : '基础属性 · ' + item.attrs[index].key;
+        pushHistory(null, 'graph', label);
+        if (index === null) item.title = value;
+        else item.attrs[index].value = value;
+        persistState();
+        drawGraph();
+      },
+      sanitize: sanitizeUiSelection,
+      draw() { drawGraph(); applyViewportTransform(); },
       leave() {
         for (const cancel of cancelGraphGestures) cancel();
       },
@@ -4442,13 +4506,13 @@
     },
     cycle, level, progression, economy, behavior, interfaceEditor,
     getState: () => state, revision: () => revision, escapeHtml, project: () => current.id, toast: showToast,
-    onSwitch() {
+    onSwitch(focusOnly = false) {
       ui.spacePressed = false;
       dom.canvasViewport.classList.remove('is-panning');
       hideContextMenu();
       hideIoMenu();
-      if (workspace.isGraph()) {
-        renderAll();
+      if (!focusOnly && workspace.isGraph()) {
+        drawGraph();
         applyViewportTransform();
       }
     }
@@ -4495,7 +4559,8 @@
   K.init({
     ...workspace, toast:showToast,
     commit(change) {
-      pushHistory();
+      if (!workspace.canChange('mapping')) return false;
+      pushHistory(null, 'mapping');
       change(state);
       persistState();
       renderAll();
@@ -4551,7 +4616,7 @@
         } else {
           const saved = store ? await store.commit({ ...current, data: next }) : null;
           const previous = workspace.checkpoint();
-          pushHistory();
+          pushHistory(null, ctx.d.workspace, '导入工作区');
           state = next;
           if (saved) current = saved;
           revision++;

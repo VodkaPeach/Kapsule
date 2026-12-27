@@ -412,6 +412,7 @@
         return;
       }
       if (!d.moved || !d.ids) return;
+      if (K.crossPane('level', d.kind === 'move' && d.ids.size === 1 && d.object?.capsuleId, ev)) return;
       e.edit(() => {
         for (const id of d.ids) {
           const o = e.sc.raw.get(id);
@@ -455,6 +456,15 @@
       if (e.wheelExtra?.(ev)) return;
       if (!e.sc.level) return;
       e.zoom(Math.exp(-L.clamp(ev.deltaY, -360, 360) * 0.002), local(ev));
+    };
+    e.useCapsule = (key, point) => {
+      if (!e.sc.level) return e.toast('请先在关卡设计中新建或打开一个关卡');
+      if (ui.view !== 'plane' || ui.walk || e.busy?.() || e.readOnly?.()) return e.toast('请先回到可编辑的关卡平面图');
+      if (point && !board.contains(point.hit)) return e.toast('请把胶囊拖到关卡平面图内');
+      const c = e.camera();
+      const p = snap(c.world(point ? local(point) : [c.w / 2, c.h / 2]), point || {});
+      ui.guides = [];
+      e.place(key, p, false);
     };
     board.ondragover = (ev) => {
       ev.preventDefault();

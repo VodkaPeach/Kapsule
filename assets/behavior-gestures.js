@@ -253,6 +253,10 @@
         return;
       }
       if (d.mode === 'move' && d.delta && hasDrag) {
+        if (K.crossPane('behavior', d.ids.size === 1 && e.sc.stateMap.get([...d.ids][0])?.capsuleId, ev)) {
+          e.render();
+          return;
+        }
         e.select([...d.ids]);
         e.move(d.ids, d.delta, d.duplicate);
       } else if (d.mode === 'wire' || (d.mode === 'tool' && wire)) endpoint(d.target.id, p);
@@ -308,6 +312,14 @@
       },
       { passive: false }
     );
+    e.useCapsule = (id, point) => {
+      if (!e.machine || e.view || ui.view !== 'graph') return host.toast('请先打开要配置的状态机画布');
+      if (point && !board.contains(point.hit)) return host.toast('请拖到行为画布内的状态、转换或空白处');
+      const target = point ? hit(e.point(point)) :
+        e.nodes[0] ? {kind:'states',id:e.nodes[0].id} :
+        e.edges[0] ? {kind:'transitions',id:e.edges[0].id} : null;
+      e.dropCapsule(id, target);
+    };
     board.ondragover = (ev) => {
       if (e.machine) ev.preventDefault();
     };
@@ -322,6 +334,7 @@
       if (payload.type === 'capsule') e.dropCapsule(payload.key, hit(p));
     };
     window.addEventListener('keydown', (ev) => {
+      if (!K.acceptsKey('behavior', ev)) return;
       if (!e.active() || document.querySelector('dialog[open],#app[inert]') || ev.isComposing) return;
       const editing = ev.target.closest?.('input,textarea,select,[contenteditable=true]');
       const key = ev.key.toLowerCase(),

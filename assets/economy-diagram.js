@@ -587,6 +587,11 @@
       render,
       scale,
       center,
+      dropPoint(ev) {
+        if (!ev || !pose || stage.hidden || !stage.contains(ev.hit)) return;
+        const p = local(ev.clientX, ev.clientY);
+        return point(p.x, p.y);
+      },
       capture: () => pose && { ...pose },
       restore(point) {
         cancel();

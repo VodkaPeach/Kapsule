@@ -102,7 +102,7 @@
       s.masked = '';
     }
     function sync() {
-      if (!c?.scheme) return;
+      if (!c?.scheme || K.isPaired?.('mapping', 'ui')) return;
       Object.assign(K.ui, {
         plan: s.plan,
         sheet: s.sheet,
@@ -162,6 +162,7 @@
       redraw();
     }
     function commit(action) {
+      if (!K.canEdit('ui')) return false;
       host.commit((live) => {
         if (live !== c.state) {
           live.controls = c.state.controls;
@@ -350,6 +351,15 @@
         if (!t.position) fit();
       },
       ...K.scene(s, 'zoom panX panY scope selected tab image input snap sections safe plan sheet game device rotated', 'search masked'),
+      useCapsule: E.useCapsule,
+      current() {
+        if(s.selected.length>1)return {name:`已选 ${s.selected.length} 个元素`};
+        const n=main();
+        if(!n)return K.paneObject('uiPlans',c?.sheet);
+        const refs=[n.capsuleId,...(n.slots||[]).map(a=>a.capsuleId||a)];
+        if(!n.hud)for(const r of mapping.rows)if(r.platform==='touch'&&r.keys.some(k=>T.owner(mapping,k)===n))refs.push(...r.targets);
+        return K.paneObject(n.hud?'hud':'control',n,refs,{plan:c.scheme.id,sheet:s.sheet,name:n.label||n.type});
+      },
       selection: () => ({ uiPlans: [s.sheet].filter(Boolean) }) };
   }
   U.createEditor = createEditor;

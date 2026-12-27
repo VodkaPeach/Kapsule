@@ -179,6 +179,7 @@
       e.afterSync?.();
     }
     function edit(fn, message = '', touch = true) {
+      if (!K.canEdit('level')) return false;
       host.commit((s) => {
         fn(s.levelDesign, s);
         L.reconcile?.(s);
@@ -457,6 +458,14 @@
         parkedWalk = point.walk;
       },
       lost: point => point.selected?.some(id => !ui.selected.has(id)) || (point.levelId && point.levelId !== ui.levelId),
+      useCapsule: e.useCapsule,
+      current() {
+        if(ui.selected.size>1)return {name:`已选 ${ui.selected.size} 个对象`};
+        const o=picked(true)[0];
+        if(o)return K.paneObject('objects',o,[o.capsuleId],{name:o.name||scene.items.get(o.capsuleId)?.title||L.kinds[o.kind],objectId:o.id});
+        if(ui.cap&&scene?.items.has(ui.cap))return K.paneObject('items',scene.items.get(ui.cap),[ui.cap]);
+        return K.paneObject('floors',scene?.floor)||K.paneObject('levels',scene?.level);
+      },
       selection: () => ({ ids: [...ui.selected], id: ui.levelId, floorId: ui.floorId })
     };
   }

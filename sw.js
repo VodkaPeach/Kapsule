@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v42';
+const CACHE_NAME = 'capsule-board-static-v43';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -178,6 +178,7 @@ const CORE_ASSETS = [
   './assets/guide.js',
   './assets/cycle.js',
   './assets/navigation.css',
+  './assets/split-view.css',
   './assets/project-status.js',
   './assets/project-images.js',
   './assets/project-templates.js',
@@ -195,6 +196,14 @@ const CORE_ASSETS = [
   './assets/navigation-catalog.js',
   './assets/navigation-search.js',
   './assets/navigation.js',
+  './assets/split-layouts.js',
+  './assets/split-edge.js',
+  './assets/split-edits.js',
+  './assets/split-links.js',
+  './assets/split-transfer.js',
+  './assets/shared-fields.js',
+  './assets/split-tabs.js',
+  './assets/split-view.js',
   './assets/workspace.js',
   './assets/exchange-format.js',
   './assets/exchange-match.js',

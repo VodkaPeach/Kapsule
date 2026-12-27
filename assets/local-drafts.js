@@ -4,12 +4,13 @@
   K.createDrafts = ({ toast }) => {
     const badge = $('#ia-drafts'), panel = $('#ia-panel'), body = $('#ia-body');
 
-    const records = new Map(), providers = new Map();
+    const records = new Map(), providers = new Map(), listeners = new Set();
     // Keep failed writes, including deletions, separate for each local project.
     const writes = new Map();
     const storageKey = id => 'kapsule.drafts.v1.' + id;
     let key, timer, persisted = true;
     function status() {
+      for (const fn of listeners) fn();
       badge.hidden = !records.size;
       badge.textContent = (persisted ? '草稿 ' : '临时草稿 ') + records.size;
       badge.title = persisted ? '查看本地编辑草稿' : '无法写入本机存储。关闭前请复制或提交草稿';
@@ -135,6 +136,8 @@
     return {
       open, put, remove, flush, show, forget, get: id => records.get(id),
       list: () => [...records.values()].map(r=>({workspace:providers.get(r.area).name,title:r.title})),
+      forCapsule: id => [...records.values()].filter(r => r.k === 'items' && !r.edit && r.id === id),
+      onChange: fn => listeners.add(fn),
       register: (id, provider) => providers.set(id, provider)
     };
   };

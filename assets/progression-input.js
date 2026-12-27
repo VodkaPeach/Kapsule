@@ -104,6 +104,13 @@
           '继续'
         );
     }
+    e.useCapsule = (cap, point) => {
+      if (!e.graph) return host.toast('请先新建或打开一张成长图');
+      if (ui.walk || ui.view !== 'graph') return host.toast('请回到成长图编辑视图再放置胶囊');
+      if (!point) return e.add(null, null, cap);
+      if (!point.hit.closest('#pg-board,[data-drop]')) return host.toast('请拖到成长图或成长项的用途栏');
+      dropCap(cap, ...pos(point), point.hit);
+    };
     function dropCap(cap, x, y, el) {
       const dock = el?.closest('[data-drop]'),
         on = el?.closest('#pg-board');
@@ -312,6 +319,12 @@
         e.hint();
         return;
       }
+      if (d.moved && (d.cap || d.mode === 'move') &&
+          K.crossPane('progression', d.cap || (d.ids.size === 1 && d.n?.capsuleId), ev)) {
+        e.hint();
+        e.invalidate();
+        return;
+      }
       if (d.cap) {
         if (!d.moved) return chooseCap(d.cap);
         dropCap(d.cap, x, y, document.elementFromPoint(ev.clientX, ev.clientY));
@@ -393,6 +406,7 @@
       if (cap) chooseCap(cap.dataset.cap);
     });
     document.addEventListener('keydown', (ev) => {
+      if (!K.acceptsKey('progression', ev)) return;
       if (
         !e.active() ||
         document.querySelector('dialog[open]') ||
@@ -455,6 +469,7 @@
       (ev) => {
         if (
           !ui.walk ||
+          !K.acceptsKey('progression', ev) ||
           !e.active() ||
           document.querySelector('dialog[open]') ||
           ev.target.closest('input,select,textarea,[contenteditable]') ||

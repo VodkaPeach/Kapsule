@@ -132,6 +132,7 @@
       for (const fn of e.syncs) fn();
     }
     function edit(fn, touch = true) {
+      if (!K.canEdit('progression')) return false;
       if (e.beforeChange.some((f) => f() === false)) return false;
       host.commit((s) => {
         fn(s.progression, s);
@@ -320,6 +321,13 @@
       },
       ...K.scene(ui, 'graphId view tab selected poses pathId density snap folded curve curvePage', 'search filter revealed curveQuery overlay benefit income'),
       lost: point => point.selected?.some(id => !ui.selected.has(id)),
+      useCapsule: e.useCapsule,
+      current() {
+        if(ui.selected.size>1)return {name:`已选 ${ui.selected.size} 项`};
+        if(e.item)return K.paneObject('growthItems',e.item,[e.item.capsuleId],{name:e.item.name||e.a.items.get(e.item.capsuleId)?.title});
+        if(ui.placing&&e.a?.items.has(ui.placing))return K.paneObject('items',e.a.items.get(ui.placing),[ui.placing]);
+        return K.paneObject('growthGraphs',e.graph);
+      },
       selection: () => ({ id: ui.graphId, ids: [...ui.selected] })
     };
   }

@@ -341,7 +341,7 @@
             L.symbol(o.glyph, o.color),
             btn('source', item.title, 'link', item.id, 'ld-truncate', '定位源胶囊'),
             btn('uses', '本关放置', 'list', item.id)
-          ) + row(btn('behavior', window.SB.effective(sc.s, r).plan?.name || '配置行为', 'route', o.id, 'ld-truncate', '状态与行为 · 查看生效方案和实例覆盖'))
+          ) + row(btn('behavior', window.SB.effective(sc.s, r).plan?.name || '配置行为', 'route', o.id, 'ld-truncate', '状态与行为 · 查看生效方案和实例覆盖'), btn('behaviorBeside', '并排查看', '', o.id, '', '在另一侧查看生效的行为方案'))
         : '';
       const props =
         '<div class="ld-alias">' +
@@ -541,6 +541,10 @@
         update((o) => {
           if (baseFields.includes(k)) delete o[k];
         }, '已恢复继承'),
+      behaviorBeside: key => {
+        const o = e.sc.raw.get(key);
+        if (o?.capsuleId) e.host.behavior(o.capsuleId, key, true);
+      },
       behavior: (key) => {
         const o = e.sc.raw.get(key);
         if (o?.capsuleId) e.host.behavior(o.capsuleId, key);

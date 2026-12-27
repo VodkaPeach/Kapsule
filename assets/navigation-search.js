@@ -95,7 +95,8 @@
       return `<div class="ia-hit"><button data-hit="${i}" data-kind="${esc(t.kind || t.type)}" id="ia-hit-${i}">
         <span class="ia-hit-copy"><strong>${esc(t.name)}</strong><small>${esc(path)}</small>${details}</span>
         ${t.keys ? `<kbd>${esc(t.keys)}</kbd>` : ''}<span class="ia-hit-label">${esc(category[t.type] || t.label)}</span>
-      </button>${button}</div>`;
+      </button>${button}${(!t.type || t.type === 'workspace') && t.area !== active() ?
+        K.besideButton(i, '在另一侧查看' + t.name, 'hit-beside') : ''}</div>`;
     }
     function render() {
       const v = view, rows = v.rows;
@@ -201,7 +202,8 @@
       const el = e.target.closest('button');
       if (!el) return;
       const data = el.dataset;
-      if ('hit' in data) open(+data.hit);
+      if ('hitBeside' in data) open(+data.hitBeside, null, 0, true);
+      else if ('hit' in data) open(+data.hit);
       else if ('expandHit' in data) {
         const i = +data.expandHit;
         if (view.expanded.delete(i)) {
@@ -239,7 +241,7 @@
           const all = group.rows;
           details.innerHTML = `<summary>${area(id)} · ${all.length} 处</summary>` +
             all.slice(0, group.limit).map((t, j) =>
-              `<button data-hit-ref="${j}"><span>${esc(t.name)}</span><small>${esc(t.path)}</small></button>`).join('') +
+              `<div class="ia-reference-row"><button data-hit-ref="${j}"><span>${esc(t.name)}</span><small>${esc(t.path)}</small></button>${t.area === active() ? '' : K.besideButton(j, '在另一侧查看'+t.name, 'ref-beside')}</div>`).join('') +
             (all.length > group.limit ? '<button data-show-refs>显示更多位置</button>' : '');
         };
         details.onclick = e => {
@@ -250,7 +252,7 @@
             draw();
           } else {
             group.open = true;
-            open(i, group.rows, +button.dataset.hitRef);
+            open(i, group.rows, Number(button.dataset.hitRef ?? button.dataset.refBeside), 'refBeside' in button.dataset);
           }
         };
         details.ontoggle = () => { if (details.isConnected) group.open = details.open; };
@@ -270,7 +272,7 @@
     }
     let series = 0;
 
-    async function visit(s, at, step = 0) {
+    async function visit(s, at, step = 0, beside = false) {
       const ticket = ++checking;
       let item = s.items[at];
       if (!item) return;
@@ -297,7 +299,7 @@
         else item.target = t;
       }
       if (panel.open) panel.close();
-      if (!navigate(t)) return;
+      if (!navigate(t, { beside })) return;
       session = s;
       s.at = at;
       s.view.cursor = item.index;
@@ -306,12 +308,16 @@
       if (skipped) toast(`已跳过 ${skipped} 个已删除的目标`);
     }
 
-    function open(i, group, pos) {
+    function open(i, group, pos, beside = false) {
       const v = view;
       const t = v.rows[i].target;
       if (t.local && t.area !== active()) {
         field('count').textContent = '工作区已切换，请重新搜索当前可用的操作';
         return;
+      }
+      if (beside && t.type === 'workspace') {
+        panel.close();
+        return host.switchTo(t.area, { beside });
       }
       if (t.type) return t.run();
       const items = [];
@@ -324,7 +330,7 @@
         id: v.series || ++series, source: v.catalog, items, scroll: body.scrollTop,
         view: { ...v, choices: null }, group
       };
-      visit(s, group ? pos : items.findIndex(r => r.index === i));
+      visit(s, group ? pos : items.findIndex(r => r.index === i), 0, beside);
     }
     function inspection() {
       return session && { id: session.id, at: session.at };

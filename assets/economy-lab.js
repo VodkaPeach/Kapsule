@@ -402,7 +402,7 @@
         '<span class="ec-fill"></span>' +
         button('layout', '分屏', '', 'ec-wide') +
         button('home', '返回模型', '', 'ec-link');
-      const extra = narrow() ? [] : state.side;
+      const extra = narrow() && !K.isPaired?.('economy') ? [] : state.side;
       const panes = [views[v.view]?.(id()) || '', ...extra.map((p, i) => companion(p, i))];
       const split = extra.length > 0;
       content.innerHTML =

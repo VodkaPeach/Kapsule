@@ -228,6 +228,10 @@
         pick(done.points, done.more);
         redraw();
       } else if (done.changes) {
+        if (done.mode === 'move' && K.crossPane('ui', done.changes.length === 1 && done.changes[0][0].capsuleId, e)) {
+          refresh();
+          return;
+        }
         const changes = done.changes
           .map(([n, v]) => [n, U.changed(E.row(E.key(n)).a, v)])
           .filter(([, v]) => Object.keys(v).length);
@@ -256,6 +260,14 @@
       if (id && !s.selected.includes(id)) E.show([id]);
       if (!s.player && e.pointerType !== 'touch') actions.menu();
     });
+    const editableCanvas = () => (!s.view || s.view === 'canvas') && !s.player && !s.walk;
+    E.useCapsule = (id, point) => {
+      if (!editableCanvas()) return E.host.toast('请回到可编辑的界面画布再放置胶囊');
+      const p = point && logical(point.clientX, point.clientY);
+      if (p && (!point.hit.closest('#ui-board,#ui-empty') || p.x < 0 || p.y < 0 || p.x > E.d.w || p.y > E.d.h))
+        return E.host.toast('请将胶囊拖到设备画面内');
+      E.capsule(id, p || undefined);
+    };
     const type = 'application/x-kapsule-interface';
     $('#ui-left').addEventListener('dragstart', (e) => {
       const b = e.target.closest('[draggable="true"]');
@@ -266,7 +278,7 @@
     });
     board.addEventListener('drop', (e) => {
       const data = e.dataTransfer.getData(type);
-      if (!data || s.player) return;
+      if (!data || !editableCanvas()) return;
       e.preventDefault();
       let payload;
       try {
@@ -281,6 +293,7 @@
       if (kind === 'piece' && Object.hasOwn(U.library, id)) E.insert(id, pt);
     });
     window.addEventListener('keydown', (e) => {
+      if (!K.acceptsKey('ui', e)) return;
       if (
         area.hidden ||
         document.querySelector('dialog[open]') ||

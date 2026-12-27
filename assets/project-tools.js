@@ -146,7 +146,9 @@
           const page = indices.slice(offset, offset + 50);
           entries.insertAdjacentHTML('beforeend', page.map(i => {
             const t = list[i];
-            return `<button data-visit="${i}"><span>${esc(t.name)}</span><small>${esc(t.path)} · ${esc(t.label)}</small></button>`;
+            return `<div class="ia-reference-row"><button data-visit="${i}"><span>${esc(t.name)}</span><small>${esc(t.path)} · ${esc(t.label)}</small></button>${
+              active() === t.area ? '' : K.besideButton(i, '在另一侧查看' + t.name, 'visit-beside')
+            }</div>`;
           }).join(''));
           offset += page.length;
           more.hidden = offset >= indices.length;
@@ -155,13 +157,13 @@
         more.onclick = () => {
           const i = offset;
           render();
-          entries.children[i].focus({ preventScroll: true });
+          entries.children[i].querySelector('[data-visit]').focus({ preventScroll: true });
         };
         entries.onclick = e => {
-          const button = e.target.closest('[data-visit]');
+          const button = e.target.closest('[data-visit],[data-visit-beside]');
           if (!button) return;
           panel.close();
-          host.navigate(list[button.dataset.visit]);
+          host.navigate(list[button.dataset.visit ?? button.dataset.visitBeside], { beside: 'visitBeside' in button.dataset });
         };
         render();
       }
