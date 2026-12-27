@@ -5,6 +5,18 @@ async function sample(p) {
   await p.click('#economy-tools [data-lab=sample]');
   await p.click('[data-io=apply]');
   await p.waitForSelector('.ec-grid');
+  const design = await p.evaluate(() => K.projectView.get().economy);
+  await p.selectOption('[name=ecDesk]', 'simulation');
+  await p.click('#economy-tools [data-lab=sim-example]');
+  await p.click('[data-io=apply]');
+  await p.click('#economy-tools [data-lab=sim-run]');
+  await p.waitForSelector('.ec-sim-session');
+  await p.click('[data-lab=sim-save]');
+  await p.fill('#ec-right [name=title]', '断网回看六局');
+  await p.click('[data-lab-form=simSave] [type=submit]');
+  await p.waitForSelector('[data-lab-form=simSave]', { state: 'hidden' });
+  await p.click('#btn-undo');
+  assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), design);
   await p.selectOption('[name=ecDesk]', 'flow');
 }
 async function offline(p, economy) {
@@ -30,6 +42,14 @@ async function offline(p, economy) {
   assert.match(await p.textContent('.ec-workshop'), /本次成交 255 金币/);
   await p.click('#btn-undo');
   assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
+  await choose('simulation');
+  await p.click('#ec-bar [data-id=records]');
+  await p.click('[data-lab=sim-resume]');
+  await p.waitForSelector('.ec-sim-session');
+  assert.match(await p.innerText('.ec-sim-session'), /1820 金币/);
+  assert.match(await p.innerText('.ec-sim-tick'), /第 6 \/ 6/);
+  assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
+  console.log('PASS simulator checkpoint restores original seed, model and wallet after offline relaunch');
   await choose('flow');
   console.log('PASS offline operation sample upgrade, shared shop receipt and undo');
   console.log(

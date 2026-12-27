@@ -45,6 +45,7 @@
         '。区间使用 keyId 和 endId，默认左闭右开。pair、band 另填 key2Id 和第二个输入。',
       'sample([curve:id],输入) 读取 ecCurves。origin 选 points、table、formula 或只读 reference。table 绑定 tableId、xId、yId。formula 用 [x] 代表坐标。ecPoints 的 at 是输入，amount 是输出。ecAdjustments 只写相对基础的改变，用 planId、definitionId 和 field、value、beforeValue 表示参数调整。ecPins 关联滑块，不改变基础值。',
       ...E.operationGuide(),
+      ...E.scenarioGuide(),
       'ecNodes 每行指定 stockId 或 ruleId 二选一并填写 x、y。图上展示不增加库存或执行次数。规则缺少必要配置时显式标为 draft: true，作为草稿保存。scaleLevelId 可关联当前工程的关卡比例。'
     ].join('\n');
 
@@ -86,6 +87,9 @@
 
   // Optional scene references travel as IDs only. A foreign ID alone cannot identify a local scene.
   X.translateEconomyContext = (r, ref) => {
+    if (r.routeRunId) r.routeRunId = ref('runs', r.routeRunId);
+    if (r.routeCaseId) r.routeCaseId = ref('cases', r.routeCaseId);
+    if (r.behaviorPlanId) r.behaviorPlanId = ref('behaviorPlans', r.behaviorPlanId);
     if (r.scaleLevelId) r.scaleLevelId = ref('levels', r.scaleLevelId);
     if (r.objectId) r.objectId = ref('objects', r.objectId);
     if (r.edgeIds) r.edgeIds = r.edgeIds.map((id) => ref('edges', id));
@@ -133,6 +137,9 @@
         r = maps[k]?.get(id);
       if (!r) continue;
       if (!all && k !== 'ecModels') for (const [to, id] of kids.get(t) || []) include(to, id);
+      if (!all && ['ecScenarios', 'ecStrategies'].includes(k))
+        for (const kind of owned)
+          for (const child of a[kind]) if (child.modelId === r.targetModelId) include(kind, child.id);
       if (!all && k === 'ecRules' && r.childId)
         for (const kind of owned)
           for (const child of a[kind]) if (child.modelId === r.childId) include(kind, child.id);
@@ -225,6 +232,13 @@
         'ecQueries',
         'ecTables',
         'ecSubjects',
+        'ecStrategies',
+        'ecDecisions',
+        'ecScenarios',
+        'ecSteps',
+        'ecInputs',
+        'ecRoutes',
+        'ecWatches',
         'ecRecipes',
         'ecParts',
         'ecStores',
@@ -243,7 +257,9 @@
     const refs = E.dependents(data, k, prev.id, true, c.ecReverse);
     if (c.d.scope !== 'all' || c.d.workspace !== 'economy') {
       const outside = refs.filter(
-        ([kind, r]) => ['ecCurves', 'ecPlans', 'ecTables'].includes(kind) && !c.included[kind].has(r.id)
+        ([kind, r]) =>
+          ['ecCurves', 'ecPlans', 'ecTables', 'ecScenarios', 'ecStrategies'].includes(kind) &&
+          !c.included[kind].has(r.id)
       );
       const tableIds = new Set(
         refs
@@ -323,7 +339,7 @@
     E.cascade(
       c.out,
       remove,
-      c.opt.mode === 'replace' && ['ecTables', 'ecCurves', 'ecPlans'].includes(scope)
+      c.opt.mode === 'replace' && ['ecTables', 'ecCurves', 'ecPlans', 'ecScenarios'].includes(scope)
         ? { kind: scope, ids: c.included[scope], included: c.included }
         : null
     );
@@ -420,6 +436,25 @@
     for (const r of d.ecRules)
       if (r.edgeIds?.some((id) => !s.edges.some((e) => e.id === id)))
         add(r.name + ' · 说明关系未匹配，推演不依赖这条连线');
+    c.trials = [];
+    const requested = new Set(c.included.ecScenarios);
+    for (const key of ['ecInputs', 'ecSteps', 'ecRoutes', 'ecWatches'])
+      for (const row of d[key]) if (c.included[key].has(row.id)) requested.add(row.scenarioId);
+    for (const q of d.ecScenarios
+      .filter((a) => requested.has(a.id) || c.included.ecStrategies.has(a.strategyId))
+      .slice(0, 5)) {
+      try {
+        const preview = E.campaign(s, q.id, {
+          rounds: Math.min(q.rounds ?? 1, 30),
+          limit: 2000,
+          compact: true
+        });
+        if (E.pendingStop(preview.stop.kind)) add(q.name + ' · ' + preview.stop.reason);
+        c.trials.push({ q, preview });
+      } catch (e) {
+        add(q.name + ' · ' + e.message);
+      }
+    }
     for (const message of issues) c.warnings.push('试算提示 · ' + message);
   };
   X.economyFigure = (c, esc) => {
@@ -456,6 +491,24 @@
         '</p></section>'
       );
     });
+    for (const { q, preview: r } of c.trials || []) {
+      const t = r.stats;
+      out.push(
+        '<section class="ec-import"><h4>' +
+          esc(q.name) +
+          ' · 推演预览</h4><p>' +
+          r.rounds.length +
+          ' 局 · 撤离成功 ' +
+          t.successes +
+          ' 次 · 失败 ' +
+          t.failures +
+          ' 次' +
+          (t.wallet == null ? '' : ' · 期末余额 ' + esc(t.wallet + ' ' + t.unit)) +
+          '</p><p>' +
+          esc((q.rounds ?? 1) > r.planned ? '只预览前 30 局' : r.stop.reason) +
+          '</p></section>'
+      );
+    }
     const changes = c.changes.filter(
       (r) => ['ecCells', 'ecPoints', 'ecAdjustments'].includes(r.k) && r.action !== '复用'
     );

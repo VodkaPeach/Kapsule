@@ -4298,6 +4298,7 @@
   });
   const economy = window.EC.createEditor({
     get: () => state,
+    project: () => current.id,
     toast: showToast,
     locate: locateCapsule,
     reveal: side => workspace.reveal(side),

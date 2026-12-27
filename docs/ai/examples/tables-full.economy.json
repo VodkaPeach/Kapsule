@@ -912,6 +912,13 @@
   "ecPorts": [],
   "ecLinks": [],
   "ecZones": [],
+  "ecStrategies": [],
+  "ecDecisions": [],
+  "ecScenarios": [],
+  "ecInputs": [],
+  "ecSteps": [],
+  "ecWatches": [],
+  "ecRoutes": [],
   "items": [
     {
       "id": "oxygen",

@@ -178,7 +178,7 @@
         (w === 'economy' ? '可省略整个 ecNodes 数组，由工作台排列展示。' : '可省略坐标和颜色，颜色格式为 #RRGGBB。'),
       rules[w],
       ...(w === 'progression' ? ['完整示例', JSON.stringify(window.PG.ship()), '增量示例', JSON.stringify(window.PG.deltaSample())] : []),
-      ...(w === 'economy' ? ['完整示例', JSON.stringify(window.EC.ship()), '增量示例', JSON.stringify(window.EC.deltaSample()), '表格、曲线和方案示例', JSON.stringify(window.EC.labSample()), '联动修改', JSON.stringify(window.EC.labDelta()), '商店、配方及撤离示例', JSON.stringify(window.EC.workshop()), '回收与维修改动', JSON.stringify(window.EC.workshopDelta())] : []),
+      ...(w === 'economy' ? ['完整示例', JSON.stringify(window.EC.ship()), '增量示例', JSON.stringify(window.EC.deltaSample()), '表格、曲线和方案示例', JSON.stringify(window.EC.labSample()), '联动修改', JSON.stringify(window.EC.labDelta()), '商店、配方及撤离示例', JSON.stringify(window.EC.workshop()), '回收与维修改动', JSON.stringify(window.EC.workshopDelta()), '多局策略及观察项示例', JSON.stringify(window.EC.voyage()), '推演条件改动', JSON.stringify(window.EC.voyageDelta())] : []),
       ...(w === 'behavior' ? ['沉船打捞示例', JSON.stringify(window.SB.ship()), '多图组合示例', JSON.stringify(window.SB.combination()), '增量示例', JSON.stringify(window.SB.deltaSample())] : []),
       ...(w === 'level'
         ? [

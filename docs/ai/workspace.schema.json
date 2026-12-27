@@ -76,7 +76,9 @@
         "ecDrops",
         "ecEndings",
         "ecBins",
-        "behaviorScenes"
+        "behaviorScenes",
+        "ecScenarios",
+        "ecStrategies"
       ]
     },
     "mode": {
@@ -1006,6 +1008,62 @@
         },
         "behaviorSignals": {
           "$ref": "#/$defs/behaviorIdList"
+        },
+        "ecStrategies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecDecisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecScenarios": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecInputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecSteps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecWatches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecRoutes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -2349,6 +2407,48 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/behaviorSignals"
+      }
+    },
+    "ecStrategies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecStrategies"
+      }
+    },
+    "ecDecisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecDecisions"
+      }
+    },
+    "ecScenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecScenarios"
+      }
+    },
+    "ecInputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecInputs"
+      }
+    },
+    "ecSteps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecSteps"
+      }
+    },
+    "ecWatches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecWatches"
+      }
+    },
+    "ecRoutes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecRoutes"
       }
     }
   },
@@ -8255,7 +8355,8 @@
               "feeStockId",
               "failureFee",
               "roundAt",
-              "pieceCount"
+              "pieceCount",
+              "carryTimer"
             ]
           },
           "uniqueItems": true
@@ -8438,6 +8539,9 @@
             "string"
           ],
           "maxLength": 1024
+        },
+        "carryTimer": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
@@ -15153,6 +15257,10 @@
         "notes": {
           "type": "string"
         },
+        "everyRounds": {
+          "type": "integer",
+          "minimum": 0
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -15161,7 +15269,8 @@
               "fee",
               "refresh",
               "interval",
-              "notes"
+              "notes",
+              "everyRounds"
             ]
           },
           "uniqueItems": true
@@ -16235,6 +16344,804 @@
         }
       },
       "additionalProperties": false
+    },
+    "ecStrategies": {
+      "title": "玩家策略",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetModelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "knowledge": {
+          "enum": [
+            "known",
+            "estimate",
+            "limited",
+            "all"
+          ]
+        },
+        "stockIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "knownIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "errorRate": {
+          "type": "number"
+        },
+        "mistake": {
+          "type": "number"
+        },
+        "delay": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "behaviorPlanId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "knowledge",
+              "stockIds",
+              "knownIds",
+              "errorRate",
+              "mistake",
+              "delay",
+              "behaviorPlanId",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecDecisions": {
+      "title": "策略选择",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "strategyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cueId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "omit": {
+          "type": "boolean"
+        },
+        "condition": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "priority": {
+          "type": "number"
+        },
+        "weight": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "preference": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "actionId",
+              "omit",
+              "condition",
+              "priority",
+              "weight",
+              "preference",
+              "fallback",
+              "order",
+              "enabled"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecScenarios": {
+      "title": "推演方案",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetModelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strategyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": "string"
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "program": {
+          "enum": [
+            "model",
+            "steps"
+          ]
+        },
+        "stopIf": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "timeLimit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxSteps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manual": {
+          "enum": [
+            "ask",
+            "default",
+            "random",
+            "split",
+            "unverified"
+          ]
+        },
+        "requiredStockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requiredAmount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "recoveryIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "closedSources": {
+          "type": "boolean"
+        },
+        "carryIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "roundDefId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "previousDefId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lossDefId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "routeRunId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "routeCaseId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caseSeed": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "planId",
+              "strategyId",
+              "seed",
+              "rounds",
+              "program",
+              "stopIf",
+              "timeLimit",
+              "maxSteps",
+              "manual",
+              "requiredStockId",
+              "requiredAmount",
+              "recoveryIds",
+              "closedSources",
+              "carryIds",
+              "roundDefId",
+              "previousDefId",
+              "lossDefId",
+              "routeRunId",
+              "routeCaseId",
+              "caseSeed",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecInputs": {
+      "title": "推演输入",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exitChance": {
+          "type": "boolean"
+        },
+        "distribution": {
+          "enum": [
+            "fixed",
+            "uniform",
+            "normal",
+            "triangle",
+            "weighted",
+            "curve",
+            "empirical"
+          ]
+        },
+        "amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "low": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "high": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "deviation": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "samples": {
+          "type": "string"
+        },
+        "curveId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "streamKey": {
+          "type": "string"
+        },
+        "correlation": {
+          "type": "string"
+        },
+        "reverse": {
+          "type": "boolean"
+        },
+        "once": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "rounding": {
+          "enum": [
+            "none",
+            "floor",
+            "ceil",
+            "round",
+            "trunc"
+          ]
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "definitionId",
+              "stockId",
+              "exitChance",
+              "amount",
+              "low",
+              "high",
+              "deviation",
+              "samples",
+              "curveId",
+              "streamKey",
+              "correlation",
+              "reverse",
+              "once",
+              "order",
+              "rounding"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecSteps": {
+      "title": "推演步骤",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "enum": [
+            "perform",
+            "force",
+            "skip",
+            "wait",
+            "signal",
+            "give",
+            "take",
+            "set",
+            "assign",
+            "hold",
+            "resume",
+            "strategy",
+            "judge",
+            "stop"
+          ]
+        },
+        "placement": {
+          "enum": [
+            "script",
+            "before",
+            "after",
+            "at",
+            "index"
+          ]
+        },
+        "order": {
+          "type": "number"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eventIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cueId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moment": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "condition": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "ruleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "variableId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strategyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signal": {
+          "type": "string"
+        },
+        "alternativeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manual": {
+          "enum": [
+            "ask",
+            "default",
+            "random",
+            "split",
+            "unverified"
+          ]
+        },
+        "defaultAnswer": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "chance": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "order",
+              "round",
+              "eventIndex",
+              "cueId",
+              "moment",
+              "condition",
+              "ruleId",
+              "stockId",
+              "amount",
+              "variableId",
+              "strategyId",
+              "signal",
+              "alternativeId",
+              "manual",
+              "defaultAnswer",
+              "chance",
+              "enabled"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecWatches": {
+      "title": "观察项",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric": {
+          "enum": [
+            "stock",
+            "definition",
+            "formula",
+            "wallet",
+            "income",
+            "expense",
+            "profit",
+            "losses",
+            "elapsed",
+            "round",
+            "stage",
+            "action",
+            "event"
+          ]
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formula": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "unit": {
+          "type": "string"
+        },
+        "ruleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matchText": {
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "number",
+            "bar",
+            "trend"
+          ]
+        },
+        "maximum": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "compare": {
+          "enum": [
+            "lt",
+            "le",
+            "eq",
+            "ge",
+            "gt",
+            "ne"
+          ]
+        },
+        "threshold": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "condition": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "pause": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "stockId",
+              "definitionId",
+              "formula",
+              "unit",
+              "ruleId",
+              "matchText",
+              "style",
+              "maximum",
+              "compare",
+              "threshold",
+              "condition",
+              "pause",
+              "enabled"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecRoutes": {
+      "title": "关卡输入",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "scenarioId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric": {
+          "enum": [
+            "duration",
+            "resource",
+            "item",
+            "exit"
+          ]
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string"
+        },
+        "factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "insteadIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "stockId",
+              "key",
+              "factor",
+              "insteadIds"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
     }
   },
   "allOf": [
@@ -16390,7 +17297,14 @@
               "ecZones": false,
               "behaviorScenes": false,
               "behaviorObjects": false,
-              "behaviorSignals": false
+              "behaviorSignals": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false
             }
           },
           "attachments": false,
@@ -16530,7 +17444,14 @@
           "ecZones": false,
           "behaviorScenes": false,
           "behaviorObjects": false,
-          "behaviorSignals": false
+          "behaviorSignals": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false
         },
         "anyOf": [
           {
@@ -16794,7 +17715,14 @@
               "ecZones": false,
               "behaviorScenes": false,
               "behaviorObjects": false,
-              "behaviorSignals": false
+              "behaviorSignals": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false
             }
           },
           "levels": false,
@@ -16932,7 +17860,14 @@
           "ecZones": false,
           "behaviorScenes": false,
           "behaviorObjects": false,
-          "behaviorSignals": false
+          "behaviorSignals": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false
         },
         "anyOf": [
           {
@@ -17243,7 +18178,14 @@
               "ecZones": false,
               "behaviorScenes": false,
               "behaviorObjects": false,
-              "behaviorSignals": false
+              "behaviorSignals": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false
             }
           },
           "attachments": false,
@@ -17383,7 +18325,14 @@
           "ecZones": false,
           "behaviorScenes": false,
           "behaviorObjects": false,
-          "behaviorSignals": false
+          "behaviorSignals": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false
         },
         "anyOf": [
           {
@@ -17606,7 +18555,14 @@
               "ecZones": false,
               "behaviorScenes": false,
               "behaviorObjects": false,
-              "behaviorSignals": false
+              "behaviorSignals": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false
             }
           },
           "growthRefs": false,
@@ -17712,7 +18668,14 @@
           "ecZones": false,
           "behaviorScenes": false,
           "behaviorObjects": false,
-          "behaviorSignals": false
+          "behaviorSignals": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false
         },
         "anyOf": [
           {
@@ -18324,7 +19287,14 @@
               "ecZones": false,
               "behaviorScenes": false,
               "behaviorObjects": false,
-              "behaviorSignals": false
+              "behaviorSignals": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false
             }
           },
           "taskId": false,
@@ -18374,7 +19344,14 @@
           "ecZones": false,
           "behaviorScenes": false,
           "behaviorObjects": false,
-          "behaviorSignals": false
+          "behaviorSignals": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false
         },
         "anyOf": [
           {
@@ -19047,7 +20024,9 @@
               "ecOffers",
               "ecDrops",
               "ecEndings",
-              "ecBins"
+              "ecBins",
+              "ecScenarios",
+              "ecStrategies"
             ]
           },
           "refs": false,
@@ -19454,6 +20433,41 @@
             "required": [
               "ecZones"
             ]
+          },
+          {
+            "required": [
+              "ecStrategies"
+            ]
+          },
+          {
+            "required": [
+              "ecDecisions"
+            ]
+          },
+          {
+            "required": [
+              "ecScenarios"
+            ]
+          },
+          {
+            "required": [
+              "ecInputs"
+            ]
+          },
+          {
+            "required": [
+              "ecSteps"
+            ]
+          },
+          {
+            "required": [
+              "ecWatches"
+            ]
+          },
+          {
+            "required": [
+              "ecRoutes"
+            ]
           }
         ],
         "if": {
@@ -19648,6 +20662,41 @@
             {
               "required": [
                 "ecZones"
+              ]
+            },
+            {
+              "required": [
+                "ecStrategies"
+              ]
+            },
+            {
+              "required": [
+                "ecDecisions"
+              ]
+            },
+            {
+              "required": [
+                "ecScenarios"
+              ]
+            },
+            {
+              "required": [
+                "ecInputs"
+              ]
+            },
+            {
+              "required": [
+                "ecSteps"
+              ]
+            },
+            {
+              "required": [
+                "ecWatches"
+              ]
+            },
+            {
+              "required": [
+                "ecRoutes"
               ]
             }
           ],
@@ -20152,6 +21201,96 @@
                   "unset": false
                 }
               }
+            },
+            "ecStrategies": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "targetModelId"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecDecisions": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "strategyId",
+                  "name",
+                  "cueId"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecScenarios": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "targetModelId"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecInputs": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "scenarioId",
+                  "distribution"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecSteps": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "scenarioId",
+                  "name",
+                  "command",
+                  "placement"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecWatches": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "scenarioId",
+                  "metric"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecRoutes": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "scenarioId",
+                  "ruleId",
+                  "metric"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
             }
           },
           "allOf": [
@@ -20462,6 +21601,50 @@
                   }
                 }
               }
+            },
+            {
+              "if": {
+                "properties": {
+                  "scope": {
+                    "const": "ecScenarios"
+                  }
+                },
+                "required": [
+                  "scope"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ecScenarios"
+                ],
+                "properties": {
+                  "ecScenarios": {
+                    "minItems": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "scope": {
+                    "const": "ecStrategies"
+                  }
+                },
+                "required": [
+                  "scope"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ecStrategies"
+                ],
+                "properties": {
+                  "ecStrategies": {
+                    "minItems": 1
+                  }
+                }
+              }
             }
           ]
         }
@@ -20647,7 +21830,14 @@
               "ecChannels": false,
               "ecPorts": false,
               "ecLinks": false,
-              "ecZones": false
+              "ecZones": false,
+              "ecStrategies": false,
+              "ecDecisions": false,
+              "ecScenarios": false,
+              "ecInputs": false,
+              "ecSteps": false,
+              "ecWatches": false,
+              "ecRoutes": false
             }
           },
           "growthShared": false,
@@ -20704,7 +21894,14 @@
           "ecChannels": false,
           "ecPorts": false,
           "ecLinks": false,
-          "ecZones": false
+          "ecZones": false,
+          "ecStrategies": false,
+          "ecDecisions": false,
+          "ecScenarios": false,
+          "ecInputs": false,
+          "ecSteps": false,
+          "ecWatches": false,
+          "ecRoutes": false
         },
         "anyOf": [
           {

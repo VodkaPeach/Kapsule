@@ -212,7 +212,7 @@
       unit = wallet ? sc.stockUnit(m.ecStocks.get(wallet)) : '';
     const priced = sc.stocks.filter((s) => s.price !== undefined);
     const occurred = new Set(),
-      locked = new Map();
+      locked = new Map(options.carry?.locked);
     let time = 0,
       outcome = 'running',
       ended = '',
@@ -255,7 +255,8 @@
         e.settlement = o.settled;
         if (o.bins.length) e.bins = o.measures;
         if (o.jobs.length)
-          e.jobs = o.jobs.map(({ ruleId, recipeId, start, due, times }) => ({
+          e.jobs = o.jobs.map(({ ruleId, recipeId, start, due, times, heldAt }) => ({
+            ...(heldAt == null ? {} : { heldAt }),
             ruleId,
             recipeId,
             start,
@@ -302,7 +303,7 @@
     }
     const startContext = env();
     for (const s of priced)
-      if (s.priceAt === 'receive' && balances.get(s.id) > 0) {
+      if (s.priceAt === 'receive' && balances.get(s.id) > 0 && !locked.has(s.id)) {
         try {
           locked.set(s.id, quote(s, startContext));
         } catch {
@@ -342,7 +343,9 @@
         if (r.kind === 'exit') {
           if (outcome !== 'running') return skip('已完成撤离判定');
           const success =
-            !forced && condition && (options.outcome || model.outcome || 'success') === 'success';
+            !forced &&
+            condition &&
+            (options.session?.exit(x) || options.outcome || model.outcome || 'success') === 'success';
           const losses = success
             ? []
             : (r.lossIds || []).map((id) => {
@@ -474,6 +477,7 @@
         issues
       };
       E.process(api);
+      o.locked = locked;
     } else
       for (const r of sc.rules) {
         if (forced && outcome === 'running' && r.kind !== 'exit')

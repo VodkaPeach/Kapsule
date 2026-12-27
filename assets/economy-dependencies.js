@@ -200,6 +200,11 @@
       'ecDisposals',
       'ecLinks',
       'ecChannels',
+      'ecDecisions',
+      'ecInputs',
+      'ecRoutes',
+      'ecWatches',
+      'ecSteps',
       'ecLots'
     ]) {
       const field = owners[kind];

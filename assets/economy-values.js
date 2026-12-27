@@ -210,6 +210,7 @@
     const grid = () => (tables ??= E.tableContext(sc, api));
     const curve = () => (curves ??= E.curveContext(sc, api));
     function invoke(op, args, evaluate) {
+      check(!sc.limited, '策略只能通过已公开的数值读取表格或曲线');
       const id = (a, tag) => {
         check(a?.ref?.startsWith(tag + ':'), '请为函数选择' + E.labels[E.expressionRefs[tag]]);
         return a.ref.slice(tag.length + 1);
@@ -244,6 +245,7 @@
             return a.quantity;
           }
           if (key.startsWith('cell:')) {
+            check(!sc.limited, '策略只能读取已公开的数值');
             const cell = m.ecCells.get(key.slice(5));
             check(cell, '单元格已失效');
             return grid().read(cell.rowId, cell.columnId).quantity;

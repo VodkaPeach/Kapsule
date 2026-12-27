@@ -1809,6 +1809,13 @@
       "tone": "orange"
     }
   ],
+  "ecStrategies": [],
+  "ecDecisions": [],
+  "ecScenarios": [],
+  "ecInputs": [],
+  "ecSteps": [],
+  "ecWatches": [],
+  "ecRoutes": [],
   "items": [
     {
       "id": "oxygen",

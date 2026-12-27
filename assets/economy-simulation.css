@@ -1,0 +1,631 @@
+/* The route, ledger and watch list share one cursor. Keep the scrubber visible on small screens. */
+#economy-tools .ec-desk-actions[data-desk='simulation'] {
+  min-width: 0;
+}
+#economy-tools select[data-lab-field^='sim'] {
+  min-width: 76px;
+  width: auto;
+  max-width: 165px;
+  flex: 0 1 auto;
+}
+#ec-right [data-sim-fields] textarea {
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 70px;
+}
+.ec-sim-body,
+.ec-sim-session {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.ec-sim-body {
+  padding: 0 18px 14px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.ec-sim-body > * {
+  flex-shrink: 0;
+}
+.ec-sim-body > section {
+  border-bottom: 1px solid var(--border-default);
+  padding-block: 10px;
+}
+.ec-sim-body > .ec-head,
+.ec-sim-body > section > .ec-head {
+  background: transparent;
+  padding-inline: 0;
+  gap: 10px;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 32px;
+}
+.ec-sim-body .ec-head h3 {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-width: 0;
+  line-height: 1.45;
+  font-size: 14px;
+}
+.ec-sim-body .ec-note,
+.ec-sim-body .ec-warn {
+  overflow-wrap: anywhere;
+}
+.ec-sim-body .ec-link {
+  white-space: normal;
+  text-align: left;
+  max-width: 100%;
+  height: auto;
+  min-height: 28px;
+  overflow-wrap: anywhere;
+}
+.ec-sim-spec {
+  display: grid;
+  grid-template-columns: minmax(110px, 32%) 1fr;
+  gap: 14px;
+  align-items: center;
+  padding-block: 6px;
+  border-top: 1px solid var(--border-subtle, var(--border-default));
+}
+.ec-sim-spec > span {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+.ec-sim-spec > .ec-link {
+  padding-inline: 0;
+  justify-content: flex-start;
+}
+.ec-sim-fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.5;
+  margin-block: 6px;
+  font-size: 12px;
+}
+.ec-sim-fact > span {
+  color: var(--ink-secondary);
+}
+.ec-sim-fact > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ec-sim-fact > b {
+  max-width: 65%;
+  text-align: right;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.ec-sim-transport {
+  padding: 10px 18px;
+  flex: none;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-default);
+}
+.ec-sim-controls,
+.ec-sim-tick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ec-sim-tick {
+  flex-wrap: nowrap;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.ec-sim-tick input {
+  flex: 1;
+  min-width: 30px;
+  accent-color: var(--accent);
+  height: 20px;
+  cursor: pointer;
+}
+.ec-sim-tick span {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ec-sim-tick strong {
+  white-space: nowrap;
+}
+#ec-content .ec-sim-controls select {
+  max-width: 103px;
+  width: auto;
+}
+#ec-content .ec-sim-tick input {
+  width: auto;
+  max-width: none;
+  height: 20px;
+  flex: 1;
+  min-width: 30px;
+}
+#ec-content .ec-sim-setup select {
+  width: auto;
+  max-width: min(220px, 90%);
+  margin-right: 12px;
+}
+.ec-sim-tick .ec-sim-branch-title {
+  color: var(--ink-primary);
+  max-width: 24%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 550;
+}
+.ec-sim-setup .ec-actions {
+  margin: 8px 0 2px;
+}
+#ec-content .ec-sim-body h3 {
+  font-size: 14px;
+}
+#ec-content .ec-sim-setup > section:first-of-type h3 {
+  font-size: 16px;
+}
+.ec-sim-rounds {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-padding: 4px;
+  border-bottom: 1px solid var(--border-default);
+}
+.ec-sim-rounds button:not(.ec-btn) {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  min-width: 75px;
+  white-space: nowrap;
+  padding: 11px 10px 7px;
+  flex: 1;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  border-bottom: 2px solid transparent;
+}
+.ec-sim-rounds button b {
+  display: block;
+  margin-top: 4px;
+  font-weight: 550;
+}
+.ec-sim-rounds button:hover,
+.ec-sim-reading:hover,
+.ec-sim-row:hover {
+  background: var(--bg-hover);
+}
+.ec-sim-rounds button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ec-sim-rounds .ec-btn {
+  align-self: center;
+}
+.ec-sim-readings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px 0 10px;
+}
+.ec-sim-reading,
+.ec-sim-metric {
+  flex: 1 1 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  font: inherit;
+  color: var(--ink-primary);
+  gap: 4px;
+  background: none;
+  border: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 2px 6px;
+}
+.ec-sim-reading {
+  cursor: pointer;
+}
+.ec-sim-reading > span,
+.ec-sim-metric > span {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.ec-sim-reading b,
+.ec-sim-metric b {
+  font-size: 18px;
+  font-weight: 570;
+}
+.ec-sim-reading.ec-warn b::before {
+  content: '! ';
+  font-weight: 600;
+}
+.ec-sim-reading svg {
+  display: block;
+  max-width: 160px;
+  width: 100%;
+  height: 18px;
+  color: var(--ec-c2);
+  margin-top: 1px;
+}
+.ec-sim-reading polyline {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.ec-sim-job progress,
+.ec-sim-reading progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  accent-color: var(--ec-c0);
+  margin-top: 6px;
+  border: 0;
+  background: var(--border-default);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ec-sim-session progress::-webkit-progress-bar {
+  background: var(--border-default);
+}
+.ec-sim-session progress::-webkit-progress-value {
+  background: var(--ec-c0);
+}
+.ec-sim-session .ec-warn progress::-webkit-progress-value {
+  background: var(--ec-c1);
+}
+.ec-sim-body > .ec-sim-active {
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-panel);
+  border-radius: 6px;
+}
+.ec-sim-active > .ec-note,
+.ec-sim-active > .ec-warn {
+  text-align: center;
+  line-height: 1.5;
+  padding: 0;
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+.ec-sim-transaction {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(95px, 25%) minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+}
+.ec-sim-single {
+  grid-column: 1/-1;
+  justify-self: center;
+}
+.ec-sim-legs {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ec-sim-leg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ec-sim-end {
+  flex: 1 1 72px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.ec-sim-end b,
+.ec-sim-rule small {
+  display: block;
+  font-weight: 500;
+}
+.ec-sim-end b {
+  color: var(--ink-secondary);
+}
+.ec-sim-rule {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  line-height: 1.5;
+}
+.ec-sim-rule small {
+  font-size: 11px;
+}
+.ec-sim-arrow {
+  color: var(--ec-c0);
+  font-size: 11px;
+  flex: 1 1 50px;
+  padding-bottom: 6px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.ec-sim-arrow i {
+  margin-inline: 4px;
+  display: block;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+}
+.ec-sim-arrow i::after {
+  content: '';
+  display: block;
+  border-right: 1px solid currentColor;
+  border-top: 1px solid currentColor;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  position: absolute;
+  right: 0;
+  top: -3px;
+}
+.ec-sim-job {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.ec-sim-job progress {
+  flex: 1;
+  min-width: 36px;
+  margin-top: 0;
+}
+.ec-sim-list {
+  position: relative;
+  min-height: 132px;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.ec-sim-row,
+.ec-sim-list-head {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 98px 78px;
+  grid-auto-flow: column;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 10px;
+  line-height: 1.45;
+}
+.ec-sim-list-head {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  padding-top: 14px;
+}
+.ec-sim-row {
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-default);
+  font: inherit;
+  text-align: left;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+.ec-sim-row > time,
+.ec-sim-row small {
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.ec-sim-row > span b {
+  font-weight: 550;
+}
+.ec-sim-row small {
+  display: block;
+  margin-top: 4px;
+}
+.ec-sim-row em {
+  font: inherit;
+  font-size: 11px;
+  padding-left: 8px;
+  color: var(--ec-c1);
+}
+.ec-sim-row > b,
+.ec-sim-list-head > span:last-child {
+  text-align: right;
+  font-weight: 500;
+}
+.ec-sim-row.selected {
+  box-shadow: inset 3px 0 var(--accent);
+  background: var(--accent-soft);
+}
+.ec-sim-decision {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.ec-sim-decision .ec-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 30px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ec-sim-comparisons {
+  display: flex;
+  overflow: auto;
+  gap: 18px;
+  scroll-snap-type: x proximity;
+  padding-bottom: 12px;
+}
+.ec-sim-comparisons section {
+  flex: 1 0 185px;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.ec-sim-comparisons section > .ec-link {
+  padding-inline: 0;
+  font-size: 15px;
+}
+.ec-sim-matrix {
+  overflow: auto;
+  flex: 1;
+  min-height: 140px;
+}
+.ec-sim-matrix table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ec-sim-matrix caption {
+  text-align: left;
+  font-weight: 550;
+  padding: 10px 0;
+}
+.ec-sim-matrix td,
+.ec-sim-matrix th {
+  border-top: 1px solid var(--border-default);
+  padding: 5px 8px;
+}
+.ec-sim-matrix th {
+  min-width: 68px;
+  color: var(--ink-secondary);
+  font-weight: 500;
+  position: sticky;
+  background: var(--bg-panel);
+  top: 0;
+  overflow-wrap: anywhere;
+}
+.ec-sim-matrix th:first-child {
+  left: 0;
+  text-align: left;
+  min-width: 40px;
+}
+.ec-sim-matrix thead th {
+  z-index: 1;
+}
+.ec-sim-matrix thead th:first-child {
+  z-index: 2;
+}
+.ec-sim-matrix .ec-link {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ec-sim-session:not(.ec-still) .ec-sim-arrow i::before {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+    top: -2px;
+    border-radius: 50%;
+    animation: ec-flow-marker 0.4s ease-out both;
+  }
+  @keyframes ec-flow-marker {
+    from {
+      left: 0;
+    }
+    to {
+      left: calc(100% - 5px);
+    }
+  }
+}
+@container ec-pane (max-width:610px) {
+  .ec-sim-transport {
+    padding: 8px 10px;
+  }
+  .ec-sim-body {
+    padding-inline: 10px;
+    scrollbar-gutter: auto;
+  }
+  .ec-sim-controls {
+    gap: 5px;
+  }
+  .ec-sim-controls .ec-btn,
+  #ec-content .ec-sim-controls select {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .ec-sim-tick {
+    gap: 6px;
+  }
+  #ec-content .ec-sim-tick span {
+    font-size: 11px;
+  }
+  .ec-sim-controls .ec-fill {
+    display: none;
+  }
+  .ec-sim-row,
+  .ec-sim-list-head {
+    grid-template-columns: 56px minmax(0, 1fr) 61px 53px;
+    gap: 4px;
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .ec-sim-row > time,
+  .ec-sim-row small {
+    font-size: 11px;
+  }
+  .ec-sim-end,
+  .ec-sim-arrow {
+    flex-basis: 100%;
+  }
+  .ec-sim-reading,
+  .ec-sim-metric {
+    flex-basis: 40%;
+  }
+  .ec-sim-reading b {
+    font-size: 16px;
+  }
+  .ec-sim-readings {
+    gap: 6px;
+    padding-block: 9px;
+  }
+  .ec-sim-rule {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .ec-sim-transaction {
+    grid-template-columns: minmax(0, 1fr) minmax(76px, 24%) minmax(0, 1fr);
+  }
+  .ec-sim-body > .ec-sim-active {
+    padding: 10px 6px;
+  }
+  .ec-sim-rounds button:not(.ec-btn) {
+    min-width: 67px;
+    font-size: 11px;
+  }
+  .ec-sim-spec {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .ec-sim-list {
+    min-height: 260px;
+  }
+}
+@container ec-center (max-width:425px) {
+  #ec-bar .ec-sim-tabs {
+    gap: 1px;
+  }
+  #ec-bar .ec-sim-tabs button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+}
