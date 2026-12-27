@@ -256,7 +256,10 @@
             ? K.choice(
                 'restore',
                 '恢复所有工作区，自动保留当前版本',
-                list.map((s) => [s.id, s.name + ' · ' + new Date(s.time).toLocaleString()]),
+                list.map((s) => [
+                  s.id,
+                  s.name + ' · ' + (Number.isFinite(s.time) && s.time > 0 ? new Date(s.time).toLocaleString() : '未记录时间')
+                ]),
                 selected
               )
             : ''),

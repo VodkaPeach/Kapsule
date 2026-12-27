@@ -9,7 +9,9 @@
     run: '走查与推演'
   };
   const X = () => window.WorkspaceIO;
-  const format = (time) => (time ? new Date(time).toLocaleString('zh-CN', { hour12: false }) : '未记录时间');
+  const timestamp = (time) => (Number.isFinite(time) && time > 0 ? time : 0);
+  const format = (time) =>
+    timestamp(time) ? new Date(time).toLocaleString('zh-CN', { hour12: false }) : '未记录时间';
   const action = (id, title) => `<button data-history="${id}">${title}</button>`;
   const options = (entries) =>
     Object.entries(entries)
@@ -155,10 +157,9 @@
             (!area.value || area.value === r.area) &&
             (!type.value || type.value === r.type) &&
             `${r.object || ''} ${r.name}`.toLowerCase().includes(term) &&
-            r.time >= start &&
-            r.time <= end
+            ((!from.value && !until.value) || (timestamp(r.time) && r.time >= start && r.time <= end))
         )
-        .sort((a, b) => b.time - a.time);
+        .sort((a, b) => timestamp(b.time) - timestamp(a.time));
       records.innerHTML =
         shown
           .slice(0, limit)

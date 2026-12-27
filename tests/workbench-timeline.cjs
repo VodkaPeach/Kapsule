@@ -23,7 +23,8 @@ function example() {
   const { snapshots, ...data } = s;
   const time = Date.now() - 1000;
   s.snapshots = [
-    { id: 'before', name: '导入前 · 关卡设计', time, autoImport: true, data: structuredClone(data) }
+    { id: 'before', name: '导入前 · 关卡设计', time, autoImport: true, data: structuredClone(data) },
+    { id: 'undated', name: '无日期的旧进度', data: structuredClone(data) }
   ];
   s.exchange.records.unshift({
     time,
@@ -61,7 +62,16 @@ suite(async (browser) => {
   const s = example();
   await upload(p, s);
   await p.getByText(/已打开工程文件/).waitFor();
+  await p.click('#btn-io-menu');
+  await p.click('[data-action=snapshots]');
+  assert.match(await p.textContent('dialog[open] [name=restore]'), /无日期的旧进度 · 未记录时间/);
+  await p.keyboard.press('Escape');
   await timeline();
+  await choose('无日期的旧进度');
+  assert.match(await p.innerText('#ia-record'), /未记录时间/);
+  await p.fill('#ia-time-until', '2030-01-01');
+  assert.equal(await p.locator('#ia-records').getByText('无日期的旧进度').count(), 0);
+  await p.click('#ia-time-clear');
   await p.selectOption('#ia-time-area', 'level');
   await p.selectOption('#ia-time-type', 'version');
   const rows = p.locator('#ia-records [data-record]');
