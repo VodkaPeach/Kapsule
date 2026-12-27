@@ -232,6 +232,13 @@
         }
       }
     }
+    E.deliverFromProject = format => {
+      L.go('delivery');
+      if (st.cfg.format !== format) {
+        st.cfg.format = format;
+        changed();
+      }
+    };
     function changed(full = true) {
       invalidate();
       st.dirty = true;

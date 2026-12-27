@@ -245,6 +245,7 @@
       attachments: [],
       copyId: X.uid()
     };
+    let reviewed = false;
     const temp = host.temporary(),
       modes = Object.entries(X.modes).filter(
         ([v]) =>
@@ -364,6 +365,7 @@
         failed = e;
       }
       if (c) {
+        if (!reviewed) { K.taskJournal.review(opt); reviewed = true; }
         const progress = c.growthReview && window.PG.progressHeader(c);
         fields += '<strong>' + countText(progress?.counts || c.counts) + '</strong>';
         if (d.workspace === 'behavior') fields += window.SB.reviewText(c,target,details);

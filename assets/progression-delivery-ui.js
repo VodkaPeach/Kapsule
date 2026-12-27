@@ -47,13 +47,13 @@
     if (opt.includeNotes) hints.push('已包含设计备注，请核对分享范围。');
     return hints.join('');
   }
-  function open(e) {
+  function open(e,format) {
     const d = dialog('交付成长设计', '', 'pg-delivery');
     const root = d.querySelector('.pg-content');
     const footer = document.createElement('footer');
     d.append(footer);
     const a = e.a.root || e.a;
-    let opt = initial(e),
+    let opt = {...initial(e), ...(format ? {format} : {})},
       key = '',
       active = null;
     const setInfo = (text, warn = false) => {
@@ -340,6 +340,7 @@
     render();
   }
   P.modules.push((e) => {
+    P.deliverFromProject = format => open(e,format);
     e.actions.deliver = () => open(e);
   });
 })();

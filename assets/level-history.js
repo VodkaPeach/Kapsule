@@ -38,14 +38,14 @@
   const stamp = (o) => (o && L.placed(o) ? '(' + L.fmt(o.x) + ', ' + L.fmt(o.y) + ')' : '待布置');
   function install(e) {
     const { ui, actions } = e;
-    function versions() {
+    function versions(preferred) {
       const level = e.sc.level,
         s = e.sc.s,
         d = s.levelDesign;
       const list = () => d.versions.filter((v) => v.levelId === level.id);
       const root = dialog('关卡快照 · ' + level.name, '', 'ld-wide'),
         body = root.querySelector('.ld-content');
-      let active = list()[0],
+      let active = list().find(v => v.id === preferred) || list()[0],
         floor;
       const render = () => {
         const top = row(
@@ -223,6 +223,7 @@
       );
       render();
     }
+    L.openVersion = versions;
     actions.versions = versions;
     hook(
       e,

@@ -170,10 +170,14 @@
       }
     };
 
-    function go(id) {
+    function go(id, { edit = false } = {}) {
       panel.close();
-      if (active() !== id) switchTo(id);
+      // Opening a different desk in the same editor can also displace an unfinished form.
+      if (edit && id === 'economy' && active() === id) {
+        if (!switchTo(id, { temporary:true, after() {} })) return false;
+      } else if (active() !== id && !switchTo(id)) return false;
       entries.get(active()).button.focus({ preventScroll: true });
+      return active() === id;
     }
     for (const [id, { button }] of entries)
       button.onclick = () => id === active() ? menu(button) : go(id);

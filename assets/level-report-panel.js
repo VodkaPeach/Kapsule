@@ -41,6 +41,7 @@
         compare: []
       };
     };
+    L.openRun = id => show(lookup(id));
     function show(r, resume) {
       remember(r);
       enter(r);

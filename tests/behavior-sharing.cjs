@@ -64,6 +64,8 @@ suite(async (browser) => {
   const project = () => p.evaluate(() => sb.host.project());
   const original = await project();
   await p.click('#btn-workspace');
+  // The local shortcut now starts at the current selection. This case transfers all plans.
+  await p.selectOption('#exchange [name=scope]', 'all');
   await p.locator('#exchange summary').filter({ hasText: '随附胶囊' }).click();
   const action = raw.items.find((a) => a.title === '沿路线巡游');
   await p.uncheck('#exchange [name=capsules][value="' + action.id + '"]');

@@ -50,12 +50,15 @@
       $('#io-input').oninput();
       at('check').click();
     };
+    X.transferRange = w => X.localRange(host,w,X.rows(host.state()));
+    X.openTransfer = (tab, transfer) => open(tab, null, {transfer});
     X.openEconomy = (economy) => open('export', null, {economy});
     X.openBehavior = (opt) => open('export', null, { behaviorExport: opt });
     X.openLevels = (ids) => open('export', ids);
     X.openProgression = (growth) => open('export', null, {growth});
     X.openImport = (options) => open('import', null, options);
     X.currentSource = host.source;
+    X.currentProject = host.project;
     X.rememberSource = host.rememberSource;
     function open(tab, levelIds, options) {
       const session = {
@@ -66,7 +69,7 @@
         $,
         at,
         tab,
-        w: document.querySelector('[data-area][aria-pressed=true]').dataset.area
+        w: options?.transfer?.area || document.querySelector('[data-area][aria-pressed=true]').dataset.area
       };
       dialog.classList.remove('ld-wide-review', 'pg-wide-review');
       dialog.innerHTML =
@@ -121,12 +124,13 @@
       if (tab === 'import') input(session);
       else ui[tab](session);
     }
-    document.querySelectorAll('[data-exchange]').forEach((b) => (b.onclick = () => open(b.dataset.exchange)));
+    document.querySelectorAll('[data-exchange]').forEach((b) => (b.onclick = () => open(b.dataset.exchange, null, b.id === 'btn-workspace' ? {local:true} : undefined)));
   };
   function input(s, src = '') {
     s.dialog.classList.remove('ld-wide-review', 'pg-wide-review');
     const { page, $, at, error, notice } = s;
     page(
+      (s.options?.transfer ? '<p>导入' + X.names[s.w] + '。按文件中的范围预览，确认后写入。</p>' : '') +
       (s.options?.growthTask ? '<p>审阅成长任务 · ' + esc(s.options.growthTask.request) + '。越界改动默认排除。</p>' : '') +
       (s.options?.behaviorTask ? '<p>按原任务核对回传 · ' + esc(s.options.behaviorTask.goal) + '。任务范围外的改动将单列排除。</p>' : '') +
       (s.options?.guard
@@ -185,6 +189,8 @@
       if (choices.length) field.value = choices[0];
       try {
         const d = X.parse(field.value);
+        if (s.options?.transfer && d.workspace !== s.w)
+          throw Error('文件属于' + X.names[d.workspace] + '，当前选择了' + X.names[s.w] + '。请返回工程面板切换工作区。');
         if (d.growthTaskId && !s.options?.growthTask) {
           const raw = field.value, task = await window.PG.lookupTask(d.growthTaskId, s.host.source());
           if (!field.isConnected || !s.dialog.open || field.value !== raw) return;
