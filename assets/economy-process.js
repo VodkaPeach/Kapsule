@@ -10,9 +10,10 @@
   // All actors share one clock. Close the preceding interval before processing anything due at its end.
   function process(api) {
     const { sc, o, options, push, execute, env, balances, start, events } = api;
-    const rules = sc.rules,
-      byId = sc.m.ecRules;
-    const cap = Math.min(100000, sc.model.stepLimit ?? options.maxSteps ?? 20000);
+    const session = options.session;
+    const rules = options.rules || sc.rules,
+      byId = options.rules ? new Map(rules.map((r) => [r.id, r])) : sc.m.ecRules;
+    const cap = Math.min(100000, sc.model.stepLimit ?? 100000, options.maxSteps ?? 20000);
     const later = new Map(),
       history = new Map(),
       queue = [],
@@ -39,6 +40,7 @@
       guard();
       const event = push({ ...e, trigger: r.trigger || 'ordered', priority: r.priority || 0, ...extra });
       if (options.halt?.(api, event)) done = true;
+      if (!done) session?.observe(api, event);
       return event;
     }
     function allowed(r) {
@@ -102,7 +104,7 @@
       current = r;
       if (api.ended || done) return;
       const synthetic = extra.internal;
-      if (!synthetic && r.enabled !== false && !r.draft && !allowed(r))
+      if (!synthetic && !extra.attempt && r.enabled !== false && !r.draft && !allowed(r))
         return log(r, {
           id: r.id,
           name: r.name,
@@ -111,7 +113,13 @@
           changes: [],
           reason: '冷却中或已达到次数上限'
         });
-      if (!synthetic && api.forced && api.outcome === 'running' && !['exit', 'result'].includes(r.kind))
+      if (
+        !synthetic &&
+        !extra.attempt &&
+        api.forced &&
+        api.outcome === 'running' &&
+        !['exit', 'result'].includes(r.kind)
+      )
         return log(r, {
           id: r.id,
           name: r.name,
@@ -153,6 +161,7 @@
           }
         }
       }
+      if (!done && !api.ended && !synthetic) session?.after(api, event);
       if (r.finish && (accepted(event) || event.settled) && !synthetic) {
         api.stop('已到达指定的结束步骤 · ' + r.name);
         done = true;
@@ -183,10 +192,12 @@
         run({ ...r, inputs: legs(r.inputs), outputs: legs(r.outputs) }, { meta: { since, seconds } });
       }
     }
-    function advance(target) {
+    function advance(target, priority = -Infinity) {
       check(Number.isFinite(target), '时间超出范围');
+      const limited = options.timeLimit != null && target > options.timeLimit;
+      if (limited) target = options.timeLimit;
       while (!done && !api.ended) {
-        const ready = o.jobs.filter((job) => !waiting.has(job));
+        const ready = o.jobs.filter((job) => !waiting.has(job) && job.heldAt == null);
         let at = Infinity;
         for (const n of later.values()) at = Math.min(at, n);
         for (const j of ready) at = Math.min(at, j.due);
@@ -198,19 +209,26 @@
         const due = [];
         for (const [r, n] of later) if (n <= api.time) due.push({ rule: r });
         for (const job of ready) if (job.due <= api.time) due.push({ rule: byId.get(job.ruleId), job });
+        // A higher priority player command may run before events at its exact instant.
+        if (at === target && !limited && priority !== -Infinity) {
+          for (let i = due.length - 1; i >= 0; i--)
+            if ((due[i].rule.priority || 0) < priority) due.splice(i, 1);
+          if (!due.length) break;
+        }
         for (const { rule: r, job } of due.sort((a, b) => order(a.rule, b.rule))) {
           if (done || api.ended) break;
           current = r;
           if (job) {
-            if (!o.jobs.includes(job)) continue;
+            if (!o.jobs.includes(job) || job.heldAt != null) continue;
             const receipt = run(
               { id: r.id, kind: 'collect', name: r.name + ' · 完成', trigger: 'delay', priority: r.priority },
               { job, internal: true }
             );
             if (!accepted(receipt)) waiting.add(job);
           } else {
-            later.delete(r);
-            if (r.kind === 'restock' && !r.id) refresh(sc.m.ecStores.get(r.storeId));
+            if (!later.delete(r)) continue;
+            if (r.command) session.dispatch(api, r.command);
+            else if (r.kind === 'restock' && !r.id) refresh(sc.m.ecStores.get(r.storeId));
             else if (allowed(r)) run(r);
             if (r.trigger === 'period' && allowed(r)) {
               const next = clean(at + time(r.period, true));
@@ -219,6 +237,10 @@
             }
           }
         }
+      }
+      if (limited && !done && !api.ended) {
+        api.stop('达到游戏时间上限');
+        log({}, { name: '截止时间', status: 'done', changes: [], reason: api.ended });
       }
     }
     function perform(r, extra = {}) {
@@ -237,7 +259,7 @@
           truth(env(), r.condition)
             ? time(r.duration)
             : 0;
-        if (elapsed) advance(clean(api.time + elapsed));
+        if (elapsed) advance(clean(api.time + elapsed), r.priority || 0);
         if (done || api.ended) return;
         event = run(r, extra);
         if (event?.job && accepted(event) && !r.queue) advance(event.job.due);
@@ -247,23 +269,47 @@
       return event;
     }
     function together(rows) {
+      const selected = rows.map((r) => ({ original: r, ...(session?.prepare(api, r) || { rule: r }) }));
+      if (api.ended || done) return;
       const start = api.time;
-      const actions = rows.map((rule) => ({
+      const actions = selected.map(({ original, rule = original, skip, meta }) => ({
         rule,
-        at: clean(start + (allowed(rule) && truth(env(), rule.condition) ? time(rule.duration) : 0))
+        skip,
+        meta,
+        parallel: original.parallel,
+        at: clean(start + (!skip && allowed(rule) && truth(env(), rule.condition) ? time(rule.duration) : 0))
       }));
       let end = start,
         event;
-      for (const { rule, at } of actions.sort((a, b) => a.at - b.at || order(a.rule, b.rule))) {
-        advance(at);
+      for (const { rule, at, skip, meta, parallel } of actions.sort(
+        (a, b) => a.at - b.at || order(a.rule, b.rule)
+      )) {
+        advance(at, rule.priority || 0);
         if (done || api.ended) return;
-        event = run(rule, { meta: { parallel: rule.parallel, since: start } });
+        event = skip
+          ? log(rule, { id: rule.id, name: rule.name, status: 'skipped', changes: [], reason: skip, ...meta })
+          : run(rule, { meta: { ...meta, parallel, since: start } });
         if (accepted(event))
           end = Math.max(end, event.job && !rule.queue ? event.job.due : at + (event.elapsed || 0));
       }
       if (end > api.time) advance(end);
       return event;
     }
+    const driver = { perform, advance, run, log, together, byId };
+    const arranged = (r) => {
+      const decision = session?.prepare(api, r) || { rule: r };
+      if (api.ended || done) return;
+      if (decision.skip)
+        return log(r, {
+          id: r.id,
+          name: r.name,
+          status: 'skipped',
+          changes: [],
+          reason: decision.skip,
+          ...decision.meta
+        });
+      return perform(decision.rule, { meta: decision.meta });
+    };
     try {
       if (o.invalid) {
         api.stop('初始库存未验证 · ' + o.invalid);
@@ -271,6 +317,11 @@
       }
       for (const rule of rules.filter((r) => scheduled.has(r.trigger) && r.enabled !== false && !r.draft)) {
         current = rule;
+        if (rule.carryTimer && options.carry?.timers?.has(rule.id)) {
+          const due = options.carry.timers.get(rule.id);
+          if (due != null) later.set(rule, due);
+          continue;
+        }
         later.set(
           rule,
           time(
@@ -284,11 +335,12 @@
       )) {
         later.set(
           { kind: 'restock', storeId: a.id, trigger: 'period', period: a.interval },
-          time(a.interval, true)
+          options.carry?.refresh?.get(a.id) ?? time(a.interval, true)
         );
       }
+      session?.start(api, driver, later);
       react({}, events[0]);
-      advance(0);
+      advance(0, program.length ? program[0].priority || 0 : -Infinity);
       let pc = 0;
       while (!done && !api.ended) {
         guard();
@@ -296,6 +348,11 @@
         if (next || steps) {
           step = next ? next(api) : steps[pc++];
           if (!step) break;
+          if (step.command) {
+            session.dispatch(api, step);
+            advance(api.time);
+            continue;
+          }
           if (step.at !== undefined) advance(Math.max(api.time, step.at));
           if (step.wait !== undefined) {
             advance(clean(api.time + step.wait));
@@ -311,7 +368,7 @@
             while (program[pc]?.parallel === r.parallel) rows.push(program[pc++]);
             event = together(rows);
             r = rows.at(-1);
-          } else event = perform(r);
+          } else event = arranged(r);
           const jump = accepted(event) ? r.passId : r.failId;
           if (jump && !done && !api.ended) {
             check(index.has(jump), '分支只能跳到按顺序执行的规则');
@@ -319,16 +376,23 @@
             if (event) event.branch = jump;
           }
         }
-        if (!done && !api.ended) advance(api.time);
+        if (!done && !api.ended) advance(api.time, steps || next ? -Infinity : program[pc]?.priority || 0);
       }
+      if (!done && !api.ended) advance(api.time);
       if (options.until !== undefined && !api.ended && !done) advance(Math.max(api.time, options.until));
       if (sc.model.endingId && !o.settled && !api.ended && !done) {
         const ending = sc.m.ecEndings.get(sc.model.endingId);
         run({ id: ending.id, name: ending.name, kind: 'result', endingId: ending.id });
       }
-      if (o.pending.size && !options.suspend && !done) {
+      if (o.pending.size && !options.suspend && (!done || o.settled) && !session?.waiting()) {
         const a = { name: '结算取整', kind: 'checkpoint' };
-        log(a, execute(a, { internal: true, flush: options.final === false ? 'round' : 'final' }));
+        log(
+          a,
+          execute(a, {
+            internal: true,
+            flush: options.final === false && !session?.finishPayments(api) ? 'round' : 'final'
+          })
+        );
       }
     } catch (err) {
       api.stop(err.message);
@@ -342,7 +406,9 @@
       });
     }
     o.counts = counts;
-    o.upcoming = [...later].map(([r, due]) => ({ id: r.id, storeId: r.storeId, due }));
+    o.upcoming = [...later]
+      .filter(([r]) => !r.command)
+      .map(([r, due]) => ({ id: r.id, storeId: r.storeId, due }));
     o.rngState = [...o.rng].map(([key, g]) => [key, g.get()]);
     delete o.rng;
   }

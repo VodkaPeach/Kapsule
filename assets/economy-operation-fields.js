@@ -8,6 +8,8 @@
     name: '名称',
     notes: '备注',
     seed: '随机种子',
+    everyRounds: '每几局补货',
+    carryTimer: '下局延续倒计时',
     endingId: '结束结果',
     accounting: '收益口径',
     cost: '成本合计（钱包单位）',
@@ -182,6 +184,15 @@
     const target = E.schema[k].refs[f] || E.schema[k].many?.[f];
     const list = v.d[target] || [];
     const rows = list.filter((a) => {
+      if (['carryIds', 'roundDefId', 'previousDefId', 'lossDefId', 'variableId'].includes(f))
+        return a.role === 'variable';
+      if (target === 'ecStrategies' || target === 'ecScenarios')
+        return a.targetModelId === (r.targetModelId || v.modelId);
+      if (
+        target === 'ecRules' &&
+        ['cueId', 'actionId', 'alternativeId', 'insteadIds', 'recoveryIds'].includes(f)
+      )
+        return a.modelId === v.modelId && (!['cueId'].includes(f) || !a.trigger || a.trigger === 'ordered');
       if (f === 'portId') return !r.ruleId || a.modelId === v.sc.m.ecRules.get(r.ruleId)?.childId;
       if (f === 'slowId') return a.role === 'variable';
       if (f === 'sourceRuleId')
@@ -234,7 +245,7 @@
         label,
         choices(v, k, r, f)
           .map(([id, text]) => F.check(f, text, val?.includes(id), id))
-          .join('') || F.note('请先建立资源。')
+          .join('') || F.note('没有可选的' + (E.labels[d.many[f]] || '对象') + '。')
       );
     if (type[0] === '@' || Array.isArray(type)) {
       const pairs = Array.isArray(type)
@@ -342,7 +353,7 @@
       F.details(
         '触发方式与冷却',
         input(
-          'trigger listen signal moment period priority cooldown runs rearm streamKey'
+          'trigger listen signal moment period priority cooldown runs rearm streamKey carryTimer'
             .split(' ')
             .filter((f) => !ref?.includes(f))
         ) + F.note('持续消耗按每秒速率填写。优先级较大的规则先执行。'),

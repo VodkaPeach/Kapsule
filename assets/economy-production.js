@@ -194,6 +194,7 @@
         }
       };
     if (!job) return idle('没有等待处理的生产任务');
+    if (!cancel && job.heldAt != null) return failed('生产已暂停');
     if (!cancel && job.due > time) return failed('还需 ' + clean(job.due - time) + ' 秒');
     const recipe = sc.m.ecRecipes.get(job.recipeId),
       held = new Map(o.reserved);

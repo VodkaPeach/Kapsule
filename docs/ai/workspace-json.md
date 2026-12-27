@@ -17,6 +17,7 @@
 | 成长模板和快照 | [研究图纸模板](examples/minimal.library.progression.json) | [科技树、模板和原图快照](examples/full.library.progression.json) | [模板说明和快照名](examples/delta.library.progression.json) |
 | 成长记录和验证 | [走查起点与方案](examples/minimal.walk.progression.json) | [按原步骤验证](examples/minimal.case.progression.json) | [沉船示例的逐级修改](examples/delta.edits.progression.json) |
 | 库存与经营 | [免费补氧](examples/operations-minimal.economy.json) | [打捞与维修](examples/operations-full.economy.json) | [维修费与掉落](examples/operations-delta.economy.json) |
+| 连续推演 | [三局耗氧](examples/simulation-minimal.economy.json) | [多局经营](examples/simulation-full.economy.json) | [延长经营并调整返程耗氧](examples/simulation-delta.economy.json) |
 | 数值表与曲线 | [单列水深](examples/tables-minimal.economy.json) | [水深与装备](examples/tables-full.economy.json) | [调整耗氧与回收率](examples/tables-delta.economy.json) |
 | 数值推演 | [潜水耗氧](examples/minimal.economy.json) | [沉船打捞](examples/full.economy.json) | [改变成本和回收率](examples/delta.economy.json) |
 | 状态与行为 | [听见异响](examples/minimal.behavior.json) | [巡游鱼警戒巡逻](examples/full.behavior.json)、[多图组合](examples/combination.behavior.json)、[两种巡游鱼](examples/advanced.behavior.json)、[独立推演](examples/lab.behavior.json) | [调整调查时间与听觉范围](examples/delta.behavior.json) |

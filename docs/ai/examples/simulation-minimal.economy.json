@@ -1,0 +1,73 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "ec-oxygen-reserve",
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "氧气"
+    }
+  ],
+  "ecModels": [
+    {
+      "id": "dive",
+      "name": "潜水"
+    }
+  ],
+  "ecResources": [
+    {
+      "id": "air",
+      "capsuleId": "oxygen",
+      "unit": "点"
+    }
+  ],
+  "ecStocks": [
+    {
+      "id": "tank",
+      "modelId": "dive",
+      "resourceId": "air",
+      "name": "随身氧气瓶",
+      "initial": 80,
+      "capacity": 120,
+      "lifetime": "campaign"
+    }
+  ],
+  "ecRules": [
+    {
+      "id": "consume",
+      "modelId": "dive",
+      "name": "探索 10 秒",
+      "kind": "consume",
+      "inputs": [
+        {
+          "stockId": "tank",
+          "amount": 20
+        }
+      ],
+      "duration": 10
+    }
+  ],
+  "ecScenarios": [
+    {
+      "id": "reserve",
+      "name": "三段连续探索",
+      "targetModelId": "dive",
+      "seed": "oxygen",
+      "rounds": 3
+    }
+  ],
+  "ecWatches": [
+    {
+      "id": "remaining",
+      "scenarioId": "reserve",
+      "name": "剩余氧气",
+      "metric": "stock",
+      "stockId": "tank",
+      "style": "trend",
+      "compare": "le",
+      "threshold": 40,
+      "pause": true
+    }
+  ]
+}

@@ -1,0 +1,2187 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "kapsule-economy-wreck",
+  "name": "沉船打捞 · 连续经营",
+  "ecUnits": [],
+  "ecDefinitions": [
+    {
+      "id": "cost",
+      "name": "补给费用",
+      "unit": "金币",
+      "role": "parameter",
+      "type": "integer",
+      "value": 100,
+      "min": 0
+    },
+    {
+      "id": "fillQty",
+      "name": "补氧量",
+      "unit": "点",
+      "role": "parameter",
+      "type": "number",
+      "value": 40,
+      "min": 0
+    },
+    {
+      "id": "time",
+      "name": "潜水时间",
+      "unit": "秒",
+      "role": "parameter",
+      "type": "duration",
+      "value": 35,
+      "min": 0
+    },
+    {
+      "id": "speed",
+      "name": "基础耗氧",
+      "unit": "点/秒",
+      "role": "parameter",
+      "type": "number",
+      "value": 1,
+      "min": 0
+    },
+    {
+      "id": "rate",
+      "name": "回收率",
+      "unit": "%",
+      "role": "parameter",
+      "type": "percent",
+      "value": 85,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "qty",
+      "name": "打捞数量",
+      "unit": "件",
+      "role": "variable",
+      "type": "integer",
+      "value": 1,
+      "min": 0
+    },
+    {
+      "id": "capacity",
+      "name": "最大氧气容量",
+      "unit": "点",
+      "role": "attribute",
+      "type": "number",
+      "value": 120,
+      "min": 0
+    },
+    {
+      "id": "price",
+      "name": "遗物单价",
+      "unit": "金币/件",
+      "role": "attribute",
+      "type": "number",
+      "value": 300,
+      "min": 0
+    },
+    {
+      "id": "need",
+      "role": "result",
+      "name": "耗氧需求",
+      "unit": "点",
+      "formula": "[def:time] * [def:speed] * [def:pressure] * sample([curve:cargo], [def:load])"
+    },
+    {
+      "id": "estimate",
+      "role": "result",
+      "name": "背包估值",
+      "unit": "金币",
+      "value": 0
+    },
+    {
+      "id": "payout",
+      "role": "result",
+      "name": "可售收入",
+      "unit": "金币",
+      "formula": "[def:estimate] * [def:rate]"
+    },
+    {
+      "id": "purchase",
+      "name": "采购价",
+      "role": "attribute",
+      "type": "integer",
+      "value": 100,
+      "unit": "金币",
+      "min": 0
+    },
+    {
+      "id": "depth",
+      "name": "当前水深",
+      "role": "parameter",
+      "value": 0,
+      "unit": "米",
+      "min": 0,
+      "suggestMin": 0,
+      "suggestMax": 30
+    },
+    {
+      "id": "load",
+      "name": "携带重量",
+      "role": "parameter",
+      "value": 0,
+      "unit": "千克",
+      "min": 0
+    },
+    {
+      "id": "pressure",
+      "name": "水深耗氧倍率",
+      "role": "result",
+      "unit": "倍",
+      "formula": "sample([curve:pressureCurve], [def:depth])"
+    },
+    {
+      "id": "visibility",
+      "name": "当前能见度",
+      "role": "result",
+      "unit": "米",
+      "formula": "lookup([query:visible], [def:depth])"
+    },
+    {
+      "id": "replacement",
+      "name": "换装费用",
+      "role": "result",
+      "unit": "金币",
+      "formula": "[subject:equipped]"
+    },
+    {
+      "id": "swim",
+      "name": "游速",
+      "role": "variable",
+      "type": "number",
+      "unit": "米/秒",
+      "value": 2
+    },
+    {
+      "id": "maintenance",
+      "name": "维修预算",
+      "role": "parameter",
+      "type": "integer",
+      "unit": "金币",
+      "value": 20
+    },
+    {
+      "id": "charge",
+      "name": "本次维修费用",
+      "role": "parameter",
+      "type": "integer",
+      "unit": "金币",
+      "value": 20
+    },
+    {
+      "id": "oneRelic",
+      "name": "单件打捞",
+      "unit": "件",
+      "value": 1,
+      "role": "parameter"
+    },
+    {
+      "id": "returnNeed",
+      "name": "返程需氧",
+      "unit": "点",
+      "value": 52,
+      "role": "parameter"
+    },
+    {
+      "id": "extraTime",
+      "name": "再探索时长",
+      "unit": "秒",
+      "value": 30,
+      "role": "parameter"
+    },
+    {
+      "id": "turn",
+      "name": "当前局次",
+      "unit": "",
+      "value": 1,
+      "role": "variable"
+    },
+    {
+      "id": "previous",
+      "name": "上局收益",
+      "unit": "金币",
+      "value": 0,
+      "role": "variable"
+    },
+    {
+      "id": "losses",
+      "name": "连续亏损局数",
+      "unit": "",
+      "value": 0,
+      "role": "variable"
+    }
+  ],
+  "ecResources": [
+    {
+      "id": "air",
+      "capsuleId": "oxygen",
+      "unit": "点"
+    },
+    {
+      "id": "coins",
+      "capsuleId": "gold",
+      "unit": "金币",
+      "integer": true
+    },
+    {
+      "id": "loot",
+      "capsuleId": "relic",
+      "unit": "件",
+      "integer": true,
+      "storage": "lot",
+      "weight": 2,
+      "volume": 1,
+      "spaces": 2
+    },
+    {
+      "id": "scrap",
+      "capsuleId": "scrap",
+      "unit": "件",
+      "integer": true,
+      "storage": "stack",
+      "stackLimit": 5,
+      "weight": 1,
+      "volume": 0.5
+    },
+    {
+      "id": "part",
+      "capsuleId": "part",
+      "unit": "件",
+      "integer": true,
+      "storage": "lot"
+    },
+    {
+      "id": "titanium",
+      "capsuleId": "titanium",
+      "unit": "件",
+      "integer": true
+    },
+    {
+      "id": "tool",
+      "capsuleId": "tool",
+      "unit": "件",
+      "integer": true
+    },
+    {
+      "id": "rare",
+      "capsuleId": "rare",
+      "unit": "件",
+      "integer": true,
+      "storage": "individual",
+      "weight": 3,
+      "spaces": 4
+    },
+    {
+      "id": "map",
+      "capsuleId": "map",
+      "unit": "件",
+      "integer": true
+    },
+    {
+      "id": "kit",
+      "capsuleId": "kit",
+      "unit": "件",
+      "integer": true
+    },
+    {
+      "id": "tanks",
+      "capsuleId": "bottle",
+      "unit": "件",
+      "integer": true,
+      "storage": "individual"
+    }
+  ],
+  "ecBindings": [
+    {
+      "id": "tankCapacity",
+      "definitionId": "capacity",
+      "capsuleId": "bottle",
+      "key": "最大容量"
+    },
+    {
+      "id": "relicPrice",
+      "definitionId": "price",
+      "capsuleId": "relic",
+      "key": "基础价值"
+    },
+    {
+      "id": "bottleCost",
+      "definitionId": "purchase",
+      "capsuleId": "bottle",
+      "key": "采购价"
+    },
+    {
+      "id": "spareCost",
+      "definitionId": "purchase",
+      "capsuleId": "spare",
+      "key": "采购价"
+    },
+    {
+      "id": "spareCapacity",
+      "definitionId": "capacity",
+      "capsuleId": "spare",
+      "key": "最大容量"
+    }
+  ],
+  "ecModels": [
+    {
+      "id": "wreck",
+      "name": "打捞与再出发",
+      "walletId": "wallet",
+      "outcome": "success",
+      "seed": "salvage",
+      "accounting": "cash"
+    },
+    {
+      "id": "service",
+      "name": "维修台",
+      "walletId": "serviceWallet"
+    }
+  ],
+  "ecOverrides": [
+    {
+      "id": "bagValue",
+      "modelId": "wreck",
+      "definitionId": "estimate",
+      "formula": "[stock:bag] * [attr:relicPrice]"
+    }
+  ],
+  "ecStocks": [
+    {
+      "id": "base",
+      "name": "基地储气罐",
+      "modelId": "wreck",
+      "resourceId": "air",
+      "initial": 500,
+      "capacity": 600
+    },
+    {
+      "id": "tank",
+      "name": "随身氧气瓶",
+      "modelId": "wreck",
+      "resourceId": "air",
+      "initial": 80,
+      "ownerId": "bottle",
+      "capacity": "[attr:tankCapacity]"
+    },
+    {
+      "id": "wallet",
+      "name": "玩家钱包",
+      "modelId": "wreck",
+      "resourceId": "coins",
+      "initial": 500,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "bag",
+      "name": "打捞背包",
+      "modelId": "wreck",
+      "resourceId": "loot",
+      "initial": 0,
+      "capacity": 10,
+      "price": "[attr:relicPrice]",
+      "binId": "pack",
+      "lifetime": "round",
+      "priceAt": "receive"
+    },
+    {
+      "id": "spareAir",
+      "name": "备用瓶存氧",
+      "resourceId": "air",
+      "modelId": "wreck",
+      "initial": 60,
+      "capacity": 60
+    },
+    {
+      "id": "gear",
+      "name": "潜水装备",
+      "resourceId": "tanks",
+      "modelId": "wreck",
+      "initial": 2,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "metal",
+      "name": "背包废金属",
+      "resourceId": "scrap",
+      "modelId": "wreck",
+      "initial": 0,
+      "binId": "pack"
+    },
+    {
+      "id": "museum",
+      "name": "背包珍藏",
+      "resourceId": "rare",
+      "modelId": "wreck",
+      "initial": 0,
+      "binId": "pack",
+      "price": 600
+    },
+    {
+      "id": "charts",
+      "name": "背包藏宝图",
+      "resourceId": "map",
+      "modelId": "wreck",
+      "initial": 0,
+      "binId": "pack"
+    },
+    {
+      "id": "vault",
+      "name": "基地仓库",
+      "resourceId": "rare",
+      "modelId": "wreck",
+      "initial": 0,
+      "price": 600,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "plates",
+      "name": "仓库钛合金",
+      "resourceId": "titanium",
+      "modelId": "wreck",
+      "initial": 100,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "parts",
+      "name": "仓库零件",
+      "resourceId": "part",
+      "modelId": "wreck",
+      "initial": 1,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "bench",
+      "name": "基地设备",
+      "resourceId": "tool",
+      "modelId": "wreck",
+      "initial": 1,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "kits",
+      "name": "随身维修包",
+      "resourceId": "kit",
+      "modelId": "wreck",
+      "initial": 0,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "fund",
+      "name": "商人钱箱",
+      "resourceId": "coins",
+      "modelId": "wreck",
+      "initial": 100000,
+      "lifetime": "campaign"
+    },
+    {
+      "id": "serviceWallet",
+      "name": "维修付款",
+      "resourceId": "coins",
+      "modelId": "service",
+      "initial": 500
+    }
+  ],
+  "ecRules": [
+    {
+      "id": "buy",
+      "name": "购买补给",
+      "kind": "consume",
+      "order": 1,
+      "modelId": "wreck",
+      "inputs": [
+        {
+          "stockId": "wallet",
+          "amount": "[def:cost]"
+        }
+      ],
+      "external": "补给站",
+      "onFailure": "stop",
+      "event": "purchase"
+    },
+    {
+      "id": "fill",
+      "name": "出发补氧",
+      "kind": "transfer",
+      "order": 2,
+      "modelId": "wreck",
+      "inputs": [
+        {
+          "stockId": "base",
+          "amount": "[def:fillQty]"
+        }
+      ],
+      "outputs": [
+        {
+          "stockId": "tank",
+          "amount": "[def:fillQty]"
+        }
+      ]
+    },
+    {
+      "id": "dive",
+      "name": "潜水耗氧",
+      "kind": "consume",
+      "order": 3,
+      "modelId": "wreck",
+      "inputs": [
+        {
+          "stockId": "tank",
+          "amount": "[def:need]"
+        }
+      ],
+      "duration": "[def:time]",
+      "shortage": "drain",
+      "onFailure": "fail"
+    },
+    {
+      "id": "find",
+      "name": "打开货箱",
+      "kind": "reward",
+      "order": 4,
+      "modelId": "wreck",
+      "outputs": [],
+      "dropId": "crate",
+      "rewardStep": "roll"
+    },
+    {
+      "id": "pick",
+      "name": "带走物品",
+      "kind": "reward",
+      "order": 5,
+      "modelId": "wreck",
+      "sourceRuleId": "find",
+      "rewardStep": "pick",
+      "onFailure": "fail"
+    },
+    {
+      "id": "exit",
+      "name": "撤离判定",
+      "kind": "exit",
+      "order": 6,
+      "modelId": "wreck",
+      "lossIds": [],
+      "passId": "returnRule",
+      "failId": "failRule",
+      "condition": "[stock:tank] >= [def:returnNeed]"
+    },
+    {
+      "id": "returnRule",
+      "name": "安全返港",
+      "kind": "result",
+      "order": 7,
+      "modelId": "wreck",
+      "when": "success",
+      "endingId": "return",
+      "passId": "sell"
+    },
+    {
+      "id": "failRule",
+      "name": "打捞失败",
+      "kind": "result",
+      "order": 8,
+      "modelId": "wreck",
+      "when": "failure",
+      "endingId": "lost",
+      "finish": true
+    },
+    {
+      "id": "sell",
+      "name": "出售遗物",
+      "kind": "shop",
+      "order": 9,
+      "modelId": "wreck",
+      "inputs": [],
+      "outputs": [],
+      "when": "success",
+      "offerId": "relic",
+      "times": "[stock:bag] / [def:oneRelic]",
+      "event": "sale"
+    },
+    {
+      "id": "recycleRule",
+      "name": "回收废金属",
+      "kind": "craft",
+      "order": 10,
+      "modelId": "wreck",
+      "when": "success",
+      "recipeId": "recycle",
+      "queue": true
+    },
+    {
+      "id": "repair",
+      "name": "检修设备",
+      "kind": "call",
+      "order": 11,
+      "modelId": "wreck",
+      "when": "success",
+      "childId": "service"
+    },
+    {
+      "id": "prepare",
+      "name": "清洗装备",
+      "kind": "checkpoint",
+      "order": 12,
+      "modelId": "wreck",
+      "duration": 20,
+      "stageName": "整备",
+      "when": "success"
+    },
+    {
+      "id": "build",
+      "name": "制造维修包",
+      "kind": "craft",
+      "order": 13,
+      "modelId": "wreck",
+      "when": "success",
+      "recipeId": "makeKit",
+      "times": 1
+    },
+    {
+      "id": "again",
+      "name": "准备再出发",
+      "kind": "checkpoint",
+      "order": 14,
+      "modelId": "wreck",
+      "when": "success",
+      "stageName": "再出发"
+    },
+    {
+      "id": "refuel",
+      "name": "加购氧气",
+      "kind": "shop",
+      "order": 15,
+      "modelId": "wreck",
+      "trigger": "manual",
+      "offerId": "refill"
+    },
+    {
+      "id": "payRepair",
+      "name": "支付维修费",
+      "kind": "consume",
+      "order": 1,
+      "modelId": "service",
+      "inputs": [
+        {
+          "stockId": "serviceWallet",
+          "amount": "[def:charge]"
+        }
+      ]
+    },
+    {
+      "id": "pickRoute",
+      "name": "决定是否继续探索",
+      "modelId": "wreck",
+      "kind": "checkpoint",
+      "order": 3.25
+    },
+    {
+      "id": "shallow",
+      "name": "返回甲板，带回一件",
+      "modelId": "wreck",
+      "kind": "assign",
+      "order": 16,
+      "trigger": "manual",
+      "variableId": "qty",
+      "amount": 1
+    },
+    {
+      "id": "deep",
+      "name": "深入舱底，寻找第二件",
+      "modelId": "wreck",
+      "kind": "assign",
+      "order": 17,
+      "trigger": "manual",
+      "variableId": "qty",
+      "amount": 2
+    },
+    {
+      "id": "extraDive",
+      "name": "在舱底继续探索",
+      "modelId": "wreck",
+      "kind": "consume",
+      "order": 3.5,
+      "duration": "[def:extraTime]",
+      "condition": "[def:qty] > [def:oneRelic]",
+      "inputs": [
+        {
+          "stockId": "tank",
+          "amount": "[def:extraTime] * [def:speed]"
+        }
+      ],
+      "shortage": "drain",
+      "onFailure": "fail"
+    }
+  ],
+  "ecNodes": [
+    {
+      "id": "node-wallet",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 60,
+      "y": 90,
+      "stockId": "wallet"
+    },
+    {
+      "id": "node-buy",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 302,
+      "y": 90,
+      "ruleId": "buy"
+    },
+    {
+      "id": "node-base",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 544,
+      "y": 90,
+      "stockId": "base"
+    },
+    {
+      "id": "node-fill",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 786,
+      "y": 90,
+      "ruleId": "fill"
+    },
+    {
+      "id": "node-tank",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 60,
+      "y": 265,
+      "stockId": "tank"
+    },
+    {
+      "id": "node-dive",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 302,
+      "y": 265,
+      "ruleId": "dive"
+    },
+    {
+      "id": "node-find",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 544,
+      "y": 265,
+      "ruleId": "find"
+    },
+    {
+      "id": "diveZone-pick",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 786,
+      "y": 265,
+      "ruleId": "pick"
+    },
+    {
+      "id": "node-bag",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 60,
+      "y": 440,
+      "stockId": "bag"
+    },
+    {
+      "id": "diveZone-metal",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 302,
+      "y": 440,
+      "stockId": "metal"
+    },
+    {
+      "id": "diveZone-museum",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 544,
+      "y": 440,
+      "stockId": "museum"
+    },
+    {
+      "id": "diveZone-charts",
+      "modelId": "wreck",
+      "zoneId": "diveZone",
+      "x": 786,
+      "y": 440,
+      "stockId": "charts"
+    },
+    {
+      "id": "node-exit",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 60,
+      "y": 716,
+      "ruleId": "exit"
+    },
+    {
+      "id": "portZone-returnRule",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 302,
+      "y": 716,
+      "ruleId": "returnRule"
+    },
+    {
+      "id": "portZone-failRule",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 544,
+      "y": 716,
+      "ruleId": "failRule"
+    },
+    {
+      "id": "portZone-vault",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 786,
+      "y": 716,
+      "stockId": "vault"
+    },
+    {
+      "id": "portZone-fund",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 60,
+      "y": 891,
+      "stockId": "fund"
+    },
+    {
+      "id": "node-sell",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 302,
+      "y": 891,
+      "ruleId": "sell"
+    },
+    {
+      "id": "portZone-wallet",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 544,
+      "y": 891,
+      "stockId": "wallet"
+    },
+    {
+      "id": "portZone-refuel",
+      "modelId": "wreck",
+      "zoneId": "portZone",
+      "x": 786,
+      "y": 891,
+      "ruleId": "refuel"
+    },
+    {
+      "id": "workZone-wallet",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 60,
+      "y": 1342,
+      "stockId": "wallet"
+    },
+    {
+      "id": "workZone-repair",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 302,
+      "y": 1342,
+      "ruleId": "repair"
+    },
+    {
+      "id": "workZone-prepare",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 544,
+      "y": 1342,
+      "ruleId": "prepare"
+    },
+    {
+      "id": "workZone-recycleRule",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 786,
+      "y": 1342,
+      "ruleId": "recycleRule"
+    },
+    {
+      "id": "workZone-bench",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 60,
+      "y": 1517,
+      "stockId": "bench"
+    },
+    {
+      "id": "workZone-parts",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 302,
+      "y": 1517,
+      "stockId": "parts"
+    },
+    {
+      "id": "workZone-plates",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 544,
+      "y": 1517,
+      "stockId": "plates"
+    },
+    {
+      "id": "workZone-build",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 786,
+      "y": 1517,
+      "ruleId": "build"
+    },
+    {
+      "id": "workZone-kits",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 60,
+      "y": 1692,
+      "stockId": "kits"
+    },
+    {
+      "id": "workZone-gear",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 302,
+      "y": 1692,
+      "stockId": "gear"
+    },
+    {
+      "id": "workZone-spareAir",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 544,
+      "y": 1692,
+      "stockId": "spareAir"
+    },
+    {
+      "id": "workZone-again",
+      "modelId": "wreck",
+      "zoneId": "workZone",
+      "x": 786,
+      "y": 1692,
+      "ruleId": "again"
+    },
+    {
+      "id": "view-stock-serviceWallet",
+      "modelId": "service",
+      "stockId": "serviceWallet",
+      "x": 32,
+      "y": 36
+    },
+    {
+      "id": "view-rule-payRepair",
+      "modelId": "service",
+      "ruleId": "payRepair",
+      "x": 280,
+      "y": 36
+    },
+    {
+      "id": "node-pickRoute",
+      "ruleId": "pickRoute",
+      "modelId": "wreck",
+      "x": 1040,
+      "y": 265,
+      "zoneId": "diveZone"
+    },
+    {
+      "id": "node-extraDive",
+      "ruleId": "extraDive",
+      "modelId": "wreck",
+      "x": 1282,
+      "y": 265,
+      "zoneId": "diveZone"
+    },
+    {
+      "id": "node-shallow",
+      "ruleId": "shallow",
+      "modelId": "wreck",
+      "x": 1040,
+      "y": 440,
+      "zoneId": "diveZone"
+    },
+    {
+      "id": "node-deep",
+      "ruleId": "deep",
+      "modelId": "wreck",
+      "x": 1282,
+      "y": 440,
+      "zoneId": "diveZone"
+    }
+  ],
+  "ecSubjects": [
+    {
+      "id": "equipped",
+      "name": "当前装备采购价",
+      "bindingId": "bottleCost"
+    }
+  ],
+  "ecAssignments": [
+    {
+      "id": "activeSpare",
+      "modelId": "wreck",
+      "subjectId": "equipped",
+      "bindingId": "spareCost"
+    }
+  ],
+  "ecTemplates": [
+    {
+      "id": "gear",
+      "name": "潜水装备",
+      "definitionIds": [
+        "capacity",
+        "purchase"
+      ],
+      "capsuleIds": [
+        "bottle",
+        "spare"
+      ]
+    }
+  ],
+  "ecTables": [
+    {
+      "id": "depths",
+      "name": "水深与耗氧",
+      "mode": "config"
+    },
+    {
+      "id": "gearTable",
+      "name": "潜水装备",
+      "mode": "attributes"
+    },
+    {
+      "id": "prices",
+      "name": "装备采购价",
+      "mode": "attributes"
+    },
+    {
+      "id": "rates",
+      "name": "回收率对照",
+      "mode": "parameters"
+    }
+  ],
+  "ecColumns": [
+    {
+      "id": "meters",
+      "tableId": "depths",
+      "name": "水深",
+      "order": 1,
+      "unit": "米",
+      "unique": true,
+      "min": 0
+    },
+    {
+      "id": "mult",
+      "tableId": "depths",
+      "name": "耗氧倍率",
+      "order": 2,
+      "type": "ratio",
+      "unit": "倍",
+      "min": 0
+    },
+    {
+      "id": "sight",
+      "tableId": "depths",
+      "name": "能见度",
+      "order": 3,
+      "unit": "米",
+      "min": 0
+    },
+    {
+      "id": "airCost",
+      "tableId": "depths",
+      "name": "预计耗氧",
+      "order": 4,
+      "unit": "点",
+      "formula": "[col:mult] * [def:time] * [def:speed]"
+    },
+    {
+      "id": "priceColumn",
+      "tableId": "gearTable",
+      "name": "采购价",
+      "order": 1,
+      "definitionId": "purchase"
+    },
+    {
+      "id": "capacityColumn",
+      "tableId": "gearTable",
+      "name": "最大容量",
+      "order": 2,
+      "definitionId": "capacity"
+    },
+    {
+      "id": "secondPrice",
+      "tableId": "prices",
+      "name": "采购价",
+      "definitionId": "purchase"
+    },
+    {
+      "id": "saleColumn",
+      "tableId": "rates",
+      "name": "回收率",
+      "definitionId": "rate"
+    }
+  ],
+  "ecRows": [
+    {
+      "id": "depth0",
+      "tableId": "depths",
+      "order": 1
+    },
+    {
+      "id": "depth10",
+      "tableId": "depths",
+      "order": 2
+    },
+    {
+      "id": "depth20",
+      "tableId": "depths",
+      "order": 3
+    },
+    {
+      "id": "depth30",
+      "tableId": "depths",
+      "order": 4
+    },
+    {
+      "id": "depth40",
+      "tableId": "depths",
+      "order": 5
+    },
+    {
+      "id": "gearTablebottle",
+      "tableId": "gearTable",
+      "capsuleId": "bottle",
+      "order": 1
+    },
+    {
+      "id": "pricesbottle",
+      "tableId": "prices",
+      "capsuleId": "bottle",
+      "order": 1
+    },
+    {
+      "id": "gearTablespare",
+      "tableId": "gearTable",
+      "capsuleId": "spare",
+      "order": 2
+    },
+    {
+      "id": "pricesspare",
+      "tableId": "prices",
+      "capsuleId": "spare",
+      "order": 2
+    },
+    {
+      "id": "standard",
+      "tableId": "rates",
+      "name": "工程基础",
+      "order": 1
+    },
+    {
+      "id": "hardRow",
+      "tableId": "rates",
+      "planId": "hard",
+      "order": 2
+    },
+    {
+      "id": "easyRow",
+      "tableId": "rates",
+      "planId": "relaxed",
+      "order": 3
+    }
+  ],
+  "ecCells": [
+    {
+      "id": "meters0",
+      "rowId": "depth0",
+      "columnId": "meters",
+      "value": 0
+    },
+    {
+      "id": "mult0",
+      "rowId": "depth0",
+      "columnId": "mult",
+      "value": 1
+    },
+    {
+      "id": "sight0",
+      "rowId": "depth0",
+      "columnId": "sight",
+      "value": 40
+    },
+    {
+      "id": "meters10",
+      "rowId": "depth10",
+      "columnId": "meters",
+      "value": 10
+    },
+    {
+      "id": "mult10",
+      "rowId": "depth10",
+      "columnId": "mult",
+      "value": 1.1
+    },
+    {
+      "id": "sight10",
+      "rowId": "depth10",
+      "columnId": "sight",
+      "value": 32
+    },
+    {
+      "id": "meters20",
+      "rowId": "depth20",
+      "columnId": "meters",
+      "value": 20
+    },
+    {
+      "id": "mult20",
+      "rowId": "depth20",
+      "columnId": "mult",
+      "value": 1.3
+    },
+    {
+      "id": "sight20",
+      "rowId": "depth20",
+      "columnId": "sight",
+      "value": 24
+    },
+    {
+      "id": "meters30",
+      "rowId": "depth30",
+      "columnId": "meters",
+      "value": 30
+    },
+    {
+      "id": "mult30",
+      "rowId": "depth30",
+      "columnId": "mult",
+      "value": 1.6
+    },
+    {
+      "id": "sight30",
+      "rowId": "depth30",
+      "columnId": "sight",
+      "value": 14
+    },
+    {
+      "id": "meters40",
+      "rowId": "depth40",
+      "columnId": "meters",
+      "value": 40
+    },
+    {
+      "id": "mult40",
+      "rowId": "depth40",
+      "columnId": "mult",
+      "value": 2
+    },
+    {
+      "id": "sight40",
+      "rowId": "depth40",
+      "columnId": "sight",
+      "value": 8
+    }
+  ],
+  "ecQueries": [
+    {
+      "id": "visible",
+      "name": "水深能见度",
+      "tableId": "depths",
+      "keyId": "meters",
+      "columnId": "sight",
+      "match": "linear"
+    }
+  ],
+  "ecCurves": [
+    {
+      "id": "pressureCurve",
+      "name": "水深耗氧",
+      "origin": "table",
+      "input": "水深",
+      "output": "耗氧倍率",
+      "inputUnit": "米",
+      "unit": "倍",
+      "tableId": "depths",
+      "xId": "meters",
+      "yId": "mult",
+      "interpolation": "linear",
+      "increasing": true,
+      "nonnegative": true
+    },
+    {
+      "id": "cargo",
+      "name": "负重耗氧",
+      "origin": "points",
+      "input": "携带重量",
+      "output": "耗氧倍率",
+      "inputUnit": "千克",
+      "unit": "倍",
+      "interpolation": "linear",
+      "nonnegative": true
+    },
+    {
+      "id": "contrast",
+      "name": "匀速增长参考",
+      "origin": "reference",
+      "input": "水深",
+      "output": "耗氧倍率",
+      "inputUnit": "米",
+      "unit": "倍",
+      "interpolation": "linear"
+    },
+    {
+      "id": "alternate",
+      "name": "深水加速",
+      "origin": "formula",
+      "input": "水深",
+      "output": "耗氧倍率",
+      "inputUnit": "米",
+      "unit": "倍",
+      "formula": "1 + ([x] / 40)^2",
+      "lower": 0,
+      "upper": 40
+    }
+  ],
+  "ecPoints": [
+    {
+      "id": "cargo0",
+      "curveId": "cargo",
+      "at": 0,
+      "amount": 1
+    },
+    {
+      "id": "cargo10",
+      "curveId": "cargo",
+      "at": 10,
+      "amount": 1.05
+    },
+    {
+      "id": "cargo20",
+      "curveId": "cargo",
+      "at": 20,
+      "amount": 1.2
+    },
+    {
+      "id": "cargo30",
+      "curveId": "cargo",
+      "at": 30,
+      "amount": 1.5
+    },
+    {
+      "id": "contrast0",
+      "curveId": "contrast",
+      "at": 0,
+      "amount": 1
+    },
+    {
+      "id": "contrast40",
+      "curveId": "contrast",
+      "at": 40,
+      "amount": 2
+    }
+  ],
+  "ecPlans": [
+    {
+      "id": "hard",
+      "name": "困难方案",
+      "rerun": "auto"
+    },
+    {
+      "id": "relaxed",
+      "name": "低压力方案",
+      "rerun": "auto"
+    }
+  ],
+  "ecAdjustments": [
+    {
+      "id": "hardRate",
+      "planId": "hard",
+      "field": "value",
+      "definitionId": "rate",
+      "value": 75,
+      "beforeValue": 85
+    },
+    {
+      "id": "highRate",
+      "planId": "relaxed",
+      "field": "value",
+      "definitionId": "rate",
+      "value": 95,
+      "beforeValue": 85
+    }
+  ],
+  "ecPins": [
+    {
+      "id": "ratePin",
+      "planId": "hard",
+      "definitionId": "rate",
+      "group": "撤离结算",
+      "lower": 0,
+      "upper": 100,
+      "step": 1
+    },
+    {
+      "id": "costPin",
+      "planId": "hard",
+      "definitionId": "cost",
+      "group": "撤离结算",
+      "lower": 0,
+      "upper": 300,
+      "step": 5
+    },
+    {
+      "id": "depthPin",
+      "planId": "hard",
+      "definitionId": "depth",
+      "group": "潜水",
+      "lower": 0,
+      "upper": 40,
+      "step": 1
+    },
+    {
+      "id": "loadPin",
+      "planId": "hard",
+      "definitionId": "load",
+      "group": "潜水",
+      "lower": 0,
+      "upper": 30,
+      "step": 1
+    },
+    {
+      "id": "relaxedratePin",
+      "planId": "relaxed",
+      "definitionId": "rate",
+      "group": "撤离结算",
+      "lower": 0,
+      "upper": 100,
+      "step": 1
+    },
+    {
+      "id": "relaxedcostPin",
+      "planId": "relaxed",
+      "definitionId": "cost",
+      "group": "撤离结算",
+      "lower": 0,
+      "upper": 300,
+      "step": 5
+    },
+    {
+      "id": "relaxeddepthPin",
+      "planId": "relaxed",
+      "definitionId": "depth",
+      "group": "潜水",
+      "lower": 0,
+      "upper": 40,
+      "step": 1
+    },
+    {
+      "id": "relaxedloadPin",
+      "planId": "relaxed",
+      "definitionId": "load",
+      "group": "潜水",
+      "lower": 0,
+      "upper": 30,
+      "step": 1
+    }
+  ],
+  "ecBins": [
+    {
+      "id": "pack",
+      "modelId": "wreck",
+      "name": "打捞背包",
+      "slots": 14,
+      "maxWeight": 30,
+      "maxVolume": 24,
+      "softWeight": 20,
+      "slowId": "swim",
+      "softFactor": 0.8,
+      "allowed": [
+        "scrap",
+        "loot",
+        "rare",
+        "map"
+      ]
+    }
+  ],
+  "ecLots": [
+    {
+      "id": "tank1",
+      "modelId": "wreck",
+      "stockId": "gear",
+      "name": "主瓶",
+      "quantity": 1,
+      "durability": 90,
+      "insideId": "tank"
+    },
+    {
+      "id": "tank2",
+      "modelId": "wreck",
+      "stockId": "gear",
+      "name": "备用瓶",
+      "quantity": 1,
+      "durability": 60,
+      "insideId": "spareAir"
+    },
+    {
+      "id": "used",
+      "modelId": "wreck",
+      "stockId": "parts",
+      "name": "购入零件",
+      "quantity": 1,
+      "originName": "港口",
+      "quality": "普通",
+      "paid": 30
+    }
+  ],
+  "ecRecipes": [
+    {
+      "id": "recycle",
+      "name": "回收废金属",
+      "process": "break",
+      "queueName": "工位一",
+      "duration": 20,
+      "payment": "reserve",
+      "cancelRefund": 1,
+      "failureRefund": 1
+    },
+    {
+      "id": "makeKit",
+      "name": "组装维修包",
+      "process": "make",
+      "queueName": "工位一",
+      "duration": 15,
+      "payment": "staged",
+      "deposit": 0.5,
+      "cancelRefund": 1,
+      "failureRefund": 0.5,
+      "chance": 1
+    }
+  ],
+  "ecParts": [
+    {
+      "id": "recycle-take-scrap",
+      "recipeId": "recycle",
+      "side": "take",
+      "resourceId": "scrap",
+      "amount": 3
+    },
+    {
+      "id": "recycle-tool-tool",
+      "recipeId": "recycle",
+      "side": "tool",
+      "resourceId": "tool",
+      "amount": 1
+    },
+    {
+      "id": "recycle-give-part",
+      "recipeId": "recycle",
+      "side": "give",
+      "resourceId": "part",
+      "amount": 2
+    },
+    {
+      "id": "makeKit-take-part",
+      "recipeId": "makeKit",
+      "side": "take",
+      "resourceId": "part",
+      "amount": 2
+    },
+    {
+      "id": "makeKit-take-titanium",
+      "recipeId": "makeKit",
+      "side": "take",
+      "resourceId": "titanium",
+      "amount": 1
+    },
+    {
+      "id": "makeKit-tool-tool",
+      "recipeId": "makeKit",
+      "side": "tool",
+      "resourceId": "tool",
+      "amount": 1
+    },
+    {
+      "id": "makeKit-give-kit",
+      "recipeId": "makeKit",
+      "side": "give",
+      "resourceId": "kit",
+      "amount": 1
+    }
+  ],
+  "ecStores": [
+    {
+      "id": "pier",
+      "name": "码头商店",
+      "refresh": "success",
+      "discount": 1,
+      "fee": 0
+    }
+  ],
+  "ecOffers": [
+    {
+      "id": "relic",
+      "name": "回收遗物",
+      "storeId": "pier",
+      "resourceId": "loot",
+      "direction": "sell",
+      "quantity": "[def:oneRelic]",
+      "limit": 6,
+      "discount": "[def:rate]"
+    },
+    {
+      "id": "refill",
+      "name": "补充氧气",
+      "storeId": "pier",
+      "resourceId": "air",
+      "direction": "buy",
+      "quantity": 35,
+      "limit": 3,
+      "supply": 5
+    }
+  ],
+  "ecPrices": [
+    {
+      "id": "relicCash",
+      "offerId": "relic",
+      "resourceId": "coins",
+      "price": "[attr:relicPrice]",
+      "roundAt": "deal",
+      "rounding": "floor"
+    },
+    {
+      "id": "oxygenCash",
+      "offerId": "refill",
+      "resourceId": "coins",
+      "price": 40
+    }
+  ],
+  "ecDrops": [
+    {
+      "id": "crate",
+      "name": "沉船货箱"
+    },
+    {
+      "id": "cargo",
+      "name": "隐藏夹层",
+      "draws": 1,
+      "replacement": false,
+      "pity": 20
+    }
+  ],
+  "ecRewards": [
+    {
+      "id": "relicRoll",
+      "dropId": "crate",
+      "name": "打捞遗物",
+      "draw": "fixed",
+      "resourceId": "loot",
+      "amount": "[def:qty]",
+      "quality": "普通"
+    },
+    {
+      "id": "scrapRoll",
+      "dropId": "crate",
+      "name": "废金属",
+      "draw": "fixed",
+      "resourceId": "scrap",
+      "amount": 3
+    },
+    {
+      "id": "compartment",
+      "dropId": "crate",
+      "name": "打开夹层",
+      "draw": "fixed",
+      "nestedId": "cargo"
+    },
+    {
+      "id": "rareRoll",
+      "dropId": "cargo",
+      "name": "稀有遗物",
+      "draw": "weight",
+      "resourceId": "rare",
+      "weight": 5,
+      "rare": true
+    },
+    {
+      "id": "mapRoll",
+      "dropId": "cargo",
+      "name": "藏宝图",
+      "draw": "weight",
+      "resourceId": "map",
+      "weight": 15
+    },
+    {
+      "id": "emptyRoll",
+      "dropId": "cargo",
+      "name": "空夹层",
+      "draw": "weight",
+      "weight": 80
+    }
+  ],
+  "ecEndings": [
+    {
+      "id": "return",
+      "modelId": "wreck",
+      "name": "安全返港",
+      "state": "success"
+    },
+    {
+      "id": "evac",
+      "modelId": "wreck",
+      "name": "紧急撤离",
+      "state": "failure"
+    },
+    {
+      "id": "lost",
+      "modelId": "wreck",
+      "name": "打捞失败",
+      "state": "failure"
+    }
+  ],
+  "ecDisposals": [
+    {
+      "id": "return-museum",
+      "endingId": "return",
+      "modelId": "wreck",
+      "stockId": "museum",
+      "method": "move",
+      "targetId": "vault"
+    },
+    {
+      "id": "return-bag",
+      "endingId": "return",
+      "modelId": "wreck",
+      "stockId": "bag",
+      "method": "keep"
+    },
+    {
+      "id": "return-metal",
+      "endingId": "return",
+      "modelId": "wreck",
+      "stockId": "metal",
+      "method": "keep"
+    },
+    {
+      "id": "evac-bag",
+      "endingId": "evac",
+      "modelId": "wreck",
+      "stockId": "bag",
+      "method": "retain",
+      "fraction": 0.5
+    },
+    {
+      "id": "evac-metal",
+      "endingId": "evac",
+      "modelId": "wreck",
+      "stockId": "metal",
+      "method": "random",
+      "fraction": 0.5
+    },
+    {
+      "id": "evac-museum",
+      "endingId": "evac",
+      "modelId": "wreck",
+      "stockId": "museum",
+      "method": "lose"
+    },
+    {
+      "id": "lost-bag",
+      "endingId": "lost",
+      "modelId": "wreck",
+      "stockId": "bag",
+      "method": "lose"
+    },
+    {
+      "id": "lost-metal",
+      "endingId": "lost",
+      "modelId": "wreck",
+      "stockId": "metal",
+      "method": "lose"
+    },
+    {
+      "id": "lost-museum",
+      "endingId": "lost",
+      "modelId": "wreck",
+      "stockId": "museum",
+      "method": "lose"
+    },
+    {
+      "id": "lost-charts",
+      "endingId": "lost",
+      "modelId": "wreck",
+      "stockId": "charts",
+      "method": "lose"
+    }
+  ],
+  "ecChannels": [
+    {
+      "id": "pick-give-rare",
+      "modelId": "wreck",
+      "ruleId": "pick",
+      "stream": "give",
+      "resourceId": "rare",
+      "stockId": "museum"
+    },
+    {
+      "id": "sell-give-coins",
+      "modelId": "wreck",
+      "ruleId": "sell",
+      "stream": "give",
+      "resourceId": "coins",
+      "stockId": "wallet"
+    },
+    {
+      "id": "sell-merchantOut-coins",
+      "modelId": "wreck",
+      "ruleId": "sell",
+      "stream": "merchantOut",
+      "resourceId": "coins",
+      "stockId": "fund"
+    },
+    {
+      "id": "refuel-take-coins",
+      "modelId": "wreck",
+      "ruleId": "refuel",
+      "stream": "take",
+      "resourceId": "coins",
+      "stockId": "wallet"
+    },
+    {
+      "id": "refuel-give-air",
+      "modelId": "wreck",
+      "ruleId": "refuel",
+      "stream": "give",
+      "resourceId": "air",
+      "stockId": "tank"
+    },
+    {
+      "id": "refuel-merchantIn-coins",
+      "modelId": "wreck",
+      "ruleId": "refuel",
+      "stream": "merchantIn",
+      "resourceId": "coins",
+      "stockId": "fund"
+    }
+  ],
+  "ecPorts": [
+    {
+      "id": "payment",
+      "modelId": "service",
+      "name": "付款钱包",
+      "pass": "shared",
+      "stockId": "serviceWallet"
+    },
+    {
+      "id": "costPort",
+      "modelId": "service",
+      "name": "收费标准",
+      "pass": "parameter",
+      "definitionId": "charge"
+    }
+  ],
+  "ecLinks": [
+    {
+      "id": "repairWallet",
+      "modelId": "wreck",
+      "ruleId": "repair",
+      "portId": "payment",
+      "stockId": "wallet"
+    },
+    {
+      "id": "repairCharge",
+      "modelId": "wreck",
+      "ruleId": "repair",
+      "portId": "costPort",
+      "definitionId": "maintenance"
+    }
+  ],
+  "ecZones": [
+    {
+      "id": "diveZone",
+      "modelId": "wreck",
+      "name": "出航与打捞",
+      "tone": "blue"
+    },
+    {
+      "id": "portZone",
+      "modelId": "wreck",
+      "name": "返港与回收",
+      "tone": "green"
+    },
+    {
+      "id": "workZone",
+      "modelId": "wreck",
+      "name": "维修与制造",
+      "tone": "orange"
+    }
+  ],
+  "ecStrategies": [
+    {
+      "id": "steady",
+      "name": "保守",
+      "targetModelId": "wreck",
+      "knowledge": "known",
+      "stockIds": [
+        "tank"
+      ],
+      "knownIds": [
+        "returnNeed",
+        "extraTime",
+        "speed"
+      ],
+      "notes": "再次探索后，预计剩余氧气至少能覆盖返程需求的 1.3 倍。"
+    },
+    {
+      "id": "balanced",
+      "name": "均衡",
+      "targetModelId": "wreck",
+      "knowledge": "known",
+      "stockIds": [
+        "tank"
+      ],
+      "knownIds": [
+        "returnNeed",
+        "extraTime",
+        "speed"
+      ],
+      "notes": "再次探索后，预计剩余氧气至少能覆盖返程需求的 1.08 倍。"
+    },
+    {
+      "id": "bold",
+      "name": "激进",
+      "targetModelId": "wreck",
+      "knowledge": "known",
+      "stockIds": [
+        "tank"
+      ],
+      "knownIds": [
+        "returnNeed",
+        "extraTime",
+        "speed"
+      ],
+      "notes": "再次探索后，预计剩余氧气至少能覆盖返程需求的 0.83 倍。"
+    }
+  ],
+  "ecDecisions": [
+    {
+      "id": "steadyDeep",
+      "name": "余氧足够时再找一件",
+      "strategyId": "steady",
+      "cueId": "pickRoute",
+      "actionId": "deep",
+      "priority": 10,
+      "condition": "[stock:tank] - [def:extraTime] * [def:speed] >= [def:returnNeed] * 1.3"
+    },
+    {
+      "id": "steadyReturn",
+      "name": "留足返程氧气",
+      "strategyId": "steady",
+      "cueId": "pickRoute",
+      "actionId": "shallow",
+      "fallback": true
+    },
+    {
+      "id": "balancedDeep",
+      "name": "余氧足够时再找一件",
+      "strategyId": "balanced",
+      "cueId": "pickRoute",
+      "actionId": "deep",
+      "priority": 10,
+      "condition": "[stock:tank] - [def:extraTime] * [def:speed] >= [def:returnNeed] * 1.08"
+    },
+    {
+      "id": "balancedReturn",
+      "name": "留足返程氧气",
+      "strategyId": "balanced",
+      "cueId": "pickRoute",
+      "actionId": "shallow",
+      "fallback": true
+    },
+    {
+      "id": "boldDeep",
+      "name": "余氧足够时再找一件",
+      "strategyId": "bold",
+      "cueId": "pickRoute",
+      "actionId": "deep",
+      "priority": 10,
+      "condition": "[stock:tank] - [def:extraTime] * [def:speed] >= [def:returnNeed] * 0.83"
+    },
+    {
+      "id": "boldReturn",
+      "name": "留足返程氧气",
+      "strategyId": "bold",
+      "cueId": "pickRoute",
+      "actionId": "shallow",
+      "fallback": true
+    }
+  ],
+  "ecScenarios": [
+    {
+      "id": "voyage",
+      "name": "六局沉船经营",
+      "targetModelId": "wreck",
+      "strategyId": "balanced",
+      "seed": "wreck-17",
+      "rounds": 6,
+      "requiredStockId": "wallet",
+      "requiredAmount": "[def:cost]",
+      "roundDefId": "turn",
+      "previousDefId": "previous",
+      "lossDefId": "losses"
+    }
+  ],
+  "ecInputs": [
+    {
+      "id": "reserveInput",
+      "name": "海流带来的返程需氧",
+      "scenarioId": "voyage",
+      "distribution": "uniform",
+      "definitionId": "returnNeed",
+      "low": 43,
+      "high": 64,
+      "rounding": "ceil",
+      "streamKey": "current"
+    },
+    {
+      "id": "evacChance",
+      "name": "返程航道畅通率",
+      "scenarioId": "voyage",
+      "distribution": "fixed",
+      "exitChance": true,
+      "amount": 0.94
+    }
+  ],
+  "ecSteps": [],
+  "ecWatches": [
+    {
+      "id": "airGauge",
+      "name": "随身氧气",
+      "scenarioId": "voyage",
+      "metric": "stock",
+      "stockId": "tank",
+      "style": "bar",
+      "maximum": "[attr:tankCapacity]",
+      "compare": "lt",
+      "threshold": "[def:returnNeed]"
+    },
+    {
+      "id": "cashTrend",
+      "name": "钱包余额",
+      "scenarioId": "voyage",
+      "metric": "wallet",
+      "style": "trend"
+    },
+    {
+      "id": "risk",
+      "name": "连续亏损局数",
+      "scenarioId": "voyage",
+      "metric": "losses",
+      "style": "number",
+      "compare": "ge",
+      "threshold": 2,
+      "pause": true
+    },
+    {
+      "id": "returnGauge",
+      "name": "返程需氧",
+      "scenarioId": "voyage",
+      "metric": "definition",
+      "definitionId": "returnNeed"
+    }
+  ],
+  "ecRoutes": [],
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "氧气"
+    },
+    {
+      "id": "gold",
+      "title": "金币"
+    },
+    {
+      "id": "bottle",
+      "title": "标准氧气瓶",
+      "attrs": [
+        {
+          "key": "最大容量",
+          "value": "120",
+          "type": "number"
+        },
+        {
+          "key": "采购价",
+          "type": "integer",
+          "value": "150"
+        }
+      ]
+    },
+    {
+      "id": "relic",
+      "title": "打捞遗物",
+      "attrs": [
+        {
+          "key": "基础价值",
+          "value": "300",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "spare",
+      "title": "备用氧气瓶",
+      "attrs": [
+        {
+          "key": "最大容量",
+          "type": "integer",
+          "value": "60"
+        },
+        {
+          "key": "采购价",
+          "type": "integer",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "scrap",
+      "title": "废金属"
+    },
+    {
+      "id": "part",
+      "title": "机械零件"
+    },
+    {
+      "id": "titanium",
+      "title": "钛合金"
+    },
+    {
+      "id": "tool",
+      "title": "高级工作台"
+    },
+    {
+      "id": "rare",
+      "title": "稀有遗物"
+    },
+    {
+      "id": "map",
+      "title": "藏宝图"
+    },
+    {
+      "id": "kit",
+      "title": "维修包"
+    }
+  ]
+}

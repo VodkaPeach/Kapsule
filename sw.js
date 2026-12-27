@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v29';
+const CACHE_NAME = 'capsule-board-static-v30';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './assets/economy.css',
   './assets/economy-lab.css',
   './assets/economy-workshop.css',
+  './assets/economy-simulation.css',
   './assets/behavior.css',
   './assets/behavior-charts.css',
   './assets/behavior-lab.css',
@@ -63,9 +64,15 @@ const CORE_ASSETS = [
   './assets/economy-process.js',
   './assets/economy-routes.js',
   './assets/economy-run.js',
+  './assets/economy-scenarios.js',
+  './assets/economy-sampling.js',
+  './assets/economy-decisions.js',
+  './assets/economy-session.js',
+  './assets/economy-campaign.js',
   './assets/economy-sample.js',
   './assets/economy-lab-sample.js',
   './assets/economy-workshop-sample.js',
+  './assets/economy-voyage-sample.js',
   './assets/behavior-model.js',
   './assets/behavior-validation.js',
   './assets/behavior-charts.js',
@@ -263,6 +270,10 @@ const CORE_ASSETS = [
   './assets/economy-operation-fields.js',
   './assets/economy-workshop.js',
   './assets/economy-rule-list.js',
+  './assets/economy-records.js',
+  './assets/economy-scenario-fields.js',
+  './assets/economy-replay.js',
+  './assets/economy-simulation.js',
   './assets/economy-map-tools.js',
   './assets/economy-wire-path.js',
   './assets/economy-editor.js',

@@ -108,3 +108,20 @@
 | ecZones、ecNodes | 区域填 modelId、name，可选 collapsed、locked、notes、tone。展示以 zoneId 归入区域，可以锁定、收藏或填 tags。删除展示不删除库存 |
 
 规则的 trigger 可选 ordered、manual、event、continuous、period、condition、quantity、phase、delay。持续变化填写每秒速率。period、moment、cooldown、duration 按秒。signal 发出事件，listen 指定监听的事件或阶段，event 是每局去重键。rearm 指定 first、each 或 again。passId 和 failId 只能指向同一模型中按序执行的步骤。连续的同名 parallel 组共享开始时刻。用 cycles、until、runs 和模型 stepLimit 约束重复执行。模型 seed 与各规则的 streamKey 用来重现随机结果，不要用流水覆盖初值。
+
+## 连续推演与玩家策略
+
+- [三局耗氧](examples/simulation-minimal.economy.json)的随身瓶跨局保留。每局经过 10 秒，氧气从 80 依次降到 60、40、20，第二局达到观察阈值。
+- [多局经营](examples/simulation-full.economy.json)使用种子 `wreck-17`。用同一初始钱包运行 6 局，保守、均衡、激进策略的余额分别是 1,310、1,820、880 金币。
+- 合并[延长经营增量](examples/simulation-delta.economy.json)，均衡策略经营 8 局，返程需求在 40 到 58 之间，累计收入 3,060、支出 960，余额 2,600。改动只出现一次。
+
+| 数组 | 生成与核对 |
+| --- | --- |
+| ecScenarios | 填 name、targetModelId，可选 planId、strategyId、seed、rounds、timeLimit（秒）、maxSteps、stopIf。program 选 model 沿用流程或 steps 用给定序列。roundDefId、previousDefId、lossDefId 分别写入局次、上局净收益、当前连续亏损次数。carryIds 指向跨局变量。跨局库存用 lifetime 为 campaign。规则计时器用 carryTimer，按局次补货用商店的 everyRounds |
+| ecStrategies、ecDecisions | 策略填 name、targetModelId。knowledge 选 known、estimate、limited、all。stockIds 与 knownIds 列出可见信息，errorRate 与 mistake 填 0 到 1。delay 用秒。选择填 strategyId、cueId、name，可加 condition、priority、preference、weight、fallback、actionId 或 omit。behaviorPlanId 供核对 |
+| ecInputs | 填 scenarioId、name 和一个输入目标，选 definitionId、stockId 或 exitChance。distribution 选 fixed、uniform、normal、triangle、weighted、empirical 或 curve。依次使用 amount，low 与 high，amount 与 deviation，low、amount 与 high，samples（如 `80:3,120:1`），samples（如 `42,49,57`），或 curveId（输入为 0 到 1 的分位数）。同一 correlation 组共用分位数，reverse 可反向，once 每次实验只取一次 |
+| ecSteps | 填 scenarioId、name、placement、command。script 用于指定序列，before 和 after 指定 cueId，at 指定 moment 秒数，index 指定从 0 开始的 eventIndex。round 从 1 开始。skip 放在 before，force 仍检查可用资源。judge 可选 ask、default、random、split、unverified，按需要填 defaultAnswer、chance、ruleId 和 alternativeId |
+| ecWatches | 填 scenarioId、name、metric。可用 stockId、definitionId、formula 或统计量。style 选 number、bar、trend。用 compare 和 threshold 或条件 condition 判断，pause 为真在首次满足时暂停播放 |
+| ecRoutes | 先在推演方案指定 routeRunId 或 routeCaseId，按需要加 caseSeed。每个映射填 scenarioId、ruleId、metric。duration 取经过时间，resource 和 item 取指定 key 的净变化并指定 stockId，exit 接替撤离判断。insteadIds 列出一并停用的重复规则。来源缺失或待确认会标明未验证 |
+
+局部范围可以导出推演方案或玩家策略。完整替换推演方案时，策略、数值方案、模型和胶囊依然按共享依赖核对。策略可独立合并。单个方案最多 100,000 局、100,000 步。导入预览至多试跑 5 个方案，每个至多 30 局、2,000 步。预览截断后在工作区复核完整结果。关卡和行为标识依赖目标工程已有对象。回放分支和本机进度不随设计 JSON 传递。

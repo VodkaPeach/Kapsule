@@ -10,6 +10,8 @@
     ecTables: '指定数值表',
     ecCurves: '指定数值曲线',
     ecPlans: '指定数值方案',
+    ecScenarios: '指定推演方案',
+    ecStrategies: '指定玩家策略',
     ecRecipes: '指定生产配方',
     ecStores: '指定商店',
     ecOffers: '指定商品',

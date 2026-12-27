@@ -1,0 +1,39 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "kapsule-economy-wreck",
+  "mode": "delta",
+  "ecScenarios": [
+    {
+      "id": "voyage",
+      "rounds": 8
+    }
+  ],
+  "ecInputs": [
+    {
+      "id": "reserveInput",
+      "low": 40,
+      "high": 58
+    }
+  ],
+  "ecWatches": [
+    {
+      "id": "airGauge",
+      "threshold": 45
+    }
+  ],
+  "ecSteps": [
+    {
+      "id": "assistance",
+      "name": "首局给返程留 20 点氧气",
+      "scenarioId": "voyage",
+      "placement": "before",
+      "round": 1,
+      "cueId": "exit",
+      "command": "give",
+      "stockId": "tank",
+      "amount": 20
+    }
+  ]
+}

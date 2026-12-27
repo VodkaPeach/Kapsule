@@ -292,7 +292,9 @@
     }
     function toolsHtml() {
       return (
-        '<span class="ec-wide ec-desk-actions">' +
+        '<span class="ec-wide ec-desk-actions" data-desk="' +
+        esc(v.view) +
+        '">' +
         commonTools() +
         '</span>' +
         button('more-tools', '工具', '', 'ec-mobile')

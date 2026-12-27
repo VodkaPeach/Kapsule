@@ -109,6 +109,13 @@
 3. 点「返回模型」。流向图的三个玩家钱包共用余额。切到「执行流程」可查看撤离分支和维修台调用。进入「规则列表」按类型过滤后，可批量调整条件和优先级。
 4. 打开「流水」核对回收、维修和制造。钱包从 500 扣至 400，出售遗物后到 655，支付维修费后剩 635。撤离失败时没有出售收入。
 
+### 连续推演
+
+1. 切到「连续推演」，预览「多局经营示例」。点「运行 6 局」，查看均衡策略下的逐局收支。点「对照策略」查看同一组返程耗氧条件下的三个结果。
+2. 打开激进策略的分支，回到第一局「带走物品」。点「干预」，给随身氧气瓶补入 20 点。新分支首局能撤离，原分支仍为失败。按左右键检查变化，空格播放或暂停。
+3. 点「存档」保留当前分支和位置。重开后在「存档」里按原条件恢复。要把补氧操作用于新设计，在保存面板选「另存为推演方案」。
+4. 若关卡已算过耗氧，在「关卡输入」里指定由该记录接替的规则，同时停用重复消耗。选择已存走查可复查历史，选择关卡用例可按当前设计重跑。
+
 ## 状态与行为
 
 1. 打开「状态与行为」，点「新建方案」。双击空白处依次添加「巡逻」和「调查」。第一个状态会成为初始状态。也可以点「沉船打捞示例」预览五个状态，选新建工程单独试用。
@@ -164,7 +171,7 @@
 
 ## 本地验证
 
-[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)、[EC-03 库存与经营](docs/verification/economy-ec03.md)。
+[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)、[EC-03 库存与经营](docs/verification/economy-ec03.md)、[EC-04 连续推演](docs/verification/economy-ec04.md)。
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)、[SB-02 多种行为表达](docs/verification/state-behavior-sb02.md)、[SB-03 高级行为与复用](docs/verification/state-behavior-sb03.md)、[SB-04 独立推演](docs/verification/state-behavior-sb04.md)、[SB-05 调试与验证](docs/verification/state-behavior-sb05.md)。
 

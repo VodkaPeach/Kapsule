@@ -90,7 +90,7 @@
     (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) :
       d.workspace === 'behavior' ? ['all', 'behaviorPlans'].includes(d.scope) :
       d.workspace === 'progression' ? ['all', 'growthGraphs'].includes(d.scope) : d.scope !== 'selection') &&
-    (d.workspace !== 'economy' || ['all', 'ecModels', 'ecTables', 'ecCurves', 'ecPlans'].includes(d.scope));
+    (d.workspace !== 'economy' || ['all', 'ecModels', 'ecTables', 'ecCurves', 'ecPlans', 'ecScenarios'].includes(d.scope));
   function conflict(ctx, t, label, before, after, options = ['保留本地', '采用外部']) {
     const value = ctx.opt.decisions?.[t];
     ctx.conflicts.push({ t, label, before, after, options, value, owner: ctx.owner });
