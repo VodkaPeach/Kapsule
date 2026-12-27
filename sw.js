@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v37';
+const CACHE_NAME = 'capsule-board-static-v38';
 const CORE_ASSETS = [
   './',
   './index.html',
