@@ -18,6 +18,7 @@
   const pair = (text, body) => `<div class="ui-pair"><span>${esc(text)}</span>${body}</div>`;
   const categories = { layers: '图层', library: '胶囊库', pieces: '组件', assets: '资源' };
   const fieldNames = {
+    interaction: '交互与焦点',
     worldId: '空间位置',
     displayId: '显示数据',
     imageMode: '图片呈现',
@@ -172,7 +173,7 @@
         ['状态与信息', ['血条', '氧气条', '地图', '罗盘', '深度计', '进度条', '提示', '目标标记']],
         ['数据展示', U.forms],
         ['共享控件', ['道具栏', '固定摇杆', '圆形', '方形', '技能轮盘', '滑条']],
-        ['图形与容器', ['容器', '文字', '图片', '矩形面板', '圆形图案', '线条']]
+        ['图形与容器', ['容器', '按钮', '文字', '图片', '矩形面板', '圆形图案', '线条']]
       ]
         .map(([label, list]) =>
           part(
@@ -190,7 +191,7 @@
         .join('');
     }
     function layerList(hud) {
-      const rows = E.rows.filter((r) => !!r.n.hud === hud).reverse();
+      const rows = E.rows.filter((r) => !!r.n.hud === hud && (!s.page || r.n.pageId === s.page)).reverse();
       const list = rows
         .map(({ n, a }) => {
           const title = a.label || E.mapping.item(n.capsuleId)?.title || n.type;
@@ -218,10 +219,10 @@
         return `<div class="ui-search">${I('search')}<input type="search" aria-label="搜索胶囊" id="ui-query" placeholder="搜索名称或标签" value="${esc(s.search)}"></div><div id="ui-catalogue">${catalogue()}</div>`;
       const { game, sheet, state } = E.c;
       return (
-        `<div class="ui-context">${I('screen')}<strong>场景 HUD</strong><span>${esc(game?.name || '通用')}</span></div>` +
+        `<div class="ui-context">${I('screen')}<strong>${s.page ? esc(U.pageName(E.c, s.page)) : '场景 HUD'}</strong><span>${esc(game?.name || '通用')}</span></div>` +
         (sheet.legacy ? part('', B('migration', 'report', '查看旧工程接入结果')) : '') +
         layerList(true) +
-        layerList(false) +
+        (s.page ? E.section('pageTools') : layerList(false)) +
         (state.items.length
           ? part('胶囊库', chips(state.items.slice(0, 6)), B('tab', 'right', '', 'library', '查看全部胶囊'))
           : '') +
@@ -362,7 +363,7 @@
             .map((r) => pair(K.position(E.mapping, r), esc(K.describe(E.mapping, r))))
             .join('') + B('mapping', 'pad', '编辑输入绑定', n.id);
       const parentList = E.rows
-        .filter((r) => r.n.type === '容器' && r.n !== n)
+        .filter((r) => r.n.type === '容器' && r.n !== n && r.n.pageId === n.pageId)
         .map((r) => [r.id, r.a.label || '容器']);
       const content =
         field('label', '名称', 'text', '') +

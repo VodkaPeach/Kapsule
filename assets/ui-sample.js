@@ -17,6 +17,7 @@
     目标标记: ['marker', 128, 66, '#ffd589', '货箱 8 m'],
     提示: ['warning', 330, 56, '#ffbd66', '左侧有动静'],
     文字: ['text', 160, 46],
+    按钮: ['hand', 157, 48],
     图片: ['photo', 180, 140],
     容器: ['box', 320, 210, '#203c54'],
     矩形面板: ['rect', 170, 96, '#215168'],
@@ -46,6 +47,7 @@
       n.radius = 8;
       n.stroke = 1;
       n.scale = true;
+      if (type === '按钮') n.interaction = { focus: true };
     }
     if (T.wheel(n)) n.noText = true;
     if (type === '道具栏') {
@@ -192,6 +194,7 @@
       bind(use.id, '交互');
       result.push({ ...c.settings, game: dive.id, selected: [o2.id], scope: 'scene' });
     }
+    U.diveFlow(state, desktop, sources, meter, result[0]);
     return result[0];
   }
   Object.assign(U, { library, forms, glyph, createNode, sample });

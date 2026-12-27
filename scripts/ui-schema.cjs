@@ -32,6 +32,16 @@ Object.assign(values, {
   anchor: { type: 'integer', minimum: 0, maximum: 8 },
   alpha: { ...offset, maximum: 100 },
   relative: enumeration('screen', 'safe', 'parent'),
+  interaction: object({
+    focus: flag,
+    cancel: flag,
+    disabled: flag,
+    transparent: flag,
+    filter: flag,
+    group: text,
+    tab: text,
+    directions: object({ left: id, right: id, up: id, down: id })
+  }),
   imageMode: object(
     {
       fit: enumeration('contain', 'cover', 'stretch', 'native', 'tile', 'nine', 'frames'),
@@ -58,6 +68,7 @@ const hud = {
     type: id,
     capsuleId: id,
     parentId: id,
+    pageId: id,
     componentId: id,
     partId: id,
     placementId: id,
@@ -105,7 +116,8 @@ const specs = {
   uiLayouts: [
     {
       id,
-      kind: enumeration('hud', 'control'),
+      kind: enumeration('hud', 'control', 'page'),
+      pageId: id,
       nodeId: id,
       uiId: id,
       gameId: id,
@@ -115,7 +127,7 @@ const specs = {
       scope: enumeration('scene', 'pair', 'device', 'combo'),
       created: flag,
       values: object(values),
-      unset: unset('gameId', 'uiId', 'planId', 'deviceId', 'rotated', 'created')
+      unset: unset('pageId', 'gameId', 'uiId', 'planId', 'deviceId', 'rotated', 'created')
     },
     ['kind', 'nodeId', 'scope', 'values']
   ]
@@ -132,7 +144,11 @@ for (const file of [
   'resources',
   'values',
   'states',
-  'world'
+  'world',
+  'pages',
+  'focus',
+  'walk',
+  'input'
 ])
   require('../assets/ui-' + file + '.js');
 const ref = (name) => ({ $ref: '#/$defs/' + name });
@@ -184,6 +200,73 @@ const states = list(
 );
 const point = { type: 'array', items: number, minItems: 2, maxItems: 2 };
 const extra = {
+  uiPages: {
+    kind: enumeration(...Object.keys(window.UID.pageKinds)),
+    nodes: list(ref('uiNode')),
+    under: enumeration('keep', 'hide', 'dim', 'blur'),
+    time: enumeration('inherit', 'run', 'slow', 'pause'),
+    speed: { ...offset, maximum: 1 },
+    input: enumeration(...Object.keys(window.UID.inputModes)),
+    allow: list(object({ capsuleId: id })),
+    policy: enumeration(...Object.keys(window.UID.onTop)),
+    group: text,
+    priority: number,
+    passive: flag,
+    exclusive: flag,
+    loop: flag,
+    defaultNode: text,
+    back: enumeration(...Object.keys(window.UID.backModes)),
+    backPageId: text,
+    navigation: list(
+      object({ nav: enumeration(...Object.keys(window.UID.navNames)), capsuleId: id }, ['nav'])
+    ),
+    description: text,
+    badge: text
+  },
+  uiFlows: {
+    nodes: list(object({ pageId: text, x: number, y: number }, ['x', 'y'])),
+    startPageId: text,
+    description: text
+  },
+  uiRoutes: {
+    trigger: enumeration(...Object.keys(window.UID.triggers)),
+    effect: enumeration(...Object.keys(window.UID.effects)),
+    flowId: text,
+    fromPageId: text,
+    anyPage: flag,
+    originPageId: text,
+    targetPageId: text,
+    nodeId: text,
+    nav: enumeration(...Object.keys(window.UID.navNames)),
+    capsuleId: id,
+    event: text,
+    delay: offset,
+    result: enumeration('success', 'failure', 'waiting'),
+    when: list(condition),
+    match: enumeration('all', 'any'),
+    displayId: id,
+    stateId: text,
+    phase: enumeration('enter', 'leave'),
+    text,
+    request: text,
+    priority: number,
+    disabled: flag,
+    closeCount: positive,
+    consume: flag,
+    gameRef: text,
+    option: text,
+    direction: text,
+    copyId: text
+  },
+  uiCases: {
+    steps: list({ type: 'object', properties: { type: id }, required: ['type'] }),
+    flowId: text,
+    startPageId: text,
+    previewId: text,
+    context: anyObject,
+    expected: anyObject,
+    initial: anyObject
+  },
   uiDisplays: {
     sources: object(Object.fromEntries(Object.keys(window.UID.channels).map((k) => [k, source]))),
     format: object({

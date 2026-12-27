@@ -148,50 +148,56 @@
       scope = settings.scope || 'base';
     for (const sheet of state.uiDesign.uiPlans) {
       if (filter.sheet && filter.sheet !== sheet.id) continue;
-      const c = U.context(state, { ...settings, sheet: sheet.id });
-      for (const { a, n, id } of U.compose(c)) {
-        if (
-          (filter.selected && !filter.selected.includes(id)) ||
-          (filter.type && filter.type !== n.type) ||
-          (filter.style && filter.style !== n.styleId) ||
-          (filter.capsule && filter.capsule !== n.capsuleId) ||
-          (filter.text && ![a.label, n.type, a.sample].join(' ').includes(filter.text)) ||
-          (filter.asset && filter.asset !== a.assetId) ||
-          (filter.page && filter.page !== n.pageId) ||
-          (filter.component && filter.component !== n.componentId) ||
-          (filter.state && !(a.states || []).includes(filter.state)) ||
-          (filter.local &&
-            !Object.keys(scope === 'base' ? n.ownProps || [] : U.values(c, n, scope) || {}).length)
-        )
-          continue;
-        const key = U.identity(c, n, scope);
-        if (!key) continue;
-        const token = U.keyOf(key);
-        if (seen.has(token)) continue;
-        seen.add(token);
-        const keys = Object.keys(patch);
-        let reason = a.locked ? '已锁定' : U.mask(c, n, keys, scope) ? '其他范围优先' : null;
-        if (
-          filter.restore &&
-          !keys.some((k) =>
-            scope === 'base' ? n.ownProps?.includes(k) : Object.hasOwn(U.values(c, n, scope) || {}, k)
+      const pages =
+        filter.page === '#all'
+          ? ['', ...state.uiDesign.uiPages.map((p) => p.id)]
+          : [filter.page ?? settings.page ?? ''];
+      for (const page of pages) {
+        const c = U.context(state, { ...settings, page, walk: null, sheet: sheet.id });
+        for (const { a, n, id } of U.compose(c)) {
+          if ((n.pageId || '') !== page) continue;
+          if (
+            (filter.selected && !filter.selected.includes(id)) ||
+            (filter.type && filter.type !== n.type) ||
+            (filter.style && filter.style !== n.styleId) ||
+            (filter.capsule && filter.capsule !== n.capsuleId) ||
+            (filter.text && ![a.label, n.type, a.sample].join(' ').includes(filter.text)) ||
+            (filter.asset && filter.asset !== a.assetId) ||
+            (filter.component && filter.component !== n.componentId) ||
+            (filter.state && !(a.states || []).includes(filter.state)) ||
+            (filter.local &&
+              !Object.keys(scope === 'base' ? n.ownProps || [] : U.values(c, n, scope) || {}).length)
           )
-        )
-          reason = '已继承';
-        const changes = filter.restore ? patch : U.changed(a, patch);
-        if (!Object.keys(changes).length) reason = '无需修改';
-        const before = U.keep(a, keys);
-        records.push({
-          c,
-          n,
-          id,
-          name: sheet.name + ' / ' + (a.label || n.type),
-          before,
-          changes,
-          reason,
-          scope,
-          restore: filter.restore
-        });
+            continue;
+          const key = U.identity(c, n, scope);
+          if (!key) continue;
+          const token = U.keyOf(key);
+          if (seen.has(token)) continue;
+          seen.add(token);
+          const keys = Object.keys(patch);
+          let reason = a.locked ? '已锁定' : U.mask(c, n, keys, scope) ? '其他范围优先' : null;
+          if (
+            filter.restore &&
+            !keys.some((k) =>
+              scope === 'base' ? n.ownProps?.includes(k) : Object.hasOwn(U.values(c, n, scope) || {}, k)
+            )
+          )
+            reason = '已继承';
+          const changes = filter.restore ? patch : U.changed(a, patch);
+          if (!Object.keys(changes).length) reason = '无需修改';
+          const before = U.keep(a, keys);
+          records.push({
+            c,
+            n,
+            id,
+            name: (n.pageId ? U.pageName(c, n.pageId) : sheet.name) + ' / ' + (a.label || n.type),
+            before,
+            changes,
+            reason,
+            scope,
+            restore: filter.restore
+          });
+        }
       }
     }
     return records;

@@ -250,7 +250,7 @@
     stage.addEventListener(
       'wheel',
       (e) => {
-        if (s.player || e.altKey) {
+        if (s.walk || s.player || e.altKey) {
           const p = logical(e.clientX, e.clientY);
           const panel = [...E.rows]
             .reverse()
@@ -261,21 +261,26 @@
           if (panel) {
             e.preventDefault();
             const { a, n } = panel,
-              key = n.id,
+              key = n.pageId ? U.pageKey(n.pageId, n.id) : n.id,
               axis = a.arrange.mode === 'row' ? 'x' : 'y',
               size = axis === 'x' ? 'w' : 'h';
             const old = s.scroll?.[key] ?? a.arrange.scroll ?? 0;
             const end = E.rows
-              .filter((r) => r.a.parentId === key && !r.a.hidden)
+              .filter((r) => r.a.parentId === n.id && r.n.pageId === n.pageId && !r.a.hidden)
               .reduce((max, r) => Math.max(max, r.a[axis] + r.a[size] / 2 + old), 0);
-            (s.scroll ??= Object.create(null))[key] = Math.max(
+            const next = Math.max(
               0,
               Math.min(end - a[axis] - a[size] / 2 + (a.arrange.padding || 0), old + e.deltaY / E.scale)
             );
+            if (s.walk) {
+              E.walkCommand({ type: 'browse', scroll: { [key]: next } });
+              return;
+            }
+            (s.scroll ??= Object.create(null))[key] = next;
             E.draw();
             return;
           }
-          if (s.player) return;
+          if (s.player || s.walk) return;
         }
         e.preventDefault();
         zoom(Math.exp(-e.deltaY * 0.0015), xy(e));
@@ -284,6 +289,7 @@
     );
     stage.addEventListener('contextmenu', (e) => {
       e.preventDefault();
+      if (s.view !== 'canvas') return;
       const id = e.target.closest('[data-ui-node]')?.dataset.uiNode;
       if (id && !s.selected.includes(id)) E.show([id]);
       if (!s.player && e.pointerType !== 'touch') actions.menu();

@@ -38,8 +38,9 @@
     const renderViews = () => {
       E.area.dataset.view = s.view;
       const html = Array.from(views.values())
+        .filter((v) => !v.parent)
         .sort((a, b) => a.order - b.order)
-        .map((v) => U.B('view', v.icon, v.title, v.id, v.title, s.view === v.id))
+        .map((v) => U.B('view', v.icon, v.title, v.id, v.title, (current()?.parent || s.view) === v.id))
         .join('');
       $('#ui-views').innerHTML = html + '<span class="ui-gap"></span>' + E.section('viewHeader');
       const bench = $('#ui-workbench');

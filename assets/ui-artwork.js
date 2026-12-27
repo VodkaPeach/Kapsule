@@ -67,6 +67,19 @@
       );
     });
   }
+  function slotContent(n, c) {
+    const { sample: s, w, h } = n;
+    const images = { 补氧瓶: 'bottle', 医疗包: 'med', 探照灯: 'lamp', 维修工具: 'tool', 声呐: 'sonar' };
+    if (h < 56 || (!Object.hasOwn(images, s) && s !== '遗物'))
+      return centered(w, h, s, Math.min(14, n.font), c);
+    const size = h * 0.44;
+    const item =
+      s === '遗物'
+        ? ringS(w / 2, h * 0.4, size * 0.46, '#433827', c, 1.6) +
+          pathS('compass', w / 2 - size * 0.39, h * 0.4 - size * 0.39, size * 0.78, c, 1.6)
+        : itemArt(images[s], w / 2 - size * 0.5, h * 0.18, size);
+    return item + textS(w / 2, h * 0.86, s, n.font, c, 'middle');
+  }
   function artwork(n, mapping, index) {
     const { w, h, font: f, type } = n;
     const name = n.label || mapping.item(n.capsuleId)?.title || type;
@@ -210,11 +223,13 @@
           return lineS(0, h / 2, w, h / 2, fill, h);
         case '圆形图案':
           return `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" stroke="${outline}" stroke-width="${n.stroke ?? 1}"/>`;
+        case '按钮':
+          return plate('#163e53') + centered(w, h, n.sample || name, f, c);
         case '物品格':
           return (
             plate('#0d233bd6') +
             numS(6, Math.min(h - 2, 16), n.slotIndex || '', Math.min(12, f), '#a3c6d6') +
-            (!url && n.sample ? centered(w, h, n.sample, Math.min(14, f), c) : '')
+            (!url && n.sample ? slotContent(n, c) : '')
           );
         case '容器':
         case '矩形面板':

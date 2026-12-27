@@ -64,6 +64,12 @@
             'all'
           ),
           choice('sheet', '界面方案', all('所有界面', design.uiPlans), sheet.id),
+          choice(
+            'page',
+            '游戏页面',
+            [['', '场景 HUD 和触屏控件'], ['#all', '全部页面及场景 HUD'], ...names(design.uiPages)],
+            s.page || ''
+          ),
           choice('type', '类型', [['', '所有类型'], ...types], ''),
           field('text', '名称或示例值'),
           choice('component', '组件', all('所有组件', design.uiComponents), ''),
@@ -82,6 +88,15 @@
               ['definition', '修改组件定义']
             ],
             'change'
+          ),
+          choice(
+            'state',
+            '组件状态',
+            [
+              ['', '所有状态'],
+              ...[...new Set(design.uiDisplays.flatMap((o) => (o.states || []).map((v) => v.name)))]
+            ],
+            ''
           ),
           E.section('batchFields'),
           choice(

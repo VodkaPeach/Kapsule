@@ -124,6 +124,10 @@
       if (point) Object.assign(n, point);
       else if (Object.hasOwn(presets, type)) [n.x, n.y, n.anchor] = presets[type];
       if (capsuleId) n.capsuleId = capsuleId;
+      if (!n.hud && s.page) {
+        s.page = '';
+        host.toast('已在游戏画面添加共享控件，可在页面设置中限定底层操作');
+      }
       if (!n.hud) s.input = 'touch';
       Object.assign(s, { selected: [n.id], pending: null, mode: 'select', tab: 'layers' });
       host.dismiss();
@@ -257,6 +261,8 @@
           image: 'game',
           tab: 'layers',
           rotated: false,
+          page: '',
+          flowPick: '',
           wire: false,
           pending: null,
           mode: 'select'
@@ -401,7 +407,7 @@
         const n = main(),
           parent = row(id)?.n;
         let depth = 0;
-        for (let p = parent; p; p = p.parentId && U.find(E.c.owner.nodes, p.parentId))
+        for (let p = parent; p; p = p.parentId && U.find(U.nodeOwner(E.c, n).nodes, p.parentId))
           if (p === n || ++depth > 32) {
             toast('容器不能嵌套自身或超过 32 层');
             return draw();

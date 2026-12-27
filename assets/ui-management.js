@@ -94,7 +94,7 @@
               const fresh = { id: uid(), name: v, recommendedId: s.plan, nodes: [] };
               c.design.uiPlans.push(fresh);
               if (original) {
-                fresh.nodes = structuredClone(U.nodes(c).filter((n) => n.hud));
+                fresh.nodes = structuredClone(U.nodes(c).filter((n) => n.hud && !n.pageId));
                 for (const g of [null, ...c.design.gameScenes]) {
                   const bg = U.background(U.context(state, { sheet: sheet.id, game: g?.id }));
                   if (bg) (fresh.backgrounds ??= {})[g?.id || ''] = structuredClone(bg);

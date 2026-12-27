@@ -93,11 +93,13 @@
       c.trial = host.trial;
       rows = U.compose(c, d);
       const index = new Map(rows.map((r) => [r.id, r]));
-      s.selected = s.selected.filter((id) => index.has(id));
+      s.selected = s.selected
+        .map((id) => (index.has(id) ? id : U.pageKey(s.page, id)))
+        .filter((id) => index.has(id));
       Object.assign(E, { c, d, rows, index, mapping });
     }
     E.key = (n) => U.viewId(c, n);
-    E.parentKey = (n) => n.parentId && U.viewId(c, { hud: true, id: n.parentId });
+    E.parentKey = (n) => n.parentId && U.viewId(c, { hud: true, id: n.parentId, pageId: n.pageId });
     function scope() {
       return s.scope;
     }
@@ -271,17 +273,22 @@
         !a.hud && s.hits && !s.player
           ? `<g transform="translate(${a.dx} ${a.dy})" fill="#1cf59522" stroke="#22db99" stroke-dasharray="6 3">${T.shape(a, true)}</g>`
           : '';
+      const opacity = a.transparent ? (s.view === 'canvas' && !s.player ? 0.28 : 0) : a.dimmed ? 0.52 : 1;
+      const ring = a.focused
+        ? `<rect x="${-a.w / 2 - 2}" y="${-a.h / 2 - 2}" width="${a.w + 4}" height="${a.h + 4}" rx="${(a.radius || 0) + 2}" fill="#83f7ff18" stroke="#80f6ff" stroke-width="3"/>`
+        : '';
       return U.clipSVG(
         a,
         'ui-clip-' + i,
         `<g data-ui-node="${esc(E.key(n))}" data-kind="${esc(n.type)}" data-w="${a.w}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})"
-        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''}>${U.graphic(a, mapping, i, s.wire && !s.player)}${hit}</g>`
+        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''} opacity="${opacity}" ${a.blurred ? 'filter="url(#ui-blur)"' : ''} ${a.focused ? 'data-focused="true"' : ''}>${U.graphic(a, mapping, i, s.wire && !s.player)}${hit}${ring}</g>`
       );
     }
     function paint() {
       const b = U.background(c, true);
       const liveImage = (s.player || s.image === 'game') && b && !b.hidden;
-      const picture = liveImage ? T.background(mapping, d) : '';
+      const pages = U.openPages(c);
+      const picture = liveImage && !pages.some((p) => p.under === 'hide') ? T.background(mapping, d) : '';
       const shade = liveImage && picture ? `<rect width="100%" height="100%" fill="url(#shade)"/>` : '';
       const safe =
         s.safe && !s.player
@@ -293,7 +300,9 @@
       board.dataset.back = s.image;
       board.innerHTML =
         U.art.defs() +
-        picture +
+        '<defs><filter id="ui-blur"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
+        (pages.some((p) => p.under === 'blur') ? '<g filter="url(#ui-blur)">' + picture + '</g>' : picture) +
+        (pages.some((p) => p.under === 'dim') ? '<rect width="100%" height="100%" fill="#0213218c"/>' : '') +
         shade +
         rows
           .map(
@@ -304,13 +313,14 @@
                 .join('')
           )
           .join('') +
+        E.section('overlay') +
         cut +
         safe +
         '<g id="ui-lines"></g><g id="ui-outlines"></g>';
       $('#ui-size').innerHTML =
-        `<span>${U.icon('screen')}${esc(c.game?.name || '通用')} · 场景 HUD</span><span>${d.w} × ${d.h}</span>`;
+        `<span>${U.icon('screen')}${esc(c.game?.name || '通用')} · ${esc(s.walk ? U.pageName(c, U.walkFrame(c, s.walk).pageId) : s.page ? U.pageName(c, s.page) : '场景 HUD')}</span><span>${d.w} × ${d.h}</span>`;
       const empty = $('#ui-empty');
-      empty.hidden = !!rows.length || !!b || s.player || !!s.pending;
+      empty.hidden = !!rows.length || !!b || s.player || !!s.pending || !!s.page || s.view !== 'canvas';
       if (!empty.hidden) empty.innerHTML = E.empty();
       stage.classList.toggle('ui-pan', s.mode === 'pan');
       stage.classList.toggle('ui-place', !!s.pending);

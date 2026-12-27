@@ -14,7 +14,7 @@
   register('uiStyles', '界面样式', ['values']);
   register('uiThemes', '游戏主题', ['rules']);
   refs.styleId = 'uiStyles';
-  const nodeOnly = ['partId', 'placementId', 'ownProps', 'variant', 'arrange', 'imageMode'];
+  const nodeOnly = ['interaction', 'partId', 'placementId', 'ownProps', 'variant', 'arrange', 'imageMode'];
   function references(obj, visit, extended = false) {
     if (!obj || typeof obj !== 'object') return;
     for (const [key, v] of Object.entries(obj)) {
@@ -32,13 +32,18 @@
     return n;
   }
   const linked = (n) => !!(n.componentId || n.styleId);
-  const allNodes = (state) => [...U.plans(state), ...state.uiDesign.uiPlans].flatMap((p) => p.nodes || []);
+  const allNodes = (state) =>
+    [...U.plans(state), ...state.uiDesign.uiPlans, ...(state.uiDesign.uiPages || [])].flatMap(
+      (p) => p.nodes || []
+    );
   const parts = (c, n) => U.nodes(c).filter((v) => v.placementId && v.placementId === n.placementId);
   const component = (c, n) => find(c.design.uiComponents, n.componentId);
   const partOf = (c, n) => find(component(c, n)?.parts, n.partId);
   const strip = (obj, keys) => Object.fromEntries(Object.entries(obj).filter(([key]) => !keys.includes(key)));
   const keep = (obj, keys) => Object.fromEntries(Object.entries(obj).filter(([key]) => keys.includes(key)));
   const local = [
+    'pageId',
+    'interaction',
     'id',
     'componentId',
     'partId',
@@ -52,7 +57,10 @@
     'z'
   ];
   const inheritable = U.properties.filter(
-    (k) => !['x', 'y', 'z', 'anchor', 'locked', 'hidden', 'relative', 'scale', 'variant'].includes(k)
+    (k) =>
+      !['x', 'y', 'z', 'anchor', 'locked', 'hidden', 'relative', 'scale', 'variant', 'interaction'].includes(
+        k
+      )
   );
   function defaults(c, n, d, clean = false) {
     if (!linked(n)) return { ...n };
@@ -101,6 +109,8 @@
     }
     for (const plan of U.plans(state))
       for (const n of plan.nodes || []) if (!n.hud && accept(n)) out.push({ name: plan.name, plan, n });
+    for (const page of state.uiDesign.uiPages || [])
+      for (const n of page.nodes) if (accept(n)) out.push({ name: page.name, page, n });
     return out;
   }
   const styleUses = (state, id) => uses(state, (n) => n.styleId === id);

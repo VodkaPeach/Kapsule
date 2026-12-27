@@ -74,13 +74,18 @@
     else delete target[id];
   }
   function nodes(c) {
-    if (c.scheme === c.owner) return c.scheme?.nodes || [];
-    return [...(c.owner?.nodes || []).filter((n) => n.hud), ...(c.scheme?.nodes || []).filter((n) => !n.hud)];
+    const base =
+      c.scheme === c.owner
+        ? c.scheme?.nodes || []
+        : [...(c.owner?.nodes || []).filter((n) => n.hud), ...(c.scheme?.nodes || []).filter((n) => !n.hud)];
+    const pages = U.openPages?.(c);
+    return pages?.length ? [...base, ...pages.flatMap((p) => p.nodes)] : base;
   }
   // IDs are local to a plan. An independent HUD and a paired control may share one.
   // Only the editor's selection key is qualified. Never rewrite a saved ID or slot.
   function viewId(c, n) {
     if (!n?.hud) return n?.id;
+    if (n.pageId) return U.pageKey(n.pageId, n.id);
     if (!c.hudKeys) {
       const all = nodes(c);
       const used = new Set();
@@ -100,7 +105,7 @@
     }
     return c.hudKeys.get(n.id) || n.id;
   }
-  const nodeOwner = (c, n) => (n.hud ? c.owner : c.scheme);
+  const nodeOwner = (c, n) => (n.pageId ? find(c.design.uiPages, n.pageId) : n.hud ? c.owner : c.scheme);
   function check(ok, message) {
     if (!ok) throw new Error('界面设计 · ' + message);
   }

@@ -78,7 +78,10 @@
     for (const { planId, sceneId } of game.links) removeLocal(state, find(plans(state), planId), sceneId);
     for (const r of d.uiLayouts.filter((r) => r.gameId === game.id && r.created)) {
       const c = context(state, { game: game.id, plan: r.planId, sheet: r.uiId });
-      const n = find((r.kind === 'hud' ? c.owner : c.scheme).nodes, r.nodeId);
+      const n = find(
+        (r.pageId ? find(d.uiPages, r.pageId) : r.kind === 'hud' ? c.owner : c.scheme).nodes,
+        r.nodeId
+      );
       if (!n) continue;
       // A newly scoped control can also have a common binding. Keep its identity in that case.
       if (
@@ -115,7 +118,10 @@
     for (const other of d.uiPlans) if (other.recommendedId === plan.id) delete other.recommendedId;
     // A HUD added only to a deleted pairing must not become visible everywhere.
     for (const r of d.uiLayouts)
-      if (r.planId === plan.id && r.kind === 'hud' && r.created) {
+      if (r.planId === plan.id && r.kind === 'page' && r.created) {
+        const n = find(find(d.uiPages, r.pageId)?.nodes, r.nodeId);
+        if (n) n.hidden = true;
+      } else if (r.planId === plan.id && r.kind === 'hud' && r.created) {
         const sheet = find(d.uiPlans, r.uiId);
         const n = find((find(plans(state), sheet.sourceId) || sheet).nodes, r.nodeId);
         if (n) n.hidden = true;
@@ -147,6 +153,8 @@
     gameScenes.splice(gameScenes.indexOf(from), 1);
     for (const [, b, bg] of backgrounds) if (bg) U.setBackground(b, bg);
     state.uiDesign.uiLayouts = uiLayouts.map((r) => (r.gameId === from.id ? { ...r, gameId: to.id } : r));
+    for (const key of Object.keys(U.records))
+      U.references(state.uiDesign[key], (kind, id) => (kind === 'gameScenes' && id === from.id ? to.id : id));
     renameGame(state, to, to.name);
   }
   function copyPlan(state, source, target) {
@@ -180,9 +188,12 @@
     const effective = project(c, n);
     const base = project(c, n, screen(c), true);
     if (container) {
-      check(n.hud && container.hud && container.type === '容器', '请使用同一界面的容器');
+      check(
+        n.hud && container.hud && n.pageId === container.pageId && container.type === '容器',
+        '请使用同一界面的容器'
+      );
       let depth = 0;
-      for (let p = container; p; p = find(c.owner.nodes, p.parentId)) {
+      for (let p = container; p; p = find(nodeOwner(c, n).nodes, p.parentId)) {
         check(n !== p && ++depth <= 32, '不能嵌套自身或超过 32 层');
       }
       const frame = project(c, container);

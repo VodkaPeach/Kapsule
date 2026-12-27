@@ -106,7 +106,7 @@
         U.range[r.scope] + ' / ' + (find(state.uiDesign.gameScenes, r.gameId)?.name || r.nodeId)
       );
     for (const k of Object.keys(U.records))
-      if (k !== 'uiFiles')
+      if (!['uiFiles', 'uiPages'].includes(k))
         for (const r of state.uiDesign[k] || []) track(r, U.records[k].label + ' / ' + r.name);
     return out;
   }

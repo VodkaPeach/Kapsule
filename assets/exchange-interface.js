@@ -5,7 +5,7 @@
   const { check, validId } = X;
   const optional = (X.interfaceOptional = {
     uiPlans: ['themeId', 'sourceId', 'recommendedId', 'legacy', 'nodes', 'backgrounds', 'extra'],
-    uiLayouts: ['gameId', 'uiId', 'planId', 'deviceId', 'rotated', 'created']
+    uiLayouts: ['pageId', 'gameId', 'uiId', 'planId', 'deviceId', 'rotated', 'created']
   });
   const fields = {
     gameScenes: ['name', 'links'],
@@ -40,7 +40,7 @@
         Array.isArray(r.links) && r.links.every((l) => validId(l.planId) && validId(l.sceneId)),
         '游戏场景的操作关联无效'
       );
-    if (k === 'uiPlans' && r.nodes) X.index(r.nodes, 'uiPlans.' + r.id + '.nodes');
+    if (['uiPlans', 'uiPages'].includes(k) && r.nodes) X.index(r.nodes, 'uiPlans.' + r.id + '.nodes');
     if (k === 'uiLayouts' && r.values)
       check(
         U.plain(r.values) && Object.keys(r.values).every((key) => U.properties.includes(key)),
@@ -106,6 +106,7 @@
     if (k === 'gameScenes') for (const l of r.links || []) l.planId = ref('plans', l.planId);
     if (k === 'uiLayouts') {
       one('gameId', 'gameScenes');
+      one('pageId', 'uiPages');
       one('uiId', 'uiPlans');
       one('planId', 'plans');
       if (r.deviceId && !Object.hasOwn(U.presets, r.deviceId) && !r.deviceId.startsWith('@'))
@@ -119,10 +120,11 @@
   for (const k of X.uiKinds)
     X.adapters[k] = (c, r, p) => {
       translate(k, r, c.ref);
-      if (k === 'uiPlans' && r.nodes) {
+      if (['uiPlans', 'uiPages'].includes(k) && r.nodes) {
         for (const n of r.nodes) {
           check(n.hud !== false, '独立界面只能包含 HUD 元素');
           n.hud = true;
+          if (k === 'uiPages') n.pageId = c.ref('uiPages', r.id);
         }
         X.prepareDevices(c, r, p);
       }
@@ -143,7 +145,7 @@
   X.interfaceImpact = (ctx, k, prev, next, users) => {
     const old = ctx.m.original;
     if (k === 'items' && ctx.d.workspace !== 'ui') {
-      if(U.dataUsage(old,new Set([prev.id])).length)users.push('界面设计 · 显示来源与组件');
+      if (U.dataUsage(old, new Set([prev.id])).length) users.push('界面设计 · 显示来源与组件');
       for (const p of [...old.uiPlans, ...old.plans]) {
         if (p.nodes?.some((n) => n.capsuleId === prev.id)) users.push('界面 · ' + p.name);
       }
@@ -166,7 +168,7 @@
           delete n.capsuleId;
         }
       }
-    if(removed.items.size)for(const row of U.dataUsage(out,removed.items))delete row.capsuleId;
+    if (removed.items.size) for (const row of U.dataUsage(out, removed.items)) delete row.capsuleId;
     if (ctx.d.workspace === 'ui') {
       // Do not silently regenerate a deleted companion or linked scene under a different ID.
       for (const sheet of m.original.uiPlans)
@@ -223,6 +225,11 @@
       })),
       ...Object.fromEntries(
         Object.keys(U.records).map((k) => [k, a[k].map((r) => ({ id: r.id, name: r.name }))])
+      ),
+      uiPages: a.uiPages.map((p) => ({ id: p.id, name: p.name, kind: p.kind, nodes: p.nodes.map(nodeInfo) })),
+      uiFlows: a.uiFlows.map((p) => ({ id: p.id, name: p.name, nodes: p.nodes, startPageId: p.startPageId })),
+      uiRoutes: a.uiRoutes.map((p) =>
+        U.keep(p, ['id', 'name', 'trigger', 'effect', 'flowId', 'fromPageId', 'targetPageId', 'nodeId'])
       ),
       gameScenes: a.gameScenes,
       uiDevices: a.uiDevices,

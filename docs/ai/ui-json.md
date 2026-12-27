@@ -84,3 +84,12 @@
 - `states` 每项有局部 `id`、`name`、`when`，可加 `match`、`until`、`hold`、`repeat`、`priority` 和 `values`。`percent` 按原始比例乘 100 判定。`when` 默认全部满足，`until` 任一满足即可解除。`hold`、`repeat` 按秒计。属性冲突时优先使用优先级更高的规则。显示精度、进度延迟和增减量均不参与原值计算。
 - `uiPreviews` 可保存 `overrides`、`flags`、`event`、`elapsed`、取值对象和走查位置。推演取样同时核对 `modelId`、`step` 和 `eventId`。最近试算在当前编辑会话中有效，另行打开后需要复核。预览没有权限改写来源设计。
 - `uiWorlds` 的 `mode` 取 `screen`、`follow`、`world`、`edge`、`map` 或 `art`。`worldId` 对应一组地图或空间设置。已知信息受关卡玩家配置约束，展开画面不扩大可见权限。自定义轮廓点以图片宽高百分比表示。
+
+## 游戏页面与流程
+
+[丢弃确认与缺氧告警](examples/flow.ui.json)包含两个面板、一个不接收焦点的告警和可重放的走查用例。进入「界面流程」后打开「验证用例」，重放「缺氧时仍可取消」。
+
+- `uiPages` 保存页面定义。`nodes` 是页面独有的图层，导入时补齐 `hud` 和 `pageId`。`uiLayouts.kind` 为 `page` 时用 `pageId` 与局部 `nodeId` 定位。触屏控件仍引用控制方案，`input` 按 `pass`、`block`、`allow`、`deny` 决定底层操作，用 `allow[].capsuleId` 分别指定允许或阻断的目标。
+- `under` 设置底层画面，`time` 决定游戏时间。`priority` 高者在上，`passive` 页不夺取焦点。`group` 与 `policy` 用于互斥、替换、排队或打断。`interaction.directions` 中的目标为同页图层局部标识。`navigation` 可把内置确认、返回、方向与标签页操作关联到已存在的动作胶囊。没有关联时仍可直接走查。
+- `uiFlows.nodes` 仅保存流程图坐标。`startPageId` 为空表示游戏画面。`uiRoutes` 的 `flowId` 指定流程，`fromPageId` 指定来源页，`originPageId` 可限定从哪个入口打开，`anyPage` 可用于全局告警。`trigger` 与 `effect` 分别表示触发方式和响应，`when` 沿用状态条件。请求使用 `request` 标识，`result` 分为 `waiting`、`success` 和 `failure`。响应仅用于走查，不能直接扣除库存。
+- `uiCases` 保存上下文、初始预览、步骤和预期结果。`type` 为 `nav` 的步骤使用 `nav` 字段，`input` 使用 `platform` 与 `keys`，`event` 使用 `event`，`tick` 使用 `seconds`。执行时会重建每层页面的焦点、标签页、筛选和滚动状态。跨工程改写胶囊、页面与方案的标识时，图层局部标识和操作槽位保持不变。

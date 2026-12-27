@@ -1232,6 +1232,34 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "uiPages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiFlows": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiRoutes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiCases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [],
@@ -3329,6 +3357,30 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/uiWorlds"
+      }
+    },
+    "uiPages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiPages"
+      }
+    },
+    "uiFlows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiFlows"
+      }
+    },
+    "uiRoutes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiRoutes"
+      }
+    },
+    "uiCases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiCases"
       }
     }
   },
@@ -21181,8 +21233,13 @@
         "kind": {
           "enum": [
             "hud",
-            "control"
+            "control",
+            "page"
           ]
+        },
+        "pageId": {
+          "type": "string",
+          "minLength": 1
         },
         "nodeId": {
           "type": "string",
@@ -21380,6 +21437,57 @@
                 "parent"
               ]
             },
+            "interaction": {
+              "type": "object",
+              "properties": {
+                "focus": {
+                  "type": "boolean"
+                },
+                "cancel": {
+                  "type": "boolean"
+                },
+                "disabled": {
+                  "type": "boolean"
+                },
+                "transparent": {
+                  "type": "boolean"
+                },
+                "filter": {
+                  "type": "boolean"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "tab": {
+                  "type": "string"
+                },
+                "directions": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "right": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "up": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "down": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
             "imageMode": {
               "type": "object",
               "properties": {
@@ -21455,6 +21563,7 @@
           "type": "array",
           "items": {
             "enum": [
+              "pageId",
               "gameId",
               "uiId",
               "planId",
@@ -21690,6 +21799,10 @@
           "type": "string",
           "minLength": 1
         },
+        "pageId": {
+          "type": "string",
+          "minLength": 1
+        },
         "componentId": {
           "type": "string",
           "minLength": 1
@@ -21874,6 +21987,57 @@
             "safe",
             "parent"
           ]
+        },
+        "interaction": {
+          "type": "object",
+          "properties": {
+            "focus": {
+              "type": "boolean"
+            },
+            "cancel": {
+              "type": "boolean"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "transparent": {
+              "type": "boolean"
+            },
+            "filter": {
+              "type": "boolean"
+            },
+            "group": {
+              "type": "string"
+            },
+            "tab": {
+              "type": "string"
+            },
+            "directions": {
+              "type": "object",
+              "properties": {
+                "left": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "right": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "up": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "down": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         },
         "imageMode": {
           "type": "object",
@@ -23197,6 +23361,502 @@
       },
       "required": [],
       "additionalProperties": false
+    },
+    "uiPages": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "page",
+            "panel",
+            "popup",
+            "alert",
+            "tip"
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "under": {
+          "enum": [
+            "keep",
+            "hide",
+            "dim",
+            "blur"
+          ]
+        },
+        "time": {
+          "enum": [
+            "inherit",
+            "run",
+            "slow",
+            "pause"
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "input": {
+          "enum": [
+            "pass",
+            "block",
+            "allow",
+            "deny"
+          ]
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "capsuleId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "policy": {
+          "enum": [
+            "stack",
+            "queue",
+            "replace",
+            "interrupt",
+            "exclusive"
+          ]
+        },
+        "group": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "passive": {
+          "type": "boolean"
+        },
+        "exclusive": {
+          "type": "boolean"
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "defaultNode": {
+          "type": "string"
+        },
+        "back": {
+          "enum": [
+            "pop",
+            "stop",
+            "target",
+            "confirm"
+          ]
+        },
+        "backPageId": {
+          "type": "string"
+        },
+        "navigation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nav": {
+                "enum": [
+                  "up",
+                  "down",
+                  "left",
+                  "right",
+                  "confirm",
+                  "back",
+                  "next",
+                  "prev"
+                ]
+              },
+              "capsuleId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "nav"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "badge": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "under",
+              "time",
+              "speed",
+              "input",
+              "allow",
+              "policy",
+              "group",
+              "priority",
+              "passive",
+              "exclusive",
+              "loop",
+              "defaultNode",
+              "back",
+              "backPageId",
+              "navigation",
+              "description",
+              "badge"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiFlows": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pageId": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "startPageId": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "startPageId",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiRoutes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "trigger": {
+          "enum": [
+            "click",
+            "hold",
+            "swipe",
+            "action",
+            "nav",
+            "event",
+            "state",
+            "timer",
+            "result"
+          ]
+        },
+        "effect": {
+          "enum": [
+            "open",
+            "replace",
+            "close",
+            "back",
+            "home",
+            "tip",
+            "request",
+            "event"
+          ]
+        },
+        "flowId": {
+          "type": "string"
+        },
+        "fromPageId": {
+          "type": "string"
+        },
+        "anyPage": {
+          "type": "boolean"
+        },
+        "originPageId": {
+          "type": "string"
+        },
+        "targetPageId": {
+          "type": "string"
+        },
+        "nodeId": {
+          "type": "string"
+        },
+        "nav": {
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right",
+            "confirm",
+            "back",
+            "next",
+            "prev"
+          ]
+        },
+        "capsuleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event": {
+          "type": "string"
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "result": {
+          "enum": [
+            "success",
+            "failure",
+            "waiting"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "enum": [
+                  "percent",
+                  "current",
+                  "max",
+                  "time",
+                  "threshold",
+                  "elapsed",
+                  "flag",
+                  "event",
+                  "missing"
+                ]
+              },
+              "op": {
+                "enum": [
+                  "lt",
+                  "le",
+                  "gt",
+                  "ge",
+                  "is",
+                  "not"
+                ]
+              },
+              "compare": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "boolean",
+                  "number"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "op"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "match": {
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "displayId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stateId": {
+          "type": "string"
+        },
+        "phase": {
+          "enum": [
+            "enter",
+            "leave"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "request": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "closeCount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "consume": {
+          "type": "boolean"
+        },
+        "gameRef": {
+          "type": "string"
+        },
+        "option": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "copyId": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "flowId",
+              "fromPageId",
+              "anyPage",
+              "originPageId",
+              "targetPageId",
+              "nodeId",
+              "nav",
+              "capsuleId",
+              "event",
+              "delay",
+              "result",
+              "when",
+              "match",
+              "displayId",
+              "stateId",
+              "phase",
+              "text",
+              "request",
+              "priority",
+              "disabled",
+              "closeCount",
+              "consume",
+              "gameRef",
+              "option",
+              "direction",
+              "copyId"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiCases": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "flowId": {
+          "type": "string"
+        },
+        "startPageId": {
+          "type": "string"
+        },
+        "previewId": {
+          "type": "string"
+        },
+        "context": {
+          "type": "object"
+        },
+        "expected": {
+          "type": "object"
+        },
+        "initial": {
+          "type": "object"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "flowId",
+              "startPageId",
+              "previewId",
+              "context",
+              "expected",
+              "initial"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -23385,7 +24045,11 @@
               "uiFiles": false,
               "uiDisplays": false,
               "uiPreviews": false,
-              "uiWorlds": false
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false
             }
           },
           "attachments": false,
@@ -23561,7 +24225,11 @@
           "uiFiles": false,
           "uiDisplays": false,
           "uiPreviews": false,
-          "uiWorlds": false
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false
         },
         "anyOf": [
           {
@@ -23858,7 +24526,11 @@
               "uiFiles": false,
               "uiDisplays": false,
               "uiPreviews": false,
-              "uiWorlds": false
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false
             }
           },
           "levels": false,
@@ -24032,7 +24704,11 @@
           "uiFiles": false,
           "uiDisplays": false,
           "uiPreviews": false,
-          "uiWorlds": false
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false
         },
         "anyOf": [
           {
@@ -24376,7 +25052,11 @@
               "uiFiles": false,
               "uiDisplays": false,
               "uiPreviews": false,
-              "uiWorlds": false
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false
             }
           },
           "attachments": false,
@@ -24552,7 +25232,11 @@
           "uiFiles": false,
           "uiDisplays": false,
           "uiPreviews": false,
-          "uiWorlds": false
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false
         },
         "anyOf": [
           {
@@ -24808,7 +25492,11 @@
               "uiFiles": false,
               "uiDisplays": false,
               "uiPreviews": false,
-              "uiWorlds": false
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false
             }
           },
           "growthRefs": false,
@@ -24950,7 +25638,11 @@
           "uiFiles": false,
           "uiDisplays": false,
           "uiPreviews": false,
-          "uiWorlds": false
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false
         },
         "anyOf": [
           {
@@ -25595,7 +26287,11 @@
               "uiFiles": false,
               "uiDisplays": false,
               "uiPreviews": false,
-              "uiWorlds": false
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false
             }
           },
           "taskId": false,
@@ -25681,7 +26377,11 @@
           "uiFiles": false,
           "uiDisplays": false,
           "uiPreviews": false,
-          "uiWorlds": false
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false
         },
         "anyOf": [
           {
@@ -26526,7 +27226,11 @@
               "uiFiles": false,
               "uiDisplays": false,
               "uiPreviews": false,
-              "uiWorlds": false
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false
             }
           },
           "taskId": false,
@@ -26606,7 +27310,11 @@
           "uiFiles": false,
           "uiDisplays": false,
           "uiPreviews": false,
-          "uiWorlds": false
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false
         },
         "anyOf": [
           {
@@ -28486,7 +29194,11 @@
               "uiFiles": false,
               "uiDisplays": false,
               "uiPreviews": false,
-              "uiWorlds": false
+              "uiWorlds": false,
+              "uiPages": false,
+              "uiFlows": false,
+              "uiRoutes": false,
+              "uiCases": false
             }
           },
           "growthShared": false,
@@ -28571,7 +29283,11 @@
           "uiFiles": false,
           "uiDisplays": false,
           "uiPreviews": false,
-          "uiWorlds": false
+          "uiWorlds": false,
+          "uiPages": false,
+          "uiFlows": false,
+          "uiRoutes": false,
+          "uiCases": false
         },
         "anyOf": [
           {
@@ -30270,6 +30986,26 @@
             "required": [
               "uiWorlds"
             ]
+          },
+          {
+            "required": [
+              "uiPages"
+            ]
+          },
+          {
+            "required": [
+              "uiFlows"
+            ]
+          },
+          {
+            "required": [
+              "uiRoutes"
+            ]
+          },
+          {
+            "required": [
+              "uiCases"
+            ]
           }
         ],
         "if": {
@@ -30344,6 +31080,26 @@
             {
               "required": [
                 "uiWorlds"
+              ]
+            },
+            {
+              "required": [
+                "uiPages"
+              ]
+            },
+            {
+              "required": [
+                "uiFlows"
+              ]
+            },
+            {
+              "required": [
+                "uiRoutes"
+              ]
+            },
+            {
+              "required": [
+                "uiCases"
               ]
             }
           ],
@@ -30541,6 +31297,56 @@
                 "required": [
                   "name",
                   "mode"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiPages": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "kind",
+                  "nodes"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiFlows": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "nodes"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiRoutes": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "trigger",
+                  "effect"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiCases": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "steps"
                 ],
                 "properties": {
                   "unset": false

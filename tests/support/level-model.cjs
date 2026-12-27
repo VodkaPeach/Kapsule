@@ -168,6 +168,10 @@ require('../../assets/ui-resources.js');
 require('../../assets/ui-values.js');
 require('../../assets/ui-states.js');
 require('../../assets/ui-world.js');
+require('../../assets/ui-pages.js');
+require('../../assets/ui-focus.js');
+require('../../assets/ui-walk.js');
+require('../../assets/ui-input.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

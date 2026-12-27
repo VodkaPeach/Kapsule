@@ -38,7 +38,7 @@
   const dim = ['x', 'y', 'w', 'h', 'hitW', 'hitH', 'dx', 'dy', 'font', 'radius'];
   const legacyKeys = [...dim, 'alpha', 'angle'];
   const fields = {
-    object: ['imageMode'],
+    object: ['imageMode', 'interaction'],
     number: [...legacyKeys, 'z', 'anchor', 'minW', 'minH', 'maxW', 'maxH', 'limit', 'stroke'],
     boolean: ['hidden', 'locked', 'scale', 'ratio', 'noText', 'shadow', 'gradient'],
     string: [
@@ -65,8 +65,9 @@
     const scene = scope === 'scene' || scope === 'combo';
     const device = scope === 'device' || scope === 'combo';
     if ((pair && !(c.sheet && c.scheme)) || (scene && !c.game)) return;
-    const key = { nodeId: n.id, kind: n.hud ? 'hud' : 'control', scope };
-    if (pair || n.hud) key.uiId = c.sheet?.id;
+    const key = { nodeId: n.id, kind: n.pageId ? 'page' : n.hud ? 'hud' : 'control', scope };
+    if (n.pageId) key.pageId = n.pageId;
+    if (pair || (n.hud && !n.pageId)) key.uiId = c.sheet?.id;
     if (pair || !n.hud) key.planId = c.scheme?.id;
     if (scene) key.gameId = c.game.id;
     if (device) {
@@ -76,7 +77,7 @@
     return key;
   }
   const keyOf = (a) =>
-    JSON.stringify([a.kind, a.nodeId, a.scope, a.uiId, a.planId, a.gameId, a.deviceId, a.rotated]);
+    JSON.stringify([a.kind, a.nodeId, a.scope, a.uiId, a.planId, a.gameId, a.deviceId, a.rotated, a.pageId]);
   // Build once per read context. The index is transient and never stored in the project.
   const cache = new WeakMap();
   function rows(c) {
@@ -96,7 +97,8 @@
     }
     return c.index;
   }
-  const ownerKey = (a) => JSON.stringify([a.kind, a.kind === 'hud' ? a.uiId : a.planId, a.nodeId]);
+  const ownerKey = (a) =>
+    JSON.stringify([a.kind, a.pageId || (a.kind === 'hud' ? a.uiId : a.planId), a.nodeId]);
   function layer(c, n, scope, create = false, d = screen(c)) {
     if (scope === 'base') return;
     const key = identity(c, n, scope, d);
@@ -123,6 +125,8 @@
     return c.design.uiLayouts.length ? list.filter((n) => exists(c, n)) : list;
   }
   function add(c, n, scope = 'base') {
+    if (n.hud && !n.pageId && c.settings.page && U.find(c.design.uiPages, c.settings.page))
+      n.pageId = c.settings.page;
     U.check(identity(c, n, scope), '请先选择场景或方案');
     const list = (U.nodeOwner(c, n).nodes ??= []);
     // A newly drawn container starts behind the elements it will hold.
@@ -339,6 +343,7 @@
     if (key === 'anchor') U.check(Number.isInteger(v) && v >= 0 && v <= 8, '锚点无效');
     if (key === 'alpha') U.check(v >= 0 && v <= 100, '透明度覆盖无效');
     if (['line', 'color', 'tint'].includes(key)) U.check(goodColor(v), '颜色覆盖无效');
+    if (key === 'interaction') U.validateInteraction(v);
     if (key === 'imageMode') U.validateMode(v);
     if (key === 'icon') U.check(!v || hasMedia(v), '图标引用无效');
     if (key === 'relative') U.check(['safe', 'screen', 'parent'].includes(v), '位置参考无效');
@@ -352,11 +357,12 @@
     const nodeKey = (kind, id) => JSON.stringify([kind, id]);
     for (const [kind, rows] of [
       ['control', U.plans(state)],
-      ['hud', uiPlans]
+      ['hud', uiPlans],
+      ['page', state.uiDesign.uiPages || []]
     ])
       for (const p of rows) {
         const list = (p.sourceId ? U.find(U.plans(state), p.sourceId) : p).nodes || [];
-        const index = new Map(list.filter((n) => !!n.hud === (kind === 'hud')).map((n) => [n.id, n]));
+        const index = new Map(list.filter((n) => !!n.hud === (kind !== 'control')).map((n) => [n.id, n]));
         owners.set(nodeKey(kind, p.id), index);
         for (const n of index.values()) {
           U.check(!n.capsuleId || capsules.has(n.capsuleId), '胶囊引用无效');
@@ -399,13 +405,14 @@
       const pair = scope === 'pair' || scope === 'combo';
       const hud = kind === 'hud';
       U.check(
-        ['control', 'hud'].includes(kind) &&
+        ['control', 'hud', 'page'].includes(kind) &&
+          !!r.pageId === (kind === 'page') &&
           scopes.slice(1).includes(scope) &&
           !!uiId === (hud || pair) &&
-          !!planId === (!hud || pair) &&
+          !!planId === (kind === 'control' || pair) &&
           (!uiId || U.find(uiPlans, uiId)) &&
           (!planId || U.find(U.plans(state), planId)) &&
-          owners.get(nodeKey(kind, hud ? uiId : planId))?.has(r.nodeId) &&
+          owners.get(nodeKey(kind, r.pageId || (hud ? uiId : planId)))?.has(r.nodeId) &&
           !!gameId === (scope === 'scene' || scope === 'combo') &&
           (!gameId || U.find(gameScenes, gameId)) &&
           !!deviceId === (scope === 'device' || scope === 'combo') &&

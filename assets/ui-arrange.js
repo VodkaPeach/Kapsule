@@ -82,19 +82,20 @@
       );
     if (!rule || a.hidden) return;
     if (rule.mode !== 'free') {
-      let spots = c.arranged?.get(n.parentId);
+      const key = U.scrollKey?.(n) ?? n.parentId;
+      let spots = c.arranged?.get(key);
       if (!spots) {
         const family = U.nodeOwner(c, n)
           .nodes.filter((m) => m.parentId === n.parentId && U.exists(c, m))
           .map((m) => U.project(c, m, d, clean, depth, parent))
           .filter((m) => !m.hidden);
         spots = positions(family, parent, rule);
-        c.arranged?.set(n.parentId, spots);
+        c.arranged?.set(key, spots);
       }
       Object.assign(a, spots.get(n.id));
       a.arranged = true;
     }
-    const scroll = c.settings.scroll?.[n.parentId] ?? rule.scroll ?? 0;
+    const scroll = c.settings.scroll?.[U.scrollKey?.(n) ?? n.parentId] ?? rule.scroll ?? 0;
     if (rule.mode === 'row') a.x -= scroll;
     else a.y -= scroll;
     const [l, t, r, b] = U.bounds(a);
