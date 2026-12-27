@@ -58,7 +58,8 @@
   // Nested controls retain local IDs. Only their containing plan/sheet participates in exchange matching.
   const nested = new Map([
     ['mapping/scenes', ['plans','scenes']], ['mapping/bindings', ['plans','bindings']],
-    ['mapping/controls', ['plans','nodes']], ['ui/control', ['plans','nodes']], ['ui/hud',['uiPlans','nodes']]
+    ['mapping/controls', ['plans','nodes']], ['ui/control', ['plans','nodes']], ['ui/hud',['uiPlans','nodes']],
+    ['ui/page',['uiPages','nodes']]
   ]);
   const views = { game: 'gameScenes', device: 'uiDevices', plan: 'plans' };
   function membership(w, scope, part) {
@@ -76,14 +77,14 @@
       const [kind, field] = container;
       let root = get(kind, t.owner);
       if (kind === 'uiPlans' && root?.sourceId) root = get('plans', root.sourceId);
-      return !!root?.[field]?.some(n => n.id === t.id && (field !== 'nodes' || !!n.hud === (t.kind === 'hud')));
+      return !!root?.[field]?.some(n => n.id === t.id && (field !== 'nodes' || !!n.hud === (t.kind === 'hud' || t.kind === 'page')));
     };
   }
   W.forExport = (s, w, scope, part) => (s.workbench?.bookmarks || []).filter(membership(w, scope, part));
   W.checkScope = d => {
     const rows = d.sharedBookmarks;
     W.validateBookmarks(rows);
-    check(d.mode === 'full' && !d.taskId && !d.growthTaskId && rows.every(membership(d.workspace,d.scope,d)),
+    check(d.mode === 'full' && !d.taskId && !d.uiTaskId && !d.growthTaskId && rows.every(membership(d.workspace,d.scope,d)),
       '共享书签的交换范围或目标');
   };
   W.merge = ctx => {

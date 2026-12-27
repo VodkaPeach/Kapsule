@@ -1,6 +1,15 @@
 'use strict';
 // The journal supplements native authorization stores. It never travels with a project.
 (() => {
+  const labels = {
+    open: '待回传',
+    review: '待核对',
+    partial: '部分采纳',
+    applied: '已采纳',
+    rejected: '已拒绝',
+    cancelled: '已取消',
+    done: '已完成'
+  };
   const entries = new Map(),
     payloads = new Map(),
     pending = new Map();
@@ -133,7 +142,8 @@
     for (const [area, task] of [
       ['level', options.guard],
       ['behavior', options.behaviorTask],
-      ['progression', options.growthTask]
+      ['progression', options.growthTask],
+      ['ui', options.uiTask]
     ])
       if (task?.id) return { area, id: task.id, owner: task.project };
   }
@@ -151,6 +161,7 @@
     const ref = identity(options);
     if (!ref) return;
     if (ref.owner && ref.owner !== project()) throw Error('任务属于其他工程，请切回原工程');
+    if (ref.area === 'ui') await UID.lookupTask(ref.id, window.WorkspaceIO.currentSource());
     await check(project(), ref.area, ref.id);
   }
   function finish(owner, area, id, changes, partial) {
@@ -170,6 +181,7 @@
       c.opt.behaviorSkip?.length ||
       c.opt.reject?.length ||
       c.review?.rejected?.size ||
+      c.uiReview?.rows.some((r) => !r.take) ||
       c.growthReview?.rows.some((r) => !r.selected || r.denied) ||
       Object.values(c.opt.decisions || {}).includes('local');
     return finish(project(), ref.area, ref.id, c.changes, partial);
@@ -177,6 +189,9 @@
   async function forget(owner) {
     const records = await list(owner);
     const tasks = records.map((row) => remove(owner, row.area, row.id));
+    tasks.push(UID.shelf('tasks/' + owner).then((items) =>
+      Promise.all(items.map((r) => UID.shelf('tasks/' + owner, 'delete', r)))
+    ));
     for (const r of SB.records(owner)) SB.deleteTask(r.id);
     tasks.push(
       PG.shelf('tasks').then((all) =>
@@ -189,6 +204,7 @@
     await Promise.all(tasks);
   }
   K.taskJournal = {
+    labels,
     list,
     read,
     write,

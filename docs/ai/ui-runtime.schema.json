@@ -1,0 +1,882 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kapsule 游戏界面通用引擎数据 v1",
+  "description": "校验交付结构和布局模式。引用完整性、页面交互与游戏端验证见 ui-runtime.md。",
+  "type": "object",
+  "required": [
+    "type",
+    "version",
+    "mode",
+    "name",
+    "layout",
+    "coordinates",
+    "design",
+    "controls",
+    "items",
+    "groups",
+    "frames",
+    "integrations",
+    "verification",
+    "instructions"
+  ],
+  "properties": {
+    "type": {
+      "const": "kapsule-ui-runtime"
+    },
+    "version": {
+      "const": 1
+    },
+    "mode": {
+      "enum": [
+        "draft",
+        "formal"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "layout": {
+      "enum": [
+        "rules",
+        "resolved"
+      ]
+    },
+    "coordinates": {
+      "type": "object",
+      "required": [
+        "origin",
+        "anchorPoint",
+        "unit",
+        "rotation",
+        "clock",
+        "opacity"
+      ],
+      "properties": {
+        "origin": {
+          "const": "top-left"
+        },
+        "anchorPoint": {
+          "const": "center"
+        },
+        "unit": {
+          "const": "design-px"
+        },
+        "rotation": {
+          "const": "degrees-clockwise"
+        },
+        "clock": {
+          "const": "seconds"
+        },
+        "opacity": {
+          "const": "0-100"
+        }
+      }
+    },
+    "design": {
+      "$ref": "#/$defs/design"
+    },
+    "controls": {
+      "$ref": "#/$defs/controls"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/frame"
+      },
+      "minItems": 1
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/usage"
+      }
+    },
+    "verification": {
+      "$ref": "#/$defs/verification"
+    },
+    "instructions": {
+      "type": "string"
+    }
+  },
+  "if": {
+    "properties": {
+      "layout": {
+        "const": "resolved"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "pageSets"
+    ],
+    "properties": {
+      "pageSets": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/pageSet"
+        },
+        "minItems": 1
+      },
+      "frames": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "pageSetId",
+            "layers"
+          ],
+          "properties": {
+            "pageSetId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layer"
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "not": {
+          "required": [
+            "uiLayouts"
+          ]
+        }
+      }
+    }
+  },
+  "else": {
+    "not": {
+      "required": [
+        "pageSets"
+      ]
+    },
+    "properties": {
+      "design": {
+        "type": "object",
+        "required": [
+          "uiLayouts"
+        ],
+        "properties": {
+          "uiLayouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/rule"
+            }
+          }
+        }
+      },
+      "frames": {
+        "type": "array",
+        "items": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "layers"
+                ]
+              },
+              {
+                "required": [
+                  "pageSetId"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "required": [
+        "w",
+        "h",
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "properties": {
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "top": {
+          "type": "number"
+        },
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        }
+      }
+    },
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        }
+      }
+    },
+    "result": {
+      "enum": [
+        "已通过",
+        "未通过",
+        "未验证"
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "need"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "need": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "kind",
+        "ownerId",
+        "type",
+        "x",
+        "y",
+        "w",
+        "h",
+        "order",
+        "z",
+        "shown",
+        "hit"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "control",
+            "hud",
+            "page"
+          ]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "order": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "shown": {
+          "type": "boolean"
+        },
+        "hit": {
+          "$ref": "#/$defs/rect"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "focused": {
+          "type": "boolean"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "parentId": {
+          "type": "string"
+        },
+        "display": {
+          "type": "object"
+        },
+        "interaction": {
+          "type": "object"
+        }
+      }
+    },
+    "pageSet": {
+      "type": "object",
+      "required": [
+        "id",
+        "pages"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pageId",
+              "layers"
+            ],
+            "properties": {
+              "pageId": {
+                "type": "string"
+              },
+              "layers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/layer"
+                }
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "stack": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pageId"
+        ],
+        "properties": {
+          "pageId": {
+            "type": "string"
+          },
+          "focus": {
+            "type": "string"
+          },
+          "originPageId": {
+            "type": "string"
+          },
+          "tab": {
+            "type": "string"
+          },
+          "filter": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "required": [
+        "pageId",
+        "focus",
+        "order",
+        "blocked"
+      ],
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "focus": {
+          "type": "string"
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pageId",
+              "byPageId"
+            ],
+            "properties": {
+              "pageId": {
+                "type": "string"
+              },
+              "byPageId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "situation",
+        "screen",
+        "safeArea",
+        "locale",
+        "direction",
+        "bindings",
+        "values",
+        "worlds",
+        "copy",
+        "stack",
+        "startPageId",
+        "expected",
+        "interaction"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "situation": {
+          "type": "object"
+        },
+        "screen": {
+          "$ref": "#/$defs/screen"
+        },
+        "safeArea": {
+          "$ref": "#/$defs/rect"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "ltr",
+            "rtl"
+          ]
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "raw"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "raw": {
+                "type": "object"
+              },
+              "readings": {
+                "type": "object"
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "worlds": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "copy": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "stack": {
+          "$ref": "#/$defs/stack"
+        },
+        "startPageId": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "object",
+          "required": [
+            "stack",
+            "gameTime",
+            "elapsed",
+            "queue"
+          ],
+          "properties": {
+            "stack": {
+              "$ref": "#/$defs/stack"
+            },
+            "gameTime": {
+              "type": "number"
+            },
+            "elapsed": {
+              "type": "number"
+            },
+            "queue": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "interaction": {
+          "$ref": "#/$defs/interaction"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "result",
+        "checks",
+        "problems"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "已通过",
+            "未通过",
+            "未验证"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "result"
+            ],
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/result"
+              }
+            }
+          }
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "result",
+              "message",
+              "type",
+              "severity"
+            ],
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/result"
+              },
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "severity": {
+                "enum": [
+                  "错误",
+                  "警告",
+                  "提示"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "required": [
+        "plans",
+        "media",
+        "missing",
+        "mediaNames",
+        "colors"
+      ],
+      "properties": {
+        "plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "media": {
+          "type": "object"
+        },
+        "missing": {
+          "type": "object"
+        },
+        "mediaNames": {
+          "type": "object"
+        },
+        "colors": {
+          "type": "object"
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "required": [
+        "gameScenes",
+        "uiPlans",
+        "uiDevices",
+        "uiComponents",
+        "uiStyles",
+        "uiThemes",
+        "uiAssets",
+        "uiFiles",
+        "uiDisplays",
+        "uiPreviews",
+        "uiWorlds",
+        "uiPages",
+        "uiFlows",
+        "uiRoutes",
+        "uiCases",
+        "uiMotions",
+        "uiFeedback",
+        "uiLessons",
+        "uiLanguages",
+        "uiCopyLinks"
+      ],
+      "properties": {
+        "gameScenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiPlans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiDevices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiComponents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiStyles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiThemes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiAssets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiFiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiDisplays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiPreviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiWorlds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiPages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiFlows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiRoutes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiCases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiMotions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiFeedback": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiLessons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "uiCopyLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        }
+      }
+    }
+  }
+}

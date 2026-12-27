@@ -1,53 +1,56 @@
 'use strict';
 (() => {
   const { ui, esc, choice, number, select, rect, circle, redraw } = K;
-  const models = {
-    Xbox: {},
-    PlayStation: {
-      A: '×',
-      B: '○',
-      X: '□',
-      Y: '△',
-      LB: 'L1',
-      RB: 'R1',
-      LT: 'L2',
-      RT: 'R2',
-      View: '创建',
-      Menu: '选项',
-      Home: 'PS'
-    },
-    'Switch Pro': {
-      A: 'B',
-      B: 'A',
-      X: 'Y',
-      Y: 'X',
-      LT: 'ZL',
-      RT: 'ZR',
-      LB: 'L',
-      RB: 'R',
-      View: '−',
-      Menu: '+'
-    }
-  };
-  const basic = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'LS', 'RS', '十字键', 'View', 'Menu', 'Home'];
-  const dirs = ['上', '右', '下', '左', '左上', '右上', '右下', '左下'];
-  const advanced = ['LS', 'RS', '十字键', 'LT', 'RT'].flatMap((k) => {
-    const parts = k.endsWith('T')
-      ? ['半按', '全按', '阈值']
-      : k === '十字键'
-        ? dirs
-        : ['水平轴', '垂直轴', '按下', '幅度', '快拨', ...dirs];
-    return parts.map((part) => k + '·' + part);
+  const { models, advanced } = window.UID.readerModule(() => {
+    const models = {
+      Xbox: {},
+      PlayStation: {
+        A: '×',
+        B: '○',
+        X: '□',
+        Y: '△',
+        LB: 'L1',
+        RB: 'R1',
+        LT: 'L2',
+        RT: 'R2',
+        View: '创建',
+        Menu: '选项',
+        Home: 'PS'
+      },
+      'Switch Pro': {
+        A: 'B',
+        B: 'A',
+        X: 'Y',
+        Y: 'X',
+        LT: 'ZL',
+        RT: 'ZR',
+        LB: 'L',
+        RB: 'R',
+        View: '−',
+        Menu: '+'
+      }
+    };
+    const basic = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'LS', 'RS', '十字键', 'View', 'Menu', 'Home'];
+    const dirs = ['上', '右', '下', '左', '左上', '右上', '右下', '左下'];
+    const advanced = ['LS', 'RS', '十字键', 'LT', 'RT'].flatMap((k) => {
+      const parts = k.endsWith('T')
+        ? ['半按', '全按', '阈值']
+        : k === '十字键'
+          ? dirs
+          : ['水平轴', '垂直轴', '按下', '幅度', '快拨', ...dirs];
+      return parts.map((part) => k + '·' + part);
+    });
+    const inputs = K.inputs || (() => []);
+    K.inputs = (c, p) => (p === 'gamepad' ? [...basic, ...K.extras(c, p), ...advanced] : inputs(c, p));
+    K.physical = (p, k) => (p === 'gamepad' && advanced.includes(k) ? k.split('·')[0] : k);
+    K.label = (c, p, k) => {
+      if (p !== 'gamepad') return k;
+      const base = K.physical(p, k);
+      const labels = models[c.settings.model] || models.Xbox;
+      return (Object.hasOwn(labels, base) ? labels[base] : base) + k.slice(base.length);
+    };
+    return { models, advanced };
   });
-  const inputs = K.inputs;
-  K.inputs = (c, p) => (p === 'gamepad' ? [...basic, ...K.extras(c, p), ...advanced] : inputs(c, p));
-  K.physical = (p, k) => (p === 'gamepad' && advanced.includes(k) ? k.split('·')[0] : k);
-  K.label = (c, p, k) => {
-    if (p !== 'gamepad') return k;
-    const base = K.physical(p, k);
-    const labels = models[c.settings.model] || models.Xbox;
-    return (Object.hasOwn(labels, base) ? labels[base] : base) + k.slice(base.length);
-  };
   K.pad = (c) => {
     const slots = [];
     const pad = (key, x, y, r = 22, w, h) => {

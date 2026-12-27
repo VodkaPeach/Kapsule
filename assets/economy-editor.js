@@ -94,10 +94,12 @@
     }
     function reset() {
       pause();
+      previewTrial=null;
       Object.assign(v, start());
       graph.reset();
       lab.reset();
     }
+    let previewTrial;
 
     function original(k, id) {
       const s = host.get();
@@ -173,6 +175,7 @@
           host.drafts.flush();
         }
       }
+      previewTrial = v.run && { run: v.run, temporary: new Map(v.temporary), modelId: v.modelId, state: v.s };
       pause();
       F.closeSuggestions(v);
       v.connect = null;
@@ -1149,6 +1152,7 @@
         return K.paneObject(k,row,refs,{name:E.display(v.sc.m,k,row)});
       },
       draw, reset, leave, imported, selection: lab.selection,
+      trial: id => previewTrial?.state === host.get() && previewTrial.modelId === id ? previewTrial : null,
       capture(disk) {
         return { ...location.capture(disk), camera: graph.capture(), lab: lab.capture(disk) };
       },

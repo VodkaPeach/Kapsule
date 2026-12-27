@@ -1,8 +1,8 @@
 # 游戏界面设计规格
 
-八轮已确认 Q1–Q71。本文记录产品需求、交付顺序和验收目标。UI-00 已通过用户评审，UI-01 已接入正式工作区。各阶段交付情况以对应验收记录为准。术语见[游戏场景与界面设计](../../GLOSSARY.md#游戏场景与界面设计)和[玩家操作](../../GLOSSARY.md#玩家操作)。
+八轮已确认 Q1–Q71。本文记录产品需求、交付顺序和验收目标。UI-00 已通过用户评审，UI-01 至 UI-08 已接入正式工作区。各阶段交付情况以对应验收记录为准。术语见[游戏场景与界面设计](../../GLOSSARY.md#游戏场景与界面设计)和[玩家操作](../../GLOSSARY.md#玩家操作)。
 
-[UI-01 使用与验收](../verification/ui-design-ui01.md) · [打开沉船打捞原型](../prototypes/ui-design.html) · [评审步骤、实测结果与模拟范围](../verification/ui-design-ui00.md)
+[UI-01 使用与验收](../verification/ui-design-ui01.md) · [UI-02](../verification/ui-design-ui02.md) · [UI-03](../verification/ui-design-ui03.md) · [UI-04](../verification/ui-design-ui04.md) · [UI-05](../verification/ui-design-ui05.md) · [UI-06](../verification/ui-design-ui06.md) · [UI-07](../verification/ui-design-ui07.md) · [UI-08](../verification/ui-design-ui08.md) · [打开沉船打捞原型](../prototypes/ui-design.html) · [评审步骤、实测结果与模拟范围](../verification/ui-design-ui00.md)
 
 ## 第一轮　游戏场景、方案与共享控件
 
@@ -396,7 +396,7 @@
 
 - 玩家可见或可听文案的版本、变量与审核结论由文案策划管理。界面设计支持 Q47 的三种预览方式，条目与版本的标识、更新时如何选择版本、素材内文案的关联方式仍待协调。
 - 工程素材库的使用目标见 Q43–Q45。素材身份、各工作区的接入方式，以及字体和音频如何随工程携带需共同协调。素材来源与授权说明随素材记录。
-- 复用工程胶囊、离线保存、工作区 JSON 和 AI 协作流程。UI-01 的工程 v9、归档格式 1 和工作区 JSON v1 见 [ADR 0054](../adr/0054-ui-project-format-v9.md)。新增对象仍需与来源工作区协调。跨工作区综合设计分析暂缓。
+- 复用工程胶囊、离线保存、工作区 JSON 和 AI 协作流程。UI-01 的工程 v9、归档格式 1 和工作区 JSON v1 见 [ADR 0054](../adr/0054-ui-project-format-v9.md)。整合后的完整工程沿用 [ADR 0074](../adr/0074-workbench-project-format-v11.md) 的 v11，图片和书签沿用工作台的显式引用约定。跨工作区综合设计分析暂缓。
 - 旧工程按 Q53 保留原布局并支持拆分。旧控件、底图、设备覆盖和历史快照的兼容性纳入[UI-01 回归](../verification/ui-design-ui01.md)。
 - Q54 已明确内置导航与动作胶囊的关系。操作映射如何接入界面适用范围、如何在两个工作区定位同一操作仍需协调。
 - 「当前装备」等动态对象的解析与已有推演时刻的读取方式需与来源工作区协调。保存预览条件不意味着其他工作区的临时推演已经持久保存。

@@ -36,8 +36,10 @@
       object = ref('controls', r.key, r.plan) || ref('scenes', r.scene, r.plan) || root;
       camera = s.poses[s.view];
     } else if (area === 'ui') {
-      root = ref('uiPlans', s.sheet);
-      object = ref('hud', s.selected.at(-1), s.sheet) || ref('control', s.selected.at(-1), s.plan) || root;
+      root = ref('uiPages',s.page) || ref('uiPlans', s.sheet);
+      const selected = s.selected.at(-1);
+      const pageNode = s.page && get({area,kind:'uiPages',id:s.page})?.row.nodes.find(n=>window.UID.pageKey(s.page,n.id)===selected);
+      object = ref('page',pageNode?.id,s.page) || ref('hud',selected,s.sheet) || ref('control',selected,s.plan) || root;
       camera = { x: s.panX, y: s.panY, z: s.zoom };
     } else if (area === 'economy') {
       root = ref('ecModels', s.modelId);

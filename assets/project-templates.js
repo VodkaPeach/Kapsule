@@ -23,6 +23,13 @@
         record(matches.length === 1 ? '默认复用' : matches.length ? '同名待选，默认新建' : '默认新建',a.title);
       }
     }
+    if (area === 'ui') {
+      const U=window.UID,X=window.WorkspaceIO;
+      description=`从模板创建独立设计。${counts(r.data,Object.fromEntries(X.uiKinds.map(k=>[k,X.labels[k]])))}。可在下一步调整依赖。`;
+      for (const a of U.templateOptions(s,r,source==='project')) {
+        record(a.selected==='@new'?'默认新建，可手动复用':'默认复用',X.labels[a.k]+' · '+a.name);
+      }
+    }
     if (area === 'level') {
       description = `放置 ${r.members.length} 个对象${r.links?.length ? `和 ${r.links.length} 条通道` : ''}。` +
         (file ? '先将组合模板引入工程。' : '选择放置位置后才会新增对象。');
@@ -67,6 +74,7 @@
     host.go(area);
     if (host.active() !== area) return;
     if (area === 'mapping') K.layoutTemplates.apply(row);
+    if (area === 'ui') window.UID.openTemplate(row,source==='project');
     if (area === 'level') LD.openKit(row,file);
     if (area === 'progression') PG.openShelf(source==='personal'?'personal':'growthTemplates',row.id);
     if (area === 'behavior') SB.openPersonal(row);
@@ -82,6 +90,8 @@
     const layout = (r,owner) => add('mapping',owner,r.kind,r);
     const growth = (r,owner) => add('progression',owner,PG.exchangeScopes[r.file.scope] || '成长模板',r);
     for (const t of K.layoutTemplates.builtins) layout(t,'builtin');
+    const ui = (r,owner)=>add('ui',owner,window.WorkspaceIO.labels[r.data.scope],r);
+    for(const t of s.uiDesign?.templates || [])ui(t,'project');
     for (const t of s.levelDesign.kits) add('level','project','组合模板',t);
     for (const t of s.progression.growthTemplates) growth(t,'project');
     for (const t of s.economy.ecTemplates) add('economy','project','属性模板',t);
@@ -106,7 +116,7 @@
     let ready = false;
     const failed = [];
     function list() {
-      const areas = ['mapping','level','progression','behavior','economy'];
+      const areas = ['mapping','ui','level','progression','behavior','economy'];
       const choices = [...new Set(rows.map(t=>t.type))];
       el.innerHTML = `<div class="ia-capsule-head">
         <input id="ia-template-query" type="search" class="field-input" placeholder="名称、说明或分类" aria-label="搜索模板">
@@ -151,6 +161,7 @@
     list();
     const sourcesOnDevice = [
       ['mapping',K.layoutTemplates.personal,r=>layout(r,'personal')],
+      ['ui',()=>window.UID.shelf('templates'),r=>ui(r,'personal')],
       ['level',()=>LD.personalKits(),f=>add('level','personal','组合模板',f.kit,f)],
       ['progression',()=>PG.shelf('personal'),r=>growth(r,'personal')],
       ['behavior',()=>SB.personal(),r=>add('behavior','personal','行为方案',r)]

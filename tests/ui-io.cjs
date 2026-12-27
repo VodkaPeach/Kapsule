@@ -31,6 +31,8 @@ async function apply(p) {
     await enter(p);
     await preview(p, example('full'));
     await p.waitForSelector('#exchange [aria-label=导入后布局]');
+    assert.match(await p.innerText('#exchange'), /此版本没有对应的画面/);
+    assert(await p.isDisabled('#exchange [data-pair=overlay]'));
     assert.deepEqual((await state(p)).uiDesign.uiPlans, []);
     await apply(p);
     await choose(p, 'game', '打捞');

@@ -1,25 +1,18 @@
 'use strict';
 (() => {
   const { $, esc, taskJournal: journal } = K;
-  const labels = {
-    open: '待回传',
-    review: '待核对',
-    partial: '部分采纳',
-    applied: '已采纳',
-    rejected: '已拒绝',
-    cancelled: '已取消',
-    done: '已完成'
-  };
+  const { labels } = journal;
   const active = (r) => ['open', 'review'].includes(r.status);
-  const native = () => ({ level: LD, behavior: SB, progression: PG, economy: EC });
+  const native = () => ({ level: LD, behavior: SB, progression: PG, economy: EC, ui: UID });
   const X = () => window.WorkspaceIO;
   const code = (r) => r.area + '-' + r.id;
   async function collect(owner, source) {
-    const [trace, behavior, growth, economy] = await Promise.allSettled([
+    const [trace, behavior, growth, economy, ui] = await Promise.allSettled([
       journal.list(owner),
       Promise.resolve().then(() => SB.records(owner)),
       PG.shelf('tasks'),
-      EC.records.list(owner, 'request')
+      EC.records.list(owner, 'request'),
+      UID.shelf('tasks/' + owner)
     ]);
     const entries = [],
       updates = new Map((trace.value || []).map((r) => [code(r), r]));
@@ -49,7 +42,12 @@
         );
     for (const r of economy.value || [])
       add('economy', { id: r.id, name: r.name, time: r.created || r.time, revision: r.revision });
-    const failed = [trace, behavior, growth, economy].some((r) => r.status === 'rejected') || journal.temporary;
+    for (const item of ui.value || []) {
+      const { id, name, goal, created, scope, kind } = item.record;
+      add('ui', { id, name: name || goal, time: created, scope, kind }, item);
+    }
+    const failed = [trace, behavior, growth, economy, ui].some((r) => r.status === 'rejected') ||
+      journal.temporary || !!UID.shelfNotice('tasks/' + owner);
     return { entries: entries.sort((a, b) => b.time - a.time), failed };
   }
   const scopeOf = (r) =>
@@ -73,6 +71,7 @@
     }));
   };
   async function content(owner, r) {
+    if (r.area === 'ui') return { text: r.raw.prompt, task: r.raw.record };
     if (r.area === 'progression') return { text: r.raw.text, task: r.raw, analysis: r.kind === 'inspect' };
     if (r.area === 'economy') {
       const meta = await EC.records.meta(r.id);
@@ -95,6 +94,18 @@
       rows.length
         ? `<details><summary>${heading} · ${rows.length}</summary><ul>${rows.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></details>`
         : '';
+    if (row.area === 'ui') {
+      const readable = (key) => {
+        const [kind, id] = JSON.parse(key);
+        return label(kind) + ' · ' + (task.captions?.[key] || id);
+      };
+      const write = new Set(task.write);
+      return '<p>' + esc(task.goal) + '</p><p>' +
+        esc(task.categories.map((k) => UID.categories[k]).join('、') || '仅预览') +
+        (task.remove ? '，允许删除已选且可改的对象' : '，不允许删除') + '。</p>' +
+        span('可修改', task.write.map(readable)) + span('可新增', task.create.map(label)) +
+        span('只读依赖', task.read.filter((v) => !write.has(v)).map(readable));
+    }
     if (row.area === 'level') {
       const ids = Object.entries(task.editable).flatMap(([k, ids]) => ids.map((id) => label(k) + ' · ' + id));
       const locked = Object.entries(task.all).flatMap(([k, all]) => {
@@ -134,6 +145,7 @@
   const button = (action, label) => `<button data-task-action="${action}">${label}</button>`;
   const option = ([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`;
   async function remove(owner, r) {
+    if (r.area === 'ui') await UID.shelf('tasks/' + owner, 'delete', r);
     if (r.area === 'behavior') SB.deleteTask(r.id);
     if (r.area === 'progression') await PG.shelf('tasks', 'delete', r.id);
     if (r.area === 'economy') await EC.records.remove(r.id);
@@ -274,6 +286,13 @@
         if (!r || !c) return;
         if (b.dataset.taskLocate != null) {
           const change = r.changes[Number(b.dataset.taskLocate)];
+          if (change.kind === 'uiLayouts') {
+            const target = UID.layoutTarget(getState(), change.id);
+            if (target) {
+              panel.close();
+              return navigate(target);
+            }
+          }
           for (const t of K.eachTarget(getState()))
             if (t.id === change.id && t.kind === change.kind) {
               panel.close();
@@ -317,7 +336,7 @@
             return;
           }
           panel.close();
-          const option = { behavior: 'behaviorTask', level: 'guard', progression: 'growthTask' }[r.area];
+          const option = { behavior: 'behaviorTask', level: 'guard', progression: 'growthTask', ui: 'uiTask' }[r.area];
           X().openImport({ [option]: c.task });
           return;
         }

@@ -54,6 +54,7 @@
       if (reset && !area.hidden) refresh();
     }
     function start(e) {
+      if (E.eventStart?.(e)) return;
       if (s.player || e.target.closest('button,select,input,#ui-empty') || ![0, 1].includes(e.button)) return;
       e.preventDefault();
       stage.focus({ preventScroll: true });
@@ -223,7 +224,9 @@
       if (done.mode === 'place') {
         const p = logical(e.clientX, e.clientY);
         if (p.x >= 0 && p.y >= 0 && p.x <= E.d.w && p.y <= E.d.h)
-          E.insert(s.pending.type, p, s.pending.capsuleId);
+          s.pending.action
+            ? E.actions[s.pending.action](s.pending.id, null, p)
+            : E.insert(s.pending.type, p, s.pending.capsuleId);
       } else if (done.mode === 'box') {
         pick(done.points, done.more);
         redraw();
@@ -236,7 +239,10 @@
           .map(([n, v]) => [n, U.changed(E.row(E.key(n)).a, v)])
           .filter(([, v]) => Object.keys(v).length);
         if (!E.apply(changes)) refresh();
-      } else if (done.mode !== 'pan') redraw();
+      } else if (done.mode !== 'pan') {
+        if (done.mode === 'move' && !done.more && s.selected.length > 1) pick([done.id]);
+        redraw();
+      }
     }
     stage.addEventListener('pointerdown', start);
     stage.addEventListener('pointermove', move);
@@ -248,7 +254,38 @@
     stage.addEventListener(
       'wheel',
       (e) => {
-        if (s.player) return;
+        if (s.walk || s.player || e.altKey) {
+          const p = logical(e.clientX, e.clientY);
+          const panel = [...E.rows]
+            .reverse()
+            .find(
+              ({ a }) =>
+                a.arrange?.clip && !a.hidden && Math.abs(p.x - a.x) < a.w / 2 && Math.abs(p.y - a.y) < a.h / 2
+            );
+          if (panel) {
+            e.preventDefault();
+            const { a, n } = panel,
+              key = n.pageId ? U.pageKey(n.pageId, n.id) : n.id,
+              axis = a.arrange.mode === 'row' ? 'x' : 'y',
+              size = axis === 'x' ? 'w' : 'h';
+            const old = s.scroll?.[key] ?? a.arrange.scroll ?? 0;
+            const end = E.rows
+              .filter((r) => r.a.parentId === n.id && r.n.pageId === n.pageId && !r.a.hidden)
+              .reduce((max, r) => Math.max(max, r.a[axis] + r.a[size] / 2 + old), 0);
+            const next = Math.max(
+              0,
+              Math.min(end - a[axis] - a[size] / 2 + (a.arrange.padding || 0), old + e.deltaY / E.scale)
+            );
+            if (s.walk) {
+              E.walkCommand({ type: 'browse', scroll: { [key]: next } });
+              return;
+            }
+            (s.scroll ??= Object.create(null))[key] = next;
+            E.draw();
+            return;
+          }
+          if (s.player || s.walk) return;
+        }
         e.preventDefault();
         zoom(Math.exp(-e.deltaY * 0.0015), xy(e));
       },
@@ -256,11 +293,12 @@
     );
     stage.addEventListener('contextmenu', (e) => {
       e.preventDefault();
+      if (s.view !== 'canvas') return;
       const id = e.target.closest('[data-ui-node]')?.dataset.uiNode;
       if (id && !s.selected.includes(id)) E.show([id]);
       if (!s.player && e.pointerType !== 'touch') actions.menu();
     });
-    const editableCanvas = () => (!s.view || s.view === 'canvas') && !s.player && !s.walk;
+    const editableCanvas = () => s.view === 'canvas' && !s.player && !s.walk;
     E.useCapsule = (id, point) => {
       if (!editableCanvas()) return E.host.toast('请回到可编辑的界面画布再放置胶囊');
       const p = point && logical(point.clientX, point.clientY);
@@ -289,6 +327,7 @@
       if (!Array.isArray(payload)) return;
       const [kind, id] = payload,
         pt = logical(e.clientX, e.clientY);
+      if (['placeComponent', 'placeAsset'].includes(kind)) E.actions[kind]?.(id, null, pt);
       if (kind === 'capsule') E.capsule(id, pt);
       if (kind === 'piece' && Object.hasOwn(U.library, id)) E.insert(id, pt);
     });
@@ -300,6 +339,7 @@
         e.target.closest('input,textarea,select,[contenteditable],[role=separator]')
       )
         return;
+      if (E.onKey?.(e)) return;
       if (e.key === 'Escape') {
         if (drag) return cancel();
         if (s.player) return actions.player();
@@ -308,7 +348,7 @@
         if (!E.host.dismiss()) E.show([]);
         return;
       }
-      if (s.player) return;
+      if (s.player || s.view !== 'canvas') return;
       if (e.code === 'Space' && !e.target.closest('button')) {
         e.preventDefault();
         space = true;

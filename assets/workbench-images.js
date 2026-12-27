@@ -79,7 +79,8 @@
       for (const r of v.data.workbench?.images || []) protect(cards.get(key('project',r.id)),name);
     }
     const locks = new Set();
-    for (const p of [...(c?.plans || []), ...ui.uiPlans]) {
+    for (const p of [...(c?.plans || []), ...ui.uiPlans, ...(ui.uiPages || [])]) {
+      const page = ui.uiPages?.includes(p);
       const sheet = ui.uiPlans.includes(p) ? p : U.primary(s,p.id);
       const target = sheet ? {area:'ui',kind:'uiPlans',id:sheet.id} : {area:'mapping',kind:'plans',id:p.id};
       for (const field of ['backgrounds','extra']) for (const [id,bg] of Object.entries(p[field] || {})) {
@@ -88,9 +89,13 @@
       }
       const byId = new Map((p.nodes || []).map(n => [n.id,n]));
       for (const n of p.nodes || []) {
-        const address = n.hud && sheet ? {area:'ui',kind:'hud',id:n.id,owner:sheet.id} :
+        const address = page ? {area:'ui',kind:'page',id:n.id,owner:p.id} : n.hud && sheet ? {area:'ui',kind:'hud',id:n.id,owner:sheet.id} :
           {area:'mapping',kind:'controls',id:n.id,owner:p.id};
-        const locked = n.locked || byId.get(n.parentId)?.locked || n.assetId;
+        let locked = n.locked || n.assetId;
+        for (let parent = byId.get(n.parentId), depth=0; parent && depth<32; depth++) {
+          locked ||= parent.locked;
+          parent = byId.get(parent.parentId);
+        }
         if (locked) locks.add(key(address.owner,n.id));
         const label = p.name + ' / ' + (n.label || n.type);
         use('controls',n,'icon',label,address,locked);
@@ -99,10 +104,18 @@
       }
     }
     for (const r of ui.uiLayouts) {
-      const owner = r.kind === 'hud' ? r.uiId : r.planId;
-      const name = find(ui.uiPlans,r.uiId)?.name || find(c?.plans,r.planId)?.name;
+      const owner = r.pageId || (r.kind === 'hud' ? r.uiId : r.planId);
+      const name = find(ui.uiPages || [],r.pageId)?.name || find(ui.uiPlans,r.uiId)?.name || find(c?.plans,r.planId)?.name;
       use('controls',r.values,'icon',[name,find(ui.gameScenes,r.gameId)?.name,'局部图标'].filter(Boolean).join(' / '),
         {area:'ui',kind:r.kind,id:r.nodeId,owner},r.values.locked || r.values.assetId || locks.has(key(owner,r.nodeId)));
+    }
+    for (const entry of [...(ui.versions || []), ...(ui.templates || [])]) {
+      for (const m of entry.data.media || []) protect(owners.get(key('controls',m.id)),'界面模板或快照 · ' + entry.name);
+    }
+    for (const k of Object.keys(U.records || {})) if (k !== 'uiPages') {
+      for (const r of ui[k] || []) U.references(r,(kind,id) => {
+        if (kind==='media' && k!=='uiAssets') protect(owners.get(key('controls',id)),U.records[k].label+' · '+r.name);
+      },true);
     }
     for (const a of ui.uiAssets || []) if (a.mediaId) protect(owners.get(key('controls',a.mediaId)),'界面素材 · ' + a.name);
   }

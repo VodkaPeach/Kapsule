@@ -112,6 +112,7 @@
     }
     const contents = new Set((p.nodes || []).map(n=>n.id));
     for (const n of p.nodes || []) {
+      window.UID.portableNode(n);
       if (layout) delete n.capsuleId;
       else if (n.capsuleId) refs.add(n.capsuleId);
       if (n.parentId && !contents.has(n.parentId)) {

@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const U = window.UID,
     { esc, touch: T } = K;
   const {
@@ -25,7 +25,8 @@
   function meter(n, c, percent, current, total, name) {
     const { w, h, font } = n;
     const heart = n.type === '血条';
-    const end = w - (String(total).length + 1) * font * 0.5 - 12;
+    const suffix = n.display && !n.sample.includes('/') ? '' : '/' + total;
+    const end = w - suffix.length * font * 0.5 - 12;
     const pad = n.type === '横条' ? Math.min(w * 0.32, (name.length + 1) * font * 0.82) : h * 1.1;
     const bar = Math.max(0, end - pad - current.length * font * 0.68 - 12);
     return (
@@ -40,7 +41,7 @@
         lineS(pad + ((i + 1) * bar) / 10, h * 0.37, pad + ((i + 1) * bar) / 10, h * 0.63, '#071b26a8', 1.5)
       ) +
       numS(end, h / 2 + font * 0.39, current, font * 1.15, '#fff', 'end') +
-      numS(w - 12, h / 2 + font * 0.34, '/' + total, font * 0.83, '#c4dce4', 'end')
+      numS(w - 12, h / 2 + font * 0.34, suffix, font * 0.83, '#c4dce4', 'end')
     );
   }
   function shortcut(n, mapping) {
@@ -66,12 +67,32 @@
       );
     });
   }
+  function slotContent(n, c) {
+    const { sample: s, w, h } = n;
+    const images = { 补氧瓶: 'bottle', 医疗包: 'med', 探照灯: 'lamp', 维修工具: 'tool', 声呐: 'sonar' };
+    if (h < 56 || (!Object.hasOwn(images, s) && s !== '遗物'))
+      return centered(w, h, s, Math.min(14, n.font), c);
+    const size = h * 0.44;
+    const item =
+      s === '遗物'
+        ? ringS(w / 2, h * 0.4, size * 0.46, '#433827', c, 1.6) +
+          pathS('compass', w / 2 - size * 0.39, h * 0.4 - size * 0.39, size * 0.78, c, 1.6)
+        : itemArt(images[s], w / 2 - size * 0.5, h * 0.18, size);
+    return item + textS(w / 2, h * 0.86, s, n.font, c, 'middle');
+  }
   function artwork(n, mapping, index) {
     const { w, h, font: f, type } = n;
     const name = n.label || mapping.item(n.capsuleId)?.title || type;
     const c = n.color || teal;
     const [current = '0', total = '100'] = String(n.sample || '0').split('/');
-    const ratio = cap((parseFloat(current) || 0) / (parseFloat(total) || 100), 0, 1);
+    const ratio = cap(
+      n.fillRatio ??
+        n.display?.renderRatio ??
+        n.display?.ratio ??
+        (parseFloat(current) || 0) / (parseFloat(total) || 100),
+      0,
+      1
+    );
     const inline = (a, b, inner) => groupS(`transform="scale(${w / a} ${h / b})"`, inner);
     const outline = n.line || edgeFill;
     const gradient = 'hud-grad-' + index;
@@ -81,7 +102,10 @@
     const fill = n.gradient ? 'url(#' + gradient + ')' : c;
     const plate = (bg = baseFill) =>
       boxS(0, 0, w, h, n.radius, n.gradient ? fill : bg, outline, n.stroke ?? 1, 'stroke-opacity=".5"');
-    if (!n.hud && n.icon) return '';
+    if (!n.hud && n.icon)
+      return n.assetId && mapping.controls.media?.[n.icon]
+        ? U.imageArt(n, mapping.controls.media[n.icon], index)
+        : '';
     if (n.graphic === 'slots' && n.type === '道具栏') return shortcut(n, mapping);
     if (n.graphic === 'stick' && n.type === '固定摇杆')
       return inline(
@@ -108,8 +132,13 @@
     if (!n.hud) return '';
     const url = n.icon && mapping.controls.media?.[n.icon];
     const custom = () => {
+      if (n.dataMissing && !n.sample?.trim().replace('—', '')) return plate() + centered(w, h, '—', f, c);
+      if (n.print && U.textual.has(type) && !['目标标记', '物品格'].includes(type))
+        return U.copyArt(n, mapping, index, plate, c);
       switch (type) {
         case '地图':
+          if (n.worldError) return plate() + centered(w, h, '地图来源缺失', Math.min(f, w / 7), c);
+          if (n.map) return U.mapArt(n, mapping, index);
           return inline(172, 172, makeMap(outline, n.stroke ?? 1.5, fill));
         case '罗盘':
           return inline(358, 45, makeCompass());
@@ -199,6 +228,14 @@
           return lineS(0, h / 2, w, h / 2, fill, h);
         case '圆形图案':
           return `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" stroke="${outline}" stroke-width="${n.stroke ?? 1}"/>`;
+        case '按钮':
+          return plate('#163e53') + centered(w, h, n.sample || name, f, c);
+        case '物品格':
+          return (
+            plate('#0d233bd6') +
+            numS(6, Math.min(h - 2, 16), n.slotIndex || '', Math.min(12, f), '#a3c6d6') +
+            (n.print ? U.printArt(n, mapping, index, c) : !url && n.sample ? slotContent(n, c) : '')
+          );
         case '容器':
         case '矩形面板':
           return plate(fill);
@@ -212,8 +249,21 @@
     return (
       start +
       custom() +
+      (n.edge ? U.direction(n) : '') +
+      (n.display?.delta
+        ? numS(
+            w,
+            -6,
+            (n.display.delta > 0 ? '+' : '') + U.fmt(n.display.delta),
+            f,
+            n.display.delta > 0 ? '#52edaa' : '#ff837b',
+            'end'
+          )
+        : '') +
       (url
-        ? `<image href="${esc(url)}" x="${small ? 8 : 0}" y="${small ? h * 0.16 : 0}" width="${small ? h * 0.68 : w}" height="${small ? h * 0.68 : h}" preserveAspectRatio="xMidYMid meet"/>`
+        ? n.assetId || n.imageMode
+          ? U.imageArt(n, url, index, small)
+          : `<image href="${esc(url)}" x="${small ? 8 : 0}" y="${small ? h * 0.16 : 0}" width="${small ? h * 0.68 : w}" height="${small ? h * 0.68 : h}" preserveAspectRatio="xMidYMid meet"/>`
         : '')
     );
   }
@@ -227,7 +277,8 @@
         boxS(-w / 2, -h / 2, w, h, 0, '#112b40bf', '#e2f2fb', 1) +
         textS(0, 5, name, Math.min(18, w / Math.max(1, name.length)), '#fff', 'middle')
       );
-    const oldHUD = n.hud && n.stroke == null && mapping.layout?.sheet?.legacy && T.hudTypes.includes(n.type);
+    const oldHUD =
+      !n.print && n.hud && n.stroke == null && mapping.layout?.sheet?.legacy && T.hudTypes.includes(n.type);
     const shape = oldHUD ? '' : artwork(n, mapping, index);
     const font = { mono: 'monospace', serif: 'serif', sans: 'sans-serif' };
     const inner = shape
@@ -236,7 +287,7 @@
     return (
       rect +
       groupS(
-        `font-family="${Object.hasOwn(font, n.family) ? font[n.family] : 'inherit'}" opacity="${n.alpha / 100}"${n.shadow ? ' style="filter:drop-shadow(0 3px 3px #0009)"' : ''}`,
+        `font-family="${U.fontName(mapping, n) || (Object.hasOwn(font, n.family) ? font[n.family] : 'inherit')}" opacity="${n.alpha / 100}"${n.shadow ? ' style="filter:drop-shadow(0 3px 3px #0009)"' : ''}`,
         inner
       )
     );
@@ -289,4 +340,4 @@
       .join('');
   }
   Object.assign(U, { graphic, previewFigure });
-})();
+});

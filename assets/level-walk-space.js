@@ -157,5 +157,39 @@ window.LD.readerModule(() => {
     }
     return { visible, audio, risks };
   }
-  Object.assign(L, { boundaryAllows, travelBlock, walkGeometry, playerSight, seen, visibleArea, surroundings });
+  // One visibility policy for the player's walkthrough and the UI map.
+  function knownMarkers(w, visible) {
+    const { model, q } = w,
+      geo = w.geometry(),
+      sc = geo.sc,
+      observer = w.observe();
+    const known = new Map();
+    const mark = (o) => {
+      if (o && o.floorId === q.floorId && visible(o) && !observer.visible.has(o.id)) known.set(o.id, o);
+    };
+    if (model.showGoals !== false) for (const id of q.known) mark(w.object(id));
+    if (model.showEnemies) {
+      geo.sensors.forEach(mark);
+      for (const o of w.actors().values()) if (o.ranges?.length) mark(o);
+    }
+    if (model.showItems)
+      for (const t of w.rules('interact'))
+        if (t.responses.some((a) => a.type === 'give' || a.type === 'resource')) {
+          if (t.event.objectId) mark(w.object(t.event.objectId));
+          if (t.event.capsuleId)
+            for (const o of sc.rows) if (o.capsuleId === t.event.capsuleId) mark(w.object(o.id));
+        }
+
+    return known;
+  }
+  Object.assign(L, {
+    knownMarkers,
+    boundaryAllows,
+    travelBlock,
+    walkGeometry,
+    playerSight,
+    seen,
+    visibleArea,
+    surroundings
+  });
 });

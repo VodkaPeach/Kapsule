@@ -81,7 +81,7 @@
         ? ''
         : token(
             d.scope,
-            (d.ecTargets ? [...d.ecTargets] : d.ecScope ? window.EC.selectionKeys(d.ecScope) : d.workspace === 'behavior' && d.scope === 'selection' ? window.SB.selectionKeys(d) : (d[d.scope] || (d.workspace === 'level' ? d.objects : d.workspace === 'progression' ? d.growthItems : d.instances)).map((r) => r.id)).sort()
+            (d.uiScope ? [...d.uiScope.ids] : d.ecTargets ? [...d.ecTargets] : d.ecScope ? window.EC.selectionKeys(d.ecScope) : d.workspace === 'behavior' && d.scope === 'selection' ? window.SB.selectionKeys(d) : (d[d.scope] || (d.workspace === 'level' ? d.objects : d.workspace === 'progression' ? d.growthItems : d.instances)).map((r) => r.id)).sort()
           );
     const indexed = new Map();
     for (const l of links) {
@@ -144,10 +144,11 @@
           'growthGraphs',
           'behaviorPlans',
           'uiPlans', 'gameScenes', 'uiDevices',
+          ...(opt.uiTemplate || opt.matches?.[t] === '@new' ? X.uiKinds.filter(k=>k!=='uiLayouts') : []),
           'media'
         ].includes(k);
         const similar = candidates.filter((a) => name(a) === name(r) && !used.has(a.id));
-        if (selectable && !fixed && !opt.copy && !opt.behaviorTask && !opt.growthTask && (!id || find(k, id))) {
+        if (selectable && !fixed && !opt.copy && !opt.behaviorTask && !opt.growthTask && !opt.uiTask && (!id || find(k, id))) {
           const incompatible =
             k === 'items' && local.items.some((a) => name(a) === name(r) && !candidates.includes(a));
           let suggestion = id;

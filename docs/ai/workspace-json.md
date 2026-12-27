@@ -39,7 +39,7 @@
 - 关系画布用 items 的 title 定义胶囊，instances 的 capsuleId 引用它，roleTag 只描述当前实例。groups 和 relationTypes 需要 name。关系 edges 的 from、to 是两个不同实例，relationTypeId 引用关系种类，label 写具体动词。方向可用 forward、backward、both、none。系统 systems 的 nodeIds 不能为空，每个实例只能属于一个系统。关系不得跨系统边界。
 - 核心循环的 phases 需要 name，kind 用 normal、choice 或 exit。loops 用 name、phases 定义环路，start 属于本环。level 可用微、中、外，parent 不得形成祖先循环。flows 可以在环内写对象，也可以在顶层定义后按标识引用。from、to 都在本环，label 写条件，sign 选 →、+、−、!，media 最多引用两枚胶囊。defaults 列出默认流转。仅引用系统时使用阶段的 systems 和顶层 refs。缺少的系统或父环路可以稍后关联。
 - 操作映射 plans 需要 name。bindings 的 platform 选 keyboard、gamepad、touch，base.keys 列出输入位，如 E、A 或本方案控件标识。base.targets 引用 fixed-action 动作或 fixed-item 道具，可各取一个。trigger 默认单击。scene 为空表示通用，changes 按场景标识覆盖，null 表示停用。触屏 nodes 以及 backgrounds 引用 media 的标识，精简文件可不带图片 data。完整文件接受 PNG、JPEG 或 WebP 数据地址。
-- 界面设计用 gameScenes 关联控制方案内的操作场景，uiPlans 保存或引用 HUD，uiDevices 保存独立设备，uiLayouts 记录逐项覆盖。玩家画面的坐标、大小和显隐随设计合并。见[界面设计 JSON 与 AI 规范](ui-json.md)。
+- 界面设计用 gameScenes 关联控制方案内的操作场景，uiPlans 保存或引用 HUD，uiDevices 保存独立设备，uiLayouts 记录逐项覆盖。玩家画面的坐标、大小和显隐随设计合并。见[界面设计 JSON 与 AI 规范](ui-json.md)。只交换一套交付设置时可选 `uiDeliveries`，按顺序列出画面并带上依赖。[通用引擎数据](ui-runtime.md)由游戏程序读取，不能用作工作区导入文件。
 - 数值推演用 ecResources 复用胶囊，ecModels 下的 ecStocks 和 ecRules 分别定义初值与收支。组合选区用 ecScope 列出所选内容与外部引用，只能合并。ecDeliveries 可保存交付配置。见[数值推演 JSON](economy-json.md)、[独立字段规范](economy.schema.json)和[开发端核对](economy-delivery.md)。
 - 关卡设计用 levels、floors、layers 区分关卡、空间层和图层，objects 中的实例引用 items。坐标与朝向参与设计合并。用 cases 验证当下设计，runs 只保留走查时的事实。见[关卡 JSON 的字段、覆盖和示例](level-json.md)和[验证用例](examples/minimal.analysis.level.json)。
 

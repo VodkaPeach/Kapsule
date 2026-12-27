@@ -16,6 +16,7 @@
         for (const [field, value] of Object.entries(a))
           if (value !== undefined) result[token([key, a.id], field)] = fingerprint(value);
       }
+    if (X.uiKinds.includes(kind) || kind === 'plans') window.UID.markFields(result,kind,r);
     if (X.progression.includes(kind)) window.PG.markCells(result, kind, r);
     if (r.formula && X.economy.includes(kind)) X.markEconomyFormula(result, r.formula);
     return result;
@@ -120,6 +121,10 @@
         ? window.EC.display(ctx.ecNames ??= window.EC.byId(ctx.s), k, prev)
         : name(prev) || name(r)),
       next = copy(prev || { id });
+    if (ctx.uiReview) {
+      incoming = window.UID.selectRow(ctx,k,r,prev,incoming,baseline,known||m.same);
+      if (!incoming) return;
+    }
     const unset = canUnset(k) ? incoming.unset || [] : [];
     if (canUnset(k)) delete incoming.unset;
     const stamp = baseOf(incoming, k);
@@ -183,6 +188,10 @@
           // An explicitly editable layout still has the task's original conflict baseline.
 
         }
+        if(ctx.uiReview?.prepared.has(token(t,key))) {
+          next[key] = copy(v);
+          continue;
+        }
         if (key === 'fixedRole') continue;
         if (prev[key] !== undefined && fingerprint(prev[key]) === stamp[key]) continue;
         if ((known || m.same) && stamp[key] === baseline[key] && !(key === 'data' && !prev.data)) continue;
@@ -197,7 +206,7 @@
         const addedOnBothSides = (X.behavior.includes(k) || X.uiKinds.includes(k) || ctx.d.workspace === 'ui' && k === 'plans') && (known || (m.same && ctx.d.baseline?.[t]));
         const diverged = baseline[key] !== undefined ? baseline[key] !== fingerprint(prev[key]) :
           (X.progression.includes(k) || X.economy.includes(k) || addedOnBothSides) && previous && prev[key] !== undefined;
-        if (diverged && (k === 'plans' || k === 'uiPlans') && nested.includes(key) && Array.isArray(prev[key])) {
+        if (diverged && ['plans','uiPlans','uiPages'].includes(k) && nested.includes(key) && Array.isArray(prev[key])) {
           next[key] = mergeMembers(ctx, t, title, key, prev[key], v, baseline);
           continue;
         }
@@ -294,6 +303,7 @@
               key,
               id,
               workspace: d.workspace,
+              ...(X.uiKinds.includes(k)?{owners: window.UID.scopeOwners(k,local)}:{}),
               base: baseOf(local, k),
               synced: baseOf(local, k)
             });
@@ -439,6 +449,7 @@
     return compose(state, d, opt, raw);
   }
   function compose(state, d, opt, raw, growthReview) {
+    const uiTask = d.uiTaskId || opt.uiTask ? window.UID.restrictTask(state,d,opt) : null;
     const blocked = d.taskId || opt.behaviorTask ? window.SB.restrict(state, d, opt) : null;
     if (d.placements?.length) {
       const settings = { ...opt, created: opt.created || {} };
@@ -486,6 +497,10 @@
       positions: Object.fromEntries(kinds.map((k) => [k, new Map(out[k].map((r, i) => [r.id, i]))])),
       skipped: Object.fromEntries(kinds.map((k) => [k, new Set()]))
     };
+    if (d.workspace === 'ui') {
+      window.UID.scopeGuard(ctx);
+      window.UID.initReview(ctx);
+    }
     ctx.ref = (k, id) => {
       const target = m.resolve(k, id);
       check(target, '找不到' + labels[k] + ' · ' + id);
@@ -497,6 +512,7 @@
         const hit = m.hits.get(token(k, r.id)),
           prev = hit.local;
         ctx.owner = token(k, r.id);
+        if (opt.uiTemplate && prev) continue;
         const split = d.workspace === 'level' && k === 'items' && hit.forked && hit.origin;
         let v = adapters[k] ? adapters[k](ctx, copy(r), split || prev) : copy(r);
         if (split) {
@@ -508,6 +524,7 @@
       }
     }
     deletions(ctx);
+    if (ctx.uiReview) window.UID.verifyDependencies(ctx);
     X.finishLevels?.(ctx);
     X.finishEconomy?.(ctx);
     X.finishCycle?.(ctx);
@@ -524,6 +541,10 @@
         if ('direction' in prev) e.direction = prev.direction;
         else delete e.direction;
       }
+    }
+    if (d.workspace==='ui' && !out.plans.length && out.media.length) {
+      out.plans.push({id:uid(), name:'默认操作', scenes:[], nodes:[], bindings:[]});
+      ctx.warnings.push('首次保存图片，已建立空白控制方案以保留工程图片。');
     }
     X.stateFrom(s, out);
     if (d.workspace === 'mapping' || d.workspace === 'ui') window.UID.attach(s, d.workspace === 'mapping');
@@ -574,6 +595,7 @@
               .map((s) => s.id);
           if (['phases', 'flows'].includes(k))
             link.owners = normalized.loops.filter((l) => l[k].includes(id)).map((l) => l.id);
+          if (X.uiKinds.includes(k)) link.owners = window.UID.scopeOwners(k, row);
           if (X.economy.includes(k)) link.owners = X.economyOwners(k, row, currentById);
           if (X.behavior.includes(k)) link.owners = X.behaviorOwners(k, row, currentById);
           if (X.level.includes(k)) link.owners = X.levelOwners(k, row, currentById);
@@ -614,6 +636,7 @@
       canonical(state.exchange?.pending || []) !== canonical(exchange.pending) ||
       canonical(state.exchange?.economyPending || []) !== canonical(exchange.economyPending || []) ||
       canonical(state.exchange?.levelPending || []) !== canonical(exchange.levelPending || []);
+    if (uiTask) window.UID.verifyTask(state,ctx,uiTask);
     if (opt.guard) window.LD.guardResult(state, ctx, opt.guard);
     if (blocked) window.SB.verify(state, ctx, blocked);
     else if (opt.behaviorReview && d.workspace === 'behavior' && opt.mode !== 'new')

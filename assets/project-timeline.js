@@ -37,6 +37,10 @@
     const graphs = new Map(g.growthGraphs.map((r) => [r.id, r.name]));
     for (const r of s.snapshots || []) add('snapshot', 'project', r, r.data.meta.title);
     for (const r of s.exchange?.records || []) add('import', r.workspace, r, r.name);
+    for (const r of s.uiDesign.versions || []) {
+      const id = r.data.uiScope.ids[0];
+      add('version', 'ui', r, UID.find(s.uiDesign.uiPlans, id)?.name || UID.find(r.data.uiPlans, id)?.name, id);
+    }
     for (const r of l.versions) add('version', 'level', r, levels.get(r.levelId), r.levelId);
     for (const r of b.behaviorVersions) add('version', 'behavior', r, plans.get(r.planId), r.planId);
     for (const r of g.growthVersions) {
@@ -78,7 +82,7 @@
       );
     }
     if (type === 'version') {
-      const label = { level: '关卡', behavior: '行为方案', progression: '成长图' }[area];
+      const label = { level: '关卡', behavior: '行为方案', progression: '成长图', ui: '界面方案' }[area];
       return `<p>${esc(r.notes || r.description || '')}</p>
         <p>只恢复所选${label}。恢复前自动保留当前版本。</p>
         <div class="ia-row">${area === 'behavior' ? action('compare', '比较版本') + action('restore', '恢复方案…') : action('compare', '比较与恢复…')}</div>`;
@@ -207,7 +211,7 @@
         return useSnapshot(r.id, title);
       }
       if (type === 'task') return K.showTasks(host, r.id);
-      const kind = { level: 'levels', behavior: 'behaviorPlans', progression: 'growthGraphs' }[area];
+      const kind = { level: 'levels', behavior: 'behaviorPlans', progression: 'growthGraphs', ui: 'uiPlans' }[area];
       let target;
       if (id)
         for (const t of K.eachTarget(getState(), area))
@@ -224,7 +228,8 @@
             area === 'economy' ? r : r.id,
             area === 'behavior' && !!r.report
           );
-        if (area === 'level') LD.openVersion(r.id);
+        if (area === 'ui') UID.openVersion(r.id);
+        else if (area === 'level') LD.openVersion(r.id);
         else if (area === 'progression') PG.openShelf('growthVersions', r.id);
         else SB.openVersion(r, cmd);
       } catch (error) {

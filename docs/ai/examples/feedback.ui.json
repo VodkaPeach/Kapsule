@@ -1,0 +1,96 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "source": "demo-ui-feedback",
+  "name": "压舱阀告警和检查教学",
+  "uiPlans": [
+    {
+      "id": "bridge",
+      "name": "控制舱",
+      "nodes": [
+        { "id": "valve", "type": "按钮", "label": "关闭压舱阀", "w": 160, "h": 64, "x": 640, "y": 510 }
+      ]
+    }
+  ],
+  "uiMotions": [
+    {
+      "id": "lift",
+      "name": "轻抬",
+      "ease": "slowOut",
+      "frames": [
+        { "at": 0, "values": { "y": 0 } },
+        { "at": 0.4, "values": { "y": -12 } },
+        { "at": 1, "values": { "y": 0 } }
+      ]
+    }
+  ],
+  "uiFeedback": [
+    {
+      "id": "water",
+      "name": "舱室进水",
+      "trigger": "event",
+      "event": "进水",
+      "important": true,
+      "priority": 60,
+      "tracks": [
+        {
+          "id": "pulse",
+          "name": "阀门",
+          "channel": "motion",
+          "duration": 0.8,
+          "targets": [{ "sheetRef": "bridge", "nodeId": "valve" }],
+          "motionId": "lift",
+          "loops": 2
+        },
+        {
+          "id": "warn",
+          "name": "中央提示",
+          "channel": "message",
+          "duration": 4,
+          "text": "请关闭压舱阀",
+          "until": "阀门已关闭",
+          "policy": "merge"
+        },
+        {
+          "id": "alarm",
+          "name": "水位警报",
+          "channel": "sound",
+          "text": "水位上升",
+          "direction": "左侧",
+          "duration": 1.2,
+          "strength": 0.5,
+          "cooldown": 4,
+          "clock": "game"
+        }
+      ]
+    }
+  ],
+  "uiLessons": [
+    {
+      "id": "flood",
+      "name": "关闭阀门",
+      "event": "进水",
+      "interrupt": "resume",
+      "steps": [
+        {
+          "id": "tap",
+          "name": "关阀",
+          "complete": "click",
+          "text": "点击压舱阀",
+          "target": { "sheetRef": "bridge", "nodeId": "valve" },
+          "mask": true,
+          "arrow": true,
+          "skip": true
+        }
+      ]
+    }
+  ],
+  "uiPreviews": [
+    {
+      "id": "silent",
+      "name": "仅看字幕",
+      "access": { "muted": true, "direction": true, "captions": true, "vision": "mono", "noHaptic": true }
+    }
+  ]
+}

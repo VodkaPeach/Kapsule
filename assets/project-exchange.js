@@ -26,6 +26,7 @@
       level: s.levelDesign.levels.length && LD,
       progression: s.progression.growthGraphs.length && PG,
       behavior: s.behavior.behaviorPlans.length && SB,
+      ui: s.uiDesign.uiPlans.length && UID,
       economy: EC
     };
     const templates = {

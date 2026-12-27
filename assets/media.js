@@ -1,56 +1,60 @@
 'use strict';
 (() => {
   const { ui, uid, esc, button, select, field, number, rect, circle, text, touch: T, update, redraw } = K;
-  const bars = ['血条', '体力', '能量'];
-  T.hudTypes = [
-    ...bars,
-    '头像',
-    '地图',
-    '伤害数字',
-    '任务提示',
-    '状态',
-    '准星',
-    '对话框',
-    '文字',
-    '图片',
-    '几何占位'
-  ];
-  const backdrop = c => window.UID.background(c.layout);
-  const current = (c, n) => n && T.project(n, T.screen(c), false, c);
-  const image = (url, x, y, w, h) =>
-    `<image href="${esc(url)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
-  T.background = (c, d) => {
-    const b = window.UID.background(c.layout, true);
-    if (!b || b.hidden || c.settings.hideBackground) return '';
-    if (!c.controls.media?.[b.id]) return text(d.w / 2, 28, '缺少底图 · ' + c.controls.missing[b.id], 16);
-    const size = b.scale / 100;
-    return `<svg x="0" y="0" width="${d.w}" height="${d.h}" overflow="hidden" opacity="${b.alpha / 100}">
-      <svg x="${b.x}" y="${b.y}" width="${d.w * size}" height="${d.h * size}" viewBox="${b.left} ${b.top} ${100 - b.left - b.right} ${100 - b.top - b.bottom}" preserveAspectRatio="none" overflow="hidden">
-        <image width="100" height="100" href="${esc(c.controls.media[b.id])}" preserveAspectRatio="none"/></svg></svg>`;
-  };
-  const parts = T.parts;
-  T.parts = (c, n) => {
-    let out = parts(c, n);
-    if (n.hud) {
-      if (bars.includes(n.type))
-        out +=
-          '<g fill="#22c55e">' +
-          rect(
-            -n.w / 2,
-            -n.h / 2,
-            (n.w * Math.min(100, Math.max(0, parseFloat(n.sample) || 0))) / 100,
-            n.h,
-            n.radius
-          ) +
-          '</g>';
-      if (n.type === '准星') out += '<path stroke="white" d="M-20 0h40M0 -20v40"/>';
-      if (n.type === '地图' || n.type === '头像') out += circle(0, 0, Math.min(n.w, n.h) * 0.42, 'shell');
-      if (n.sample) out += text(0, n.h * 0.28, n.sample, n.font * 0.8);
-    }
-    if (n.icon && c.controls.missing?.[n.icon]) out += text(0, -n.h / 3, '缺图', 11);
-    if (n.icon && c.controls.media?.[n.icon]) out += image(c.controls.media[n.icon], -n.w * 0.43, -n.h * 0.43, n.w * 0.86, n.h * 0.86);
-    return out;
-  };
+  const { bars, backdrop, current } = window.UID.readerModule(() => {
+    const { esc, touch: T, rect, circle, text } = K;
+    const bars = ['血条', '体力', '能量'];
+    T.hudTypes = [
+      ...bars,
+      '头像',
+      '地图',
+      '伤害数字',
+      '任务提示',
+      '状态',
+      '准星',
+      '对话框',
+      '文字',
+      '图片',
+      '几何占位'
+    ];
+    const backdrop = c => window.UID.background(c.layout);
+    const current = (c, n) => n && T.project(n, T.screen(c), false, c);
+    const image = (url, x, y, w, h) =>
+      `<image href="${esc(url)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
+    T.background = (c, d) => {
+      const b = window.UID.background(c.layout, true);
+      if (!b || b.hidden || c.settings.hideBackground) return '';
+      if (!c.controls.media?.[b.id]) return text(d.w / 2, 28, '缺少底图 · ' + c.controls.missing[b.id], 16);
+      const size = b.scale / 100;
+      return `<svg x="0" y="0" width="${d.w}" height="${d.h}" overflow="hidden" opacity="${b.alpha / 100}">
+        <svg x="${b.x}" y="${b.y}" width="${d.w * size}" height="${d.h * size}" viewBox="${b.left} ${b.top} ${100 - b.left - b.right} ${100 - b.top - b.bottom}" preserveAspectRatio="none" overflow="hidden">
+          <image width="100" height="100" href="${esc(c.controls.media[b.id])}" preserveAspectRatio="none"/></svg></svg>`;
+    };
+    const parts = T.parts;
+    T.parts = (c, n) => {
+      let out = parts(c, n);
+      if (n.hud) {
+        if (bars.includes(n.type))
+          out +=
+            '<g fill="#22c55e">' +
+            rect(
+              -n.w / 2,
+              -n.h / 2,
+              (n.w * Math.min(100, Math.max(0, parseFloat(n.sample) || 0))) / 100,
+              n.h,
+              n.radius
+            ) +
+            '</g>';
+        if (n.type === '准星') out += '<path stroke="white" d="M-20 0h40M0 -20v40"/>';
+        if (n.type === '地图' || n.type === '头像') out += circle(0, 0, Math.min(n.w, n.h) * 0.42, 'shell');
+        if (n.sample) out += text(0, n.h * 0.28, n.sample, n.font * 0.8);
+      }
+      if (n.icon && c.controls.missing?.[n.icon]) out += text(0, -n.h / 3, '缺图', 11);
+      if (n.icon && c.controls.media?.[n.icon]) out += image(c.controls.media[n.icon], -n.w * 0.43, -n.h * 0.43, n.w * 0.86, n.h * 0.86);
+      return out;
+    };
+    return { bars, backdrop, current };
+  });
   T.extraFields = (c, n) => (n.hud ? field('sample', '示例值 · 条形图用 0 至 100', n.sample) : '');
   T.afterStyle = (c, n, d) => {
     if (n.hud) n.sample = d.sample;

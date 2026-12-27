@@ -1,0 +1,410 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "name": "临时预览氧气警报",
+  "source": "ui-air-check",
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "随身氧气"
+    },
+    {
+      "id": "bottle",
+      "title": "补氧瓶",
+      "groupId": "fixed-item"
+    }
+  ],
+  "plans": [
+    {
+      "id": "touch",
+      "name": "默认操作",
+      "scenes": [
+        {
+          "id": "dive",
+          "name": "探索"
+        },
+        {
+          "id": "work",
+          "name": "打捞"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "gauge",
+          "hud": true,
+          "type": "氧气条",
+          "x": 160,
+          "y": 60,
+          "w": 258,
+          "h": 46,
+          "sample": "85/120",
+          "capsuleId": "oxygen",
+          "anchor": 0,
+          "componentId": "dials",
+          "placementId": "main-dial",
+          "partId": "gauge",
+          "styleId": "glass",
+          "ownProps": [
+            "radius"
+          ],
+          "radius": 12
+        },
+        {
+          "id": "map",
+          "hud": true,
+          "type": "地图",
+          "x": 880,
+          "y": 88,
+          "w": 130,
+          "h": 130,
+          "anchor": 2
+        },
+        {
+          "id": "quick",
+          "type": "道具栏",
+          "sectors": 5,
+          "x": 485,
+          "y": 390,
+          "w": 330,
+          "h": 72,
+          "anchor": 7,
+          "noText": true
+        },
+        {
+          "id": "progress",
+          "type": "进度条",
+          "hud": true,
+          "x": 490,
+          "y": 286,
+          "w": 245,
+          "h": 54,
+          "sample": "46/100"
+        }
+      ],
+      "backgrounds": {
+        "": {
+          "id": "bg"
+        }
+      },
+      "bindings": [
+        {
+          "id": "use",
+          "platform": "touch",
+          "base": {
+            "keys": [
+              "quick/1"
+            ],
+            "targets": [
+              "bottle"
+            ],
+            "trigger": "单击"
+          },
+          "changes": {
+            "work": null
+          }
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "bg",
+      "name": "底色.png",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    }
+  ],
+  "gameScenes": [
+    {
+      "id": "explore",
+      "name": "探索",
+      "links": [
+        {
+          "planId": "touch",
+          "sceneId": "dive"
+        }
+      ]
+    },
+    {
+      "id": "salvage",
+      "name": "打捞",
+      "links": [
+        {
+          "planId": "touch",
+          "sceneId": "work"
+        }
+      ]
+    }
+  ],
+  "uiPlans": [
+    {
+      "id": "standard",
+      "name": "标准界面",
+      "sourceId": "touch",
+      "recommendedId": "touch",
+      "themeId": "danger"
+    }
+  ],
+  "uiDevices": [
+    {
+      "id": "phone",
+      "name": "长屏手机",
+      "w": 975,
+      "h": 450,
+      "left": 24,
+      "right": 18,
+      "top": 10,
+      "bottom": 14,
+      "cut": "开孔",
+      "round": 20
+    }
+  ],
+  "uiLayouts": [
+    {
+      "id": "map-width",
+      "kind": "hud",
+      "nodeId": "map",
+      "scope": "scene",
+      "gameId": "salvage",
+      "uiId": "standard",
+      "values": {
+        "w": 100,
+        "h": 100
+      }
+    },
+    {
+      "id": "only-work",
+      "kind": "hud",
+      "nodeId": "progress",
+      "scope": "scene",
+      "gameId": "salvage",
+      "uiId": "standard",
+      "created": true,
+      "values": {}
+    },
+    {
+      "id": "hide-quick",
+      "kind": "control",
+      "nodeId": "quick",
+      "scope": "scene",
+      "gameId": "salvage",
+      "planId": "touch",
+      "values": {
+        "hidden": true
+      }
+    },
+    {
+      "id": "phone-hud",
+      "kind": "hud",
+      "nodeId": "gauge",
+      "scope": "device",
+      "uiId": "standard",
+      "deviceId": "phone",
+      "values": {
+        "x": 183
+      }
+    }
+  ],
+  "uiComponents": [
+    {
+      "id": "dials",
+      "name": "潜水仪表",
+      "parts": [
+        {
+          "id": "gauge",
+          "node": {
+            "angle": 0,
+            "alpha": 100,
+            "radius": 8,
+            "hitW": 258,
+            "hitH": 46,
+            "dx": 0,
+            "dy": 0,
+            "font": 18,
+            "hud": true,
+            "type": "氧气条",
+            "x": 160,
+            "y": 60,
+            "w": 258,
+            "h": 46,
+            "sample": "85/120",
+            "capsuleId": "oxygen",
+            "anchor": 0,
+            "assetId": "dial-icon",
+            "displayId": "supply"
+          }
+        }
+      ],
+      "variants": [
+        {
+          "id": "small",
+          "name": "紧凑",
+          "parts": [
+            {
+              "partId": "gauge",
+              "values": {
+                "w": 188,
+                "h": 40,
+                "font": 14
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "uiStyles": [
+    {
+      "id": "glass",
+      "name": "仪表",
+      "values": {
+        "color": "#15cee0",
+        "radius": 6
+      }
+    }
+  ],
+  "uiThemes": [
+    {
+      "id": "danger",
+      "name": "紧急",
+      "rules": [
+        {
+          "styleId": "glass",
+          "values": {
+            "color": "#f65a51"
+          }
+        }
+      ]
+    }
+  ],
+  "uiAssets": [
+    {
+      "id": "dial-icon",
+      "name": "仪表占位图",
+      "kind": "图标",
+      "mediaId": "bg",
+      "tags": [
+        "占位"
+      ],
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "uiDisplays": [
+    {
+      "id": "supply",
+      "name": "空气余量",
+      "sources": {
+        "current": {
+          "kind": "sample"
+        },
+        "max": {
+          "kind": "literal",
+          "value": 120
+        }
+      },
+      "format": {
+        "kind": "fraction",
+        "precision": 0
+      },
+      "states": [
+        {
+          "id": "state-0",
+          "name": "提醒",
+          "priority": 10,
+          "values": {
+            "color": "#ffcf55"
+          },
+          "match": "all",
+          "when": [
+            {
+              "key": "percent",
+              "op": "ge",
+              "value": 15
+            },
+            {
+              "key": "percent",
+              "op": "le",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "id": "state-1",
+          "name": "危险",
+          "priority": 20,
+          "values": {
+            "color": "#ff7067"
+          },
+          "match": "all",
+          "when": [
+            {
+              "key": "percent",
+              "op": "lt",
+              "value": 15
+            },
+            {
+              "key": "percent",
+              "op": "gt",
+              "value": 0
+            }
+          ],
+          "until": [
+            {
+              "key": "percent",
+              "op": "ge",
+              "value": 20
+            },
+            {
+              "key": "percent",
+              "op": "le",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": "state-2",
+          "name": "紧急",
+          "priority": 30,
+          "values": {
+            "color": "#ff3944"
+          },
+          "match": "all",
+          "when": [
+            {
+              "key": "percent",
+              "op": "le",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "uiPreviews": [
+    {
+      "id": "warn",
+      "name": "余量 5%",
+      "overrides": [
+        {
+          "displayId": "supply",
+          "values": {
+            "percent": 5
+          }
+        }
+      ],
+      "elapsed": 2
+    }
+  ],
+  "uiWorlds": [
+    {
+      "id": "scene-map",
+      "name": "待指定关卡",
+      "mode": "map",
+      "shape": "circle",
+      "orientation": "north",
+      "occlusion": "known",
+      "zoom": 1
+    }
+  ]
+}
