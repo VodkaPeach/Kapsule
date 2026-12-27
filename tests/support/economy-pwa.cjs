@@ -102,6 +102,24 @@ async function offline(p, economy) {
     'PASS offline worker resumes a saved queue on installed PWA after the source design was undone'
   );
   console.log('PASS simulator checkpoint restores original seed, model and wallet after offline relaunch');
+  await choose('studies');
+  await p.click('#economy-tools [data-lab=study-example]');
+  await p.click('[data-io=apply]');
+  await p.click('#ec-content [data-lab=study-run]');
+  await p.waitForSelector('.ec-study-results');
+  assert.match(await p.innerText('.ec-study-results'), /84%/);
+  await p.click('.ec-study-proof [data-lab=study-pick-row]');
+  await p.click('.ec-study-compare [data-lab=study-request]');
+  await p.click('[data-lab-form=requestSave] [type=submit]');
+  await p.click('[data-lab=request-sample]');
+  await p.click('[data-lab=request-trial]');
+  await p.waitForSelector('.ec-request-verdict[data-status=passed]');
+  assert.match(await p.innerText('.ec-request-verdict'), /152/);
+  await p.click('#ec-bar [data-id=queue]');
+  assert.equal((await p.innerText('#ec-content')).match(/后台线程/g)?.length, 2);
+  await p.click('#btn-undo');
+  assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
+  console.log('PASS offline PWA uses workers for search and paired trial, then undoes just the sample');
   await choose('flow');
   console.log('PASS offline operation sample upgrade, shared shop receipt and undo');
   console.log(

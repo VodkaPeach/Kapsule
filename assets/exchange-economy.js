@@ -47,6 +47,7 @@
       ...E.operationGuide(),
       ...E.scenarioGuide(),
       ...E.batchGuide(),
+      ...E.studyGuide(),
       'ecNodes 每行指定 stockId 或 ruleId 二选一并填写 x、y。图上展示不增加库存或执行次数。规则缺少必要配置时显式标为 draft: true，作为草稿保存。scaleLevelId 可关联当前工程的关卡比例。'
     ].join('\n');
 
@@ -242,6 +243,9 @@
         'ecWatches',
         'ecBatches',
         'ecCases',
+        'ecStudies',
+        'ecAxes',
+        'ecGoals',
         'ecRecipes',
         'ecParts',
         'ecStores',
@@ -261,9 +265,16 @@
     if (c.d.scope !== 'all' || c.d.workspace !== 'economy') {
       const outside = refs.filter(
         ([kind, r]) =>
-          ['ecCurves', 'ecPlans', 'ecTables', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases'].includes(
-            kind
-          ) && !c.included[kind].has(r.id)
+          [
+            'ecCurves',
+            'ecPlans',
+            'ecTables',
+            'ecScenarios',
+            'ecStrategies',
+            'ecBatches',
+            'ecCases',
+            'ecStudies'
+          ].includes(kind) && !c.included[kind].has(r.id)
       );
       const tableIds = new Set(
         refs
@@ -440,6 +451,17 @@
     for (const r of d.ecRules)
       if (r.edgeIds?.some((id) => !s.edges.some((e) => e.id === id)))
         add(r.name + ' · 说明关系未匹配，推演不依赖这条连线');
+    c.studies = [];
+    const studyIds = new Set(c.included.ecStudies);
+    for (const kind of ['ecAxes', 'ecGoals'])
+      for (const r of d[kind]) if (c.included[kind].has(r.id)) studyIds.add(r.studyId);
+    for (const q of d.ecStudies.filter((r) => studyIds.has(r.id)).slice(0, 5)) {
+      try {
+        c.studies.push({ q, preview: E.studyPreview(s, q.id) });
+      } catch (e) {
+        add(q.name + ' · ' + e.message);
+      }
+    }
     c.batches = [];
     const batchIds = new Set(c.included.ecBatches);
     for (const test of d.ecCases) if (c.included.ecCases.has(test.id)) batchIds.add(test.batchId);
@@ -507,6 +529,16 @@
         '</p></section>'
       );
     });
+    for (const { q, preview } of c.studies || [])
+      out.push(
+        '<section class="ec-import"><h4>' +
+          esc(q.name) +
+          ' · 参数实验</h4><p>' +
+          preview.runs +
+          ' 组 · 最多 ' +
+          preview.experiments +
+          ' 次独立实验。预览未执行搜索。</p></section>'
+      );
     for (const { b, preview, tests } of c.batches || [])
       out.push(
         '<section class="ec-import"><h4>' +

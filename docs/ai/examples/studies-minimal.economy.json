@@ -1,0 +1,147 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "ec-safe-return",
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "氧气"
+    }
+  ],
+  "ecModels": [
+    {
+      "id": "dive",
+      "name": "潜水"
+    }
+  ],
+  "ecResources": [
+    {
+      "id": "air",
+      "capsuleId": "oxygen",
+      "unit": "点"
+    }
+  ],
+  "ecStocks": [
+    {
+      "id": "tank",
+      "modelId": "dive",
+      "resourceId": "air",
+      "name": "随身氧气瓶",
+      "initial": "[def:size]",
+      "capacity": "[def:size]",
+      "lifetime": "campaign"
+    }
+  ],
+  "ecRules": [
+    {
+      "id": "consume",
+      "modelId": "dive",
+      "name": "探索",
+      "kind": "consume",
+      "inputs": [
+        {
+          "stockId": "tank",
+          "amount": "[def:explore] * [def:speed]"
+        }
+      ],
+      "duration": "[def:explore]"
+    }
+  ],
+  "ecScenarios": [
+    {
+      "id": "reserve",
+      "name": "探索后检查返程储备",
+      "targetModelId": "dive",
+      "seed": "oxygen",
+      "rounds": 1
+    }
+  ],
+  "ecWatches": [],
+  "ecBatches": [
+    {
+      "id": "four",
+      "name": "单次试潜",
+      "scenarioId": "reserve",
+      "stockId": "tank",
+      "accountIds": [
+        "tank"
+      ],
+      "runs": 1
+    }
+  ],
+  "ecCases": [],
+  "name": "氧气返程余量",
+  "ecDefinitions": [
+    {
+      "id": "size",
+      "name": "出航氧气容量",
+      "value": 120,
+      "unit": "点",
+      "min": 0,
+      "role": "parameter"
+    },
+    {
+      "id": "explore",
+      "name": "探索时长",
+      "value": 90,
+      "type": "duration",
+      "unit": "秒"
+    },
+    {
+      "id": "return",
+      "name": "预留返程",
+      "value": 30,
+      "type": "duration",
+      "unit": "秒"
+    },
+    {
+      "id": "speed",
+      "name": "每秒耗氧",
+      "value": 1.2,
+      "unit": "点/秒"
+    },
+    {
+      "id": "margin",
+      "name": "返程结束余量",
+      "unit": "点",
+      "formula": "[def:size] - ([def:explore] + [def:return]) * [def:speed]"
+    }
+  ],
+  "ecStudies": [
+    {
+      "id": "minimum",
+      "name": "最低安全容量",
+      "batchId": "four",
+      "mode": "solve"
+    }
+  ],
+  "ecAxes": [
+    {
+      "id": "tank-size",
+      "studyId": "minimum",
+      "definitionId": "size",
+      "lower": 120,
+      "upper": 180,
+      "step": 1
+    }
+  ],
+  "ecGoals": [
+    {
+      "id": "reserve",
+      "studyId": "minimum",
+      "name": "至少留足返程氧气",
+      "definitionId": "margin",
+      "direction": "ge",
+      "target": 0
+    },
+    {
+      "id": "light",
+      "studyId": "minimum",
+      "name": "优先选择小瓶",
+      "definitionId": "size",
+      "direction": "min",
+      "priority": 2
+    }
+  ]
+}

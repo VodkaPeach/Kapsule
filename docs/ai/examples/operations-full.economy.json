@@ -1818,6 +1818,9 @@
   "ecRoutes": [],
   "ecBatches": [],
   "ecCases": [],
+  "ecStudies": [],
+  "ecAxes": [],
+  "ecGoals": [],
   "items": [
     {
       "id": "oxygen",

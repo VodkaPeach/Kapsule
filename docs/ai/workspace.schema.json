@@ -84,7 +84,8 @@
         "behaviorRecords",
         "behaviorResults",
         "ecBatches",
-        "ecCases"
+        "ecCases",
+        "ecStudies"
       ]
     },
     "mode": {
@@ -1107,6 +1108,30 @@
         },
         "behaviorLinks": {
           "$ref": "#/$defs/behaviorIdList"
+        },
+        "ecStudies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecAxes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecGoals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -2546,6 +2571,24 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/behaviorLinks"
+      }
+    },
+    "ecStudies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecStudies"
+      }
+    },
+    "ecAxes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecAxes"
+      }
+    },
+    "ecGoals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecGoals"
       }
     }
   },
@@ -18622,6 +18665,281 @@
         }
       },
       "additionalProperties": false
+    },
+    "ecStudies": {
+      "title": "参数实验",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "enum": [
+            "grid",
+            "single",
+            "sample",
+            "solve"
+          ]
+        },
+        "batchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "string"
+        },
+        "constraint": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "budgetTime": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "budgetMB": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "batchId",
+              "planId",
+              "limit",
+              "seed",
+              "constraint",
+              "budgetTime",
+              "budgetMB",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecAxes": {
+      "title": "遍历参数",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "studyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bindingId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cellId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pointId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "enum": [
+            "value",
+            "initial",
+            "capacity",
+            "minimum",
+            "price",
+            "at",
+            "amount",
+            "inX",
+            "inY",
+            "outX",
+            "outY"
+          ]
+        },
+        "values": {
+          "type": "string"
+        },
+        "lower": {
+          "type": "number"
+        },
+        "upper": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "definitionId",
+              "bindingId",
+              "cellId",
+              "stockId",
+              "pointId",
+              "field",
+              "values",
+              "lower",
+              "upper",
+              "step",
+              "locked"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecGoals": {
+      "title": "调优目标",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "studyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "ge",
+            "le",
+            "eq",
+            "max",
+            "min"
+          ]
+        },
+        "target": {
+          "type": "number"
+        },
+        "tolerance": {
+          "type": "number"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "metric": {
+          "enum": [
+            "wallet",
+            "profit",
+            "income",
+            "expense",
+            "roi",
+            "growth",
+            "assets",
+            "loot",
+            "seconds",
+            "rounds",
+            "exitSuccess",
+            "exitRate",
+            "lossRate",
+            "longestFailure",
+            "negative",
+            "risk",
+            "interrupted",
+            "balance",
+            "minimum",
+            "peak",
+            "overflow",
+            "shortfall",
+            "consumed",
+            "burn",
+            "goal",
+            "goalRounds",
+            "goalSeconds",
+            "goalCost"
+          ]
+        },
+        "measure": {
+          "enum": [
+            "mean",
+            "p10",
+            "p50",
+            "p90",
+            "p95",
+            "min",
+            "max",
+            "lower",
+            "upper"
+          ]
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "target",
+              "tolerance",
+              "priority",
+              "weight",
+              "metric",
+              "measure",
+              "definitionId"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
     }
   },
   "allOf": [
@@ -18793,7 +19111,10 @@
               "behaviorResults": false,
               "ecBatches": false,
               "ecCases": false,
-              "behaviorLinks": false
+              "behaviorLinks": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false
             }
           },
           "attachments": false,
@@ -18949,7 +19270,10 @@
           "behaviorResults": false,
           "ecBatches": false,
           "ecCases": false,
-          "behaviorLinks": false
+          "behaviorLinks": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false
         },
         "anyOf": [
           {
@@ -19229,7 +19553,10 @@
               "behaviorResults": false,
               "ecBatches": false,
               "ecCases": false,
-              "behaviorLinks": false
+              "behaviorLinks": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false
             }
           },
           "levels": false,
@@ -19383,7 +19710,10 @@
           "behaviorResults": false,
           "ecBatches": false,
           "ecCases": false,
-          "behaviorLinks": false
+          "behaviorLinks": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false
         },
         "anyOf": [
           {
@@ -19710,7 +20040,10 @@
               "behaviorResults": false,
               "ecBatches": false,
               "ecCases": false,
-              "behaviorLinks": false
+              "behaviorLinks": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false
             }
           },
           "attachments": false,
@@ -19866,7 +20199,10 @@
           "behaviorResults": false,
           "ecBatches": false,
           "ecCases": false,
-          "behaviorLinks": false
+          "behaviorLinks": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false
         },
         "anyOf": [
           {
@@ -20105,7 +20441,10 @@
               "behaviorResults": false,
               "ecBatches": false,
               "ecCases": false,
-              "behaviorLinks": false
+              "behaviorLinks": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false
             }
           },
           "growthRefs": false,
@@ -20227,7 +20566,10 @@
           "behaviorResults": false,
           "ecBatches": false,
           "ecCases": false,
-          "behaviorLinks": false
+          "behaviorLinks": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false
         },
         "anyOf": [
           {
@@ -20855,7 +21197,10 @@
               "behaviorResults": false,
               "ecBatches": false,
               "ecCases": false,
-              "behaviorLinks": false
+              "behaviorLinks": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false
             }
           },
           "taskId": false,
@@ -20921,7 +21266,10 @@
           "behaviorResults": false,
           "ecBatches": false,
           "ecCases": false,
-          "behaviorLinks": false
+          "behaviorLinks": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false
         },
         "anyOf": [
           {
@@ -21598,7 +21946,8 @@
               "ecScenarios",
               "ecStrategies",
               "ecBatches",
-              "ecCases"
+              "ecCases",
+              "ecStudies"
             ]
           },
           "refs": false,
@@ -22064,6 +22413,21 @@
             "required": [
               "ecCases"
             ]
+          },
+          {
+            "required": [
+              "ecStudies"
+            ]
+          },
+          {
+            "required": [
+              "ecAxes"
+            ]
+          },
+          {
+            "required": [
+              "ecGoals"
+            ]
           }
         ],
         "if": {
@@ -22303,6 +22667,21 @@
             {
               "required": [
                 "ecCases"
+              ]
+            },
+            {
+              "required": [
+                "ecStudies"
+              ]
+            },
+            {
+              "required": [
+                "ecAxes"
+              ]
+            },
+            {
+              "required": [
+                "ecGoals"
               ]
             }
           ],
@@ -22926,6 +23305,42 @@
                   "unset": false
                 }
               }
+            },
+            "ecStudies": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "mode"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecAxes": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "studyId"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "ecGoals": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "studyId",
+                  "direction"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
             }
           },
           "allOf": [
@@ -23324,6 +23739,28 @@
                   }
                 }
               }
+            },
+            {
+              "if": {
+                "properties": {
+                  "scope": {
+                    "const": "ecStudies"
+                  }
+                },
+                "required": [
+                  "scope"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ecStudies"
+                ],
+                "properties": {
+                  "ecStudies": {
+                    "minItems": 1
+                  }
+                }
+              }
             }
           ]
         }
@@ -23522,7 +23959,10 @@
               "ecWatches": false,
               "ecRoutes": false,
               "ecBatches": false,
-              "ecCases": false
+              "ecCases": false,
+              "ecStudies": false,
+              "ecAxes": false,
+              "ecGoals": false
             }
           },
           "growthShared": false,
@@ -23588,7 +24028,10 @@
           "ecWatches": false,
           "ecRoutes": false,
           "ecBatches": false,
-          "ecCases": false
+          "ecCases": false,
+          "ecStudies": false,
+          "ecAxes": false,
+          "ecGoals": false
         },
         "anyOf": [
           {

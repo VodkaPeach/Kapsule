@@ -1,0 +1,221 @@
+#economy-tools .ec-desk-actions[data-desk='studies'] {
+  min-width: 0;
+}
+#economy-tools select[data-lab-field='studyChoose'] {
+  width: auto;
+  min-width: 72px;
+  max-width: 260px;
+  flex: 0 1 auto;
+}
+.ec-study-proof {
+  border-block: 1px solid var(--border-default);
+  padding: 9px 0;
+  margin: 12px 0;
+}
+.ec-study-proof p {
+  margin: 5px 0;
+}
+.ec-study-formula {
+  margin: 10px 0 18px;
+}
+.ec-study-formula code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--ink-secondary);
+}
+.ec-study-first {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 9px 20px;
+}
+.ec-study-first > div {
+  min-width: 0;
+  border-left: 2px solid var(--border-default);
+  padding-left: 10px;
+}
+.ec-study-first > div + div {
+  border-color: var(--accent);
+}
+.ec-study-matrix td {
+  background: color-mix(in srgb, var(--accent) var(--ec-heat, 0%), transparent);
+  padding: 0;
+  border: 1px solid var(--border-default);
+}
+#ec-content .ec-study-matrix td button {
+  width: 100%;
+  color: var(--ink-primary);
+  background: transparent;
+  border-color: transparent;
+  font-weight: 550;
+  border-radius: 0;
+  min-height: 40px;
+}
+#ec-content .ec-study-matrix td button:hover {
+  border-color: var(--accent);
+}
+.ec-study-matrix th {
+  white-space: normal;
+  max-width: 160px;
+}
+.ec-study-body form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ec-study-body form .ec-error:empty {
+  display: none;
+}
+.ec-study-body .ec-duo {
+  min-width: 0;
+  max-width: 100%;
+}
+.ec-study-body .ec-field {
+  min-width: 0;
+}
+#ec-content .ec-study-body .ec-field input {
+  width: 100%;
+}
+.ec-study-body .ec-note {
+  line-height: 1.6;
+}
+.ec-study-body .ec-batch-plot {
+  margin: 12px 0;
+}
+.ec-study-body .ec-batch-case > div {
+  min-width: 0;
+}
+.ec-study-body .ec-batch-case > div .ec-btn {
+  text-align: left;
+  white-space: normal;
+  height: auto;
+}
+@media (max-width: 520px) {
+  .ec-study-body .ec-duo {
+    width: 100%;
+  }
+  .ec-study-body .ec-batch-math {
+    flex-wrap: wrap;
+  }
+  .ec-study-body .ec-batch-table th {
+    white-space: normal;
+    min-width: 5em;
+  }
+  #ec-content .ec-study-body .ec-batch-case > div .ec-link {
+    max-width: 100%;
+  }
+}
+
+.ec-request-packet,
+.ec-request-preview,
+.ec-request-verdict,
+.ec-request-category {
+  min-width: 0;
+  max-width: 100%;
+}
+.ec-request-verdict {
+  padding-block: 10px;
+  border-block: 1px solid var(--border-default);
+  color: var(--ink-primary);
+}
+.ec-request-verdict[data-status='passed'] > .ec-head h3 {
+  color: var(--ec-c2);
+}
+.ec-request-verdict[data-status='failed'] > .ec-head h3 {
+  color: var(--danger);
+}
+#ec-content .ec-request-verdict[data-status] {
+  color: var(--ink-primary);
+}
+.ec-request-verdict .ec-batch-table {
+  margin-block: 12px;
+}
+.ec-request-packet textarea,
+.ec-inspect [data-lab-form='requestSave'] textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 78px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.55;
+  padding: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-primary);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+.ec-request-packet textarea {
+  font:
+    12px/1.55 ui-monospace,
+    monospace;
+}
+.ec-request-packet .ec-field {
+  display: grid;
+  gap: 6px;
+  margin-block: 10px;
+}
+.ec-request-rule {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  line-height: 1.5;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+.ec-request-rule > div {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+.ec-request-values,
+.ec-request-external .ec-note,
+.ec-request-packet > p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ec-request-op {
+  padding: 6px 0 10px 12px;
+  margin: 6px 0;
+  border-inline-start: 3px solid var(--accent);
+}
+.ec-request-op.ec-request-muted {
+  border-color: var(--border-default);
+  color: var(--ink-secondary);
+}
+.ec-request-op.ec-request-blocked,
+.ec-request-stale {
+  border-inline-start: 3px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 5%, transparent);
+}
+.ec-request-stale {
+  padding: 9px 12px;
+  margin-block: 12px;
+}
+.ec-request-change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 5px;
+}
+#ec-content .ec-request-change input[data-value] {
+  flex: 0 1 220px;
+  width: 0;
+}
+.ec-request-packet .ec-head .ec-actions {
+  margin: 0;
+}
+.ec-request-values {
+  color: var(--ink-secondary);
+  max-height: 150px;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.ec-request-rule strong {
+  font-weight: 560;
+}
