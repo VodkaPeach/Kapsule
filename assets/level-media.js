@@ -18,18 +18,13 @@
         image.src = data;
         await image.decode();
         if (e.sc !== sc || !e.active()) throw Error('关卡已切换，请重新选择图片');
-        const existing = sc.d.levelMedia.find((m) => m.data === data);
-        const media = existing || { id: L.id(), name: file.name || '粘贴的图片', data };
-        const save = (d) => {
-          if (!existing) d.levelMedia.push(media);
-        };
+        const media = { id: L.id(), name: file.name || '粘贴的图片', data };
+        const save = (d) => d.levelMedia.push(media);
         if (replace) {
           e.edit((d) => {
             save(d);
             replace.imageId = media.id;
             if (replace.kind === 'instance') replace.display = 'image';
-            if (replace.kind === 'background') replace.h = (replace.w * image.height) / image.width;
-            delete replace.crop;
           }, '已替换图片');
           return;
         }

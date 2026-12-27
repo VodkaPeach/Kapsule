@@ -534,6 +534,8 @@
       canonical(state.controls.colors || {}) === canonical(s.controls.colors || {})
     )
       s.controls = copy(state.controls);
+    if (s.workbench?.images) window.KapsuleWorkbench.reconcileImages(state,s);
+    if (d.sharedBookmarks?.length) window.KapsuleWorkbench.merge(ctx);
     ctx.result = window.KapsuleProjects.normalize(s);
     if (d.workspace === 'economy') {
       if (external?.held.length) ctx.warnings.push('待解析内容未验证，暂不参加计算。');
@@ -606,7 +608,8 @@
       ['新增', '更新', '复用', '删除'].map((a) => [a, ctx.changes.filter((c) => c.action === a).length])
     );
     ctx.counts['冲突'] = ctx.conflicts.length;
-    ctx.changed =
+    if (ctx.sharedAdded) ctx.counts['共享书签'] = ctx.sharedAdded;
+    ctx.changed = !!ctx.sharedAdded ||
       ctx.changes.some((c) => c.action !== '复用') ||
       canonical(state.exchange?.pending || []) !== canonical(exchange.pending) ||
       canonical(state.exchange?.economyPending || []) !== canonical(exchange.economyPending || []) ||

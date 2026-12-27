@@ -136,6 +136,7 @@
   const versions = (data) => [data, ...(data.snapshots || []).map((s) => s.data)];
   function mediaEntries(v) {
     const refs = Object.keys(v.controls?.media || {}).map(id => [v.controls.media, id]);
+    for (const row of v.workbench?.images || []) if (row.data) refs.push([row, 'data']);
     for (const row of v.levelDesign?.levelMedia || []) if (row.data) refs.push([row, 'data']);
     return refs;
   }

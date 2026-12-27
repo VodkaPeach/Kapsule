@@ -1,0 +1,125 @@
+'use strict';
+const { assert, ship, P, L } = require('./support/level-model.cjs');
+const W = window.KapsuleWorkbench;
+const png = 'data:image/png;base64,AQID', blue = 'data:image/png;base64,CAFE';
+const image = { id:'fish', name:'巡游鱼', category:'生物', data:png, links:[] };
+const initial = ship();
+initial.workbench = {version:1, images:[image]};
+function bad(row) {
+  assert.throws(()=>P.normalize({...initial,workbench:{version:1,images:[{...image,...row}]}}),/图片/);
+}
+bad({data:'http://example.invalid/a.jpg'});
+bad({data:'data:image/svg+xml;base64,AAAA'});
+bad({links:[{space:'other',id:'id'}]});
+bad({links:[{space:'level',id:'id'},{space:'level',id:'id'}]});
+bad({category:['not a name']});
+assert.deepEqual(P.normalize(initial),initial);
+console.log('PASS 工程图片只接受内嵌本地图片和独立的显式引用');
+
+
+const specimen = () => {
+  const s = structuredClone(initial);
+  const d = s.levelDesign;
+  const fish = d.objects.find(r=>r.name==='巡游鱼 02');
+  const twin = d.objects.find(r=>r.name==='巡游鱼 01');
+  Object.assign(fish,{ w:4,h:2,opacity:0.55,display:'image',imageId:'a' });
+  Object.assign(twin,{ imageId:'b', display:'image' });
+  d.levelMedia.push({id:'a',name:'同名',data:png},{id:'b',name:'同名',data:png},{id:'missing',name:'失联图'});
+  const plan = {id:'explore',name:'探索',scenes:[],bindings:[],nodes:[],backgrounds:{'':{
+    id:'cover', x:4,y:5,left:3,top:3,right:3,bottom:3,scale:122,alpha:71
+  }}};
+  s.controls={plans:[plan],media:{cover:blue},mediaNames:{cover:'底图'}};
+  delete s.uiDesign;
+  return P.normalize(s);
+};
+const s = specimen(), d = s.levelDesign;
+const fish = d.objects.find(r=>r.name==='巡游鱼 02'), twin = d.objects.find(r=>r.name==='巡游鱼 01');
+const bg = s.controls.plans[0].backgrounds[''];
+const origBg = structuredClone(bg);
+const slot = {id:'level',scene:{selected:[fish.id]}};
+const desk = {id:'mapping',scene:{settings:{plan:'explore'}}};
+assert.equal(W.pictures(s).list.length,5);
+const get = id => W.pictures(s).list.find(r=>r.id===id);
+const library = () => W.pictures(s);
+const use = (target,type='selection') => library().use('project:fish',target,type);
+use(slot);
+assert.equal(get('project:fish').uses.length,1);
+assert.equal(get('level:a').uses.length,0);
+assert.equal(get('level:b').uses.length,1);
+assert.equal(get('level:missing').data,undefined);
+use(desk,'background');
+const applied = s.controls.plans[0].backgrounds[''];
+assert.deepEqual({...applied,id:origBg.id},origBg);
+assert.equal(s.controls.media[applied.id],png);
+assert.equal(get('project:fish').uses.length,2);
+assert.equal(d.levelMedia.find(r=>r.id===fish.imageId).data,png);
+assert.deepEqual([fish.w,fish.h,fish.opacity],[4,2,0.55]);
+assert.equal(twin.imageId,'b');
+assert.deepEqual(P.normalize(s),s);
+console.log('PASS 同名同内容独立，关卡与触屏底图按明确身份复用，保留尺寸、透明度、位置与裁剪');
+
+
+const firstFile = fish.imageId;
+const v = L.capture(s,d.levels[0].id,'替换前');
+d.versions.unshift(v);
+d.kits[0].members[0].imageId = 'a';
+const local = library().replace('project:fish',0, {name:'第二张',data:blue});
+assert.equal(get('project:fish').uses.length,1);
+assert.equal(get(local).uses.length,1);
+assert.equal(s.controls.media[applied.id],png);
+assert.equal(get('project:fish').protectedBy[0],'关卡快照 · 替换前');
+assert(get('level:a').protectedBy.some(a=>a.startsWith('关卡模板')));
+use(slot);
+fish.locked = true;
+assert.throws(()=>library().replace('project:fish','all',{name:'批量',data:blue}),/锁/);
+assert.throws(()=>use(slot),/锁/);
+assert.equal(get('project:fish').uses.length,2);
+delete fish.locked;
+const updated = library().replace('project:fish','all',{name:'批量',data:blue});
+assert.equal(get(updated).uses.length,2);
+assert.equal(get('project:fish').uses.length,0);
+assert.equal(s.controls.media[applied.id],blue);
+assert.equal(d.levelMedia.find(m=>m.id===firstFile).data,png);
+assert.equal(d.levelMedia.find(m=>m.id==='b').data,png);
+assert.equal(fish.opacity,0.55);
+library().fill('level:missing',blue);
+assert.equal(get('level:missing').data,blue);
+assert.throws(()=>library().fill('level:missing',png),/已有/);
+const renamed = library().rename(updated,'蓝色图标','打捞装备');
+assert.equal(get(renamed).category,'打捞装备');
+assert.equal(s.controls.mediaNames[applied.id],'蓝色图标');
+assert.throws(()=>library().clean(['level:a',local]),/使用|保留/);
+assert(get(local));
+library().clean([local]);
+assert(!get(local));
+assert(get('project:fish'));
+assert.deepEqual(P.normalize(s),s);
+const recovered = structuredClone(s);
+L.materialize(recovered, recovered.levelDesign.versions[0]);
+const obj = recovered.levelDesign.objects.find(r=>r.name===fish.name);
+assert.equal(recovered.levelDesign.levelMedia.find(r=>r.id===obj.imageId).data,png);
+P.normalize(recovered);
+console.log('PASS 限单处与全部替换、保护锁定位置、缺图只补不覆盖，检查模板依赖，从关卡快照恢复旧图');
+
+
+const X = window.WorkspaceIO;
+const attached = structuredClone(s);
+const origin = attached.controls.plans[0].backgrounds[''].id;
+const file = X.exportData(attached,'mapping');
+file.media.find(m=>m.id===origin).data=png;
+const result = X.preview(attached,file).result;
+assert.equal(result.controls.media[origin],png);
+const cross = W.pictures(result).get(updated);
+assert.equal(cross.data,blue);
+assert.equal(cross.uses.length,1);
+assert.equal(cross.uses[0].target.area,'level');
+assert.equal(W.pictures(result).get('controls:'+origin).data,png);
+const missing = structuredClone(s);
+delete missing.controls.media[origin];
+assert.throws(()=>P.normalize(missing),/底图|图片/);
+const prior = structuredClone(initial);
+const photo = W.pictures(prior).add({data:blue,name:'只有工程快照需要'});
+prior.snapshots = [{id:'s',name:'参考',data:structuredClone(prior)}];
+assert.throws(()=>W.pictures(prior).clean([photo]),/保留/);
+assert(P.normalize(prior));
+console.log('PASS 局部导入只更新当前范围，保留另一区中的图片与快照引用，拒绝失效的图片映射');

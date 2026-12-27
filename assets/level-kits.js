@@ -17,7 +17,8 @@
       floorId: d.floors[0].id
     }));
     const sc = L.scene({ items: owner.items, groups: owner.groups, levelDesign: d }, level.id);
-    return L.boardSVG(sc, { w, h });
+    const pose = L.fit(sc.visible,w,h,Math.min(h * 0.2,24),sc.level.grid);
+    return L.boardSVG(sc, { w, h, pose });
   }
   let db = null;
   async function personal(action, value) {
@@ -37,6 +38,8 @@
       tx.onabort = () => reject(tx.error);
     });
   }
+  L.personalKits = personal;
+  L.kitPreview = kitPreview;
   function makeChoice(prefix, i, choices, selected) {
     return select(prefix + i, '对应胶囊', choices, selected, '', true);
   }
@@ -285,6 +288,7 @@
         file.kit.name + '.level-kit.json',
         new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' })
       );
+    L.openKit = (kit, file) => file ? resolve(file) : begin(kit.id);
     Object.assign(actions, {
       saveKit: save,
       placeKit: begin,

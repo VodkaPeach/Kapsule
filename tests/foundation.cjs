@@ -108,7 +108,7 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 9);
+  assert.equal(original.version, 11);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
@@ -360,7 +360,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v9 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v11 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -390,9 +390,9 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 9],
-    ['save-1', 9],
-    ['save-2', 9]
+    ['save-1', 11],
+    ['save-1', 11],
+    ['save-2', 11]
   ]);
   await page.evaluate(() => {
     const { levelDesign, progression, economy, behavior, uiDesign, ...v6 } = K.projectView.get();
@@ -411,9 +411,9 @@ async function fileTargets(page) {
   await page.click('[data-action=import-json]');
   await page.getByText(/old-v6.json/).waitFor();
   assert.equal(await page.inputValue(title), 'v6 旧文件');
-  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 9);
+  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 11);
   await page.keyboard.press('Control+s');
-  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 9]]);
+  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 11]]);
   for (const current of [7, 8, 9]) {
     await page.evaluate((version) => {
       const { progression, economy, behavior, uiDesign, snapshots, ...legacy } = K.projectView.get();
@@ -435,7 +435,7 @@ async function fileTargets(page) {
     await page.click('[data-action=import-json]');
     await page.getByText('已打开工程文件：old-' + current + '.json', {exact:false}).waitFor();
     await page.keyboard.press('Control+s');
-    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 9]);
+    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 11]);
   }
   console.log('PASS legacy file protection including v7/v8 snapshots and per-project target isolation (mock handles)');
 }

@@ -538,7 +538,7 @@
         );
         if (!ok) return '请核对所选依赖是否匹配';
         if (lib || opt.copy) {
-          root.close();
+          root?.close();
           e.actions.choosePlan(p.id);
         } else done();
       },
@@ -548,6 +548,7 @@
   }
   function install(e) {
     const { actions: A } = e;
+    B.openPersonal = entry => restore(e,entry,true);
     function originBar(k, r) {
       const n = r.ownFields?.length || 0;
       return (

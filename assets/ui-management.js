@@ -491,8 +491,7 @@
           });
           await img.decode();
           if (E.area.hidden || E.c !== ctx) return toast('画布已变化，请重新选择图片');
-          const id =
-            Object.entries(ctx.state.controls.media || {}).find(([, url]) => url === img.src)?.[0] || uid();
+          const id = uid();
           commit((c) => {
             const controls = c.state.controls;
             (controls.media ??= {})[id] = img.src;
@@ -500,7 +499,6 @@
             if (target) U.edit(c, target, { icon: id }, s.scope);
             else {
               U.setBackground(c, {
-                id,
                 x: 0,
                 y: 0,
                 left: 0,
@@ -508,7 +506,9 @@
                 top: 0,
                 bottom: 0,
                 alpha: 100,
-                scale: 100
+                scale: 100,
+                ...U.background(c),
+                id
               });
               s.image = 'game';
             }

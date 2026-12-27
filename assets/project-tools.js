@@ -26,18 +26,9 @@
       } else if (id === 'capsules') {
         capsules(state);
       } else if (id === 'media') {
-        const pictures = [
-          ...state.levelDesign.levelMedia.map(m => [m.name, m.data, '关卡设计']),
-          ...Object.entries(state.controls?.media || {}).map(([key, url]) => [key, url, '操作映射与界面设计'])
-        ];
-        body.insertAdjacentHTML('beforeend', `<div class="ia-pictures">${pictures.map(([label, url, place]) =>
-          `<figure>${url ? `<img src="${esc(url)}" alt="">` : '缺图'}<figcaption>${esc(label)} · ${place}</figcaption></figure>`
-        ).join('') || '<p>当前工程没有图片。可在关卡设计里添加底图，或为触屏控件设置图标。</p>'}</div>`);
+        K.showImageLibrary(host);
       } else if (id === 'templates') {
-        body.insertAdjacentHTML('beforeend', `<div class="ia-options">
-          <button data-command-local="layouts">设备布局模板<small>操作映射 · 键鼠、手柄与触屏</small></button>
-          <button data-command-local="kits">关卡组合模板<small>关卡设计 · 工程 ${state.levelDesign.kits.length} 份及本机个人模板</small></button>
-        </div>`);
+        K.showTemplateLibrary(host);
       } else if (id === 'timeline') {
         body.insertAdjacentHTML('beforeend', `<div class="ia-options">${run('snapshots', '工程快照 · ' + (state.snapshots || []).length)}
           ${run('workspace-history', '工作区导入记录')}</div>`);
