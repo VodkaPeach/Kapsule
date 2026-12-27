@@ -1,0 +1,50 @@
+'use strict';
+const { assert, blank, X, P } = require('./support/level-model.cjs');
+const G = window.GW,
+  { p, track, main, entryId, lang, by, accept, plan } = require('./writing-captions.cjs');
+const srt =
+  '1\n00:00:00,000 --> 00:00:01,600\n老潜水员：氧气不够了。\n不要再潜了。\n\n2\n00:00:02,000 --> 00:00:03,600\n接线员：请立即撤离。';
+const d = G.subtitleDocument(p, srt, { entryId, name: '修改字幕.srt' });
+assert.equal(d.texts[0].text, '氧气不够了。\n不要再潜了。\n请立即撤离。');
+const key = 'materials/captionTracks/' + track.id;
+const res = X.preview(p, d, { accept: [key] });
+assert.equal(res.result.writing.captionTracks[0].revisionId, res.result.writing.revisions.at(-1).id);
+assert.equal(res.result.writing.captionChecks.length, p.writing.captionChecks.length);
+const tr = res.result.writing.revisions.at(-1);
+assert.equal(tr.state, 'pending');
+assert.equal(G.index(res.result.writing).formal(entryId).id, main.id);
+assert.equal(G.assess(res.result, plan).items[0].captions.length, 4);
+assert(!X.preview(res.result, d).changed);
+const next = X.preview(p, d, { skip: ['texts/' + d.texts[0].id], accept: [key] });
+assert(!next.changed);
+assert.ok(next.rows.find((row) => row.key === key).blocked);
+const timed = srt.replace('03,600', '04,600');
+const same = G.subtitleDocument(res.result, timed, { name: d.name, entryId });
+assert(!same.texts.length);
+assert(!X.preview(res.result, same).changed);
+assert(X.preview(res.result, same, { accept: [key] }).changed);
+const added = X.preview(blank(), G.subtitleDocument(blank(), srt, { name: '第一章.srt' }));
+assert.equal(added.result.writing.entries.length, 1);
+assert.equal(added.result.writing.captionTracks.length, 1);
+assert.equal(added.result.writing.decisions.length, 0);
+const suffix = '1\n00:00:00,000 --> 00:00:02,000\nPlayer 1：A < B & C > D';
+const parsed = G.parseSubtitles(suffix);
+assert.equal(G.parseSubtitles(G.subtitleText({ cues: parsed }, 'vtt'))[0].text, 'A < B & C > D');
+const exchange = G.exportFile(p);
+const foreign = X.preview(blank(), exchange);
+assert.equal(foreign.result.writing.captionTracks.length, 1);
+assert.equal(foreign.result.writing.captionChecks.length, 0);
+assert(!X.preview(foreign.result, exchange).changed);
+const bad = structuredClone(exchange);
+bad.materials.find((v) => v.kind === 'captionTracks').value.cues[0].text = '擅自加入的一句话';
+assert(X.preview(blank(), bad).rows.some((r) => r.kind === 'materials' && r.blocked));
+const edit = G.change(p, (t) => G.captionTrack(t, { ...track, cues: parsed }, { by }));
+assert.equal(edit.revisions.length, p.writing.revisions.length + 1);
+assert.equal(edit.revisions.at(-1).state, 'pending');
+const q = structuredClone(res.result);
+q.writing = G.change(q, (t) => accept(t, tr, ['display']));
+assert.match(G.captionStatus(q, tr).message, /复核/);
+for (const project of [p, q, foreign.result, added.result, { ...p, writing: edit }]) P.normalize(project);
+console.log(
+  'PASS file exchange, partial acceptance, illegal embedded script, duplicate SRT, timing-only edits, old release and stale subtitles'
+);

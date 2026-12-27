@@ -185,6 +185,11 @@ require('../../assets/writing-locales.js');
 require('../../assets/writing-translation.js');
 require('../../assets/writing-memory.js');
 require('../../assets/writing-grammar.js');
+require('../../assets/writing-subtitles.js');
+require('../../assets/writing-captions.js');
+require('../../assets/writing-voice.js');
+require('../../assets/writing-audio.js');
+require('../../assets/writing-impact.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

@@ -94,6 +94,13 @@
     v.lang === p.lang &&
     v.build === p.build &&
     v.revision === p.revision;
+  function proofContent(p, idx, u, r, plan) {
+    const dynamic = G.dynamicProof?.(p, r, idx) || '';
+    const kind = G.mediaType?.(idx.destinations.get(u.id)?.media || plan.media);
+    if (!kind) return dynamic;
+    const media = kind === 'voice' ? G.voiceStatus?.(p, r, idx) : G.captionStatus?.(p, r, idx);
+    return hash([kind, dynamic, media?.ok ? media.last.id : '']);
+  }
   function checkProof(t, o, opts) {
     const plan = selection(t.w, o),
       {
@@ -140,7 +147,7 @@
       variant,
       revisionId: r?.id || '',
       stamp: u?.stamp || '',
-      expression: r && G.dynamicProof ? G.dynamicProof(t.project, r, t.idx) : '',
+      expression: r ? proofContent(t.project, t.idx, u, r, plan) : '',
       passed: !!passed,
       attachments,
       markers: reportMarkers(t.w, plan, source)
@@ -308,7 +315,7 @@
           v.lang === plan.lang &&
           v.variant === variant
       );
-      const expression = G.dynamicProof?.(p, r, idx) || '';
+      const expression = proofContent(p, idx, u, r, plan);
       const proof = relevant.findLast(
         (v) =>
           v.type === 'usage' &&

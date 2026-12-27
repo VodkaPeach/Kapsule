@@ -48,3 +48,5 @@
 角色、术语、剧透和授权资料见[写作规范与专项审校](writing-standards.md)。[第一章示例](examples/lore.writing.json)展示如何分别接收剧情语境和待核对规范。
 
 翻译基准、术语、数量形式与语言媒介覆盖见[多语言写作](writing-localization.md)和[中英日示例](examples/locales.writing.json)。
+
+逐句字幕、录音登记和表演要求见[字幕与配音](writing-production.md)及[无线电制作资料](examples/production.writing.json)。普通交换文件不携带音频、时间轴核对或录音采用决定。

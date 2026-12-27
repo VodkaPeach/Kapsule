@@ -220,7 +220,7 @@
 
 ## 本地验证
 
-文案策划见 [GW-01 版本与人工审核](docs/verification/game-writing-gw01.md)、[GW-02 连续写作与批次](docs/verification/game-writing-gw02.md)、[GW-03 工程核对和交付](docs/verification/game-writing-gw03.md)、[GW-04 动态文案与预览](docs/verification/game-writing-gw04.md)、[GW-05 写作规范与专项审校](docs/verification/game-writing-gw05.md)、[GW-06 本地化](docs/verification/game-writing-gw06.md)、[Unity 只读扫描](docs/ai/writing-recovery.md)、[文案 JSON 与 AI 协作](docs/ai/writing-json.md)。从胶囊详情点「关联文案」，或在「文案表」直接写稿。工作区交换中的新稿和改稿全部待审。只有恢复自己信任的完整备份才沿用工程中的决定。
+文案策划见 [GW-01 版本与人工审核](docs/verification/game-writing-gw01.md)、[GW-02 连续写作与批次](docs/verification/game-writing-gw02.md)、[GW-03 工程核对和交付](docs/verification/game-writing-gw03.md)、[GW-04 动态文案与预览](docs/verification/game-writing-gw04.md)、[GW-05 写作规范与专项审校](docs/verification/game-writing-gw05.md)、[GW-06 本地化](docs/verification/game-writing-gw06.md)、[GW-07 字幕、配音与综合验收](docs/verification/game-writing-gw07.md)、[沉船打捞文案样本](docs/samples/game-writing-salvage.json)、[制作与试听](docs/ai/writing-production.md)、[Unity 只读扫描](docs/ai/writing-recovery.md)、[文案 JSON 与 AI 协作](docs/ai/writing-json.md)。从胶囊详情点「关联文案」，或在「文案表」直接写稿。工作区交换中的新稿和改稿全部待审。只有恢复自己信任的完整备份才沿用工程中的决定。
 
 界面设计见 [UI-00 评审原型](docs/verification/ui-design-ui00.md)、[UI-01 场景与共享布局](docs/verification/ui-design-ui01.md)和[界面工作区 JSON](docs/ai/ui-json.md)。
 

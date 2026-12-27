@@ -59,7 +59,20 @@ save((t) => {
     G.checkProof(t, plan(en), { by, note: '核对字表', type: 'usage', usageId });
 });
 assert.equal(gaps(en).length, 0);
+assert.throws(() => G.outputWriting(q, plan(en), 'release', { by }), /字幕时间轴/);
+save((t) => {
+  const r = t.idx.formal('crew', en);
+  const timeline = G.captionTrack(t, {
+    name: '船员英文字幕',
+    entryId: 'crew',
+    revisionId: r.id,
+    cues: [{ id: 'line', start: 0, end: 2100, text: r.text, speaker: 'Crew' }]
+  });
+  G.signCaptions(t, timeline.id, { by, seen: G.captionSeen(t.project, timeline, t.idx) });
+  G.checkProof(t, plan(en), { by, note: '逐段核对字幕文件', type: 'usage', usageId: 'subtitle' });
+});
 const result = G.outputWriting(q, plan(en), 'release', { by });
+assert.equal(result.data.rows.find((v) => v.usageId === 'subtitle').captions[0].text, 'Go no deeper.');
 assert.equal(result.data.rows.find((v) => v.usageId === 'logo').originalLanguage, zh);
 assert.equal(result.data.rows.length, 3);
 assert(!JSON.stringify(result.data).includes('虚构品牌'));

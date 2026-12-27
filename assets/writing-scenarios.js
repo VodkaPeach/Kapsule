@@ -163,6 +163,7 @@
     const signature = window.WorkspaceIO.fingerprint([
       test,
       r?.id || '',
+      r && G.masterBasis?.(p, r, idx),
       text,
       layout,
       view?.trace,

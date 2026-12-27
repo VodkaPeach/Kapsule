@@ -12,10 +12,13 @@
       rows.forEach(fn);
       return true;
     }
+    return processSteps(name, rows.length, (j) => fn(rows[j], j), size);
+  }
+  async function processSteps(name, total, advance, size = 120) {
     let cancelled = false;
     const el = dialog({
       title: name,
-      content: `<progress max="${rows.length}" value="0" aria-label="处理进度"></progress><p></p>`,
+      content: `<progress max="${total}" value="0" aria-label="处理进度"></progress><p></p>`,
       submit: '',
       cancel: '取消处理',
       close() {
@@ -25,12 +28,12 @@
     const progress = el.querySelector('progress'),
       message = el.querySelector('p');
     try {
-      for (let i = 0; i < rows.length; i += size) {
+      for (let i = 0; i < total; i += size) {
         if (cancelled || !el.open) return false;
-        const end = Math.min(rows.length, i + size);
-        for (let j = i; j < end; j++) fn(rows[j], j);
+        const end = Math.min(total, i + size);
+        for (let j = i; j < end; j++) advance(j);
         progress.value = end;
-        message.textContent = end + ' / ' + rows.length;
+        message.textContent = end + ' / ' + total;
         await new Promise((done) => setTimeout(done, 0));
       }
       return !cancelled && el.open;
@@ -315,6 +318,7 @@
   G.plugins.push({ setup });
   Object.assign(G, {
     processRows,
+    processSteps,
     previewBulk: preview,
     replaceText: replace,
     tableActions: () => btn('table-tools', '表格工具'),

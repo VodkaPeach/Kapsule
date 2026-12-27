@@ -173,7 +173,16 @@
     file.baseline = old.baseline;
     return file;
   }
-  function preview(p, d, opt = {}) {
+  function preview(p, d, opt) {
+    const stages = compare(p, d, opt);
+    let step;
+    do {
+      step = stages.next();
+    } while (!step.done);
+    return step.value;
+  }
+  // Both synchronous callers and the cancellable browser preview run this same isolated transaction.
+  function* compare(p, d, opt = {}) {
     check(!opt.mode || opt.mode === 'merge', '文案文件仅允许按预览合并。恢复审核记录请另开受信任备份');
     const X = window.WorkspaceIO;
     const t = G.transaction(p),
@@ -234,6 +243,7 @@
       return line;
     }
     for (const raw of d.entries) {
+      yield;
       const e = pick(raw, entryKeys),
         old = idx.entries.get(e.id);
       if (old && hash(pick(old, Object.keys(e))) === hash(e)) continue;
@@ -257,6 +267,7 @@
       );
     }
     for (const raw of d.usages) {
+      yield;
       const u = pick(raw, usageKeys),
         old = idx.usages.get(u.id);
       if (old && hash(pick(old, Object.keys(u))) === hash(u)) continue;
@@ -279,6 +290,7 @@
       );
     }
     for (const raw of d.texts) {
+      yield;
       const row = pick(raw, textKeys),
         e = idx.entries.get(row.entryId) || G.incomingTarget?.(t, row, opt);
       const lang = row.lang || d.language || w.language,
@@ -351,8 +363,13 @@
       }
       line.title = e?.title;
     }
-    for (const row of d.materials)
+    // A time track can refer to a take in the same file, in either file order.
+    const materials = d.materials.filter((m) => m.kind !== 'captionTracks');
+    for (const m of d.materials) if (m.kind === 'captionTracks') materials.push(m);
+    for (const row of materials) {
+      yield;
       adapters.get(row.kind).preview({ t, d, opt, row, add, mapped, ensureBatch });
+    }
     for (const [k, list] of Object.entries(d.delete || {}))
       for (const key of list)
         add(k, { id: key }, key, '建议删除', () => {}, {
@@ -461,6 +478,7 @@
   function prompt(state, source) {
     return [
       '仅返回 kapsule-workspace v1 的 writing JSON。先查同用途的正式稿，以稳定标识登记具体使用位置。缺稿时登记必需性、触发条件和用途。新增稿标为 ai，改稿标为 rewrite 并给出 baseId。请勿代人批准、确认位置、解除阻断、改变审核要求或改写胶囊。开发测试须标明未批准。正式接入仅用经人工批准并确认适用的具体版本。',
+      '字幕、配音仅提交授权范围内的正文和制作建议。字幕片段合起来须与指定台本一致，表演说明与台词分开。请勿附加录音二进制、试听结论、采用决定或时间轴核对记录。',
       '示例',
       JSON.stringify(sample()),
       ...(state
@@ -481,5 +499,15 @@
         : [])
     ].join('\n');
   }
-  Object.assign(G, { parseFile, exportFile, deltaFile, preview, adapters, fileCounts, sample, prompt });
+  Object.assign(G, {
+    parseFile,
+    exportFile,
+    deltaFile,
+    preview,
+    compare,
+    adapters,
+    fileCounts,
+    sample,
+    prompt
+  });
 })();

@@ -18,9 +18,38 @@
       ctx,
       filter = '',
       limit = 40;
+    const count = d.entries.length + d.usages.length + d.texts.length + d.materials.length;
+    async function compare(restore) {
+      try {
+        const steps = G.compare(owner, d, opt);
+        let outcome;
+        const complete = await G.processSteps('核对文案改动', count + 1, () => {
+          outcome = steps.next();
+        });
+        if (!dialog.open || !body.isConnected) return;
+        if (!complete) {
+          edit();
+          return;
+        }
+        G.check(outcome.done && host.state() === owner && host.revision() === rev, '工程已变化，请重新核对');
+        ctx = outcome.value;
+        render();
+        body.scrollTop = restore;
+      } catch (e) {
+        if (dialog.open && body.isConnected) {
+          edit();
+          error(e);
+        }
+      }
+    }
     function refresh() {
       opt.accept = [...accept];
       opt.skip = [...skip];
+      if (count > 480 && G.processSteps) {
+        const restore = body.scrollTop;
+        page('<p>正在比对文件与当前工程…</p>', '');
+        return compare(restore);
+      }
       ctx = G.preview(owner, d, opt);
       render();
     }

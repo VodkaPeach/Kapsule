@@ -848,9 +848,12 @@
 
   async function saveProjectJsonFile(forceSaveAs) {
     syncSystemsIntegrity();
-    const slug = state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board';
-    const content = JSON.stringify(state, null, 2);
-    const owner = current;
+    const owner = current, original = state;
+    const audio = window.GW?.hasAudio?.(state) ? await window.GW.chooseAudio(state) : true;
+    if (audio === null || owner !== current || original !== state) return;
+    const slug = (state.meta.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'capsule_board') + (audio ? '' : '-仅录音引用');
+    const content = JSON.stringify(audio ? state : window.GW.withoutAudio(state), null, 2);
+    if (!audio) forceSaveAs = true;
 
     if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
       try {
@@ -868,7 +871,7 @@
         await writable.write(content);
         await writable.close();
         if (current === owner) {
-          currentFileHandle = handle;
+          if (audio) currentFileHandle = handle;
           showToast('已保存工程文件：' + handle.name);
         }
         return;

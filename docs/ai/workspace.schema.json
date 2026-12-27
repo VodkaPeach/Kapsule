@@ -3666,7 +3666,10 @@
               "writingContexts",
               "standards",
               "languageForms",
-              "locales"
+              "locales",
+              "captionTracks",
+              "voicePlans",
+              "takes"
             ]
           },
           "value": {
@@ -3680,6 +3683,462 @@
         ],
         "additionalProperties": false,
         "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "captionTracks"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "revisionId",
+                    "lang",
+                    "name",
+                    "cues"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "takeId": {
+                      "type": "string"
+                    },
+                    "cues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "\\S",
+                            "not": {
+                              "enum": [
+                                "constructor",
+                                "prototype",
+                                "__proto__"
+                              ]
+                            }
+                          },
+                          "start": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMaximum": 360000000
+                          },
+                          "end": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "exclusiveMaximum": 360000000
+                          },
+                          "speaker": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "speech",
+                              "narration",
+                              "sound",
+                              "music"
+                            ]
+                          },
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "before": {
+                            "type": "string",
+                            "pattern": "^[ \\t\\n]*$"
+                          },
+                          "simultaneous": {
+                            "type": "boolean"
+                          },
+                          "accessible": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "start",
+                          "end",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    },
+                    "minimumGap": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rate": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "voicePlans"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "revisionId",
+                    "lang",
+                    "character"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "character": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "actor": {
+                      "type": "string"
+                    },
+                    "emotion": {
+                      "type": "string"
+                    },
+                    "pace": {
+                      "type": "string"
+                    },
+                    "pronunciation": {
+                      "type": "string"
+                    },
+                    "emphasis": {
+                      "type": "string"
+                    },
+                    "pauses": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "type": "string"
+                    },
+                    "expected": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMaximum": 360000000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "takes"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entryId"
+              ],
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "entryId",
+                    "revisionId",
+                    "lang",
+                    "actor",
+                    "source",
+                    "at",
+                    "fileName",
+                    "duration"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "entryId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "lang": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "variant": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "actor": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "enum": [
+                        "human",
+                        "ai",
+                        "stock",
+                        "other"
+                      ]
+                    },
+                    "at": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "\\S",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "mediaId": {
+                      "type": "string",
+                      "pattern": "^(?:audio-[0-9a-f]{64})?$"
+                    },
+                    "fileName": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "pattern": "^[^\\\\/:]+$",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype",
+                          "__proto__"
+                        ]
+                      }
+                    },
+                    "duration": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "exclusiveMaximum": 360000000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           {
             "if": {
               "properties": {

@@ -1424,3 +1424,238 @@ body:has(#writing-area:not([hidden])) #toast {
 #writing-right .gw-locale-item + .gw-locale-item {
   border-top: 1px solid var(--gw-line);
 }
+
+/* Subtitles and voice production share the editor’s reading column. */
+.gw-stage-nav {
+  border-bottom: 1px solid var(--gw-line);
+}
+.gw-job,
+.gw-take {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(175px, 35%);
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px var(--gw-gap);
+  border-bottom: 1px solid var(--gw-line);
+}
+.gw-job:hover {
+  background: var(--bg-hover);
+}
+#writing-area .gw-job-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  padding: 0;
+  white-space: normal;
+  text-align: start;
+}
+#writing-area .gw-job-title:enabled:hover {
+  color: var(--accent);
+}
+.gw-job small,
+.gw-cue small {
+  display: block;
+}
+.gw-job p {
+  margin-top: 4px;
+  white-space: pre-line;
+}
+.gw-script,
+.gw-media {
+  padding: 16px var(--gw-gap);
+}
+.gw-script {
+  border-bottom: 1px solid var(--gw-line);
+  background: var(--gw-surface);
+}
+.gw-script .gw-body {
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  margin-top: 10px;
+}
+.gw-dialog .gw-body {
+  white-space: pre-wrap;
+}
+.gw-media dl + .gw-heading {
+  margin-top: 22px;
+  border-block-start: 1px solid var(--gw-line);
+  padding-top: 14px;
+}
+.gw-media .gw-heading {
+  padding: 0 0 8px;
+  min-height: 0;
+}
+.gw-media > .gw-actions,
+.gw-media > details,
+.gw-time-log > details,
+.gw-player {
+  margin-top: 10px;
+}
+.gw-media .gw-take {
+  padding-inline: 0;
+}
+.gw-take h3 {
+  margin: 0 0 4px;
+}
+.gw-take details,
+.gw-take .gw-player {
+  grid-column: 1/-1;
+}
+.gw-take details p {
+  margin-top: 6px;
+}
+.gw-media dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin-top: 12px;
+}
+.gw-media dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.gw-media dt {
+  color: var(--gw-muted);
+}
+:is(.gw-dialog, #writing-area) audio {
+  width: 100%;
+  display: block;
+  max-width: 520px;
+  height: 38px;
+}
+.gw-ruler {
+  padding-block: 14px 8px;
+}
+.gw-ruler > div:first-child,
+.gw-cue-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.gw-ruler > div:first-child {
+  font-size: 11px;
+  color: var(--gw-muted);
+  margin-bottom: 3px;
+}
+.gw-rail {
+  position: relative;
+  background: repeating-linear-gradient(to right, var(--gw-line) 0px 1px, transparent 1px 5%);
+}
+.gw-rail i {
+  position: absolute;
+  top: -3px;
+  bottom: 0;
+  border-inline-start: 2px solid var(--danger);
+  pointer-events: none;
+}
+:is(.gw-dialog, #writing-area) .gw-rail .gw-segment {
+  position: absolute;
+  overflow: hidden;
+  min-height: 23px;
+  height: 23px;
+  padding: 0;
+  border-radius: 2px;
+  background: var(--gw-active);
+  color: var(--accent);
+  border-inline: 1px solid var(--gw-surface);
+}
+:is(.gw-dialog, #writing-area) .gw-rail .gw-segment[aria-pressed='true'] {
+  background: var(--selection-fill);
+  color: var(--selection-ink);
+}
+:is(.gw-dialog, #writing-area) button.gw-cue {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 2ch 19ch minmax(0, 1fr);
+  gap: 5px 12px;
+  text-align: start;
+  white-space: pre-wrap;
+  font-size: 13px;
+  border-radius: 0;
+  border-block-end: 1px solid var(--gw-line);
+  padding: 10px 9px;
+  color: var(--ink-primary);
+  line-height: 1.65;
+}
+.gw-cue > span:first-child,
+.gw-time {
+  font-size: 12px;
+  color: var(--gw-muted);
+  white-space: nowrap;
+}
+.gw-time-edit {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.gw-time-edit [data-selected] > * + * {
+  margin-top: 10px;
+}
+.gw-time-edit [data-cues] {
+  position: relative;
+  max-height: 390px;
+  overflow: auto;
+  border-block-start: 1px solid var(--gw-line);
+}
+.gw-dialog .gw-time-edit button.gw-cue {
+  grid-template-columns: 2ch 1fr;
+  align-items: start;
+}
+.gw-dialog .gw-time-edit button.gw-cue > span:last-child {
+  grid-column: 2;
+}
+.gw-times {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr 0.8fr;
+}
+.gw-dialog [data-issues]:empty,
+.gw-dialog [data-clip]:empty {
+  display: none;
+}
+.gw-dialog [data-issues] {
+  max-height: 120px;
+  overflow: auto;
+}
+#writing-area[data-view='production'] #writing-stage {
+  container-type: inline-size;
+}
+@container (max-width:570px) {
+  .gw-job,
+  .gw-take {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #writing-area .gw-media button.gw-cue {
+    grid-template-columns: 2ch 1fr;
+  }
+  .gw-media .gw-cue > span:last-child {
+    grid-column: 2;
+  }
+}
+@media (max-width: 740px) {
+  .gw-time-edit {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .gw-time-edit [data-cues] {
+    max-height: 140px;
+  }
+  .gw-dialog .gw-time-edit button.gw-cue {
+    padding: 5px 6px;
+  }
+  .gw-time-edit .gw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gw-times {
+    gap: 4px;
+  }
+  .gw-dialog .gw-time-edit .gw-times input[name] {
+    padding-inline: 4px;
+  }
+  .gw-ruler {
+    padding-top: 2px;
+  }
+}

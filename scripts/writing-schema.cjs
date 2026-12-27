@@ -79,7 +79,10 @@ const materialKinds = [
   'writingContexts',
   'standards',
   'languageForms',
-  'locales'
+  'locales',
+  'captionTracks',
+  'voicePlans',
+  'takes'
 ];
 const materials = list(
   object(
@@ -105,7 +108,70 @@ const materialValue = (kind, properties, required) => ({
     }
   }
 });
+const milliseconds = { type: 'integer', minimum: 0, exclusiveMaximum: 360000000 };
+const channel = { revisionId: id, lang: id, variant: id };
+const cues = list(
+  object(
+    {
+      id,
+      start: milliseconds,
+      end: { ...milliseconds, minimum: 1 },
+      speaker: string,
+      role: string,
+      kind: { enum: Object.keys(G.soundKinds) },
+      text: { type: 'string', pattern: '\\S' },
+      before: { type: 'string', pattern: '^[ \\t\\n]*$' },
+      simultaneous: flag,
+      accessible: flag
+    },
+    ['id', 'start', 'end', 'text']
+  )
+);
+function productionValue(kind, extra, required) {
+  const rule = materialValue(kind, { ...channel, ...extra }, ['revisionId', 'lang', ...required]);
+  rule.then.properties.value.additionalProperties = false;
+  return rule;
+}
 materials.items.allOf = [
+  productionValue(
+    'captionTracks',
+    {
+      name: id,
+      takeId: string,
+      cues: { ...cues, minItems: 1 },
+      minimumGap: { type: 'integer', minimum: 0 },
+      rate: { type: 'number', exclusiveMinimum: 0, maximum: 1000 }
+    },
+    ['name', 'cues']
+  ),
+  productionValue(
+    'voicePlans',
+    {
+      character: id,
+      actor: string,
+      emotion: string,
+      pace: string,
+      pronunciation: string,
+      emphasis: string,
+      pauses: string,
+      direction: string,
+      expected: milliseconds
+    },
+    ['character']
+  ),
+  productionValue(
+    'takes',
+    {
+      actor: id,
+      source: { enum: Object.keys(G.voiceSources) },
+      at: id,
+      note: string,
+      mediaId: { type: 'string', pattern: '^(?:audio-[0-9a-f]{64})?$' },
+      fileName: { ...id, pattern: '^[^\\\\/:]+$' },
+      duration: { ...milliseconds, minimum: 1 }
+    },
+    ['actor', 'source', 'at', 'fileName', 'duration']
+  ),
   materialValue(
     'languageForms',
     {
@@ -341,6 +407,77 @@ for (const [k, d] of Object.entries({
     texts: [{ id: 'v1', entryId: 'door', text: '打开舱门' }]
   },
   full: sample,
+  production: {
+    ...sample,
+    source: 'radio-production',
+    name: '无线电告警 · 字幕和配音',
+    entries: [{ id: 'radio', title: '老潜水员的提醒', category: '字幕与配音', speaker: '老潜水员' }],
+    usages: [
+      { id: 'radio-text', entryId: 'radio', name: '下潜警告字幕' },
+      { id: 'radio-voice', entryId: 'radio', name: '面罩通话' }
+    ],
+    texts: [
+      {
+        id: 'warning',
+        entryId: 'radio',
+        lang: 'zh-CN',
+        text: '别再往下潜了……\n氧气不够你游回来。',
+        source: 'ai'
+      }
+    ],
+    materials: [
+      {
+        kind: 'captionTracks',
+        id: 'captionTracks/intro',
+        entryId: 'radio',
+        value: {
+          id: 'intro',
+          entryId: 'radio',
+          lang: 'zh-CN',
+          revisionId: 'warning',
+          name: '下潜警告',
+          takeId: 'take-a',
+          cues: [
+            { id: 'line-1', speaker: '老潜水员', start: 0, end: 1800, text: '别再往下潜了……' },
+            { id: 'line-2', speaker: '老潜水员', start: 2000, end: 4500, text: '氧气不够你游回来。' }
+          ]
+        }
+      },
+      {
+        kind: 'voicePlans',
+        id: 'voicePlans/dispatch',
+        entryId: 'radio',
+        value: {
+          id: 'dispatch',
+          entryId: 'radio',
+          lang: 'zh-CN',
+          revisionId: 'warning',
+          character: '老潜水员',
+          direction: '压低声音',
+          emotion: '担心',
+          pace: '略快',
+          expected: 4500
+        }
+      },
+      {
+        kind: 'takes',
+        id: 'takes/take-a',
+        entryId: 'radio',
+        value: {
+          id: 'take-a',
+          entryId: 'radio',
+          lang: 'zh-CN',
+          revisionId: 'warning',
+          source: 'ai',
+          actor: '语音工具 A',
+          fileName: 'radio-a.wav',
+          duration: 4500,
+          at: '2026-12-26T10:00:00Z',
+          note: '演示用外部引用，不附录音'
+        }
+      }
+    ]
+  },
   locales: {
     ...sample,
     source: 'tank-i18n',

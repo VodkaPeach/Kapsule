@@ -227,16 +227,26 @@
               ])
             : ''
         ) +
+        (['release', 'correction'].includes(kind) && a.items.some((row) => row.voice?.mediaId)
+          ? box('audio', '一起下载采用的本地录音（ZIP）', '1', true)
+          : '') +
         `<p>范围内 ${a.positions.length} 处，交付阻断 ${a.blocks.length} 项。</p>`,
       submit: '生成并下载',
       save(data) {
         G.check(c.w === current, '工程已变化，请重新检查交付');
         const { data: file, writing } = G.outputWriting(c.p, o, kind, data);
-        c.host.download(
-          (o.name + '-' + G.modes[kind] + '-' + o.lang + '.json').replace(/[/\\]/g, '_'),
-          JSON.stringify(file, null, 2),
-          'application/json'
-        );
+        if (data.audio) {
+          const archive = K.archive.zip(G.deliveryFiles(c.p, file));
+          K.archive.download(
+            (o.name + '-' + G.modes[kind] + '-' + o.lang + '.zip').replace(/[/\\]/g, '_'),
+            archive
+          );
+        } else
+          c.host.download(
+            (o.name + '-' + G.modes[kind] + '-' + o.lang + '.json').replace(/[/\\]/g, '_'),
+            JSON.stringify(file, null, 2),
+            'application/json'
+          );
         if (writing) {
           c.host.commit(writing);
           store('by', data.by);

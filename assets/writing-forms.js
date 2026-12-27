@@ -31,7 +31,7 @@
     if (r.entryId && r.latest !== (c.idx.newest(r.entryId, r.lang, r.variant)?.id || '')) return '已有新版本';
     if (r.entryId && r.meta && r.meta !== window.WorkspaceIO.fingerprint(c.idx.entries.get(r.entryId)))
       return '条目资料已变化';
-    return '';
+    return G.production?.conflict(c, r) || '';
   }
   function contextFields(c, e) {
     const folders = c.w.folders.map((v) => v.path);
@@ -108,7 +108,9 @@
       copy: opts.copy || '',
       meta: old ? window.WorkspaceIO.fingerprint(old) : ''
     };
-    const draftKey = [key || 'new', opts.usageId || '', opts.copy || '', lang, variant].join('\n');
+    const channel = [key || 'new', opts.usageId || '', opts.copy || '', lang, variant].join('\n');
+    const legacy = host.drafts.get('writing.' + channel);
+    const draftKey = !meta.baseId || legacy?.baseId === meta.baseId ? channel : channel + '\n' + meta.baseId;
     const buf = buffer(draftKey, host, meta);
     const draft = host.drafts.get('writing.' + draftKey);
     if (draft && conflict(c, draft)) {
@@ -466,6 +468,7 @@
       conflict: (r) => conflict(c, r),
       resume(r) {
         c.host.switchTo('writing');
+        if (G.production?.resume(c, r)) return;
         if (r.mode === 'translation' && G.resumeTranslation?.(c, r)) return;
         if (r.mode && G.resumeText?.(c, r)) return;
         editEntry(c, r.entryId, {

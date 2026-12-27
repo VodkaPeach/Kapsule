@@ -187,5 +187,5 @@
       c.handlers.sheet = () => show(c);
     }
   });
-  Object.assign(G, { sheetRows, readTable, sheetButton: () => btn('sheet', '表格交接') });
+  Object.assign(G, { sheetRows, readTable, safeCell: safe, sheetButton: () => btn('sheet', '表格交接') });
 })();
