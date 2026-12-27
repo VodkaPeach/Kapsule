@@ -171,6 +171,11 @@
             yield target('ui', 'control', node, '界面控件', node.label || node.type, path(sheet.name, plan.name),
               [], { owner: plan.id, sheet: sheet.id, plan: plan.id });
         }
+        for (const page of design.uiPages || []) {
+          yield target('ui','uiPages',page,'游戏页面',page.name,'界面设计',[],{page:page.id});
+          for (const node of page.nodes) yield target('ui','page',node,'页面元素',node.label || node.type,page.name,
+            [node.capsuleId],{owner:page.id,page:page.id});
+        }
         for (const r of design.gameScenes)
           yield target('ui', 'gameScenes', r, '游戏场景', r.name, '界面设计', [], { game: r.id });
         for (const r of design.uiDevices)

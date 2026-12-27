@@ -32,7 +32,10 @@ suite(async (browser) => {
   assert.match(await p.innerText('#exchange .io-report'), /关卡设计.*成长与解锁/);
   await io('close');
   await start('ui');
-  assert.equal(await p.locator('#ia-transfer-scope option').count(), 1);
+  assert.deepEqual(
+    await p.locator('#ia-transfer-scope option').evaluateAll((items) => items.map((o) => o.value)),
+    Object.keys(window.UID.exchangeScopes)
+  );
   assert.equal(await p.locator('#ia-purposes [data-output]').count(), 0);
   await p.click('[data-run=workspace-ai]');
   assert.equal(await p.inputValue(field('workspace')), 'ui');

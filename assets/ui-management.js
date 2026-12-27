@@ -33,6 +33,10 @@
       popup('方案搭配 · ' + sheet.name, [
         ['newSheet', 'plus', '新建空白界面'],
         ['copySheet', 'copy', '复制当前界面'],
+        ['versions', 'cases', '方案快照'],
+        ['templates', 'layers', '界面模板'],
+        ['uiTasks', 'json', 'AI 任务'],
+        ['delivery', 'download', '界面交付'],
         ['name', 'layers', '重命名界面', 'sheet'],
         !sheet.sourceId && design.uiPlans.length > 1 && ['deleteSheet', 'trash', '删除当前界面'],
         ['newControl', 'pad', '新建控制方案'],
@@ -94,7 +98,7 @@
               const fresh = { id: uid(), name: v, recommendedId: s.plan, nodes: [] };
               c.design.uiPlans.push(fresh);
               if (original) {
-                fresh.nodes = structuredClone(U.nodes(c).filter((n) => n.hud));
+                fresh.nodes = structuredClone(U.nodes(c).filter((n) => n.hud && !n.pageId));
                 for (const g of [null, ...c.design.gameScenes]) {
                   const bg = U.background(U.context(state, { sheet: sheet.id, game: g?.id }));
                   if (bg) (fresh.backgrounds ??= {})[g?.id || ''] = structuredClone(bg);
@@ -475,7 +479,7 @@
       const file = $('#ui-file'),
         ctx = E.c,
         target = icon && main();
-      if (icon && !E.canEdit(target, ['icon'])) return;
+      if (icon && !E.canEdit(target, ['icon', 'assetId'])) return;
       file.value = '';
       file.onchange = async () => {
         const pick = file.files[0];
@@ -496,7 +500,13 @@
             const controls = c.state.controls;
             (controls.media ??= {})[id] = img.src;
             (controls.mediaNames ??= {})[id] ??= pick.name;
-            if (target) U.edit(c, target, { icon: id }, s.scope);
+            if (target)
+              U.edit(
+                c,
+                target,
+                { icon: id, ...(U.project(c, target).assetId ? { assetId: '' } : {}) },
+                s.scope
+              );
             else {
               U.setBackground(c, {
                 x: 0,
@@ -507,7 +517,7 @@
                 bottom: 0,
                 alpha: 100,
                 scale: 100,
-                ...U.background(c),
+                ...U.strip(U.background(c) || {}, ['assetId']),
                 id
               });
               s.image = 'game';

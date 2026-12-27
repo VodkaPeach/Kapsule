@@ -4379,6 +4379,9 @@
     importData: data => window.WorkspaceIO.openData(data)
   });
   const interfaceEditor = window.UID.createEditor({
+    project: () => current.id,
+    trial: id => economy.trial(id),
+    locateWriting: (kind, id) => workspace.navigate({ area: 'writing', kind, id }),
     get: () => state,
     toast: showToast, locate: locateCapsule,
     reveal: side => workspace.reveal(side),

@@ -114,7 +114,7 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 11);
+  assert.equal(original.version, 12);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
@@ -366,7 +366,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v11 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v12 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -396,9 +396,9 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 11],
-    ['save-1', 11],
-    ['save-2', 11]
+    ['save-1', 12],
+    ['save-1', 12],
+    ['save-2', 12]
   ]);
   await page.evaluate(() => {
     const { levelDesign, progression, economy, behavior, uiDesign, writing, ...v6 } = K.projectView.get();
@@ -417,10 +417,10 @@ async function fileTargets(page) {
   await page.click('[data-action=import-json]');
   await page.getByText(/old-v6.json/).waitFor();
   assert.equal(await page.inputValue(title), 'v6 旧文件');
-  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 11);
+  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 12);
   await page.keyboard.press('Control+s');
-  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 11]]);
-  for (const current of [7, 8, 9, 10]) {
+  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 12]]);
+  for (const current of [7, 8, 9, 10, 11]) {
     await page.evaluate((version) => {
       const { progression, economy, behavior, uiDesign, writing, snapshots, ...legacy } = K.projectView.get();
       legacy.version = 7;
@@ -431,9 +431,13 @@ async function fileTargets(page) {
         raw.uiDesign = uiDesign;
         Object.assign(legacy,{version:8,progression,economy,behavior});
       }
-      if (version === 10) {
+      if (version >= 10) {
         raw.writing = writing;
         Object.assign(legacy, {version: 9, uiDesign});
+      }
+      if (version === 11) {
+        raw.workbench = { version: 1, bookmarks: [] };
+        Object.assign(legacy, {version: 10, writing});
       }
       window.showOpenFilePicker = async () => [{
         name: 'old-' + version + '.json',
@@ -445,9 +449,9 @@ async function fileTargets(page) {
     await page.click('[data-action=import-json]');
     await page.getByText('已打开工程文件：old-' + current + '.json', {exact:false}).waitFor();
     await page.keyboard.press('Control+s');
-    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 11]);
+    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 12]);
   }
-  console.log('PASS legacy file protection including v7/v8/v9/v10 snapshots and per-project target isolation (mock handles)');
+  console.log('PASS legacy file protection including v7/v8/v9/v10/v11 snapshots and per-project target isolation (mock handles)');
 }
 
 async function writeFailures(page) {
@@ -641,6 +645,16 @@ async function installed(manifestId) {
     assert.equal(await reopened.getAttribute('#ui-board [data-kind="血条"]', 'data-w'), '167');
     await saved(reopened);
     console.log('PASS installed PWA reopens the game scene and edits a HUD width offline');
+    const beforeHandoff = await reopened.evaluate(() => K.projectView.get().uiDesign);
+    await reopened.click('#ui-views [data-ui=delivery]');
+    await reopened.click('dialog[open] [value=review]');
+    await reopened.waitForSelector('dialog[open] .ui-delivery-report');
+    assert.equal(await reopened.getAttribute('dialog[open] .ui-delivery-art [data-kind="血条"]', 'data-w'), '167');
+    assert(await reopened.isEnabled('dialog[open] [value=download]'));
+    await reopened.click('dialog[open] [data-cancel]');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().uiDesign), beforeHandoff);
+    assert.deepEqual(failures, []);
+    console.log('PASS installed PWA verifies the current game HUD offline without saving a preset');
     await reopened.click('[data-area=economy]');
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
     await reopened.click('#ec-bar [data-ec=run]');

@@ -4,7 +4,7 @@
   const types = ['圆形', '方形', '矩形', '自定义形状', '开关', '滑条'];
   const screen = { w: 975, h: 450, id: '19.5:9' };
   const U = window.UID;
-  const nodes = c => c.layout ? U.visibleNodes(c.layout) : c.scheme.nodes || [];
+  const nodes = U.controlNodes;
   const T = (K.touch = {
     types,
     nodes,
@@ -75,65 +75,72 @@
     ui.multi = [n.id];
     K.show('touch', id || ui.selected, n.id);
   }
-  const inputs = K.inputs,
-    label = K.label;
+  const inputs = K.inputs;
   K.inputs = (c, p) =>
     p === 'touch'
       ? nodes(c)
           .filter((n) => !n.hud)
           .flatMap(T.keys)
       : inputs(c, p);
-  const viewId = (c,n) => U.viewId(c.layout,n);
-  const owner = (c, key) => nodes(c).find((n) => n.hud ? viewId(c,n) === key : T.keys(n).includes(key));
-  const name = (n, i) => n.label || n.type + ' ' + (i + 1);
-  K.label = (c, p, k) => {
-    if (p !== 'touch') return label(c, p, k);
-    const n = owner(c, k);
-    return n
-      ? name(n, nodes(c).indexOf(n)) + (k === n.id ? '' : ' · 扇区 ' + k.split('/').pop())
-      : '缺失控件';
-  };
-  function shape(n, hit = false) {
-    const w = hit ? n.hitW : n.w,
-      h = hit ? n.hitH : n.h;
-    if (T.customShape?.(n, hit)) return T.customShape(n, hit);
-    if (n.type === '圆形') return `<ellipse rx="${w / 2}" ry="${h / 2}"/>`;
-    if (n.type === '自定义形状' && !hit)
-      return `<polygon points="${esc(n.points)}" transform="scale(${w / 80} ${h / 80})"/>`;
-    return rect(-w / 2, -h / 2, w, h, n.type === '开关' ? h / 2 : n.radius);
-  }
-  function node(c, n) {
-    if (n.hidden) return '';
-    const mapped = n.hud ? [] : c.rows.filter((r) => r.platform === 'touch' && r.keys.includes(n.id));
-    const ink = n.color || (mapped.length ? K.color(c, mapped[0].targets[0]) : '#64748b');
-    const title = n.label || (mapped.length ? K.describe(c, mapped[0]) : n.type);
-    const limit = Math.max(1, Math.floor(n.w / n.font));
-    const caption = T.wheel(n)
-      ? `y="${n.h / 2 + n.font * 0.85}" style="fill:#24344c;stroke:white;stroke-width:3;paint-order:stroke;font-size:${n.font}px"`
-      : `y="0" style="fill:white;font-size:${n.font}px"`;
-    const key = n.hud ? '' : ' data-key="' + esc(n.id) + '"';
-    const mark =
-      n.type === '开关'
-        ? circle(n.w / 2 - n.h / 2, 0, n.h * 0.33)
-        : n.type === '滑条'
-          ? rect(-n.w * 0.4, 7, n.w * 0.6, 5)
-          : '';
-    return `<g data-node="${esc(n.id)}" ${n.locked ? 'data-locked="true"' : ''} transform="translate(${n.x} ${n.y}) rotate(${n.angle})">
-      <g${key} opacity="${n.alpha / 100}" style="--binding:${ink}">
-        <g fill="${ink}" stroke="${n.line}" stroke-width="2">${shape(n)}${mark}</g>
-        ${T.parts(c, n)}
-        ${n.noText ? '' : `<text ${caption}>${esc(title.length > limit ? title.slice(0, limit) + '…' : title)}</text>`}
-      </g>
-      ${c.settings.hit && !n.hud ? `<g pointer-events="none" transform="translate(${n.dx} ${n.dy})" fill="#22c55e22" stroke="#16a34a" stroke-dasharray="6 3">${shape(n, true)}</g>` : ''}
-    </g>`;
-  }
+  const { viewId, owner, name, shape, node } = window.UID.readerModule(() => {
+    const { esc, touch: T, rect, circle, label } = K;
+    const U = window.UID;
+    const nodes = U.controlNodes;
+    const viewId = (c,n) => U.viewId(c.layout,n);
+    const owner = (c, key) => nodes(c).find((n) => n.hud ? viewId(c,n) === key : T.keys(n).includes(key));
+    const name = (n, i) => n.label || n.type + ' ' + (i + 1);
+    K.label = (c, p, k) => {
+      if (p !== 'touch') return label(c, p, k);
+      const n = owner(c, k);
+      return n
+        ? name(n, nodes(c).indexOf(n)) + (k === n.id ? '' : ' · 扇区 ' + k.split('/').pop())
+        : '缺失控件';
+    };
+    function shape(n, hit = false) {
+      const w = hit ? n.hitW : n.w,
+        h = hit ? n.hitH : n.h;
+      if (T.customShape?.(n, hit)) return T.customShape(n, hit);
+      if (n.type === '圆形') return `<ellipse rx="${w / 2}" ry="${h / 2}"/>`;
+      if (n.type === '自定义形状' && !hit)
+        return `<polygon points="${esc(n.points)}" transform="scale(${w / 80} ${h / 80})"/>`;
+      return rect(-w / 2, -h / 2, w, h, n.type === '开关' ? h / 2 : n.radius);
+    }
+    function node(c, n) {
+      if (n.hidden) return '';
+      const mapped = n.hud ? [] : c.rows.filter((r) => r.platform === 'touch' && r.keys.includes(n.id));
+      const ink = n.color || (mapped.length ? K.color(c, mapped[0].targets[0]) : '#64748b');
+      const title = n.label || (mapped.length ? K.describe(c, mapped[0]) : n.type);
+      const limit = Math.max(1, Math.floor(n.w / n.font));
+      const caption = T.wheel(n)
+        ? `y="${n.h / 2 + n.font * 0.85}" style="fill:#24344c;stroke:white;stroke-width:3;paint-order:stroke;font-size:${n.font}px"`
+        : `y="0" style="fill:white;font-size:${n.font}px"`;
+      const key = n.hud ? '' : ' data-key="' + esc(n.id) + '"';
+      const mark =
+        n.type === '开关'
+          ? circle(n.w / 2 - n.h / 2, 0, n.h * 0.33)
+          : n.type === '滑条'
+            ? rect(-n.w * 0.4, 7, n.w * 0.6, 5)
+            : '';
+      return `<g data-node="${esc(n.id)}" ${n.locked ? 'data-locked="true"' : ''} transform="translate(${n.x} ${n.y}) rotate(${n.angle})">
+        <g${key} opacity="${n.alpha / 100}" style="--binding:${ink}">
+          <g fill="${ink}" stroke="${n.line}" stroke-width="2">${shape(n)}${mark}</g>
+          ${T.parts(c, n)}
+          ${n.noText ? '' : `<text ${caption}>${esc(title.length > limit ? title.slice(0, limit) + '…' : title)}</text>`}
+        </g>
+        ${c.settings.hit && !n.hud ? `<g pointer-events="none" transform="translate(${n.dx} ${n.dy})" fill="#22c55e22" stroke="#16a34a" stroke-dasharray="6 3">${shape(n, true)}</g>` : ''}
+      </g>`;
+    }
+    Object.assign(T, { node, shape });
+    U.controlLabel = K.label;
+    return { viewId, owner, name, shape, node };
+  });
   function draw(c, device = T.screen(c)) {
     const { w, h } = device;
     const all = nodes(c).map((n, i) => ({ ...T.project(n, device, false, c), order: i }))
       .sort((a, b) => (a.z ?? a.order) - (b.z ?? b.order));
     return `<svg xmlns="http://www.w3.org/2000/svg" data-screen="1" viewBox="-6 -6 ${w + 12} ${h + 12}">
       ${rect(0, 0, w, h, device.round ?? 34, 'shell')}${T.background(c, device)}
-      ${T.guides(c, device)}${all.map((n) => node(c, n)).join('')}
+      ${T.guides(c, device)}${all.map((n,i) => U.clipSVG(n,'touch-clip-'+i,node(c,n))).join('')}
       <g data-overlay="1">${T.overlay(c, all, device)}</g>
       ${c.settings.editing && c.settings.view === 'touch' ? T.frames(c, all) : ''}
       ${!all.length && c.settings.editing ? text(w / 2, h / 2, '拖入动作或道具，或添加控件', 20) : ''}

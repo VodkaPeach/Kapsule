@@ -34,6 +34,7 @@
     behaviorResults: '指定实验结果',
     levels: '指定关卡',
     ...window.PG.exchangeScopes,
+    ...window.UID.exchangeScopes,
     routes: '路线',
     generators: '生成器',
     triggers: '事件链',
@@ -128,6 +129,7 @@
       return selection(a.ids,one('behaviorPlans',a.behaviorPlans));
     }
     if (w==='economy') return selection(host.economy());
+    if (w==='writing') return selection(host.writing());
     return {};
   };
   X.ui.export = (s) => {
@@ -205,8 +207,9 @@
           opt.tree
         );
       if (w === 'ui')
-        fields += box('light', '精简素材，保留名称、引用和布局，省略图片', opt.light) +
-          '<p>包含界面设计及搭配所用的控制方案、输入绑定和胶囊。仅携带引用到的素材。</p>';
+        fields += box('light', '精简素材，保留引用和布局，省略图片、字体和声音文件', opt.light) +
+          (scope==='all'?'<p>包含界面设计及搭配所用的控制方案、输入绑定和胶囊。仅携带引用到的素材。</p>':
+           select('uiInclude','随附内容',Object.entries(window.UID.packages),opt.uiInclude||'linked'));
       if (w === 'mapping')
         fields +=
           box('light', '精简素材，保留名称和位置，省略图片', opt.light) +
@@ -217,6 +220,7 @@
         opt.origin = basis.startsWith('o') ? basis.slice(1) : undefined;
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
+        if (data.uiScope) fields += '<p>选中 '+data.uiScope.ids.length+' 项。'+(data.uiScope.include==='only'?'需在原工程或已匹配依赖的工程中合并。':'导入时可检查共享定义的其他使用位置。')+'</p>';
         if (w === 'writing') {
           fields += '<p>稿件需要接收方重新审核。规范先进入建议列表。胶囊只传标识。</p>';
           if (scope === 'all' && state.writing.standards?.length) fields += box('privateStandards', '包含内部设定、揭露范围与规范私注', opt.privateStandards);
@@ -342,6 +346,7 @@
                 : w === 'economy' ? host.economy() : w === 'behavior' ? host.behavior().ids : host.selection()
               : w === 'progression' && opt.scope === 'growthGraphs' && host.progression().id ? [host.progression().id]
               : w === 'progression' && ['growthItems', 'growthBranches'].includes(opt.scope) ? host.progression().ids
+              : w === 'ui' && host.ui()[opt.scope] ? host.ui()[opt.scope].filter(id=>a[opt.scope].some(r=>r.id===id))
               : w === 'behavior' && host.behavior()[opt.scope] ? [host.behavior()[opt.scope]]
               : w === 'level' && opt.scope === 'levels' && host.level().id
                 ? [host.level().id]

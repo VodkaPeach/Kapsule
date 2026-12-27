@@ -1,0 +1,39 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "source": "ui-delivery",
+  "scope": "uiDeliveries",
+  "uiScope": { "ids": ["review"], "include": "linked" },
+  "uiPlans": [
+    {
+      "id": "surface",
+      "name": "潜水仪表",
+      "nodes": [
+        { "id": "gauge", "type": "数字", "label": "氧气", "sample": "5%", "x": 72, "y": 40, "w": 110, "h": 30 }
+      ]
+    }
+  ],
+  "uiDeliveries": [
+    {
+      "id": "review",
+      "name": "缺氧提示复核",
+      "format": "html",
+      "mode": "draft",
+      "images": "scene",
+      "layout": "rules",
+      "background": "flat",
+      "width": 1920,
+      "safe": true,
+      "hits": false,
+      "embed": false,
+      "legacyImages": false,
+      "all": false,
+      "notes": "核对横屏和竖屏下的仪表位置。",
+      "situations": [
+        { "sheetRef": "surface", "device": "16:9", "input": "touch" },
+        { "sheetRef": "surface", "device": "16:9", "input": "touch", "rotated": true }
+      ]
+    }
+  ]
+}

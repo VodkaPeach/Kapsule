@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.UID.readerModule(() => {
   const { esc } = K;
   const paths = {
     rhythm: 'M2 13h5l3-10 4 18 3-11 2 3h3',
@@ -235,4 +235,4 @@
       makeCompass
     }
   });
-})();
+});

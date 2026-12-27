@@ -95,7 +95,7 @@
   function dataURL(data, type) {
     let raw = '';
     for (let i = 0; i < data.length; i += 16384) raw += String.fromCharCode(...data.subarray(i, i + 16384));
-    return 'data:image/' + type + ';base64,' + btoa(raw);
+    return 'data:' + (type.includes('/') ? type : 'image/' + type) + ';base64,' + btoa(raw);
   }
   function thumbnail(state) {
     const canvas = document.createElement('canvas');
@@ -138,6 +138,11 @@
     const refs = Object.keys(v.controls?.media || {}).map(id => [v.controls.media, id]);
     for (const row of v.workbench?.images || []) if (row.data) refs.push([row, 'data']);
     for (const row of v.levelDesign?.levelMedia || []) if (row.data) refs.push([row, 'data']);
+    for (const row of v.uiDesign?.uiFiles || []) if (row.data) refs.push([row, 'data', row.mime]);
+    for (const entry of [...(v.uiDesign?.versions || []), ...(v.uiDesign?.templates || [])]) {
+      for (const row of entry.data.media || []) if (row.data) refs.push([row, 'data']);
+      for (const row of entry.data.uiFiles || []) if (row.data) refs.push([row, 'data', row.mime]);
+    }
     return refs;
   }
   function pack(state, { audio = true } = {}) {
@@ -145,10 +150,10 @@
       entries = { 'thumbnail.png': thumbnail(data) },
       paths = new Map();
     for (const version of versions(data)) {
-      for (const [media, id] of mediaEntries(version)) {
+      for (const [media, id, mime] of mediaEntries(version)) {
         const url = media[id];
         if (!paths.has(url)) {
-          const file = 'media/' + paths.size + '.' + url.split(';')[0].slice(11);
+          const file = 'media/' + paths.size + '.' + (mime ? mime.split('/')[1] : url.split(';')[0].slice(11));
           paths.set(url, file);
           entries[file] = bytes(url);
         }
@@ -165,13 +170,15 @@
     const { format, data } = JSON.parse(decode(entries.get('project.json')));
     if (format !== 1) throw Error('不支持此工程版本');
     for (const v of versions(data)) {
-      for (const [media, id] of mediaEntries(v)) {
+      for (const [media, id, mime] of mediaEntries(v)) {
         const path = media[id];
         if (!entries.has(path)) throw Error('缺少素材 ' + path);
-        const url = dataURL(entries.get(path), path.split('.').pop());
-        const img = new Image();
-        img.src = url;
-        await img.decode();
+        const url = dataURL(entries.get(path), mime || path.split('.').pop());
+        if (!mime) {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+        }
         media[id] = url;
       }
     }

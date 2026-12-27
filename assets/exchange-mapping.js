@@ -13,7 +13,7 @@
   const planIds = (p) =>
     new Set([
       ...(p.bindings || []).flatMap(targets),
-      ...(p.nodes || []).map(n=>n.capsuleId).filter(Boolean),
+      ...(p.nodes || []).map((n) => n.capsuleId).filter(Boolean),
       ...(p.combos || []).flatMap((c) => c.ids),
       ...Object.keys(p.frequency || {}),
       ...Object.keys(p.requirements || {}),
@@ -23,6 +23,10 @@
   X.exporters.mapping = (a, scope, selected, opt) => {
     const plans = a.plans.filter((p) => scope === 'all' || selected.includes(p.id));
     check(plans.length, '请先保存一套控制方案');
+    for (const p of plans) {
+      for (const n of p.nodes || []) window.UID.portableNode(n);
+      for (const b of Object.values(p.backgrounds || {})) delete b.assetId;
+    }
     const ids = new Set(plans.flatMap((p) => [...planIds(p)]));
     if (!opt.usedOnly) for (const i of a.items) if (role(i, a.groups)) ids.add(i.id);
     const needed = new Set(plans.flatMap((p) => [...mediaIds(p)]));
@@ -78,13 +82,17 @@
       if (n.icon) n.icon = asset(n.icon);
       if (n.capsuleId) n.capsuleId = item(n.capsuleId);
     }
-    for (const b of Object.values(r.backgrounds || {})) b.id = asset(b.id);
+    for (const b of Object.values(r.backgrounds || {})) {
+      b.id = asset(b.id);
+      if (c.d.workspace === 'ui' && b.assetId) b.assetId = c.ref('uiAssets', b.assetId);
+    }
     for (const review of r.reviews || []) {
       const parts = review.parts;
       check(Array.isArray(parts) && parts.length === 8 && parts[0] === r.id, '检查记录不属于方案 ' + r.id);
       parts[0] = c.ref('plans', r.id);
       if (c.m.resolve('items', parts[4])) parts[4] = item(parts[4]);
     }
+    if (c.d.workspace === 'ui') window.UID.references(r.nodes, c.ref);
     X.prepareDevices?.(c, r, p);
     return r;
   };
@@ -137,6 +145,14 @@
       for (const bg of Object.values(p.extra || {})) needed.add(bg.id);
     }
     for (const r of c.out.uiLayouts) if (r.values?.icon) needed.add(r.values.icon);
+    for (const k of Object.keys(window.UID.records))
+      window.UID.references(
+        c.out[k],
+        (kind, id) => {
+          if (kind === 'media') needed.add(id);
+        },
+        true
+      );
     c.out.media = c.out.media.filter(
       (r) => needed.has(r.id) || !c.m.original.plans.some((p) => mediaIds(p).has(r.id))
     );

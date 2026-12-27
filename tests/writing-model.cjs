@@ -6,13 +6,13 @@ const legacy = { ...base, version: 9 };
 delete legacy.writing;
 const original = JSON.stringify(legacy);
 const upgraded = P.normalize({ ...legacy, snapshots: [{ id: 'before', name: '原工程', data: legacy }] });
-assert.equal(upgraded.version, 11);
-assert.equal(upgraded.snapshots[0].data.version, 11);
+assert.equal(upgraded.version, 12);
+assert.equal(upgraded.snapshots[0].data.version, 12);
 assert.deepEqual(upgraded.writing, G.empty());
 assert.deepEqual(upgraded.snapshots[0].data.writing, G.empty());
 assert.equal(JSON.stringify(legacy), original);
 assert(P.needsUpgrade({ ...base, snapshots: [{ data: legacy }] }));
-assert.throws(() => P.normalize({ ...base, version: 12 }), /版本/);
+assert.throws(() => P.normalize({ ...base, version: 13 }), /版本/);
 assert.throws(() => P.normalize({ ...base, writing: { entries: [] } }), /文案/);
 window.GW = undefined;
 try {

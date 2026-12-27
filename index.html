@@ -95,6 +95,12 @@
   <link rel="stylesheet" href="./assets/behavior-lab.css">
   <link rel="stylesheet" href="./assets/behavior-verify.css">
   <link rel="stylesheet" href="./assets/ui-design.css">
+  <link rel="stylesheet" href="./assets/ui-preview.css">
+  <link rel="stylesheet" href="./assets/ui-flow.css">
+  <link rel="stylesheet" href="./assets/ui-timeline.css">
+  <link rel="stylesheet" href="./assets/ui-language.css">
+  <link rel="stylesheet" href="./assets/ui-collaboration.css">
+  <link rel="stylesheet" href="./assets/ui-delivery.css">
   <link rel="stylesheet" href="./assets/writing.css">
   <link rel="stylesheet" href="./assets/navigation.css">
 </head>
@@ -537,6 +543,7 @@
         <div id="ui-left"></div>
       </aside>
       <main id="ui-main">
+        <nav id="ui-views" aria-label="界面设计视图"></nav>
         <nav id="ui-actions" aria-label="画布工具"></nav>
         <section id="ui-stage" tabindex="0" aria-label="游戏界面画布">
           <div id="ui-frame">
@@ -547,6 +554,8 @@
           <div id="ui-zoom"></div>
           <div id="ui-float" hidden></div>
         </section>
+        <section id="ui-flow-stage" tabindex="0" aria-label="游戏界面流程图" hidden></section>
+        <div id="ui-workbench" hidden></div>
         <div id="ui-status"></div>
       </main>
       <aside class="sidebar sidebar-right" aria-label="界面属性"><div id="ui-right"></div></aside>
@@ -786,8 +795,36 @@
   <script src="./assets/behavior-joint-sample.js"></script>
   <script src="./assets/behavior-sample.js"></script>
   <script src="./assets/ui-model.js"></script>
+  <script src="./assets/ui-controls.js"></script>
   <script src="./assets/ui-layout.js"></script>
   <script src="./assets/ui-relations.js"></script>
+  <script src="./assets/ui-library.js"></script>
+  <script src="./assets/ui-arrange.js"></script>
+  <script src="./assets/ui-audit.js"></script>
+  <script src="./assets/ui-resources.js"></script>
+  <script src="./assets/ui-relink.js"></script>
+  <script src="./assets/ui-values.js"></script>
+  <script src="./assets/ui-states.js"></script>
+  <script src="./assets/ui-world.js"></script>
+  <script src="./assets/ui-pages.js"></script>
+  <script src="./assets/ui-focus.js"></script>
+  <script src="./assets/ui-walk.js"></script>
+  <script src="./assets/ui-input.js"></script>
+  <script src="./assets/ui-motion.js"></script>
+  <script src="./assets/ui-feedback.js"></script>
+  <script src="./assets/ui-teaching.js"></script>
+  <script src="./assets/ui-typeset.js"></script>
+  <script src="./assets/ui-copy.js"></script>
+  <script src="./assets/ui-language.js"></script>
+  <script src="./assets/ui-glyphs.js"></script>
+  <script src="./assets/ui-checks.js"></script>
+  <script src="./assets/ui-scope.js"></script>
+  <script src="./assets/ui-differences.js"></script>
+  <script src="./assets/ui-task.js"></script>
+  <script src="./assets/ui-versions.js"></script>
+  <script src="./assets/ui-delivery.js"></script>
+  <script src="./assets/ui-engine.js"></script>
+  <script src="./assets/ui-documents.js"></script>
   <script src="./assets/writing-model.js"></script>
   <script src="./assets/writing-library.js"></script>
   <script src="./assets/writing-review.js"></script>
@@ -1078,12 +1115,46 @@
   <script src="./assets/economy-wire-path.js"></script>
   <script src="./assets/economy-editor.js"></script>
   <script src="./assets/ui-symbols.js"></script>
+  <script src="./assets/ui-images.js"></script>
+  <script src="./assets/ui-cartography.js"></script>
   <script src="./assets/ui-wreck.js"></script>
   <script src="./assets/ui-sample.js"></script>
+  <script src="./assets/ui-dive.js"></script>
+  <script src="./assets/ui-dive-feedback.js"></script>
   <script src="./assets/ui-artwork.js"></script>
+  <script src="./assets/ui-print.js"></script>
+  <script src="./assets/ui-effects.js"></script>
+  <script src="./assets/ui-figure.js"></script>
+  <script src="./assets/ui-output.js"></script>
   <script src="./assets/ui-panels.js"></script>
   <script src="./assets/ui-commands.js"></script>
   <script src="./assets/ui-management.js"></script>
+  <script src="./assets/ui-studio.js"></script>
+  <script src="./assets/ui-batch.js"></script>
+  <script src="./assets/ui-media.js"></script>
+  <script src="./assets/ui-views.js"></script>
+  <script src="./assets/ui-preview.js"></script>
+  <script src="./assets/ui-data-editor.js"></script>
+  <script src="./assets/ui-world-editor.js"></script>
+  <script src="./assets/ui-graph.js"></script>
+  <script src="./assets/ui-flow-editor.js"></script>
+  <script src="./assets/ui-route-editor.js"></script>
+  <script src="./assets/ui-walk-editor.js"></script>
+  <script src="./assets/ui-access.js"></script>
+  <script src="./assets/ui-motion-editor.js"></script>
+  <script src="./assets/ui-timeline.js"></script>
+  <script src="./assets/ui-lesson-editor.js"></script>
+  <script src="./assets/ui-language-editor.js"></script>
+  <script src="./assets/ui-copy-editor.js"></script>
+  <script src="./assets/ui-check-editor.js"></script>
+  <script src="./assets/ui-compare.js"></script>
+  <script src="./assets/ui-review.js"></script>
+  <script src="./assets/ui-shelf.js"></script>
+  <script src="./assets/ui-task-editor.js"></script>
+  <script src="./assets/ui-reader-file.js"></script>
+  <script src="./assets/ui-reader.js"></script>
+  <script src="./assets/ui-export.js"></script>
+  <script src="./assets/ui-delivery-editor.js"></script>
   <script src="./assets/ui-gestures.js"></script>
   <script src="./assets/ui-editor.js"></script>
   <script src="./assets/writing-components.js"></script>

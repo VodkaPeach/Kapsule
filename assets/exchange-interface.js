@@ -4,8 +4,8 @@
     X = window.WorkspaceIO;
   const { check, validId } = X;
   const optional = (X.interfaceOptional = {
-    uiPlans: ['sourceId', 'recommendedId', 'legacy', 'nodes', 'backgrounds', 'extra'],
-    uiLayouts: ['gameId', 'uiId', 'planId', 'deviceId', 'rotated', 'created']
+    uiPlans: ['themeId', 'sourceId', 'recommendedId', 'legacy', 'nodes', 'backgrounds', 'extra'],
+    uiLayouts: ['pageId', 'gameId', 'uiId', 'planId', 'deviceId', 'rotated', 'created']
   });
   const fields = {
     gameScenes: ['name', 'links'],
@@ -13,6 +13,10 @@
     uiDevices: ['name', 'w', 'h', 'left', 'right', 'top', 'bottom', 'cut', 'round'],
     uiLayouts: ['kind', 'nodeId', 'scope', 'values', ...optional.uiLayouts]
   };
+  for (const [k, config] of Object.entries(U.records || {})) {
+    optional[k] = config.optional;
+    fields[k] = [...config.required, ...config.optional];
+  }
   const compact = (object) => Object.fromEntries(Object.entries(object).filter(([, v]) => v !== undefined));
   X.checkInterfaceRow = (d, k, r) => {
     const keys = fields[k],
@@ -31,13 +35,13 @@
         if (!optional[k]?.includes(key)) check(Object.hasOwn(r, key), X.labels[k] + ' 缺少 ' + key);
     for (const key of ['sourceId', 'recommendedId', 'nodeId', 'gameId', 'uiId', 'planId', 'deviceId'])
       if (key in r) check(validId(r[key]), '界面引用无效 · ' + key);
-    if (r.links)
+    if (k === 'gameScenes' && r.links)
       check(
         Array.isArray(r.links) && r.links.every((l) => validId(l.planId) && validId(l.sceneId)),
         '游戏场景的操作关联无效'
       );
-    if (r.nodes) X.index(r.nodes, 'uiPlans.' + r.id + '.nodes');
-    if (r.values)
+    if (['uiPlans', 'uiPages'].includes(k) && r.nodes) X.index(r.nodes, 'uiPlans.' + r.id + '.nodes');
+    if (k === 'uiLayouts' && r.values)
       check(
         U.plain(r.values) && Object.keys(r.values).every((key) => U.properties.includes(key)),
         '布局覆盖字段无效'
@@ -45,8 +49,10 @@
     if (full && k === 'uiPlans') check(r.sourceId || Array.isArray(r.nodes), '独立界面缺少 HUD 列表');
   };
   X.exporters.ui = (a, scope, selected, opt) => {
+    if (scope !== 'all') return U.scopedRows(a, scope, selected, opt);
     const out = Object.fromEntries(X.uiKinds.map((k) => [k, a[k]]));
     out.plans = a.plans;
+    if (opt.light) out.uiFiles = out.uiFiles.map(({ data, ...ref }) => ref);
     const ids = new Set(out.plans.flatMap((p) => [...X.planIds(p)]));
     const needed = new Set();
     for (const p of [...out.plans, ...out.uiPlans]) {
@@ -55,6 +61,19 @@
       for (const b of Object.values(p.extra || {})) needed.add(b.id);
     }
     for (const r of out.uiLayouts) if (r.values.icon) needed.add(r.values.icon);
+    for (const k of Object.keys(U.records))
+      U.references(
+        out[k],
+        (kind, id) => {
+          if (kind === 'items') ids.add(id);
+          if (kind === 'media') needed.add(id);
+        },
+        true
+      );
+    for (const p of [...out.plans, ...out.uiPlans])
+      U.references(p.nodes, (kind, id) => {
+        if (kind === 'items') ids.add(id);
+      });
     out.media = a.media
       .filter((m) => needed.has(m.id))
       .map((r) => (opt.light ? { id: r.id, name: r.name } : r));
@@ -66,7 +85,10 @@
     const one = (key, kind) => {
       if (r[key]) r[key] = ref(kind, r[key]);
     };
+    if (Object.hasOwn(U.records, k)) U.references(r, ref, true);
     if (k === 'uiPlans') {
+      one('themeId', 'uiThemes');
+      U.references(r.nodes, ref);
       one('sourceId', 'plans');
       one('recommendedId', 'plans');
       for (const n of r.nodes || []) {
@@ -78,17 +100,19 @@
           r[key] = Object.fromEntries(
             Object.entries(r[key]).map(([scene, b]) => [
               scene ? ref('gameScenes', scene) : '',
-              { ...b, id: ref('media', b.id) }
+              { ...b, ...(b.assetId ? { assetId: ref('uiAssets', b.assetId) } : {}), id: ref('media', b.id) }
             ])
           );
     }
     if (k === 'gameScenes') for (const l of r.links || []) l.planId = ref('plans', l.planId);
     if (k === 'uiLayouts') {
       one('gameId', 'gameScenes');
+      one('pageId', 'uiPages');
       one('uiId', 'uiPlans');
       one('planId', 'plans');
       if (r.deviceId && !Object.hasOwn(U.presets, r.deviceId) && !r.deviceId.startsWith('@'))
         one('deviceId', 'uiDevices');
+      U.references(r.values, ref);
       if (r.values?.icon) r.values.icon = ref('media', r.values.icon);
     }
     return r;
@@ -97,10 +121,16 @@
   for (const k of X.uiKinds)
     X.adapters[k] = (c, r, p) => {
       translate(k, r, c.ref);
-      if (k === 'uiPlans' && r.nodes) {
+      if (k === 'gameScenes' && c.d.uiScope && p && r.links) {
+        const plans = new Set(r.links.map(l=>l.planId));
+        r.links = [...p.links.filter(l=>!plans.has(l.planId)), ...r.links];
+        r.links.sort((x,y)=>p.links.findIndex(l=>l.planId===x.planId)-p.links.findIndex(l=>l.planId===y.planId));
+      }
+      if (['uiPlans', 'uiPages'].includes(k) && r.nodes) {
         for (const n of r.nodes) {
           check(n.hud !== false, '独立界面只能包含 HUD 元素');
           n.hud = true;
+          if (k === 'uiPages') n.pageId = c.ref('uiPages', r.id);
         }
         X.prepareDevices(c, r, p);
       }
@@ -120,7 +150,9 @@
   };
   X.interfaceImpact = (ctx, k, prev, next, users) => {
     const old = ctx.m.original;
+    U.scopeImpact(ctx,k,prev,next,users);
     if (k === 'items' && ctx.d.workspace !== 'ui') {
+      if (U.dataUsage(old, new Set([prev.id])).length) users.push('界面设计 · 显示来源与组件');
       for (const p of [...old.uiPlans, ...old.plans]) {
         if (p.nodes?.some((n) => n.capsuleId === prev.id)) users.push('界面 · ' + p.name);
       }
@@ -143,6 +175,7 @@
           delete n.capsuleId;
         }
       }
+    if (removed.items.size) for (const row of U.dataUsage(out, removed.items)) delete row.capsuleId;
     if (ctx.d.workspace === 'ui') {
       // Do not silently regenerate a deleted companion or linked scene under a different ID.
       for (const sheet of m.original.uiPlans)
@@ -197,6 +230,14 @@
         scenes: p.scenes.map(({ id, name }) => ({ id, name })),
         nodes: (p.nodes || []).map(nodeInfo)
       })),
+      ...Object.fromEntries(
+        Object.keys(U.records).map((k) => [k, a[k].map((r) => ({ id: r.id, name: r.name }))])
+      ),
+      uiPages: a.uiPages.map((p) => ({ id: p.id, name: p.name, kind: p.kind, nodes: p.nodes.map(nodeInfo) })),
+      uiFlows: a.uiFlows.map((p) => ({ id: p.id, name: p.name, nodes: p.nodes, startPageId: p.startPageId })),
+      uiRoutes: a.uiRoutes.map((p) =>
+        U.keep(p, ['id', 'name', 'trigger', 'effect', 'flowId', 'fromPageId', 'targetPageId', 'nodeId'])
+      ),
       gameScenes: a.gameScenes,
       uiDevices: a.uiDevices,
       uiLayouts: a.uiLayouts,

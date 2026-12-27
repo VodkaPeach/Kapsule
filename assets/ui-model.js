@@ -1,8 +1,14 @@
 'use strict';
 // A primary interface plan borrows the original HUD rows of its control plan.
 // There is never a mirror of a button, item slot, binding or backdrop.
-(() => {
+(function interfaceModel() {
   const U = (window.UID = {});
+  // The offline viewer embeds the same local presentation and walk functions, without the editor.
+  U.readerModules = [interfaceModel];
+  U.readerModule = (factory) => {
+    U.readerModules.push(factory);
+    return factory();
+  };
   const collections = ['gameScenes', 'uiPlans', 'uiDevices', 'uiLayouts'];
   const empty = () => Object.fromEntries(collections.map((k) => [k, []]));
   const uid = () => crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
@@ -74,13 +80,18 @@
     else delete target[id];
   }
   function nodes(c) {
-    if (c.scheme === c.owner) return c.scheme?.nodes || [];
-    return [...(c.owner?.nodes || []).filter((n) => n.hud), ...(c.scheme?.nodes || []).filter((n) => !n.hud)];
+    const base =
+      c.scheme === c.owner
+        ? c.scheme?.nodes || []
+        : [...(c.owner?.nodes || []).filter((n) => n.hud), ...(c.scheme?.nodes || []).filter((n) => !n.hud)];
+    const pages = U.openPages?.(c);
+    return pages?.length ? [...base, ...pages.flatMap((p) => p.nodes)] : base;
   }
   // IDs are local to a plan. An independent HUD and a paired control may share one.
   // Only the editor's selection key is qualified. Never rewrite a saved ID or slot.
   function viewId(c, n) {
     if (!n?.hud) return n?.id;
+    if (n.pageId) return U.pageKey(n.pageId, n.id);
     if (!c.hudKeys) {
       const all = nodes(c);
       const used = new Set();
@@ -100,17 +111,21 @@
     }
     return c.hudKeys.get(n.id) || n.id;
   }
-  const nodeOwner = (c, n) => (n.hud ? c.owner : c.scheme);
+  const nodeOwner = (c, n) => (n.pageId ? find(c.design.uiPages, n.pageId) : n.hud ? c.owner : c.scheme);
   function check(ok, message) {
     if (!ok) throw new Error('界面设计 · ' + message);
   }
   const plain = (o) => o && typeof o === 'object' && !Array.isArray(o);
+  function supportsDesign(d) {
+    return plain(d) && Object.keys(d).every((k) => collections.includes(k) || U.archiveKeys?.includes(k));
+  }
   function validate(state) {
     const { index, validateScreen, validateTouch } = window.KapsuleProjects;
     const d = state.uiDesign,
       controls = plans(state);
     check(plain(d), '缺少工作区');
     for (const k of collections) {
+      if (U.records?.[k] && !Object.hasOwn(d, k)) d[k] = [];
       index(d[k], '界面设计 ' + k);
       if (k !== 'uiLayouts') for (const r of d[k]) check(typeof r.name === 'string', '名称无效');
     }
@@ -167,9 +182,11 @@
       for (const s of p.scenes) check(links.has(JSON.stringify([p.id, s.id])), '操作场景缺少对应的游戏场景');
     }
     U.validateLayouts(state, hasMedia);
+    for (const validate of U.validators || []) validate(state, hasMedia);
   }
   Object.assign(U, {
     collections,
+    supportsDesign,
     empty,
     uid,
     find,

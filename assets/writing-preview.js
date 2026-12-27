@@ -53,7 +53,13 @@
       ctx = G.preview(owner, d, opt);
       render();
     }
+    let recorded = false;
     function render() {
+      if (opt.grant && !recorded && !ctx.problems.length) {
+        const g = opt.grant;
+        K.taskJournal.write(g.owner, 'writing', g.id, { ...G.taskInfo(g), status: 'review' });
+        recorded = true;
+      }
       const rows = ctx.rows.filter(
         (v) =>
           !filter ||

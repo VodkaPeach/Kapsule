@@ -26,6 +26,7 @@
       level: s.levelDesign.levels.length && LD,
       progression: s.progression.growthGraphs.length && PG,
       behavior: s.behavior.behaviorPlans.length && SB,
+      ui: s.uiDesign.uiPlans.length && UID,
       economy: EC
     };
     const templates = {
@@ -75,7 +76,9 @@
             ? w === 'behavior'
               ? output('json', '通用行为数据与验证样例…')
               : output('engine', label + '引擎数据…')
-            : '<p>该工作区暂无程序交付格式。</p>'
+            : w === 'writing'
+              ? output('writing', '核对文案与交付范围…')
+              : '<p>该工作区暂无程序交付格式。</p>'
         }
       </section>`;
     }
@@ -100,6 +103,7 @@
         if (!go(w, { edit: true })) return;
         if (b.id === 'ia-growth-templates') return PG.openShelf('growthTemplates');
         try {
+          if (w === 'writing') return GW.openDelivery();
           deliveries[w].deliverFromProject(b.dataset.output);
         } catch (err) {
           toast('无法打开交付预览 · ' + err.message);

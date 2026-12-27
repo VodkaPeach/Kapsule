@@ -30,15 +30,20 @@
     [15.4, ['Prt Scr Pau', 'Ins Home Pg↑', 'Del End Pg↓', '', '_ ↑', '← ↓ →']],
     [18.8, ['', 'Num / × −', '7 8 9 +:1:2', '4 5 6', '1 2 3 ↵:1:2', '0:2 .']]
   ];
-  const rect = (x, y, w, h, r = 6, cls = '') =>
-    `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
-  const circle = (x, y, r, cls = '') => `<circle cx="${x}" cy="${y}" r="${r}" class="${cls}"/>`;
-  const text = (x, y, label, size = 14) =>
-    `<text x="${x}" y="${y}" style="font-size:${size}px">${esc(label)}</text>`;
-  const extras = (c, platform) =>
-    c.scheme.extras?.[platform === 'gamepad' ? c.settings.model : platform] || [];
-  const color = (c, id) =>
-    c.controls.colors?.[id] || c.state.groups.find((g) => g.id === c.item(id)?.groupId)?.color || '#64748b';
+  const { rect, circle, text, extras, color } = window.UID.readerModule(() => {
+    const { esc } = K;
+    const rect = (x, y, w, h, r = 6, cls = '') =>
+      `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+    const circle = (x, y, r, cls = '') => `<circle cx="${x}" cy="${y}" r="${r}" class="${cls}"/>`;
+    const text = (x, y, label, size = 14) =>
+      `<text x="${x}" y="${y}" style="font-size:${size}px">${esc(label)}</text>`;
+    const extras = (c, platform) =>
+      c.scheme.extras?.[platform === 'gamepad' ? c.settings.model : platform] || [];
+    const color = (c, id) =>
+      c.controls.colors?.[id] || c.state.groups.find((g) => g.id === c.item(id)?.groupId)?.color || '#64748b';
+    Object.assign(K, { rect, circle, text, extras, color });
+    return { rect, circle, text, extras, color };
+  });
   function keyboard(c, layout = c.settings.layout || '104 键') {
     const keys = [],
       compact = layout === '75%',

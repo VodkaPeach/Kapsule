@@ -16,8 +16,16 @@
   const part = (title, content, tools = '') =>
     `<section class="ui-block">${title ? heading(title, tools) : ''}${content}</section>`;
   const pair = (text, body) => `<div class="ui-pair"><span>${esc(text)}</span>${body}</div>`;
-  const categories = { layers: '图层', library: '胶囊库', pieces: '组件' };
+  const categories = { layers: '图层', library: '胶囊库', pieces: '组件', assets: '资源' };
   const fieldNames = {
+    interaction: '交互与焦点',
+    worldId: '空间位置',
+    displayId: '显示数据',
+    copyId: '文案与文字适配',
+    imageMode: '图片呈现',
+    variant: '组件变体',
+    assetId: '图片素材',
+    fontId: '字体素材',
     x: '中心 X',
     y: '中心 Y',
     w: '宽度',
@@ -166,7 +174,7 @@
         ['状态与信息', ['血条', '氧气条', '地图', '罗盘', '深度计', '进度条', '提示', '目标标记']],
         ['数据展示', U.forms],
         ['共享控件', ['道具栏', '固定摇杆', '圆形', '方形', '技能轮盘', '滑条']],
-        ['图形与容器', ['容器', '文字', '图片', '矩形面板', '圆形图案', '线条']]
+        ['图形与容器', ['容器', '按钮', '文字', '图片', '矩形面板', '圆形图案', '线条']]
       ]
         .map(([label, list]) =>
           part(
@@ -184,7 +192,7 @@
         .join('');
     }
     function layerList(hud) {
-      const rows = E.rows.filter((r) => !!r.n.hud === hud).reverse();
+      const rows = E.rows.filter((r) => !!r.n.hud === hud && (!s.page || r.n.pageId === s.page)).reverse();
       const list = rows
         .map(({ n, a }) => {
           const title = a.label || E.mapping.item(n.capsuleId)?.title || n.type;
@@ -206,15 +214,16 @@
       );
     }
     function left() {
-      if (s.tab === 'pieces') return pieces();
+      if (s.tab === 'pieces') return E.section('pieces') + pieces();
+      if (s.tab === 'assets') return E.section('assets');
       if (s.tab === 'library')
         return `<div class="ui-search">${I('search')}<input type="search" aria-label="搜索胶囊" id="ui-query" placeholder="搜索名称或标签" value="${esc(s.search)}"></div><div id="ui-catalogue">${catalogue()}</div>`;
       const { game, sheet, state } = E.c;
       return (
-        `<div class="ui-context">${I('screen')}<strong>场景 HUD</strong><span>${esc(game?.name || '通用')}</span></div>` +
+        `<div class="ui-context">${I('screen')}<strong>${s.page ? esc(U.pageName(E.c, s.page)) : '场景 HUD'}</strong><span>${esc(game?.name || '通用')}</span></div>` +
         (sheet.legacy ? part('', B('migration', 'report', '查看旧工程接入结果')) : '') +
         layerList(true) +
-        layerList(false) +
+        (s.page ? E.section('pageTools') : layerList(false)) +
         (state.items.length
           ? part('胶囊库', chips(state.items.slice(0, 6)), B('tab', 'right', '', 'library', '查看全部胶囊'))
           : '') +
@@ -232,7 +241,10 @@
             ? `<select ${attrs}>${options(type, value)}</select>`
             : `<input type="${type}" ${attrs} ${type === 'number' ? 'step="any"' : ''} value="${esc(type === 'number' ? fmt(value) : value || fallback)}">`;
       const history = U.history(E.c, n, k);
-      const local = s.scope !== 'base' && history.find((r) => r.scope === s.scope);
+      const local =
+        s.scope === 'base'
+          ? n.ownProps?.includes(k) && U.inheritable.includes(k)
+          : history.find((r) => r.scope === s.scope);
       const revert = local ? B('revert', 'reset', '', k, '恢复' + fieldNames[k] + '继承') : '';
       const hint = history.map((o) => U.range[o.scope] + ' ' + displayValue(E.c, k, o.value)).join(' → ');
       return `<div class="ui-field" data-local="${!!local}" title="${esc(hint || fieldNames[k])}"><label><span>${label}</span>${input}</label>${revert}</div>`;
@@ -335,7 +347,8 @@
           `<div class="ui-identity">${I(n.graphic || U.glyph(n))}<strong>${esc(count > 1 ? '已选 ' + count + ' 个图层' : a.label || a.type)}</strong>${gap}${B('lock', a.locked ? 'lock' : 'unlock', '', E.key(n), a.locked ? '解锁' : '锁定')}${B('hide', a.hidden ? 'hidden' : 'eye', '', E.key(n), a.hidden ? '显示' : '隐藏')}</div>`
         ) +
         part('', scopeSelect() + note);
-      if (count > 1) return header + part('对齐与分布', arrange) + part('图层操作', actions);
+      if (count > 1)
+        return header + part('对齐与分布', arrange) + E.section('multi') + part('图层操作', actions);
       const who = E.mapping.item(n.capsuleId);
       const binding = n.hud
         ? selector(
@@ -351,7 +364,7 @@
             .map((r) => pair(K.position(E.mapping, r), esc(K.describe(E.mapping, r))))
             .join('') + B('mapping', 'pad', '编辑输入绑定', n.id);
       const parentList = E.rows
-        .filter((r) => r.n.type === '容器' && r.n !== n)
+        .filter((r) => r.n.type === '容器' && r.n !== n && r.n.pageId === n.pageId)
         .map((r) => [r.id, r.a.label || '容器']);
       const content =
         field('label', '名称', 'text', '') +
@@ -389,7 +402,10 @@
               : ''),
           B('size', 'sliders', '', '', '尺寸模式与上下限')
         ) +
+        E.section('arrange', r) +
         part(n.hud ? '显示内容' : '共享控件', content) +
+        E.section('data', r) +
+        E.section('inspector', r) +
         part(
           '外观',
           field('alpha', '不透明度') +
@@ -418,6 +434,7 @@
             B('icon', 'photo', a.icon ? '替换图片' : '选择图片') +
             (a.icon ? B('noIcon', 'close', '移除图片') : '')
         ) +
+        E.section('appearance', r) +
         part('图层操作', actions) +
         '</fieldset>'
       );
@@ -433,12 +450,14 @@
     function render() {
       const risks = E.issues();
       $('#ui-tools').innerHTML = tools();
-      $('#ui-actions').innerHTML = actions();
+      E.renderViews?.();
+      $('#ui-actions').innerHTML = E.section('actions-' + s.view) || actions();
       $('#ui-tabs').innerHTML = Object.entries(categories)
         .map(([k, v]) => B('tab', '', v, k, v, s.tab === k))
         .join('');
-      $('#ui-left').innerHTML = left();
-      $('#ui-right').innerHTML = right();
+      $('#ui-left').innerHTML = E.section('left-' + s.view) || left();
+      $('#ui-right').innerHTML = E.section('right-' + s.view) || right();
+      $('#ui-tabs').hidden = !!E.hideTabs?.();
       $('#ui-zoom').innerHTML = s.player
         ? B('player', 'close', '退出玩家视角')
         : B('zoom', 'minus', '', '-1', '缩小') +
@@ -466,5 +485,5 @@
     }
     Object.assign(E, { panels: render, catalogue, empty, scopes });
   }
-  Object.assign(U, { panels, B, fieldNames, fmt, displayValue, sizes });
+  Object.assign(U, { panels, B, selector, names, part, pair, heading, fieldNames, fmt, displayValue, sizes });
 })();

@@ -3,10 +3,10 @@ const { blank, ship, X, assert } = require('./support/level-model.cjs');
 const P = window.KapsuleProjects;
 const current = blank();
 const v9 = { ...ship(), version: 9 };
-assert.equal(P.version, 11);
-assert.equal(current.version, 11);
+assert.equal(P.version, 12);
+assert.equal(current.version, 12);
 const opened = P.normalize({ ...v9, snapshots: [{ id: 's', name: '旧档', data: v9 }] });
-assert.equal(opened.snapshots[0].data.version, 11);
+assert.equal(opened.snapshots[0].data.version, 12);
 assert.deepEqual(opened.levelDesign, v9.levelDesign);
 assert(!Object.hasOwn(opened, 'workbench'));
 assert.equal(v9.version, 9);
@@ -30,7 +30,7 @@ try {
     assert.throws(() => P.normalize({ ...without, snapshots: [{id:'s', name:'历史版本', data: unsupported}] }), /文案策划/);
   }
 } finally { window.GW = GW; }
-assert.throws(() => P.normalize({ ...current, version: 12 }), /版本/);
+assert.throws(() => P.normalize({ ...current, version: 13 }), /版本/);
 console.log('PASS 升级 v9 及其快照而不改原件，未接入文案时拒绝未知数据');
 
 

@@ -71,6 +71,7 @@
         target.instructions = (idx.history.get(r.id) || [])
           .filter((d) => ['return', 'comment'].includes(d.action))
           .map((d) => d.note);
+      right.title = target.title;
       known.add(scope);
       rights.push(right);
       targets.push(target);
@@ -197,7 +198,7 @@
       };
       for (const key of ['quote', 'message', 'basis', 'suggestion', 'confidence', 'category'])
         note[key] = typeof row[key] === 'string' ? row[key] : '';
-      add(
+      const line = add(
         'feedback',
         row,
         note.quote,
@@ -212,6 +213,7 @@
           message: note.suggestion
         }
       );
+      if (line.selected) line.targetId = note.revisionId;
     }
   }
   G.features.push({

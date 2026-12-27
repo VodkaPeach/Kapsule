@@ -48,6 +48,15 @@ browserTest(async (p) => {
   const w = await book(p);
   assert.equal(w.scans[0].trusted, false);
   assert.equal(w.revisions.length, 0);
+  await p.click('#ia-project');
+  await p.click('[data-tool=tasks]');
+  await p.click('[data-task="writing-' + task.taskId + '"]');
+  await p.waitForSelector('#ia-task-detail [data-task-locate]');
+  assert.match(await p.innerText('#ia-task-detail'), /待核实/);
+  await p.click('[data-task-locate]');
+  assert.equal(JSON.parse(await field(p, 'details').inputValue()).id, incoming.id);
+  await p.keyboard.press('Escape');
+  await click('delivery-tab', 'findings');
   await click('manual-scan');
   await field(p, 'path').fill('Assets/UI/panel.png');
   await field(p, 'text').fill('测试日志');

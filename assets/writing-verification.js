@@ -115,6 +115,14 @@
     if (d.source === 'ai')
       G.check(task && task.owner === owner && G.lookupGrant(owner, d.taskId), '请回到发出任务的原工程核对');
     c.change((t) => G.registerReport(t, d, { by, task }), '报告已记录，正文和审核决定保持不变', false);
+    if (d.source === 'ai')
+      K.taskJournal.finish(
+        owner,
+        'writing',
+        task.id,
+        [{ k: 'scans', id: d.id, title: info(d), action: '待核实的回收报告' }],
+        false
+      );
     c.s.deliveryTab = 'findings';
     c.s.scanFilter = '';
     c.s.page = 0;
@@ -147,7 +155,11 @@
             if (seq !== latest || !el.open) return;
             const d = G.validateReport(JSON.parse(raw.replace(/^\uFEFF/, '')));
             if (expectedTask) G.check(d.taskId === expectedTask && d.source === 'ai', '请选择指定任务的回传');
-            if (d.source === 'ai') G.authorizeScan(d, G.lookupGrant(owner, d.taskId));
+            if (d.source === 'ai') {
+              const grant = G.lookupGrant(owner, d.taskId);
+              G.authorizeScan(d, grant);
+              K.taskJournal.write(owner, 'writing', grant.id, { ...G.taskInfo(grant), status: 'review' });
+            }
             const old = c.idx.scans.get(d.id),
               changed = d.changes;
             const evidence =

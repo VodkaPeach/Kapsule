@@ -61,6 +61,14 @@
     }
     function canEdit(n, keys) {
       if (!n) return false;
+      if (row(E.key(n))?.a.world && keys.some((k) => k === 'x' || k === 'y')) {
+        toast('位置跟随目标，请到空间位置调整偏移');
+        return false;
+      }
+      if (row(E.key(n))?.a.arranged && keys.some((k) => k === 'x' || k === 'y')) {
+        toast('位置由父容器的自动布局决定');
+        return false;
+      }
       if (row(E.key(n))?.a.locked && !keys.includes('locked')) {
         toast('请先解锁图层或父容器');
         return false;
@@ -116,6 +124,10 @@
       if (point) Object.assign(n, point);
       else if (Object.hasOwn(presets, type)) [n.x, n.y, n.anchor] = presets[type];
       if (capsuleId) n.capsuleId = capsuleId;
+      if (!n.hud && s.page) {
+        s.page = '';
+        host.toast('已在游戏画面添加共享控件，可在页面设置中限定底层操作');
+      }
       if (!n.hud) s.input = 'touch';
       Object.assign(s, { selected: [n.id], pending: null, mode: 'select', tab: 'layers' });
       host.dismiss();
@@ -133,9 +145,18 @@
       const current = E.c;
       K.form(
         '展示「' + it.title + '」',
-        K.choice('format', '展示形式', U.forms, '横条'),
+        K.choice(
+          'format',
+          '展示形式',
+          [...U.forms, ...current.design.uiComponents.map((d) => ['component:' + d.id, '组件 · ' + d.name])],
+          '横条'
+        ),
         (data) => {
           if (E.c !== current) return '场景已更改，请重新选择';
+          if (data.format.startsWith('component:')) {
+            E.actions.placeComponent(data.format.slice(10), null, point, id);
+            return;
+          }
           if (point) insert(data.format, point, id);
           else place(data.format, id);
         },
@@ -146,7 +167,8 @@
       const picked = selected();
       if (!picked.length) return;
       const ids = new Map(picked.map((r) => [r.id, uid()]));
-      const groups = new Map();
+      const groups = new Map(),
+        placements = new Map();
       commit((c) => {
         for (const { n, a } of picked) {
           const copy = structuredClone(n);
@@ -161,6 +183,11 @@
           copy.y += 16;
           delete copy.z;
           delete copy.overrides;
+          if (copy.placementId) {
+            if (!placements.has(copy.placementId)) placements.set(copy.placementId, uid());
+            copy.placementId = placements.get(copy.placementId);
+            copy.ownProps = [...new Set([...(copy.ownProps || []), 'label'])];
+          }
           if (copy.parentId && ids.has(E.parentKey(n))) copy.parentId = ids.get(E.parentKey(n));
           if (copy.group) {
             if (!groups.has(copy.group)) groups.set(copy.group, uid());
@@ -234,6 +261,8 @@
           image: 'game',
           tab: 'layers',
           rotated: false,
+          page: '',
+          flowPick: '',
           wire: false,
           pending: null,
           mode: 'select'
@@ -303,6 +332,10 @@
       },
       player() {
         s.player = !s.player;
+        if (!s.player && s.scroll) {
+          delete s.scroll;
+          E.adapt();
+        }
         s.pending = null;
         fit();
         refresh();
@@ -349,9 +382,14 @@
             (rows.length
               ? '<ul>' + rows.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>'
               : '<p>未发现缺失的控件、图片、绑定目标或安全区越界。</p>') +
-            '<p class="section-note">仅检查当前搭配。文本遮挡和实际触达需另行核对。</p>',
-          () => {},
-          [['ok', '完成']]
+            '<p class="section-note">用组合检查核对不同场景的文字、遮挡和触控范围。实际触达需在设备上体验。</p>',
+          (d, k) => {
+            if (k === 'audit') E.actions.audit();
+          },
+          [
+            ['audit', '组合检查'],
+            ['ok', '完成']
+          ]
         );
       }
     };
@@ -374,7 +412,7 @@
         const n = main(),
           parent = row(id)?.n;
         let depth = 0;
-        for (let p = parent; p; p = p.parentId && U.find(E.c.owner.nodes, p.parentId))
+        for (let p = parent; p; p = p.parentId && U.find(U.nodeOwner(E.c, n).nodes, p.parentId))
           if (p === n || ++depth > 32) {
             toast('容器不能嵌套自身或超过 32 层');
             return draw();

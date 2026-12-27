@@ -1,0 +1,1657 @@
+{
+  "type": "kapsule-ui-runtime",
+  "version": 1,
+  "name": "背包打开时缺氧",
+  "mode": "draft",
+  "layout": "resolved",
+  "coordinates": {
+    "origin": "top-left",
+    "anchorPoint": "center",
+    "unit": "design-px",
+    "rotation": "degrees-clockwise",
+    "clock": "seconds",
+    "opacity": "0-100"
+  },
+  "design": {
+    "gameScenes": [],
+    "uiPlans": [
+      {
+        "id": "dive",
+        "name": "水下"
+      }
+    ],
+    "uiDevices": [],
+    "uiComponents": [],
+    "uiStyles": [],
+    "uiThemes": [],
+    "uiAssets": [],
+    "uiFiles": [],
+    "uiDisplays": [
+      {
+        "id": "bottle",
+        "name": "随身瓶",
+        "sources": {
+          "current": {
+            "kind": "stock",
+            "stockId": "diver-tank"
+          },
+          "max": {
+            "kind": "literal",
+            "value": 120
+          }
+        },
+        "format": {
+          "kind": "fraction"
+        }
+      }
+    ],
+    "uiPreviews": [
+      {
+        "id": "low",
+        "name": "余量 5%",
+        "overrides": [
+          {
+            "displayId": "bottle",
+            "values": {
+              "current": 6
+            }
+          }
+        ]
+      },
+      {
+        "id": "warn",
+        "name": "确认框上方的缺氧告警",
+        "overrides": [
+          {
+            "displayId": "bottle",
+            "values": {
+              "current": 6
+            }
+          }
+        ],
+        "stack": [
+          {
+            "pageId": "bag",
+            "focus": "relic"
+          },
+          {
+            "pageId": "confirm",
+            "focus": "cancel",
+            "originPageId": "bag"
+          },
+          {
+            "pageId": "alert",
+            "originPageId": "confirm"
+          }
+        ]
+      }
+    ],
+    "uiWorlds": [],
+    "uiPages": [
+      {
+        "id": "bag",
+        "name": "背包",
+        "kind": "panel",
+        "under": "dim",
+        "input": "block",
+        "time": "run"
+      },
+      {
+        "id": "confirm",
+        "name": "丢弃确认",
+        "kind": "popup",
+        "under": "dim",
+        "input": "block",
+        "priority": 20
+      },
+      {
+        "id": "alert",
+        "name": "缺氧告警",
+        "kind": "alert",
+        "priority": 80,
+        "passive": true,
+        "input": "pass"
+      }
+    ],
+    "uiFlows": [
+      {
+        "id": "dive-flow",
+        "name": "水下背包",
+        "startPageId": "bag",
+        "nodes": [
+          {
+            "pageId": "bag",
+            "x": 42,
+            "y": 82
+          },
+          {
+            "pageId": "confirm",
+            "x": 344,
+            "y": 82
+          },
+          {
+            "pageId": "alert",
+            "x": 344,
+            "y": 312
+          }
+        ]
+      }
+    ],
+    "uiRoutes": [
+      {
+        "id": "ask",
+        "name": "请求确认",
+        "flowId": "dive-flow",
+        "fromPageId": "bag",
+        "nodeId": "relic",
+        "trigger": "click",
+        "effect": "open",
+        "targetPageId": "confirm"
+      },
+      {
+        "id": "discard",
+        "name": "申请丢弃",
+        "flowId": "dive-flow",
+        "fromPageId": "confirm",
+        "nodeId": "yes",
+        "trigger": "click",
+        "effect": "request",
+        "request": "丢弃遗物"
+      },
+      {
+        "id": "done",
+        "name": "已丢弃",
+        "flowId": "dive-flow",
+        "fromPageId": "confirm",
+        "trigger": "result",
+        "request": "丢弃遗物",
+        "result": "success",
+        "effect": "close"
+      },
+      {
+        "id": "failed",
+        "name": "失败原因",
+        "flowId": "dive-flow",
+        "fromPageId": "confirm",
+        "trigger": "result",
+        "request": "丢弃遗物",
+        "result": "failure",
+        "effect": "tip",
+        "text": "暂时无法丢弃"
+      },
+      {
+        "id": "warning",
+        "name": "缺氧",
+        "flowId": "dive-flow",
+        "anyPage": true,
+        "trigger": "event",
+        "event": "缺氧",
+        "effect": "open",
+        "targetPageId": "alert"
+      }
+    ],
+    "uiCases": [
+      {
+        "id": "check",
+        "name": "缺氧时仍可取消",
+        "flowId": "dive-flow",
+        "startPageId": "bag",
+        "steps": [
+          {
+            "type": "nav",
+            "nav": "confirm"
+          },
+          {
+            "type": "event",
+            "event": "缺氧"
+          },
+          {
+            "type": "nav",
+            "nav": "back"
+          }
+        ],
+        "expected": {
+          "stack": [
+            {
+              "pageId": "",
+              "originPageId": "",
+              "tab": "",
+              "filter": "",
+              "focus": ""
+            },
+            {
+              "pageId": "bag",
+              "originPageId": "",
+              "tab": "",
+              "filter": "",
+              "focus": "relic"
+            },
+            {
+              "pageId": "alert",
+              "originPageId": "confirm",
+              "tab": "",
+              "filter": "",
+              "focus": ""
+            }
+          ],
+          "gameTime": 0,
+          "elapsed": 0,
+          "queue": [],
+          "request": "",
+          "notice": "",
+          "active": []
+        }
+      }
+    ],
+    "uiMotions": [],
+    "uiFeedback": [
+      {
+        "id": "alarm",
+        "name": "低氧提醒",
+        "trigger": "open",
+        "pageId": "alert",
+        "important": true,
+        "tracks": [
+          {
+            "id": "notice",
+            "name": "文字提醒",
+            "channel": "message",
+            "clock": "ui",
+            "delay": 0,
+            "duration": 2,
+            "strength": 1,
+            "copyId": "warning"
+          },
+          {
+            "id": "say",
+            "name": "告警语音",
+            "channel": "sound",
+            "clock": "ui",
+            "delay": 0,
+            "duration": 2,
+            "strength": 1,
+            "copyId": "warning"
+          }
+        ]
+      }
+    ],
+    "uiLessons": [],
+    "uiLanguages": [],
+    "uiCopyLinks": [
+      {
+        "id": "warning",
+        "name": "补氧提醒",
+        "sample": "请尽快补氧",
+        "fit": {
+          "order": [
+            "strict"
+          ]
+        }
+      }
+    ]
+  },
+  "controls": {
+    "plans": [],
+    "media": {},
+    "missing": {},
+    "mediaNames": {},
+    "colors": {}
+  },
+  "groups": [],
+  "items": [],
+  "frames": [
+    {
+      "id": "frame-1",
+      "title": "通用 · 16:9 · 背包 · 余量 5% · zh-CN · 手柄",
+      "situation": {
+        "sheetRef": "dive",
+        "pageId": "bag",
+        "flowId": "dive-flow",
+        "previewId": "low",
+        "device": "16:9",
+        "input": "gamepad"
+      },
+      "screen": {
+        "w": 800,
+        "h": 450,
+        "id": "16:9",
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0,
+        "cut": "无",
+        "round": 32
+      },
+      "safeArea": {
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "h": 450
+      },
+      "locale": "zh-CN",
+      "direction": "ltr",
+      "bindings": [],
+      "values": [
+        {
+          "id": "bottle",
+          "name": "随身瓶",
+          "ratio": 0.05,
+          "raw": {
+            "current": 6,
+            "max": 120
+          },
+          "readings": {
+            "current": {
+              "value": 6,
+              "origin": "预览改值"
+            },
+            "max": {
+              "value": 120,
+              "origin": "手填",
+              "unit": ""
+            }
+          },
+          "errors": [],
+          "text": "6/120"
+        }
+      ],
+      "worlds": [],
+      "copy": [
+        {
+          "id": "warning",
+          "missing": true,
+          "status": "待撰写",
+          "approved": false,
+          "locale": "zh-CN"
+        }
+      ],
+      "stack": [
+        {
+          "pageId": "",
+          "originPageId": "",
+          "tab": "",
+          "filter": "",
+          "focus": ""
+        },
+        {
+          "pageId": "bag",
+          "originPageId": "",
+          "tab": "",
+          "filter": "",
+          "focus": "relic"
+        }
+      ],
+      "startPageId": "bag",
+      "expected": {
+        "stack": [
+          {
+            "pageId": "",
+            "originPageId": "",
+            "tab": "",
+            "filter": "",
+            "focus": ""
+          },
+          {
+            "pageId": "bag",
+            "originPageId": "",
+            "tab": "",
+            "filter": "",
+            "focus": "relic"
+          }
+        ],
+        "gameTime": 0,
+        "elapsed": 0,
+        "queue": [],
+        "request": "",
+        "notice": "",
+        "active": []
+      },
+      "interaction": {
+        "pageId": "bag",
+        "focus": "relic",
+        "order": [
+          "",
+          "bag"
+        ],
+        "blocked": [
+          {
+            "pageId": "",
+            "byPageId": "bag"
+          }
+        ]
+      },
+      "pageSetId": "pages-1",
+      "layers": [
+        {
+          "id": "oxygen",
+          "type": "氧气条",
+          "label": "随身氧气",
+          "x": 112,
+          "y": 39,
+          "w": 185,
+          "h": 34,
+          "anchor": 0,
+          "displayId": "bottle",
+          "hud": true,
+          "angle": 0,
+          "alpha": 90,
+          "radius": 10,
+          "hitW": 185,
+          "hitH": 34,
+          "dx": 0,
+          "dy": 0,
+          "font": 16,
+          "display": {
+            "current": 6,
+            "max": 120,
+            "ratio": 0.05,
+            "raw": {
+              "current": 6,
+              "max": 120
+            },
+            "readings": {
+              "current": {
+                "value": 6,
+                "origin": "预览改值"
+              },
+              "max": {
+                "value": 120,
+                "origin": "手填",
+                "unit": ""
+              }
+            },
+            "errors": [],
+            "text": "6/120"
+          },
+          "sample": "6/120",
+          "states": [],
+          "activeIds": [],
+          "transitions": [],
+          "conflicts": [],
+          "dimmed": true,
+          "z": 0,
+          "key": "oxygen",
+          "kind": "hud",
+          "ownerId": "dive",
+          "order": 0,
+          "shown": true,
+          "hit": {
+            "x": 112,
+            "y": 39,
+            "w": 185,
+            "h": 34,
+            "angle": 0
+          }
+        },
+        {
+          "id": "relic",
+          "type": "按钮",
+          "label": "丢弃遗物",
+          "w": 155,
+          "h": 45,
+          "x": 386.5,
+          "y": 211,
+          "interaction": {
+            "focus": true
+          },
+          "hud": true,
+          "pageId": "bag",
+          "angle": 0,
+          "alpha": 90,
+          "radius": 10,
+          "hitW": 155,
+          "hitH": 45,
+          "dx": 0,
+          "dy": 0,
+          "font": 16,
+          "z": 10000001,
+          "focused": true,
+          "fonts": [],
+          "textWrapped": true,
+          "sample": "丢弃遗物",
+          "key": "[\"page\",\"bag\",\"relic\"]",
+          "kind": "page",
+          "ownerId": "bag",
+          "order": 1,
+          "shown": true,
+          "hit": {
+            "x": 386.5,
+            "y": 211,
+            "w": 155,
+            "h": 45,
+            "angle": 0
+          },
+          "text": {
+            "lines": [
+              [
+                {
+                  "text": "丢弃遗物",
+                  "emphasis": false,
+                  "w": 64
+                }
+              ]
+            ],
+            "truncated": false,
+            "overflow": false,
+            "direction": "ltr",
+            "value": "丢弃遗物",
+            "full": "丢弃遗物"
+          }
+        }
+      ]
+    },
+    {
+      "id": "frame-2",
+      "title": "通用 · 16:9 · 确认框上方的缺氧告警 · zh-CN · 手柄",
+      "situation": {
+        "sheetRef": "dive",
+        "flowId": "dive-flow",
+        "previewId": "warn",
+        "device": "16:9",
+        "input": "gamepad"
+      },
+      "screen": {
+        "w": 800,
+        "h": 450,
+        "id": "16:9",
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0,
+        "cut": "无",
+        "round": 32
+      },
+      "safeArea": {
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "h": 450
+      },
+      "locale": "zh-CN",
+      "direction": "ltr",
+      "bindings": [],
+      "values": [
+        {
+          "id": "bottle",
+          "name": "随身瓶",
+          "ratio": 0.05,
+          "raw": {
+            "current": 6,
+            "max": 120
+          },
+          "readings": {
+            "current": {
+              "value": 6,
+              "origin": "预览改值"
+            },
+            "max": {
+              "value": 120,
+              "origin": "手填",
+              "unit": ""
+            }
+          },
+          "errors": [],
+          "text": "6/120"
+        }
+      ],
+      "worlds": [],
+      "copy": [
+        {
+          "id": "warning",
+          "missing": true,
+          "status": "待撰写",
+          "approved": false,
+          "locale": "zh-CN"
+        }
+      ],
+      "stack": [
+        {
+          "pageId": "",
+          "originPageId": "",
+          "tab": "",
+          "filter": "",
+          "focus": ""
+        },
+        {
+          "pageId": "bag",
+          "originPageId": "",
+          "tab": "",
+          "filter": "",
+          "focus": "relic"
+        },
+        {
+          "pageId": "confirm",
+          "originPageId": "bag",
+          "tab": "",
+          "filter": "",
+          "focus": "cancel"
+        },
+        {
+          "pageId": "alert",
+          "originPageId": "confirm",
+          "tab": "",
+          "filter": "",
+          "focus": ""
+        }
+      ],
+      "startPageId": "",
+      "expected": {
+        "stack": [
+          {
+            "pageId": "",
+            "originPageId": "",
+            "tab": "",
+            "filter": "",
+            "focus": ""
+          },
+          {
+            "pageId": "bag",
+            "originPageId": "",
+            "tab": "",
+            "filter": "",
+            "focus": "relic"
+          },
+          {
+            "pageId": "confirm",
+            "originPageId": "bag",
+            "tab": "",
+            "filter": "",
+            "focus": "cancel"
+          },
+          {
+            "pageId": "alert",
+            "originPageId": "confirm",
+            "tab": "",
+            "filter": "",
+            "focus": ""
+          }
+        ],
+        "gameTime": 0,
+        "elapsed": 0,
+        "queue": [],
+        "request": "",
+        "notice": "",
+        "active": []
+      },
+      "interaction": {
+        "pageId": "confirm",
+        "focus": "cancel",
+        "order": [
+          "",
+          "bag",
+          "confirm",
+          "alert"
+        ],
+        "blocked": [
+          {
+            "pageId": "",
+            "byPageId": "confirm"
+          },
+          {
+            "pageId": "bag",
+            "byPageId": "confirm"
+          }
+        ]
+      },
+      "pageSetId": "pages-2",
+      "layers": [
+        {
+          "id": "oxygen",
+          "type": "氧气条",
+          "label": "随身氧气",
+          "x": 112,
+          "y": 39,
+          "w": 185,
+          "h": 34,
+          "anchor": 0,
+          "displayId": "bottle",
+          "hud": true,
+          "angle": 0,
+          "alpha": 90,
+          "radius": 10,
+          "hitW": 185,
+          "hitH": 34,
+          "dx": 0,
+          "dy": 0,
+          "font": 16,
+          "display": {
+            "current": 6,
+            "max": 120,
+            "ratio": 0.05,
+            "raw": {
+              "current": 6,
+              "max": 120
+            },
+            "readings": {
+              "current": {
+                "value": 6,
+                "origin": "预览改值"
+              },
+              "max": {
+                "value": 120,
+                "origin": "手填",
+                "unit": ""
+              }
+            },
+            "errors": [],
+            "text": "6/120"
+          },
+          "sample": "6/120",
+          "states": [],
+          "activeIds": [],
+          "transitions": [],
+          "conflicts": [],
+          "dimmed": true,
+          "z": 0,
+          "key": "oxygen",
+          "kind": "hud",
+          "ownerId": "dive",
+          "order": 0,
+          "shown": true,
+          "hit": {
+            "x": 112,
+            "y": 39,
+            "w": 185,
+            "h": 34,
+            "angle": 0
+          }
+        },
+        {
+          "id": "relic",
+          "type": "按钮",
+          "label": "丢弃遗物",
+          "w": 155,
+          "h": 45,
+          "x": 386.5,
+          "y": 211,
+          "interaction": {
+            "focus": true
+          },
+          "hud": true,
+          "pageId": "bag",
+          "angle": 0,
+          "alpha": 90,
+          "radius": 10,
+          "hitW": 155,
+          "hitH": 45,
+          "dx": 0,
+          "dy": 0,
+          "font": 16,
+          "dimmed": true,
+          "z": 10000001,
+          "fonts": [],
+          "textWrapped": true,
+          "sample": "丢弃遗物",
+          "key": "[\"page\",\"bag\",\"relic\"]",
+          "kind": "page",
+          "ownerId": "bag",
+          "order": 1,
+          "shown": true,
+          "hit": {
+            "x": 386.5,
+            "y": 211,
+            "w": 155,
+            "h": 45,
+            "angle": 0
+          },
+          "text": {
+            "lines": [
+              [
+                {
+                  "text": "丢弃遗物",
+                  "emphasis": false,
+                  "w": 64
+                }
+              ]
+            ],
+            "truncated": false,
+            "overflow": false,
+            "direction": "ltr",
+            "value": "丢弃遗物",
+            "full": "丢弃遗物"
+          }
+        },
+        {
+          "id": "yes",
+          "type": "按钮",
+          "label": "丢弃",
+          "w": 150,
+          "h": 46,
+          "x": 277.5,
+          "y": 281,
+          "interaction": {
+            "focus": true
+          },
+          "hud": true,
+          "pageId": "confirm",
+          "angle": 0,
+          "alpha": 90,
+          "radius": 10,
+          "hitW": 150,
+          "hitH": 46,
+          "dx": 0,
+          "dy": 0,
+          "font": 16,
+          "z": 20000002,
+          "fonts": [],
+          "textWrapped": true,
+          "sample": "丢弃",
+          "key": "[\"page\",\"confirm\",\"yes\"]",
+          "kind": "page",
+          "ownerId": "confirm",
+          "order": 2,
+          "shown": true,
+          "hit": {
+            "x": 277.5,
+            "y": 281,
+            "w": 150,
+            "h": 46,
+            "angle": 0
+          },
+          "text": {
+            "lines": [
+              [
+                {
+                  "text": "丢弃",
+                  "emphasis": false,
+                  "w": 32
+                }
+              ]
+            ],
+            "truncated": false,
+            "overflow": false,
+            "direction": "ltr",
+            "value": "丢弃",
+            "full": "丢弃"
+          }
+        },
+        {
+          "id": "cancel",
+          "type": "按钮",
+          "label": "取消",
+          "w": 150,
+          "h": 46,
+          "x": 473.5,
+          "y": 281,
+          "interaction": {
+            "focus": true,
+            "cancel": true
+          },
+          "hud": true,
+          "pageId": "confirm",
+          "angle": 0,
+          "alpha": 90,
+          "radius": 10,
+          "hitW": 150,
+          "hitH": 46,
+          "dx": 0,
+          "dy": 0,
+          "font": 16,
+          "z": 20000003,
+          "focused": true,
+          "fonts": [],
+          "textWrapped": true,
+          "sample": "取消",
+          "key": "[\"page\",\"confirm\",\"cancel\"]",
+          "kind": "page",
+          "ownerId": "confirm",
+          "order": 3,
+          "shown": true,
+          "hit": {
+            "x": 473.5,
+            "y": 281,
+            "w": 150,
+            "h": 46,
+            "angle": 0
+          },
+          "text": {
+            "lines": [
+              [
+                {
+                  "text": "取消",
+                  "emphasis": false,
+                  "w": 32
+                }
+              ]
+            ],
+            "truncated": false,
+            "overflow": false,
+            "direction": "ltr",
+            "value": "取消",
+            "full": "取消"
+          }
+        },
+        {
+          "id": "low",
+          "type": "提示",
+          "sample": "氧气不足",
+          "w": 204,
+          "h": 50,
+          "x": 392.5,
+          "y": 49,
+          "color": "#ff6d63",
+          "hud": true,
+          "pageId": "alert",
+          "angle": 0,
+          "alpha": 90,
+          "radius": 10,
+          "hitW": 204,
+          "hitH": 50,
+          "dx": 0,
+          "dy": 0,
+          "font": 16,
+          "z": 30000004,
+          "fonts": [],
+          "textWrapped": true,
+          "key": "[\"page\",\"alert\",\"low\"]",
+          "kind": "page",
+          "ownerId": "alert",
+          "order": 4,
+          "shown": true,
+          "hit": {
+            "x": 392.5,
+            "y": 49,
+            "w": 204,
+            "h": 50,
+            "angle": 0
+          },
+          "text": {
+            "lines": [
+              [
+                {
+                  "text": "氧气不足",
+                  "emphasis": false,
+                  "w": 64
+                }
+              ]
+            ],
+            "truncated": false,
+            "overflow": false,
+            "direction": "ltr",
+            "value": "氧气不足",
+            "full": "氧气不足"
+          }
+        }
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "kind": "stock",
+      "id": "diver-tank",
+      "label": "随身瓶 / 当前值",
+      "need": "由游戏提供指定库存、持有人、容量及数量变化事件"
+    },
+    {
+      "kind": "request",
+      "id": "丢弃遗物",
+      "label": "失败原因",
+      "need": "接入游戏请求，返回等待、成功或失败"
+    },
+    {
+      "kind": "event",
+      "id": "缺氧",
+      "label": "缺氧",
+      "need": "游戏触发时发送事件并更新预览变量"
+    },
+    {
+      "kind": "copy",
+      "id": "warning",
+      "label": "补氧提醒",
+      "need": "按文案使用位置和版本注入语言及变量"
+    },
+    {
+      "kind": "sound",
+      "id": "[\"alarm\",\"say\"]",
+      "label": "告警语音",
+      "need": "对接音频播放、声道和字幕，实际试听"
+    }
+  ],
+  "pageSets": [
+    {
+      "id": "pages-1",
+      "pages": [
+        {
+          "pageId": "",
+          "layers": [
+            {
+              "id": "oxygen",
+              "type": "氧气条",
+              "label": "随身氧气",
+              "x": 112,
+              "y": 39,
+              "w": 185,
+              "h": 34,
+              "anchor": 0,
+              "displayId": "bottle",
+              "hud": true,
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 185,
+              "hitH": 34,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "display": {
+                "current": 6,
+                "max": 120,
+                "ratio": 0.05,
+                "raw": {
+                  "current": 6,
+                  "max": 120
+                },
+                "readings": {
+                  "current": {
+                    "value": 6,
+                    "origin": "预览改值"
+                  },
+                  "max": {
+                    "value": 120,
+                    "origin": "手填",
+                    "unit": ""
+                  }
+                },
+                "errors": [],
+                "text": "6/120"
+              },
+              "sample": "6/120",
+              "states": [],
+              "activeIds": [],
+              "transitions": [],
+              "conflicts": [],
+              "key": "oxygen",
+              "kind": "hud",
+              "ownerId": "dive",
+              "order": 0,
+              "z": 0,
+              "shown": true,
+              "hit": {
+                "x": 112,
+                "y": 39,
+                "w": 185,
+                "h": 34,
+                "angle": 0
+              }
+            }
+          ]
+        },
+        {
+          "pageId": "bag",
+          "layers": [
+            {
+              "id": "relic",
+              "type": "按钮",
+              "label": "丢弃遗物",
+              "w": 155,
+              "h": 45,
+              "x": 386.5,
+              "y": 211,
+              "interaction": {
+                "focus": true
+              },
+              "hud": true,
+              "pageId": "bag",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 155,
+              "hitH": 45,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000001,
+              "fonts": [],
+              "textWrapped": true,
+              "sample": "丢弃遗物",
+              "key": "[\"page\",\"bag\",\"relic\"]",
+              "kind": "page",
+              "ownerId": "bag",
+              "order": 1,
+              "shown": true,
+              "hit": {
+                "x": 386.5,
+                "y": 211,
+                "w": 155,
+                "h": 45,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "丢弃遗物",
+                      "emphasis": false,
+                      "w": 64
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "丢弃遗物",
+                "full": "丢弃遗物"
+              }
+            }
+          ]
+        },
+        {
+          "pageId": "confirm",
+          "layers": [
+            {
+              "id": "yes",
+              "type": "按钮",
+              "label": "丢弃",
+              "w": 150,
+              "h": 46,
+              "x": 277.5,
+              "y": 281,
+              "interaction": {
+                "focus": true
+              },
+              "hud": true,
+              "pageId": "confirm",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 150,
+              "hitH": 46,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000001,
+              "fonts": [],
+              "textWrapped": true,
+              "sample": "丢弃",
+              "key": "[\"page\",\"confirm\",\"yes\"]",
+              "kind": "page",
+              "ownerId": "confirm",
+              "order": 1,
+              "shown": true,
+              "hit": {
+                "x": 277.5,
+                "y": 281,
+                "w": 150,
+                "h": 46,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "丢弃",
+                      "emphasis": false,
+                      "w": 32
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "丢弃",
+                "full": "丢弃"
+              }
+            },
+            {
+              "id": "cancel",
+              "type": "按钮",
+              "label": "取消",
+              "w": 150,
+              "h": 46,
+              "x": 473.5,
+              "y": 281,
+              "interaction": {
+                "focus": true,
+                "cancel": true
+              },
+              "hud": true,
+              "pageId": "confirm",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 150,
+              "hitH": 46,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000002,
+              "fonts": [],
+              "textWrapped": true,
+              "sample": "取消",
+              "key": "[\"page\",\"confirm\",\"cancel\"]",
+              "kind": "page",
+              "ownerId": "confirm",
+              "order": 2,
+              "shown": true,
+              "hit": {
+                "x": 473.5,
+                "y": 281,
+                "w": 150,
+                "h": 46,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "取消",
+                      "emphasis": false,
+                      "w": 32
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "取消",
+                "full": "取消"
+              }
+            }
+          ]
+        },
+        {
+          "pageId": "alert",
+          "layers": [
+            {
+              "id": "low",
+              "type": "提示",
+              "sample": "氧气不足",
+              "w": 204,
+              "h": 50,
+              "x": 392.5,
+              "y": 49,
+              "color": "#ff6d63",
+              "hud": true,
+              "pageId": "alert",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 204,
+              "hitH": 50,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000001,
+              "fonts": [],
+              "textWrapped": true,
+              "key": "[\"page\",\"alert\",\"low\"]",
+              "kind": "page",
+              "ownerId": "alert",
+              "order": 1,
+              "shown": true,
+              "hit": {
+                "x": 392.5,
+                "y": 49,
+                "w": 204,
+                "h": 50,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "氧气不足",
+                      "emphasis": false,
+                      "w": 64
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "氧气不足",
+                "full": "氧气不足"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages-2",
+      "pages": [
+        {
+          "pageId": "",
+          "layers": [
+            {
+              "id": "oxygen",
+              "type": "氧气条",
+              "label": "随身氧气",
+              "x": 112,
+              "y": 39,
+              "w": 185,
+              "h": 34,
+              "anchor": 0,
+              "displayId": "bottle",
+              "hud": true,
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 185,
+              "hitH": 34,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "display": {
+                "current": 6,
+                "max": 120,
+                "ratio": 0.05,
+                "raw": {
+                  "current": 6,
+                  "max": 120
+                },
+                "readings": {
+                  "current": {
+                    "value": 6,
+                    "origin": "预览改值"
+                  },
+                  "max": {
+                    "value": 120,
+                    "origin": "手填",
+                    "unit": ""
+                  }
+                },
+                "errors": [],
+                "text": "6/120"
+              },
+              "sample": "6/120",
+              "states": [],
+              "activeIds": [],
+              "transitions": [],
+              "conflicts": [],
+              "key": "oxygen",
+              "kind": "hud",
+              "ownerId": "dive",
+              "order": 0,
+              "z": 0,
+              "shown": true,
+              "hit": {
+                "x": 112,
+                "y": 39,
+                "w": 185,
+                "h": 34,
+                "angle": 0
+              }
+            }
+          ]
+        },
+        {
+          "pageId": "bag",
+          "layers": [
+            {
+              "id": "relic",
+              "type": "按钮",
+              "label": "丢弃遗物",
+              "w": 155,
+              "h": 45,
+              "x": 386.5,
+              "y": 211,
+              "interaction": {
+                "focus": true
+              },
+              "hud": true,
+              "pageId": "bag",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 155,
+              "hitH": 45,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000001,
+              "fonts": [],
+              "textWrapped": true,
+              "sample": "丢弃遗物",
+              "key": "[\"page\",\"bag\",\"relic\"]",
+              "kind": "page",
+              "ownerId": "bag",
+              "order": 1,
+              "shown": true,
+              "hit": {
+                "x": 386.5,
+                "y": 211,
+                "w": 155,
+                "h": 45,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "丢弃遗物",
+                      "emphasis": false,
+                      "w": 64
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "丢弃遗物",
+                "full": "丢弃遗物"
+              }
+            }
+          ]
+        },
+        {
+          "pageId": "confirm",
+          "layers": [
+            {
+              "id": "yes",
+              "type": "按钮",
+              "label": "丢弃",
+              "w": 150,
+              "h": 46,
+              "x": 277.5,
+              "y": 281,
+              "interaction": {
+                "focus": true
+              },
+              "hud": true,
+              "pageId": "confirm",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 150,
+              "hitH": 46,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000001,
+              "fonts": [],
+              "textWrapped": true,
+              "sample": "丢弃",
+              "key": "[\"page\",\"confirm\",\"yes\"]",
+              "kind": "page",
+              "ownerId": "confirm",
+              "order": 1,
+              "shown": true,
+              "hit": {
+                "x": 277.5,
+                "y": 281,
+                "w": 150,
+                "h": 46,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "丢弃",
+                      "emphasis": false,
+                      "w": 32
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "丢弃",
+                "full": "丢弃"
+              }
+            },
+            {
+              "id": "cancel",
+              "type": "按钮",
+              "label": "取消",
+              "w": 150,
+              "h": 46,
+              "x": 473.5,
+              "y": 281,
+              "interaction": {
+                "focus": true,
+                "cancel": true
+              },
+              "hud": true,
+              "pageId": "confirm",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 150,
+              "hitH": 46,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000002,
+              "fonts": [],
+              "textWrapped": true,
+              "sample": "取消",
+              "key": "[\"page\",\"confirm\",\"cancel\"]",
+              "kind": "page",
+              "ownerId": "confirm",
+              "order": 2,
+              "shown": true,
+              "hit": {
+                "x": 473.5,
+                "y": 281,
+                "w": 150,
+                "h": 46,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "取消",
+                      "emphasis": false,
+                      "w": 32
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "取消",
+                "full": "取消"
+              }
+            }
+          ]
+        },
+        {
+          "pageId": "alert",
+          "layers": [
+            {
+              "id": "low",
+              "type": "提示",
+              "sample": "氧气不足",
+              "w": 204,
+              "h": 50,
+              "x": 392.5,
+              "y": 49,
+              "color": "#ff6d63",
+              "hud": true,
+              "pageId": "alert",
+              "angle": 0,
+              "alpha": 90,
+              "radius": 10,
+              "hitW": 204,
+              "hitH": 50,
+              "dx": 0,
+              "dy": 0,
+              "font": 16,
+              "z": 10000001,
+              "fonts": [],
+              "textWrapped": true,
+              "key": "[\"page\",\"alert\",\"low\"]",
+              "kind": "page",
+              "ownerId": "alert",
+              "order": 1,
+              "shown": true,
+              "hit": {
+                "x": 392.5,
+                "y": 49,
+                "w": 204,
+                "h": 50,
+                "angle": 0
+              },
+              "text": {
+                "lines": [
+                  [
+                    {
+                      "text": "氧气不足",
+                      "emphasis": false,
+                      "w": 64
+                    }
+                  ]
+                ],
+                "truncated": false,
+                "overflow": false,
+                "direction": "ltr",
+                "value": "氧气不足",
+                "full": "氧气不足"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "result": "未验证",
+    "checks": [
+      {
+        "frameId": "frame-1",
+        "title": "通用 · 16:9 · 背包 · 余量 5% · zh-CN · 手柄",
+        "result": "未验证"
+      },
+      {
+        "frameId": "frame-2",
+        "title": "通用 · 16:9 · 确认框上方的缺氧告警 · zh-CN · 手柄",
+        "result": "未验证"
+      },
+      {
+        "caseId": "check",
+        "message": "缺氧时仍可取消 · 重放符合预期",
+        "result": "已通过"
+      }
+    ],
+    "problems": [
+      {
+        "severity": "提示",
+        "type": "文案",
+        "copyId": "warning",
+        "message": "补氧提醒 · 待撰写",
+        "result": "未验证",
+        "frameId": "frame-1"
+      },
+      {
+        "severity": "提示",
+        "type": "文案",
+        "copyId": "warning",
+        "message": "补氧提醒 · 待撰写",
+        "result": "未验证",
+        "frameId": "frame-2"
+      },
+      {
+        "type": "试听",
+        "feedbackId": "alarm",
+        "trackId": "say",
+        "severity": "提示",
+        "result": "未验证",
+        "message": "低氧提醒 · 告警语音 · 缺少声音文件，补齐后需试听"
+      }
+    ]
+  },
+  "instructions": "示例读数为 6 / 120。由游戏接入随身瓶库存和缺氧事件。"
+}

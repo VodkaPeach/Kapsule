@@ -24,6 +24,7 @@
       row,
       selected,
       adapt,
+      paint,
       sync,
       fit,
       source,
@@ -38,9 +39,11 @@
     };
     function reset() {
       E.cancel?.();
+      E.stopPlayback?.();
       Object.keys(s).forEach((k) => delete s[k]);
       draft = lastSheet = lastGame = undefined;
       Object.assign(s, {
+        view: 'canvas',
         zoom: 1,
         panX: 0,
         panY: 0,
@@ -76,8 +79,13 @@
     function adapt() {
       const state = source();
       const live = host.get();
-      if (!live.controls && live.uiDesign.uiPlans.length && !live.uiDesign.uiPlans.some(p => p.id === s.sheet))
+      if (
+        !live.controls &&
+        live.uiDesign.uiPlans.length &&
+        !live.uiDesign.uiPlans.some((p) => p.id === s.sheet)
+      )
         s.sheet = live.uiDesign.uiPlans[0].id;
+      E.beforeContext?.(state);
       c = U.context(state, s);
       if (!c.sheet || !c.scheme) return;
       if (s.device && !c.device && !Object.hasOwn(U.presets, s.device)) s.device = '';
@@ -85,15 +93,18 @@
       Object.assign(s, { sheet: c.sheet.id, plan: c.scheme.id, game: c.game?.id || '' });
       d = U.screen(c);
       mapping = K.context(state, { ...s, scene: c.scene, model: K.ui.model || 'Xbox' });
-      rows = U.visibleNodes(c)
-        .map((n, i) => ({ n, i, id: U.viewId(c, n), a: U.project(c, n, d) }))
-        .sort((a, b) => (a.a.z ?? a.i) - (b.a.z ?? b.i));
+      c.mapping = mapping;
+      mapping.layout = c;
+      c.trial = host.trial;
+      rows = U.compose(c, d);
       const index = new Map(rows.map((r) => [r.id, r]));
-      s.selected = s.selected.filter((id) => index.has(id));
+      s.selected = s.selected
+        .map((id) => (index.has(id) ? id : U.pageKey(s.page, id)))
+        .filter((id) => index.has(id));
       Object.assign(E, { c, d, rows, index, mapping });
     }
     E.key = (n) => U.viewId(c, n);
-    E.parentKey = (n) => n.parentId && U.viewId(c, { hud: true, id: n.parentId });
+    E.parentKey = (n) => n.parentId && U.viewId(c, { hud: true, id: n.parentId, pageId: n.pageId });
     function scope() {
       return s.scope;
     }
@@ -116,6 +127,8 @@
     }
     function fromMapping(ctx) {
       if (!ctx?.layout || !host.get().controls) return;
+      E.changeView('canvas');
+      s.page = '';
       const a = ctx.layout;
       Object.assign(s, {
         plan: ctx.scheme.id,
@@ -130,6 +143,7 @@
     }
     function leave() {
       E.cancel?.();
+      E.stopPlayback?.();
       s.pending = null;
       s.player = false;
       area.classList.remove('ui-full');
@@ -248,7 +262,7 @@
               return `<g data-ring="${esc(E.key(n))}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})">
           <rect x="${-a.w / 2}" y="${-a.h / 2}" width="${a.w}" height="${a.h}" class="ui-outline" ${a.locked ? 'stroke-dasharray="4 3"' : ''}/>
           ${
-            a.locked || s.selected.length > 1
+            s.view !== 'canvas' || a.world || a.locked || s.selected.length > 1
               ? ''
               : handle(-a.w / 2, -a.h / 2, '-1,-1') +
                 handle(a.w / 2, -a.h / 2, '1,-1') +
@@ -260,40 +274,17 @@
             })
             .join('');
     }
-    function renderNode({ n, a, i }) {
-      if (!onScreen(a)) return '';
-      const hit =
-        !a.hud && s.hits && !s.player
-          ? `<g transform="translate(${a.dx} ${a.dy})" fill="#1cf59522" stroke="#22db99" stroke-dasharray="6 3">${T.shape(a, true)}</g>`
-          : '';
-      return `<g data-ui-node="${esc(E.key(n))}" data-kind="${esc(n.type)}" data-w="${a.w}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})"
-        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''}>${U.graphic(a, mapping, i, s.wire && !s.player)}${hit}</g>`;
-    }
     function paint() {
       const b = U.background(c, true);
-      const liveImage = (s.player || s.image === 'game') && b && !b.hidden;
-      const picture = liveImage ? T.background(mapping, d) : '';
-      const shade = liveImage && picture ? `<rect width="100%" height="100%" fill="url(#shade)"/>` : '';
-      const safe =
-        s.safe && !s.player
-          ? `<rect x="${d.left + 0.5}" y="${d.top + 0.5}" width="${d.w - d.left - d.right - 1}" height="${d.h - d.top - d.bottom - 1}" class="ui-safe"/>
-        <path class="ui-axis" d="M${d.w / 2} 0v${d.h} M0 ${d.h / 2}h${d.w}"/>`
-          : '';
-      const cut = d.cut === '无' ? '' : T.guides({ settings: {} }, d);
-      board.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`);
+      board.setAttribute('viewBox', '0 0 ' + d.w + ' ' + d.h);
       board.dataset.back = s.image;
       board.innerHTML =
-        U.art.defs() +
-        picture +
-        shade +
-        rows.map(renderNode).join('') +
-        cut +
-        safe +
+        U.sceneBody(c, rows, mapping, d, s, E.section('overlay')) +
         '<g id="ui-lines"></g><g id="ui-outlines"></g>';
       $('#ui-size').innerHTML =
-        `<span>${U.icon('screen')}${esc(c.game?.name || '通用')} · 场景 HUD</span><span>${d.w} × ${d.h}</span>`;
+        `<span>${U.icon('screen')}${esc(c.game?.name || '通用')} · ${esc(s.walk ? U.pageName(c, U.walkFrame(c, s.walk).pageId) : s.page ? U.pageName(c, s.page) : '场景 HUD')}</span><span>${d.w} × ${d.h}</span>`;
       const empty = $('#ui-empty');
-      empty.hidden = !!rows.length || !!b || s.player || !!s.pending;
+      empty.hidden = !!rows.length || !!b || s.player || !!s.pending || !!s.page || s.view !== 'canvas';
       if (!empty.hidden) empty.innerHTML = E.empty();
       stage.classList.toggle('ui-pan', s.mode === 'pan');
       stage.classList.toggle('ui-place', !!s.pending);
@@ -309,6 +300,7 @@
       if (area.hidden) return;
       E.panels();
       paint();
+      E.afterPaint?.();
       sync();
     }
     function draw() {
@@ -322,10 +314,20 @@
     }
     U.panels(E);
     U.commands(E);
+    const fragments = new Map();
+    E.extend = (part, fn) => fragments.set(part, [...(fragments.get(part) || []), fn]);
+    E.section = (part, ...args) => (fragments.get(part) || []).map((fn) => fn(...args)).join('');
+    for (const setup of U.editors) setup(E);
     U.gestures(E);
     new ResizeObserver(fitBoard).observe(stage);
-    return { draw, reset, leave, fromMapping,
+    return {
+      draw,
+      reset,
+      leave,
+      fromMapping,
       locate(t) {
+        E.changeView('canvas');
+        s.page = t.page || '';
         if (t.sheet) Object.assign(s, { sheet: t.sheet, plan: t.plan, game: '' });
         if (t.position) {
           const { x, y, z, game = '', device = '', plan = t.plan, rotated = false } = t.position;
@@ -335,13 +337,29 @@
         if (t.device) s.device = t.device;
         s.search = '';
         s.selected = [];
-        if (t.kind === 'hud' || t.kind === 'control') {
-          const scope = host.get().uiDesign.uiLayouts.find(r => r.kind === t.kind && r.nodeId === t.id && r.created &&
-            (t.kind === 'hud' ? r.uiId === t.sheet : r.planId === t.plan));
-          if (scope) Object.assign(s, {
-            game: scope.gameId || '', device: scope.deviceId || '', plan: scope.planId || t.plan,
-            rotated: !!scope.rotated, sheet: scope.uiId || t.sheet
-          });
+        if (t.kind === 'hud' || t.kind === 'control' || t.kind === 'page') {
+          const scope = t.layout || host
+            .get()
+            .uiDesign.uiLayouts.find(
+              (r) =>
+                r.kind === t.kind &&
+                r.nodeId === t.id &&
+                r.created &&
+                (t.kind === 'page'
+                  ? r.pageId === t.page
+                  : t.kind === 'hud'
+                    ? r.uiId === t.sheet
+                    : r.planId === t.plan)
+            );
+          if (scope)
+            Object.assign(s, {
+              game: scope.gameId || '',
+              device: scope.deviceId || '',
+              plan: scope.planId || t.plan,
+              rotated: !!scope.rotated,
+              sheet: scope.uiId || t.sheet
+            });
+          if (t.layout) setScope(t.layout.scope);
           adapt();
           s.selected = [U.viewId(c, t.row)];
           host.reveal('right');
@@ -349,8 +367,19 @@
         draw();
         if (!t.position) fit();
       },
-      ...K.scene(s, 'zoom panX panY scope selected tab image input snap sections safe plan sheet game device rotated', 'search masked'),
-      selection: () => ({ uiPlans: [s.sheet].filter(Boolean) }) };
+      ...K.scene(
+        s,
+        'zoom panX panY scope selected tab image input snap sections safe plan sheet game device rotated page flowId',
+        'search masked'
+      ),
+      selection: () => ({
+        uiPlans: [s.sheet].filter(Boolean),
+        uiPages: [s.page].filter(Boolean),
+        uiFlows: [s.flowId].filter(Boolean),
+        uiFeedback: [s.feedbackId].filter(Boolean),
+        uiComponents: [main()?.componentId].filter(Boolean)
+      })
+    };
   }
   U.createEditor = createEditor;
 })();

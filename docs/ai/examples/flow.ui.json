@@ -1,0 +1,171 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "source": "demo-ui-route",
+  "name": "背包内的丢弃确认",
+  "uiPlans": [{ "id": "dive", "name": "水下", "nodes": [] }],
+  "uiPages": [
+    {
+      "id": "bag",
+      "name": "背包",
+      "kind": "panel",
+      "under": "dim",
+      "input": "block",
+      "time": "run",
+      "nodes": [
+        {
+          "id": "relic",
+          "type": "按钮",
+          "label": "丢弃遗物",
+          "w": 155,
+          "h": 45,
+          "x": 474,
+          "y": 211,
+          "interaction": { "focus": true }
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "name": "丢弃确认",
+      "kind": "popup",
+      "under": "dim",
+      "input": "block",
+      "priority": 20,
+      "nodes": [
+        {
+          "id": "yes",
+          "type": "按钮",
+          "label": "丢弃",
+          "w": 150,
+          "h": 46,
+          "x": 365,
+          "y": 281,
+          "interaction": { "focus": true }
+        },
+        {
+          "id": "cancel",
+          "type": "按钮",
+          "label": "取消",
+          "w": 150,
+          "h": 46,
+          "x": 561,
+          "y": 281,
+          "interaction": { "focus": true, "cancel": true }
+        }
+      ]
+    },
+    {
+      "id": "alert",
+      "name": "缺氧告警",
+      "kind": "alert",
+      "priority": 80,
+      "passive": true,
+      "input": "pass",
+      "nodes": [
+        {
+          "id": "low",
+          "type": "提示",
+          "sample": "氧气不足",
+          "w": 204,
+          "h": 50,
+          "x": 480,
+          "y": 49,
+          "color": "#ff6d63"
+        }
+      ]
+    }
+  ],
+  "uiFlows": [
+    {
+      "id": "dive-flow",
+      "name": "水下背包",
+      "startPageId": "bag",
+      "nodes": [
+        { "pageId": "bag", "x": 42, "y": 82 },
+        { "pageId": "confirm", "x": 344, "y": 82 },
+        { "pageId": "alert", "x": 344, "y": 312 }
+      ]
+    }
+  ],
+  "uiRoutes": [
+    {
+      "id": "ask",
+      "name": "请求确认",
+      "flowId": "dive-flow",
+      "fromPageId": "bag",
+      "nodeId": "relic",
+      "trigger": "click",
+      "effect": "open",
+      "targetPageId": "confirm"
+    },
+    {
+      "id": "discard",
+      "name": "申请丢弃",
+      "flowId": "dive-flow",
+      "fromPageId": "confirm",
+      "nodeId": "yes",
+      "trigger": "click",
+      "effect": "request",
+      "request": "丢弃遗物"
+    },
+    {
+      "id": "done",
+      "name": "已丢弃",
+      "flowId": "dive-flow",
+      "fromPageId": "confirm",
+      "trigger": "result",
+      "request": "丢弃遗物",
+      "result": "success",
+      "effect": "close"
+    },
+    {
+      "id": "failed",
+      "name": "失败原因",
+      "flowId": "dive-flow",
+      "fromPageId": "confirm",
+      "trigger": "result",
+      "request": "丢弃遗物",
+      "result": "failure",
+      "effect": "tip",
+      "text": "暂时无法丢弃"
+    },
+    {
+      "id": "warning",
+      "name": "缺氧",
+      "flowId": "dive-flow",
+      "anyPage": true,
+      "trigger": "event",
+      "event": "缺氧",
+      "effect": "open",
+      "targetPageId": "alert"
+    }
+  ],
+  "uiCases": [
+    {
+      "id": "check",
+      "name": "缺氧时仍可取消",
+      "flowId": "dive-flow",
+      "startPageId": "bag",
+      "steps": [
+        { "type": "nav", "nav": "confirm" },
+        { "type": "event", "event": "缺氧" },
+        { "type": "nav", "nav": "back" }
+      ],
+      "expected": {
+        "stack": [
+          { "pageId": "", "originPageId": "", "tab": "", "filter": "", "focus": "" },
+          { "pageId": "bag", "originPageId": "", "tab": "", "filter": "", "focus": "relic" },
+          { "pageId": "alert", "originPageId": "confirm", "tab": "", "filter": "", "focus": "" }
+        ],
+        "gameTime": 0,
+        "elapsed": 0,
+        "queue": [],
+        "request": "",
+        "notice": "",
+        "active": []
+      }
+    }
+  ]
+}

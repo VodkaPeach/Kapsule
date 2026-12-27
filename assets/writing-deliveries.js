@@ -436,6 +436,12 @@
   }
   function setup(c) {
     c.views.delivery = '工程核对';
+    G.openDelivery = (scanId) => {
+      c.s.deliveryTab = scanId ? 'history' : 'export';
+      c.s.page = 0;
+      c.go('delivery');
+      if (scanId) c.handlers['report-record'](scanId);
+    };
     c.scanChosen = new Set();
     function move(tab) {
       c.s.deliveryTab = tab;

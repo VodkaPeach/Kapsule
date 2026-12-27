@@ -238,6 +238,7 @@
         selected,
         required
       };
+      if (opt.rightFor && !blocked) line.right = opt.rightFor(row);
       rows.push(line);
       if (selected) apply();
       return line;
@@ -362,6 +363,7 @@
         if (originalSource) line.currentSource = primary.text;
       }
       line.title = e?.title;
+      if (line.selected) line.targetId = mapped.get(row.id);
     }
     // A time track can refer to a take in the same file, in either file order.
     const materials = d.materials.filter((m) => m.kind !== 'captionTracks');

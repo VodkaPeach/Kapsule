@@ -99,6 +99,19 @@ async function run() {
     await p.waitForSelector(layer('地图'));
     if (!wk) await tablet(p);
     await phone(p);
+    await p.tap('#ui-views [data-id=flow]');
+    await p.tap('#ui-actions [data-ui=walk]');
+    await choose(p, 'input', '触屏');
+    const hit = (title) => p.tap('#ui-board [aria-label="' + title + '"]');
+    await hit('背包按钮');
+    await hit('遗物');
+    await hit('丢弃');
+    await p.waitForSelector('#ui-board [data-focused][aria-label=取消]');
+    await hit('取消');
+    await p.waitForSelector('#ui-board [data-focused][aria-label=丢弃]');
+    await p.tap('#ui-workbench [data-ui=walkUndo]');
+    await p.waitForSelector('#ui-board [data-focused][aria-label=取消]');
+    console.log('PASS phone touch walkthrough to cancel, rewind and recover focus');
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

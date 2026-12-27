@@ -22,7 +22,12 @@
     store
   } = G.ui;
   const localKey = (owner) => 'grants.' + owner;
-  const tasks = (owner) => read(localKey(owner), []);
+  const tasks = (owner) => {
+    const rows = read(localKey(owner), []);
+    return Array.isArray(rows)
+      ? rows.filter((r) => r?.owner === owner && r.id && Array.isArray(r.rights))
+      : [];
+  };
   const lookupGrant = (owner, key) => tasks(owner).find((r) => r.id === key);
   function verifyGrant(d, opt) {
     if (!d.taskId && !opt.expectedTask) return;
@@ -35,13 +40,66 @@
       '本机没有相符的任务授权。请在发出任务的设备和原工程中核对回传'
     );
   }
-  function remember(grant) {
+  const taskInfo = (g) => ({ id: g.id, name: g.name, kind: g.type, time: Date.parse(g.at) });
+  // The journal can show a past request. Only the live, project-local grant admits a return.
+  function taskRecords(owner, history) {
+    const live = new Map(tasks(owner).map((g) => [g.id, g]));
+    const rows = [];
+    for (const item of history) {
+      if (item.area !== 'writing' || !item.kind) continue;
+      const grant = live.get(item.id);
+      const status = !grant && ['open', 'review'].includes(item.status) ? 'cancelled' : item.status;
+      rows.push([{ ...item, status }, grant]);
+      live.delete(item.id);
+    }
+    for (const grant of live.values()) rows.push([taskInfo(grant), grant]);
+    return rows;
+  }
+  function stopGrant(owner, key) {
+    const remaining = key && tasks(owner).filter((g) => g.id !== key);
+    G.check(store(localKey(owner), remaining?.length ? remaining : null), '未能停止接收，请检查本机存储');
+  }
+  function receive(c, key) {
+    const grant = lookupGrant(c.host.project(), key);
+    G.check(grant, '本机授权已撤回，请重新发出任务');
+    if (grant.type === 'scan') {
+      c.s.deliveryTab = 'findings';
+      c.go('delivery');
+      return G.verifyTools.scanFile(c, key);
+    }
+    window.WorkspaceIO.openImport({ expectedTask: key });
+  }
+  function receipt(ctx) {
+    const { grant } = ctx.opt;
+    const idx = G.index(ctx.result.writing),
+      changed = [],
+      accepted = new Set();
+    for (const v of ctx.rows) {
+      if (!v.selected) continue;
+      const target = idx.revisions.get(v.targetId);
+      const name = title(idx.entries.get(v.entryId), idx);
+      accepted.add(v.right);
+      changed.push({
+        k: target ? 'revisions' : 'entries',
+        id: target?.id || v.entryId,
+        title: target ? name + ' · ' + stamp(target) : name,
+        action: v.kind === 'feedback' ? '审校建议' : target?.baseId ? '改稿' : '新稿'
+      });
+    }
+    const partial = ctx.counts.未接收 > 0 || accepted.size < grant.rights.length;
+    return K.taskJournal.finish(grant.owner, 'writing', grant.id, changed, partial);
+  }
+  function remember(grant, raw) {
     const key = localKey(grant.owner),
       entries = tasks(grant.owner);
     G.check(
       store(key, [grant, ...entries.filter((r) => r.id !== grant.id)]),
       '任务授权未保存，请腾出本机存储空间再试'
     );
+    return K.taskJournal.write(grant.owner, 'writing', grant.id, taskInfo(grant), {
+      text: raw,
+      guard: grant
+    });
   }
   function preview(c, request, editor) {
     const { grant, packet } = G.prepare(c.p, c.host.project(), request);
@@ -70,7 +128,7 @@
         const field = form.elements.packet;
         field.oncopy = (ev) => {
           try {
-            remember(grant);
+            remember(grant, raw);
           } catch (e) {
             ev.preventDefault();
             fail(e);
@@ -78,9 +136,9 @@
         };
         form.querySelector('[data-gw=copy-request]').onclick = async () => {
           try {
-            remember(grant);
+            const saved = remember(grant, raw);
             try {
-              await navigator.clipboard.writeText(raw);
+              await Promise.all([navigator.clipboard.writeText(raw), saved]);
               el.close('saved');
               c.toast('已复制任务并在本机登记范围');
             } catch {
@@ -93,8 +151,8 @@
           }
         };
       },
-      save() {
-        remember(grant);
+      async save() {
+        await remember(grant, raw);
         c.host.download(grant.name + '-文案任务.json', raw, 'application/json');
         c.toast('已记录本机授权，回传请在当前工程导入');
       }
@@ -238,18 +296,17 @@
         form.onclick = (ev) => {
           const { gw, key } = ev.target.closest('button')?.dataset || {};
           if (gw === 'reply') {
+            if (!lookupGrant(owner, key)) return fail(Error('本机授权已撤回，请重新发出任务'));
             el.close();
-            if (lookupGrant(owner, key)?.type === 'scan') G.verifyTools.scanFile(c, key);
-            else window.WorkspaceIO.openImport({ expectedTask: key });
+            receive(c, key);
           }
           if (gw === 'revoke' && confirm('停止接收这项任务的回传？已接收的稿件和审核记录会保留。')) {
-            if (
-              !store(
-                localKey(owner),
-                tasks(owner).filter((t) => t.id !== key)
-              )
-            )
-              return fail(Error('未能停止接收，请检查本机存储'));
+            try {
+              stopGrant(owner, key);
+            } catch (e) {
+              return fail(e);
+            }
+            K.taskJournal.write(owner, 'writing', key, { status: 'cancelled' });
             el.close();
             history(c);
           }
@@ -283,14 +340,25 @@
     beforeReview: notes,
     setup(c) {
       c.prepareTask = (type, revisions) => taskForm(c, type, revisions);
+      G.openTask = () => taskForm(c, c.s.view === 'usage' ? 'draft' : 'rewrite');
+      G.receiveTask = (key) => receive(c, key);
       Object.assign(c.handlers, {
         'inspect-task': () => taskForm(c, 'inspect', G.inspectionRows(c)),
-        'ai-task': () => taskForm(c, c.s.view === 'usage' ? 'draft' : 'rewrite'),
+        'ai-task': G.openTask,
         'ai-history': () => history(c)
       });
     },
     sidebar: () =>
       `<div class="gw-section"><h3>AI 协作</h3>${actions(btn('ai-task', 'AI 任务'), btn('ai-history', '已发任务'))}</div>`
   });
-  Object.assign(G, { lookupGrant, verifyGrant, taskSummary, taskPacket });
+  Object.assign(G, {
+    lookupGrant,
+    verifyGrant,
+    taskSummary,
+    taskPacket,
+    taskRecords,
+    stopGrant,
+    receipt,
+    taskInfo
+  });
 })();

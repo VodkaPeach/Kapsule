@@ -49,38 +49,14 @@ const K = (() => {
     });
   }
   reset();
-  function role(state, item) {
-    return state.groups.find((g) => g.id === item?.groupId)?.fixedRole;
-  }
+  const { role, layoutContext, controlContext } = window.UID;
   function context(state, settings = ui) {
-    const controls = state.controls || (settings.draft ??= initial());
-    const scheme = controls.plans.find((p) => p.id === settings.plan) || controls.plans[0];
-    const scene = scheme.scenes.find((s) => s.id === settings.scene)?.id || '';
-    const items = state.items.filter((i) => role(state, i));
-    const item = (id) => state.items.find((i) => i.id === id);
-    const title = (id) => {
-      const it = item(id);
-      if (!it) return '已缺失';
-      const same = state.items.filter((i) => i.title === it.title);
-      return it.title + (same.length > 1 ? ' · ' + (same.indexOf(it) + 1) : '');
-    };
-    const ctx = { state, controls, scheme, scene, items, item, title, settings };
-    ctx.layout = layoutContext(ctx);
-    ctx.rows = api.resolve(ctx);
-    return ctx;
-  }
-
-  function layoutContext(c) {
-    const U = window.UID, { state, controls, scheme, scene, settings } = c;
-    const game = U.forLocal(state, scheme.id, scene)?.id || (!scene && settings.game);
-    const opts = { ...settings, plan: scheme.id, game };
-    const layout = U.context(state.controls ? state : { ...state, controls }, opts);
-    if (!layout.sheet && !layout.owner) layout.owner = scheme;
-    return layout;
+    if (!state.controls) settings.draft ??= initial();
+    return controlContext(state, settings);
   }
   api.layoutContext = layoutContext;
   api.label = (c, platform, key) => key;
-  api.describe = (c, r) => r.targets.map(c.title).join('＋');
+  api.describe = window.UID.controlAction;
   api.position = (c, r) => r.keys.map((k) => api.label(c, r.platform, k)).join(' + ');
   function update(fn) {
     host.commit((state) => {

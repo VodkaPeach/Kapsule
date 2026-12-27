@@ -1,0 +1,59 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "mode": "delta",
+  "source": "demo-ui-route",
+  "name": "随身瓶不足时的丢弃确认",
+  "uiPlans": [
+    { "id": "dive", "nodes": [
+      { "id": "oxygen", "type": "氧气条", "label": "随身氧气", "x": 112, "y": 39, "w": 185, "h": 34, "anchor": 0, "displayId": "bottle" }
+    ] }
+  ],
+  "uiDisplays": [
+    {
+      "id": "bottle",
+      "name": "随身瓶",
+      "sources": { "current": { "kind": "stock", "stockId": "diver-tank" }, "max": { "kind": "literal", "value": 120 } },
+      "format": { "kind": "fraction" }
+    }
+  ],
+  "uiPreviews": [
+    { "id": "low", "name": "余量 5%", "overrides": [{ "displayId": "bottle", "values": { "current": 6 } }] },
+    {
+      "id": "warn",
+      "name": "确认框上方的缺氧告警",
+      "overrides": [{ "displayId": "bottle", "values": { "current": 6 } }],
+      "stack": [
+        { "pageId": "bag", "focus": "relic" },
+        { "pageId": "confirm", "focus": "cancel", "originPageId": "bag" },
+        { "pageId": "alert", "originPageId": "confirm" }
+      ]
+    }
+  ],
+  "uiCopyLinks": [
+    { "id": "warning", "name": "补氧提醒", "sample": "请尽快补氧", "fit": { "order": ["strict"] } }
+  ],
+  "uiFeedback": [
+    { "id": "alarm", "name": "低氧提醒", "trigger": "open", "pageId": "alert", "important": true,
+      "tracks": [
+        { "id": "notice", "name": "文字提醒", "channel": "message", "clock": "ui", "delay": 0, "duration": 2, "strength": 1, "copyId": "warning" },
+        { "id": "say", "name": "告警语音", "channel": "sound", "clock": "ui", "delay": 0, "duration": 2, "strength": 1, "copyId": "warning" }
+      ] }
+  ],
+  "uiDeliveries": [
+    {
+      "id": "check-diver",
+      "name": "背包打开时缺氧",
+      "mode": "draft",
+      "format": "engine",
+      "layout": "resolved",
+      "embed": false,
+      "notes": "示例读数为 6 / 120。由游戏接入随身瓶库存和缺氧事件。",
+      "situations": [
+        { "sheetRef": "dive", "pageId": "bag", "flowId": "dive-flow", "previewId": "low", "device": "16:9", "input": "gamepad" },
+        { "sheetRef": "dive", "flowId": "dive-flow", "previewId": "warn", "device": "16:9", "input": "gamepad" }
+      ]
+    }
+  ]
+}
