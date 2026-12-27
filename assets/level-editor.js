@@ -165,7 +165,7 @@
       setPose(next);
     }
     function sync() {
-      scene = e.sc = L.scene(host.get(), ui.levelId, ui.floorId);
+      scene = e.sc = L.scene(host.get(), ui.levelId, ui.floorId, ui.navigationPeek);
       ui.levelId = scene.level?.id;
       if (!scene.level) ui.view = 'plane';
       ui.floorId = scene.floor?.id;
@@ -201,7 +201,8 @@
         });
       if (ui.pastViews.length > 80) ui.pastViews.shift();
     }
-    function go(levelId, floorId, ids = [], remember = false) {
+    function go(levelId, floorId, ids = [], remember = false, peekId) {
+      ui.navigationPeek = peekId;
       if (remember) rememberPosition();
       e.beforeGo?.(levelId, floorId);
       e.cancel?.(true);
@@ -304,12 +305,18 @@
       }
       invalidate();
     }
+    let parkedWalk;
     function draw() {
       sync();
+      if (parkedWalk && scene.level) e.restoreWalk(parkedWalk);
+      parkedWalk = null;
       render();
     }
     function leave() {
+      const position = ui.walk && pose();
+      parkedWalk = ui.walk;
       e.stop?.();
+      if (position) ui.poses.set(poseKey(), position);
       e.cancel?.(true);
       ui.pan = false;
       if (frame) cancelAnimationFrame(frame);
@@ -317,6 +324,7 @@
     }
     function reset() {
       leave();
+      parkedWalk = null;
       for (const k in ui) delete ui[k];
       Object.assign(ui, initial());
       scene = e.sc = null;
@@ -389,10 +397,52 @@
     new MutationObserver(() => {
       if (e.active()) invalidate();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const view = K.scene(ui, 'levelId floorId layerId view tab selected poses grid snap snaps names footprints tiles overlay clip graphId dock dockHeight barId barHidden personal', 'filter search solo kitSearch kitGroup revealed navigationPeek');
     return {
       draw,
       reset,
       leave,
+      locate(t) {
+        const o = scene.d.objects.find(row => row.id === t.objectId);
+        const hidden = o && (o.hidden || scene.d.layers.find(l => l.id === o.layerId)?.hidden);
+        const moved = t.floorId && t.floorId !== ui.floorId;
+        const filtered = ui.search || ui.filter || ui.solo;
+        ui.search = ui.filter = '';
+        go(t.levelId || ui.levelId, t.floorId, o ? [o.id] : [], false, hidden ? o.id : '');
+        if (t.kind === 'layers') { ui.layerId = t.id; render(); }
+        if (t.kind === 'palettes') {
+          ui.barId = t.id;
+          ui.barHidden = false;
+          render();
+        }
+        if (t.kind === 'kits') {
+          ui.personal = false;
+          ui.kitSearch = ui.kitGroup = '';
+          ui.tab = 'kits';
+          render();
+          host.reveal('left');
+          document.querySelector('#ld-left [data-kit="' + CSS.escape(t.id) + '"] button')?.focus();
+        }
+        if (t.position) setPose({ ...t.position });
+        if (t.kind === 'bookmarks') setPose({ x: t.row.x, y: t.row.y, z: t.row.z });
+        if (hidden || filtered || moved) host.toast([
+          moved && '切换到' + scene.floor.name, filtered && '暂时取消筛选',
+          hidden && '临时显示隐藏对象', o && scene.locked(o) && '仍然锁定'
+        ].filter(Boolean).join(' · '));
+      },
+      capture(forDisk) {
+        const point = view.capture(forDisk);
+        if (point.dock === 'walk') delete point.dock;
+        // Walk contains a live simulation, so keep its handle only in the open project's history.
+        if (!forDisk) point.walk = ui.walk || parkedWalk;
+        return point;
+      },
+      restore(point) {
+        if (ui.walk) e.stop();
+        view.restore(point);
+        parkedWalk = point.walk;
+      },
+      lost: point => point.selected?.some(id => !ui.selected.has(id)) || (point.levelId && point.levelId !== ui.levelId),
       selection: () => ({ ids: [...ui.selected], id: ui.levelId, floorId: ui.floorId })
     };
   }

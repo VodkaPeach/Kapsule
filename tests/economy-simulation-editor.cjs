@@ -87,7 +87,7 @@ async function edit(p) {
   assert.deepEqual(await get(p), base);
   await saved(p);
   await reload(p);
-  await p.click('[data-area=economy]');
+  assert(await p.isVisible('#economy-area'));
   await p.selectOption('[name=ecDesk]', 'simulation');
   assert.equal(
     await p.locator(form + ' [autofocus]').count(),

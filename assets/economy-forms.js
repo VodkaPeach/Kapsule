@@ -1213,6 +1213,7 @@
     blank,
     direct,
     current,
+    collect,
     update,
     store,
     formulaFeedback,

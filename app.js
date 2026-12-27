@@ -577,7 +577,12 @@
   }
 
   function restoreProject(record, handle = null) {
+    if (current) {
+      workspace.remember();
+      drafts.flush();
+    }
     current = record;
+    drafts.open(record.id);
     state = record.data;
     revision = committed = 0;
     history.past = [];
@@ -1883,6 +1888,7 @@
       + (item.placed
           ? '<button id="btn-cap-return" class="btn-outline" type="button">从画布移除</button>'
           : '<button id="btn-cap-place" class="btn-outline" type="button">投放到画布</button>')
+      + '<button id="cap-references" class="btn-outline" type="button">引用位置</button>'
       + '<button id="to-behavior" class="btn-outline" type="button">状态与行为</button>'
       + (K.role(state,item) ? '<button id="to-mapping" class="btn-outline">操作映射</button>' : '')
       + '<button id="btn-cap-duplicate" class="btn-outline" type="button">复制</button>'
@@ -1890,7 +1896,8 @@
       + '</div>';
 
     bindCapsuleInspectorEvents(item.id);
-    document.getElementById('to-behavior').onclick = () => behavior.open(ownerId(item.id));
+    document.getElementById('cap-references').onclick = () => workspace.references(ownerId(item.id));
+    document.getElementById('to-behavior').onclick = () => openBehavior(ownerId(item.id));
     const link = document.getElementById('to-mapping');
     if (link) link.onclick = () => K.show('gamepad',ownerId(item.id));
   }
@@ -2584,7 +2591,7 @@
     placeItemAt(id, center.x - 80 + jitterX, center.y - 22 + jitterY);
   }
 
-  function locateNodeOnCanvas(id) {
+  function locateNodeOnCanvas(id, remember = true) {
     const nodes = instancesOf(id);
     if (!nodes.length) return;
     const index = (nodes.findIndex(n => n.id === ui.locations.get(id)) + 1) % nodes.length;
@@ -2594,13 +2601,13 @@
     state.viewport.x = rect.width / 2 - (item.x + 80) * state.viewport.zoom;
     state.viewport.y = rect.height / 2 - (item.y + 22) * state.viewport.zoom;
     applyViewportTransform();
-    persistState();
+    if (remember) persistState();
     selectSingleNode(item.id, true);
     const sys = getSystemOfNode(item.id);
     showToast(capsule(id).title + ' · ' + (index + 1) + '/' + nodes.length + (sys ? ' · ' + sys.name : ''));
   }
 
-  function locateSystemOnCanvas(sysId) {
+  function locateSystemOnCanvas(sysId, remember = true) {
     const sys = getSystem(sysId);
     if (!sys) return;
     const b = computeSystemBounds(sys);
@@ -2609,7 +2616,7 @@
       state.viewport.x = rect.width / 2 - (b.x + b.w / 2) * state.viewport.zoom;
       state.viewport.y = rect.height / 2 - (b.y + b.h / 2) * state.viewport.zoom;
       applyViewportTransform();
-      persistState();
+      if (remember) persistState();
     }
     selectSystem(sysId, true);
   }
@@ -2848,6 +2855,7 @@
     renderCanvasNodes();
   }
 
+  const cancelGraphGestures = [];
   function setupPoolInteractions() {
     let pointer = null, over = null, lastClick = null;
     const groupAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-library-group]');
@@ -2856,6 +2864,7 @@
       over = pointer = null;
       dom.dragGhost.hidden = true;
     }
+    cancelGraphGestures.push(reset);
     window.addEventListener('pointercancel', reset);
     window.addEventListener('blur', reset);
     window.addEventListener('keydown', e => { if (e.key === 'Escape') reset(); });
@@ -2963,6 +2972,14 @@
       zone.hidden = true;
       renderAll();
     }
+    cancelGraphGestures.push(() => {
+      ui.connectSourceId = null;
+      ui.dragPositions.clear();
+      dom.marqueeBox.hidden = dom.draftEdge.hidden = zone.hidden = true;
+      dom.canvasViewport.classList.remove('is-dragging-edge', 'is-panning');
+      nodeElementCache.get(interaction?.hoverTargetId)?.classList.remove('is-connect-target');
+      interaction = null;
+    });
     window.addEventListener('pointercancel', cancelMove);
     window.addEventListener('blur', cancelMove);
     window.addEventListener('keydown', e => {
@@ -4241,8 +4258,7 @@
     toast: showToast,
     locate(kind, id) {
       if (kind === 'system' && getSystem(id)) {
-        workspace.graph();
-        locateSystemOnCanvas(id);
+        workspace.navigate({ area: 'graph', kind: 'systems', id });
       } else if (kind === 'item' && capsule(id)) locateCapsule(id);
       else showToast('引用已失效');
     },
@@ -4258,6 +4274,7 @@
     get: () => state,
     project: () => current.id,
     switchTo: area => workspace.switchTo(area),
+    returnFromReference: () => workspace.backReference(),
     locate: locateCapsule,
     reveal: side => workspace.reveal(side),
     dismiss: () => workspace.dismiss(),
@@ -4271,7 +4288,7 @@
   });
 
   const level = window.LD.createEditor({
-    behavior: (capsuleId, objectId) => behavior.open(capsuleId, objectId),
+    behavior: openBehavior,
     get: () => state,
     toast: showToast,
     locate: locateCapsule,
@@ -4304,7 +4321,10 @@
       persistState();
     }
   });
+  const drafts = K.createDrafts({ toast: showToast });
   const economy = window.EC.createEditor({
+    drafts,
+    resume: visit => workspace.switchTo('economy', { visit, reveal: 'right' }),
     get: () => state,
     project: () => current.id,
     toast: showToast,
@@ -4334,17 +4354,63 @@
       persistState();
     }
   });
+  function openBehavior(capsuleId, objectId) {
+    workspace.switchTo('behavior', {
+      temporary: true, visit: () => behavior.open(capsuleId, objectId), reveal: 'right'
+    });
+  }
+  const graphView = K.scene(ui,
+    'selectedNodeIds selectedEdgeId selectedSystemId activeTab collapsed locations snapToGrid activeRelationTypeId',
+    'poolGroupFilter poolSearch canvasGroupFilter canvasRelationFilter');
   const workspace = window.createWorkspaces({
+    graph: {
+      leave() {
+        for (const cancel of cancelGraphGestures) cancel();
+      },
+      locate({ kind, id, position }) {
+        if (kind === 'board' && position) {
+          Object.assign(state.viewport, { x: position.x, y: position.y, zoom: position.z });
+          applyViewportTransform();
+          return selectSingleNode(null);
+        }
+        if (ui.canvasGroupFilter || ui.canvasRelationFilter) {
+          ui.canvasGroupFilter = ui.canvasRelationFilter = null;
+          renderCanvasFilterBar();
+          showToast('已暂时取消画布筛选，后退时恢复');
+        }
+        if (kind === 'systems') return locateSystemOnCanvas(id, false);
+        if (kind === 'edges') return selectEdge(id);
+        const instance = getInstance(id);
+        const item = capsule(instance?.capsuleId || id);
+        if (!item) return showToast('目标已不存在');
+        ui.poolGroupFilter = 'all';
+        ui.poolSearch = dom.poolSearch.value = '';
+        ui.collapsed.delete(item.groupId || '');
+        if (kind === 'reference' && instancesOf(id).length) return locateNodeOnCanvas(id, false);
+        if (instance) {
+          const rect = dom.canvasViewport.getBoundingClientRect();
+          state.viewport.x = rect.width / 2 - (instance.x + 80) * state.viewport.zoom;
+          state.viewport.y = rect.height / 2 - (instance.y + 22) * state.viewport.zoom;
+          applyViewportTransform();
+        }
+        selectSingleNode(id, true);
+        if (!instance) dom.poolList.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
+        workspace.reveal('right');
+      },
+      capture(disk) {
+        return { ...graphView.capture(disk), viewport: { ...state.viewport } };
+      },
+      restore(entry) {
+        graphView.restore(entry);
+        Object.assign(state.viewport, entry.viewport);
+        sanitizeUiSelection();
+        syncInspectorTabsVisual();
+        dom.poolSearch.value = ui.poolSearch || '';
+      },
+      lost: entry => entry.selectedNodeIds?.some(id => !ui.selectedNodeIds.has(id))
+    },
     cycle, level, progression, economy, behavior, interfaceEditor,
     getState: () => state, escapeHtml, project: () => current.id, toast: showToast,
-    manageCapsule(id) {
-      if (!capsule(id)) return showToast('胶囊已删除');
-      ui.poolGroupFilter = 'all';
-      ui.poolSearch = dom.poolSearch.value = '';
-      ui.collapsed.delete(capsule(id).groupId || '');
-      selectSingleNode(id, true);
-      workspace.reveal('right');
-    },
     onSwitch() {
       ui.spacePressed = false;
       dom.canvasViewport.classList.remove('is-panning');
@@ -4383,14 +4449,7 @@
     locate: locateCapsule
   });
   function locateCapsule(id) {
-    workspace.graph();
-    ui.poolGroupFilter = 'all';
-    ui.poolSearch = dom.poolSearch.value = '';
-    if (instancesOf(id).length) return locateNodeOnCanvas(id);
-    ui.collapsed.delete(capsule(id)?.groupId || '');
-    workspace.reveal('left');
-    selectSingleNode(id, true);
-    dom.poolList.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
+    workspace.navigate({ area: 'graph', kind: 'reference', id });
   }
 
   const exchangeHost = {
@@ -4432,13 +4491,14 @@
           else restoreProject(newRecord(next));
         } else {
           const saved = store ? await store.commit({ ...current, data: next }) : null;
+          const previous = workspace.checkpoint();
           pushHistory();
           state = next;
           if (saved) current = saved;
           revision++;
           if (saved) committed = revision;
           Object.assign(ui, createUi());
-          workspace.reset();
+          workspace.reset(previous);
           renderAll();
         }
         if (!store) {
@@ -4446,8 +4506,11 @@
           report('临时会话，请另存', true);
         } else report('已自动保存');
         if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
-        if (ctx.d.workspace === 'behavior') behavior.imported(ctx);
         workspace.switchTo(ctx.d.workspace);
+        if (ctx.d.workspace === 'behavior') {
+          behavior.imported(ctx);
+          behavior.draw();
+        }
         if (ctx.d.workspace === 'cycle') document.querySelector('#cycle-tools [data-cmd=fit]')?.click();
         if (ctx.d.workspace === 'graph') fitView();
         if (ctx.d.workspace === 'progression') progression.afterImport(ctx);

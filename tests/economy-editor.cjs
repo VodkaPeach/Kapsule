@@ -346,8 +346,10 @@ async function create(p) {
   await p.keyboard.insertText(' * [每秒');
   await p.locator('#ec-hints button').first().click();
   assert.equal(await p.inputValue(field('formula')), '[潜水时长] * [每秒耗氧]');
-  p.once('dialog', (d) => d.dismiss());
   await p.click('[data-area=progression]');
+  assert(await p.isVisible('#progression-area'));
+  assert.match(await p.innerText('#ia-drafts'), /1/);
+  await p.click('#ia-prev');
   assert.equal(await p.getAttribute('[data-area=economy]', 'aria-pressed'), 'true');
   assert.equal(await p.inputValue(field('formula')), '[潜水时长] * [每秒耗氧]');
   assert.match(await p.textContent('.ec-live'), /60 点/);

@@ -165,7 +165,17 @@
       Object.assign(state, initial());
       for (const h of hooks) h.reset?.();
     }
+    let modified = null;
+    area.addEventListener('input', event => {
+      const form = event.target.closest('form[data-lab-form]');
+      if (form && event.target.type !== 'search') modified = form;
+    });
+    function canLeave() {
+      return !modified?.isConnected || !active() ||
+        confirm('当前数值工具还有未提交的表单。离开会放弃本次输入，确定离开？');
+    }
     function suspend() {
+      modified = null;
       invalidate();
       for (const h of hooks) h.suspend?.();
     }
@@ -703,6 +713,8 @@
       active,
       go,
       sync,
+      ...K.scene(state, 'ids deps widths layoutName', 'search'),
+      canLeave,
       suspend,
       library,
       inspector,

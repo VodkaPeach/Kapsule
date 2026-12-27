@@ -1,0 +1,165 @@
+'use strict';
+(() => {
+  const index = rows => new Map(rows.map(r => [r.id, r]));
+  // A location carries only identity. Recompute paths, owners and visible names from live data.
+  K.address = ({ area, kind, id, owner }) => owner ? { area, kind, id, owner } : { area, kind, id };
+  K.addressKey = t => JSON.stringify([t.area, t.kind, t.owner || '', t.id]);
+  K.eachTarget = function* (s, only) {
+    const items = index(s.items);
+    const title = id => items.get(id)?.title;
+    const path = (...parts) => parts.filter(Boolean).join(' / ');
+    function target(area, kind, row, label, name, path, refs = [], extra = {}) {
+      return {
+        area, kind, row, label, id: row.id, name: name || label, path,
+        refs: refs.length ? [...new Set(refs.filter(id => items.has(id)))] : [], ...extra
+      };
+    }
+    if (!only || only === 'graph') {
+      const groups = index(s.groups), instances = index(s.instances), types = index(s.relationTypes);
+      const systems = new Map(), counts = new Map();
+      for (const r of s.systems) {
+        yield target('graph', 'systems', r, '系统', r.name, '关系画布');
+        for (const id of r.nodeIds) systems.set(id, r.name);
+      }
+      for (const r of s.items)
+        yield target('graph', 'items', r, '胶囊', r.title, path('胶囊库', groups.get(r.groupId)?.name || '未分组'),
+          r.attrs?.filter(a => a.type === 'capsule').map(a => a.value));
+      for (const r of s.instances) {
+        const number = (counts.get(r.capsuleId) || 0) + 1;
+        counts.set(r.capsuleId, number);
+        yield target('graph', 'instances', r, '画布实例', r.name || title(r.capsuleId),
+          path(systems.get(r.id), `画布实例 ${number}`), [r.capsuleId]);
+      }
+      const endpoint = id => title(instances.get(id)?.capsuleId);
+      for (const r of s.edges)
+        yield target('graph', 'edges', r, '关系', r.label || types.get(r.relationTypeId)?.name,
+          path(endpoint(r.from), endpoint(r.to)));
+    }
+    if (!only || only === 'cycle') {
+      const d = s.cycle, phases = index(d.phases), owners = new Map();
+      for (const l of d.loops) {
+        yield target('cycle', 'loops', l, '环路', l.name, '核心循环', [], { loop: l.id });
+        for (const key of [...l.phases, ...l.flows]) if (!owners.has(key)) owners.set(key, l);
+      }
+      for (const r of d.phases)
+        yield target('cycle', 'phases', r, '阶段', r.name, owners.get(r.id)?.name || '全部阶段', r.capsules,
+          { loop: owners.get(r.id)?.id });
+      for (const r of d.flows)
+        yield target('cycle', 'flows', r, '流转', r.label || `${phases.get(r.from)?.name} → ${phases.get(r.to)?.name}`,
+          owners.get(r.id)?.name || '核心循环', r.media, { loop: owners.get(r.id)?.id });
+    }
+    if (!only || only === 'level') {
+      const d = s.levelDesign, levels = index(d.levels), floors = index(d.floors);
+      const layers = index(d.layers), objects = index(d.objects);
+      const labels = { levels: '关卡', floors: '空间层', layers: '图层', bookmarks: '关卡空间书签' };
+      for (const k of LD.collections) {
+        const spec = LD.records[k];
+        if (spec?.history || !['levels','floors','layers','objects','bookmarks'].includes(k) && !spec) continue;
+        for (const r of d[k] || []) {
+          const object = k === 'objects' ? r : objects.get(r.objectId || r.areaId || r.doorId);
+          const floor = k === 'floors' ? r : floors.get(r.floorId || object?.floorId);
+          const level = k === 'levels' ? r : levels.get(r.levelId || floor?.levelId);
+          const label = k === 'objects' ? LD.kinds[r.kind] : labels[k] || spec.label;
+          const refs = r.capsuleId ? [r.capsuleId] : [];
+          if (k === 'objects' && r.attrs) {
+            for (const attr of items.get(r.capsuleId)?.attrs || []) {
+              if (attr.type === 'capsule' && Object.hasOwn(r.attrs, attr.key)) refs.push(r.attrs[attr.key]);
+            }
+          }
+          if (spec) LD.references(k, r, (type, id) => { if (type === 'items') refs.push(id); });
+          const location = path(level?.name, floor?.name, layers.get(r.layerId)?.name);
+          yield target('level', k, r, label, r.name || title(r.capsuleId) || r.text,
+            location || '关卡设计', refs, {
+              levelId: level?.id, floorId: floor?.id, objectId: object?.id, bookmark: k === 'bookmarks'
+            });
+        }
+      }
+    }
+    if (!only || only === 'behavior') {
+      const d = s.behavior, owners = SB.owners(d), plans = index(d.behaviorPlans);
+      const machines = index(d.machines), states = index(d.states);
+      for (const k of SB.collections) {
+        if (!SB.references[k] || /History|Versions|Tasks|Reviews|Snapshots/.test(k)) continue;
+        for (const r of d[k]) {
+          const plan = plans.get(owners.plan(k, r));
+          const machine = machines.get(owners.chart(k, r) || plan?.mainId);
+          const bookmark = k === 'behaviorMarks' && r.kind === 'bookmark';
+          const refs = [r.capsuleId, r.targetCapsuleId];
+          if (k === 'behaviorInputs' && r.kind === 'capsule') refs.push(r.value);
+          const edge = k === 'transitions' && `${states.get(r.from)?.name} → ${states.get(r.to)?.name}`;
+          yield target('behavior', k, r, bookmark ? '行为画布书签' : SB.labels[k],
+            r.name || r.label || edge || title(r.capsuleId) || r.text, path(plan?.name, machine?.name) || '状态与行为',
+            refs, { planId: plan?.id, machineId: machine?.id, bookmark });
+        }
+      }
+    }
+    if (!only || only === 'progression') {
+      const a = PG.index(s);
+      for (const k of PG.collections) {
+        if (/History|Versions|Tasks|Reviews|Snapshots|Records/.test(k)) continue;
+        for (const r of a.d[k]) {
+          const node = a.owner(k, r), graph = a.growthGraphs.get(r.graphId || node?.graphId);
+          const ref = PG.target(k, r), refs = [r.capsuleId];
+          if (ref?.[1] === 'items') refs.push(r[ref[0]]);
+          yield target('progression', k, r, PG.labels[k], r.name || title(r.capsuleId) || r.label,
+            path(graph?.name, node?.name) || '成长与解锁', refs, {
+              graphId: k === 'growthGraphs' ? r.id : graph?.id, itemId: node?.id, bookmark: k === 'growthBookmarks'
+            });
+        }
+      }
+    }
+    if (!only || only === 'economy') {
+      const m = EC.byId(s);
+      for (const k of EC.collections) {
+        if (/History|Versions|Tasks|Reviews|Snapshots|Records|Proposals|Requests/.test(k)) continue;
+        for (const r of s.economy[k] || []) {
+          const refs = EC.refs(k, r, s.economy).filter(([kind]) => kind === 'items').map(a => a[1]);
+          const modelId = k === 'ecModels' ? r.id : r.modelId;
+          const caption = EC.display(m, k, r);
+          yield target('economy', k, r, EC.labels[k], caption === r.id ? null : caption,
+            path(m.ecModels.get(modelId)?.name, EC.labels[k]), refs, { modelId });
+        }
+      }
+    }
+    if (!only || only === 'mapping' || only === 'ui') {
+      const plans = s.controls?.plans || [], design = s.uiDesign;
+      if (only !== 'ui') for (const plan of plans) {
+        yield target('mapping', 'plans', plan, '操作方案', plan.name, '操作映射', [], { plan: plan.id });
+        for (const scene of plan.scenes)
+          yield target('mapping', 'scenes', scene, '操作场景', scene.name, plan.name, [], { owner: plan.id, plan: plan.id });
+        for (const b of plan.bindings) {
+          const refs = K.variants(b).flatMap(v => v.targets);
+          yield target('mapping', 'bindings', b, '操作绑定', b.base.keys.join(' + '), plan.name, refs,
+            { owner: plan.id, plan: plan.id, device: b.platform, key: b.base.keys[0] });
+        }
+        for (const node of plan.nodes.filter(n => !n.hud))
+          yield target('mapping', 'controls', node, '触屏控件', node.label || node.type, plan.name,
+            [node.capsuleId], { owner: plan.id, plan: plan.id, device: 'touch', key: node.id });
+      }
+      if (only !== 'mapping') {
+        const source = index(plans);
+        for (const sheet of design.uiPlans) {
+          const plan = sheet.recommendedId || sheet.sourceId;
+          yield target('ui', 'uiPlans', sheet, '界面方案', sheet.name, '界面设计', [], { sheet: sheet.id, plan });
+          const owner = source.get(sheet.sourceId) || sheet;
+          for (const node of owner.nodes || []) if (node.hud) {
+            const refs = [node.capsuleId, ...(node.slots || []).map(a => a.capsuleId || a)];
+            yield target('ui', 'hud', node, '界面元素', node.label || node.type, sheet.name,
+              refs, { owner: sheet.id, sheet: sheet.id, plan });
+          }
+        }
+        for (const plan of plans) {
+          const sheet = design.uiPlans.find(r => r.sourceId === plan.id || r.recommendedId === plan.id);
+          if (!sheet) continue;
+          for (const node of plan.nodes) if (!node.hud)
+            yield target('ui', 'control', node, '界面控件', node.label || node.type, path(sheet.name, plan.name),
+              [], { owner: plan.id, sheet: sheet.id, plan: plan.id });
+        }
+        for (const r of design.gameScenes)
+          yield target('ui', 'gameScenes', r, '游戏场景', r.name, '界面设计', [], { game: r.id });
+        for (const r of design.uiDevices)
+          yield target('ui', 'uiDevices', r, '预览设备', r.name, '界面设计', [], { device: r.id });
+      }
+    }
+  };
+})();

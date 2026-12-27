@@ -67,7 +67,7 @@ async function selection(p) {
   assert.equal(cur.ecDeliveries.length, 3);
   assert.equal(cur.ecDeliveries.at(-1).picks[0].columnId, cur.ecColumns[3].id);
   await reload(p);
-  await p.click('[data-area=economy]');
+  assert(await p.isVisible('#economy-area'));
   await desk(p, 'delivery');
   await pick(p, cur.ecDeliveries.at(-1).id);
   assert.match(await text(p), /预计耗氧/);

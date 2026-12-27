@@ -104,7 +104,7 @@
   #ia-pins button[data-move], #ia-pins button, #ia-recent button { min-width: 38px; min-height: 40px; }
 }
 #ia-query { min-width: 0; flex: 3; height: 36px; }
-#ia-panel header h2 { white-space: nowrap; flex: 0 0 auto; }
+#ia-panel header h2 { white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
 #ia-body .ia-results button {
   width: 100%;
   justify-content: space-between;
@@ -158,4 +158,57 @@
 @media (max-width: 520px) {
   .ia-tools { grid-column: 1/-1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .ia-tools h3 { grid-column: 1/-1; }
+}
+.topbar .workspace-nav .ia-arrow { width: 26px; flex: 0 0 26px; }
+.ia-arrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(135deg);
+}
+#ia-forward::before { transform: rotate(-45deg); }
+#ia-stay { color: var(--accent); background: var(--accent-soft); white-space: nowrap; flex: none; }
+@media (max-width: 560px) {
+  .topbar .workspace-nav { gap: 1px; }
+  .topbar .workspace-nav .ia-arrow { min-width: 26px; }
+}
+
+#ia-drafts { border: none; color: var(--warning-ink); background: var(--bg-subtle); white-space: nowrap; }
+.ia-draft { border-top: 1px solid var(--border-subtle); padding: 10px 8px; overflow-wrap: anywhere; }
+#ia-body .ia-draft h3 { font-size: 14px; font-weight: 600; color: var(--ink-primary); margin: 0 0 8px; }
+.ia-draft [role=alert] { color: var(--warning-ink); }
+.ia-draft summary { cursor: pointer; color: var(--ink-secondary); }
+.ia-draft textarea { margin-top: 8px; }
+#ia-body .ia-draft [data-draft=resume] { color: var(--accent); font-weight: 600; }
+#ia-body .ia-draft [data-draft=discard] { color: var(--danger); margin-left: auto; }
+@media (max-width: 460px) {
+  .topbar-left:has(#ia-drafts:not([hidden])) .brand { display: none; }
+  #ia-drafts { font-size: 11px; padding: 0 3px; }
+}
+
+#ia-mark-links { margin-top: 8px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; }
+#ia-body #ia-bookmarks { color: var(--ink-secondary); font-weight: 600; }
+#ia-body #ia-mark-links [data-quick-bookmark] { display: block; max-width: min(172px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ia-body #ia-mark-new, #ia-body #ia-mark-create, #ia-body [data-mark=link] { color: var(--accent); margin-left: auto; }
+#ia-body #ia-mark-form { display: grid; padding-inline: 8px; gap: 14px; }
+#ia-mark-form label { display: grid; gap: 5px; color: var(--ink-secondary); }
+#ia-body #ia-mark-save { background: var(--accent); color: white; padding-inline: 14px; }
+.ia-mark { border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap; }
+#ia-body .ia-mark [data-mark=open] {
+  flex: 1 1 260px; min-width: 0; align-items: flex-start; gap: 3px;
+  flex-direction: column; padding-block: 9px; overflow-wrap: anywhere;
+}
+.ia-mark [data-mark=open] small { color: var(--ink-muted); }
+.ia-mark [data-mark=open]:disabled small { color: var(--danger); }
+.ia-mark > .ia-row { margin-left: auto; flex-wrap: wrap; font-size: 12px; }
+#ia-body .ia-mark button:disabled:not([data-mark=open]) { opacity: .45; }
+#ia-body [data-references], #ia-body #ia-reference-source { color: var(--accent); flex: none; }
+#ia-body [data-visit], #ia-panel h2 { overflow-wrap: anywhere; min-width: 0; }
+
+#ia-body [data-next-refs] { color: var(--accent); }
+@media (max-width: 440px) {
+  #ia-body [data-visit] { align-items: flex-start; flex-direction: column; padding-block: 7px; gap: 2px; }
+  #ia-body [data-visit] small { margin: 0; text-align: left; }
 }

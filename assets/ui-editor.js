@@ -75,8 +75,9 @@
     }
     function adapt() {
       const state = source();
-      if (!s.sheet && !host.get().controls && host.get().uiDesign.uiPlans.length)
-        s.sheet = host.get().uiDesign.uiPlans[0].id;
+      const live = host.get();
+      if (!live.controls && live.uiDesign.uiPlans.length && !live.uiDesign.uiPlans.some(p => p.id === s.sheet))
+        s.sheet = live.uiDesign.uiPlans[0].id;
       c = U.context(state, s);
       if (!c.sheet || !c.scheme) return;
       if (s.device && !c.device && !Object.hasOwn(U.presets, s.device)) s.device = '';
@@ -323,7 +324,33 @@
     U.commands(E);
     U.gestures(E);
     new ResizeObserver(fitBoard).observe(stage);
-    return { draw, reset, leave, fromMapping, selection: () => ({ uiPlans: [s.sheet].filter(Boolean) }) };
+    return { draw, reset, leave, fromMapping,
+      locate(t) {
+        if (t.sheet) Object.assign(s, { sheet: t.sheet, plan: t.plan, game: '' });
+        if (t.position) {
+          const { x, y, z, game = '', device = '', plan = t.plan, rotated = false } = t.position;
+          Object.assign(s, { panX: x, panY: y, zoom: z, game, device, plan, rotated });
+        }
+        if (t.game) s.game = t.game;
+        if (t.device) s.device = t.device;
+        s.search = '';
+        s.selected = [];
+        if (t.kind === 'hud' || t.kind === 'control') {
+          const scope = host.get().uiDesign.uiLayouts.find(r => r.kind === t.kind && r.nodeId === t.id && r.created &&
+            (t.kind === 'hud' ? r.uiId === t.sheet : r.planId === t.plan));
+          if (scope) Object.assign(s, {
+            game: scope.gameId || '', device: scope.deviceId || '', plan: scope.planId || t.plan,
+            rotated: !!scope.rotated, sheet: scope.uiId || t.sheet
+          });
+          adapt();
+          s.selected = [U.viewId(c, t.row)];
+          host.reveal('right');
+        }
+        draw();
+        if (!t.position) fit();
+      },
+      ...K.scene(s, 'zoom panX panY scope selected tab image input snap sections safe plan sheet game device rotated', 'search masked'),
+      selection: () => ({ uiPlans: [s.sheet].filter(Boolean) }) };
   }
   U.createEditor = createEditor;
 })();

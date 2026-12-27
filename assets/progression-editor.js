@@ -304,6 +304,21 @@
         const key = first?.id || node?.after?.graphId || [...ctx.included.growthGraphs][0];
         if (key && e.a.growthGraphs.has(key)) open(key);
       },
+      locate(t) {
+        ui.view = 'graph';
+        ui.search = '';
+        ui.filter = null;
+        if (t.kind === 'growthBookmarks') {
+          ui.poses.set(t.graphId, { ...t.row.pose });
+          ui.filter = { ...t.row.filter, capsuleId: t.row.capsuleId || '' };
+          ui.density = t.row.density;
+        }
+        if (t.position) ui.poses.set(t.graphId, { ...t.position });
+        open(t.graphId || ui.graphId, t.itemId ? [t.itemId] : [], !!t.itemId);
+        if (t.itemId) host.reveal('right');
+      },
+      ...K.scene(ui, 'graphId view tab selected poses pathId density snap folded', 'search filter revealed'),
+      lost: point => point.selected?.some(id => !ui.selected.has(id)),
       selection: () => ({ id: ui.graphId, ids: [...ui.selected] })
     };
   }

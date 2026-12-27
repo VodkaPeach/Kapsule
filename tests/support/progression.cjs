@@ -16,7 +16,7 @@ async function open(browser, settings = {}) {
   await page.goto(pathToFileURL(path.resolve(__dirname, '../../index.html')).href);
   await ready(page);
   const activate = async () => {
-    await page.click('[data-area=progression]');
+    await require('../foundation.cjs').activate(page, 'progression');
     await page.waitForSelector('#pg-board');
   };
   await activate();

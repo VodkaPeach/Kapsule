@@ -97,7 +97,7 @@ async function check(p) {
   await p.click('#btn-redo');
   assert.deepEqual(await design(p), after.economy);
   await reload(p);
-  await p.click('[data-area=economy]');
+  assert(await p.isVisible('#economy-area'));
   await p.selectOption('[name=ecDesk]', 'studies');
   await tab(p, 'queue');
   await p.waitForSelector('[data-task-state=done]');

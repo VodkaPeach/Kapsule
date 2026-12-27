@@ -42,10 +42,13 @@
           <button type="button" class="icon-btn" id="ia-project" aria-label="工程管理面板" title="管理当前工程" aria-haspopup="dialog">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
           </button>
+          <button class="text-btn" type="button" id="ia-drafts" hidden></button>
           <span id="save-indicator" class="save-indicator" aria-live="polite">正在打开…</span>
         </div>
       </div>
       <nav aria-label="工作区" class="workspace-nav">
+        <button type="button" class="icon-btn ia-arrow" id="ia-back" title="后退到上一处编辑位置" aria-label="导航后退" disabled></button>
+        <button type="button" class="icon-btn ia-arrow" id="ia-forward" title="前进到下一处编辑位置" aria-label="导航前进" disabled></button>
         <button type="button" class="icon-btn" id="ia-prev" title="上一个工作区" aria-label="上一个工作区" disabled>
           <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3-4 4 4 4M2 7h15m-3 10 4-4-4-4m4 4H3"/></svg>
         </button>
@@ -135,6 +138,7 @@
         </button>
     </header>
     <div class="subbar">
+      <button type="button" id="ia-stay" class="text-btn" title="将临时查看的位置设为工作区的编辑位置" hidden>留在此处</button>
       <button id="btn-toggle-pool" class="icon-btn" type="button" title="折叠/展开胶囊库" aria-label="折叠或展开胶囊库">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
@@ -726,6 +730,10 @@
     <div id="ia-body"></div>
   </dialog>
   <script src="./assets/project-tools.js"></script>
+  <script src="./assets/local-drafts.js"></script>
+  <script src="./assets/navigation-history.js"></script>
+  <script src="./assets/navigation-targets.js"></script>
+  <script src="./assets/navigation-bookmarks.js"></script>
   <script src="./assets/navigation.js"></script>
   <script src="./assets/workspace.js"></script>
   <script src="./assets/exchange-format.js"></script>

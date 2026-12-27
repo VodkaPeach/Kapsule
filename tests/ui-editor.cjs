@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const tool = (k) => '[data-ui="' + k + '"]';
 const field = (k) => '[data-ui-field="' + k + '"]';
 const setting = (k) => '[data-ui-setting="' + k + '"]';
-const enter = (p) => p.click('[data-area=ui]');
+const enter = (p) => require('./foundation.cjs').activate(p, 'ui');
 const layer = (type) => '#ui-board [data-kind="' + type + '"]';
 const choose = (p, k, label) => p.selectOption(setting(k), { label });
 const state = (p) => p.evaluate(() => K.projectView.get());
@@ -96,6 +96,7 @@ async function sample(p) {
   assert.match(await p.getAttribute(layer('道具栏'), 'transform'), /translate\(420 /);
   assert.deepEqual((await state(p)).uiDesign, file.uiDesign);
   await upload(p, file);
+  await p.getByText(/已打开工程文件/).waitFor();
   await enter(p);
   await choose(p, 'game', '打捞');
   assert.equal(+(await width()), 90);

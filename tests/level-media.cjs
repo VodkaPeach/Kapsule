@@ -71,7 +71,7 @@ async function main(b) {
   const s = await state();
   assert.equal(s.snapshots[0].data.levelDesign.levelMedia.length, 3);
   await reload(p);
-  await p.click('[data-area=level]');
+  assert(await p.isVisible('#level-area'));
   assert.deepEqual(await state(), s);
   console.log('PASS image file, calibration, crop, icon adoption, image undo and persistence');
   const archive = await p.evaluate(async () => {

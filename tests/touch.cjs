@@ -1,4 +1,4 @@
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const { open, download, reload, upload, errors, library, command } = require('./foundation.cjs');
 const { action, change, view, capsule, create, dialog } = require('./mapping.cjs');
@@ -18,9 +18,14 @@ async function layout(p) {
   await view(p, 'touch');
   const a = await create(p, '突进'),
     b = await create(p, '手雷', 'item');
-  await p.dragAndDrop(capsule(a), '[data-screen]');
+  const drop = async id => {
+    await p.dragAndDrop(capsule(id), '[data-screen]');
+    // WebKit can finish the native drop without releasing Playwright's primary mouse button.
+    if (p.context().browser().browserType().name() === 'webkit') await p.mouse.up();
+  };
+  await drop(a);
   await drag(p, '[data-node]', -100, 0);
-  await p.dragAndDrop(capsule(b), '[data-screen]');
+  await drop(b);
   const initial = await plan(p);
   assert.deepEqual(
     initial.nodes.map((n) => n.type),
@@ -131,6 +136,8 @@ async function gestures(p, ids) {
 }
 async function media(p, ids) {
   await view(p, 'touch');
+  assert.equal(await p.inputValue(change('editScope')), 'device');
+  await p.selectOption(change('editScope'), 'base');
   const original = await plan(p);
   const image = await p.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -195,9 +202,11 @@ async function media(p, ids) {
     await p.evaluate(async (type) => {
       const dt = new DataTransfer();
       const canvas = document.createElement('canvas');
-      const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, type === 'drop' ? 'image/jpeg' : 'image/webp')
-      );
+      // WebKit can decode WebP but canvas.toBlob('image/webp') falls back to PNG.
+      const webp = 'UklGRkgAAABXRUJQVlA4WAoAAAAQAAAAAwAAAwAAQUxQSAkAAAABBxAREYiI/gcAVlA4IBgAAAAwAQCdASoEAAQAAUAmJaQAA3AA/v02aAA=';
+      const blob = type === 'drop'
+        ? await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg'))
+        : new Blob([Uint8Array.from(atob(webp), c => c.charCodeAt(0))], { type: 'image/webp' });
       dt.items.add(new File([blob], 'bg', { type: blob.type }));
       const event =
         type === 'paste'
@@ -270,7 +279,7 @@ async function archive(p, ids) {
   console.log('PASS #16 snapshot reversal, ZIP integrity, clean import, broken archive and cancelled save');
 }
 async function main() {
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await (process.env.LD_WEBKIT ? webkit.launch() : chromium.launch({ channel: 'chrome' }));
   try {
     const page = await open(browser);
     const ids = await layout(page);

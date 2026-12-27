@@ -394,8 +394,9 @@
       pressing = false;
       e.rememberChart();
       remember();
-      // Other workspaces can detach references in place while this editor is hidden.
-      e.lastDesign = null;
+      // Rebuild indexes after other editors touched references, but keep the current simulation step.
+      e.checkCache = new Map();
+      e.resetCharts?.();
       e.resetGraphics?.();
     }
     function reset() {
@@ -426,8 +427,7 @@
       ui.view = 'graph';
       ui.run = null;
       ui.trail = [];
-      host.switchTo('behavior');
-      host.reveal('right');
+
     }
     function imported(c) {
       restore();
@@ -514,9 +514,38 @@
       leave,
       reset,
       open,
+      locate(t, from) {
+        ui.query = ui.tableQuery = '';
+        ui.instance = '';
+        ui.origin = '';
+        if (t.kind === 'behaviorBindings' || t.kind === 'behaviorOverrides') {
+          open(t.row.capsuleId, t.row.objectId);
+          ui.origin = ['graph','level'].includes(from) ? from : '';
+          if (t.planId) ui.planId = t.planId;
+          return draw();
+        }
+        if (!t.machineId) return;
+        if (['states', 'transitions', 'behaviorSteps', 'behaviorMarks'].includes(t.kind)) {
+          locate(t.machineId, t.id, t.kind);
+          if (t.bookmark) e.setPose({ x: t.row.x, y: t.row.y, z: t.row.zoom || 1 }, true);
+          return;
+        }
+        goto(t.planId, t.machineId);
+        if (t.position) e.setPose(t.position);
+        if (t.kind === 'behaviorInputs') {
+          ui.inputId = t.id;
+          ui.detail = 'input';
+          host.reveal('right');
+          draw();
+        }
+      },
       imported,
       checkTask: e.checkTask,
       completeTask: e.completeTask,
+      ...K.scene(() => { restore(); return ui; },
+        [...savedKeys, 'ids', 'lines', 'mark', 'instance', 'poses', 'collapsed', 'detail', 'split', 'folds'].join(' '),
+        'query filter group used tableQuery origin originCapsule bottom'),
+      lost: point => (point.instance && !ui.instance) || point.ids?.some(id => !ui.ids.has(id)),
       selection: () => ({
         ids: [...(e.view ? e.v.ids : ui.ids)],
         behaviorPlans: ui.planId,

@@ -109,7 +109,8 @@ async function basic(browser) {
   for (const key of ['instances', 'edges', 'systems', 'cycle', 'controls'])
     assert.deepEqual(updated[key], original[key]);
   await reload(p);
-  await p.click('[data-area=level]');
+  assert(await p.isVisible('#level-area'));
+  assert.equal(await p.inputValue('#level-tools [data-bind=floor]'), other.floorId);
   assert.deepEqual(await state(), updated);
   console.log(
     'PASS drag, repeat, inherited speed and overrides, default impact, same-source and independent copies, cross-floor undo and reload'
@@ -159,6 +160,7 @@ async function basic(browser) {
   console.log(
     'PASS level UI export, duplicate preview, deletion confirmation, cancel, import snapshot and whole undo'
   );
+  await p.selectOption('#level-tools [data-bind=floor]', target.floorId);
   await cmd('outputs');
   const svg = String(await read(p, () => cmd('file', 'svg')));
   assert(svg.includes('<svg') && svg.includes('关口守卫') && svg.includes('驾驶室'));

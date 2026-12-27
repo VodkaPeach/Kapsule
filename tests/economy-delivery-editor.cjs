@@ -54,7 +54,7 @@ async function check(p) {
   await p.click('#btn-redo');
   assert.deepEqual(await design(p), after);
   await reload(p);
-  await p.click('[data-area=economy]');
+  assert(await p.isVisible('#economy-area'));
   await p.selectOption('[name=ecDesk]', 'delivery');
   await pick(p, after.ecDeliveries[2].id);
   assert.match((await download(p)).data.toString(), /28金币/);

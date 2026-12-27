@@ -30,7 +30,7 @@ const { open, errors, download, upload, reload } = require('./foundation.cjs');
     assert.equal(data.cycle.phases[0].name, '阶段一');
     assert.equal(data.cycle.loops[1].phases[0], data.cycle.phases[0].id);
     await reload(p);
-    await enter();
+    assert(await p.isVisible('#cycle-area'));
     assert.deepEqual((await download(p)).cycle, data.cycle);
     console.log('PASS cycle creation, curved flow edit, shared membership and reload');
     data.items.push({ id: 'c', title: '测试', groupId: null, attrs: [], tags: [] });

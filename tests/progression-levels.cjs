@@ -11,7 +11,7 @@ async function levels(browser) {
   await upload(p, raw);
   await p.getByText(/已打开工程文件/).waitFor();
   const area = async () => {
-    await p.click('[data-area=level]');
+    await require('./foundation.cjs').activate(p, 'level');
     await p.selectOption('#level-tools [name=view]', 'topology');
     const select = p.locator('#ld-right [data-ld="node"][data-val="' + id + '"]');
     if (await select.isVisible()) await select.click();

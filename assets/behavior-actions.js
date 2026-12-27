@@ -486,6 +486,7 @@
           ids: (e.view ? e.v.ids : ui.ids).size ? [...(e.view ? e.v.ids : ui.ids)] : [ui.planId]
         }),
       return: () => {
+        if (host.returnFromReference()) return;
         const from = ui.origin;
         ui.origin = '';
         if (from === 'graph' && ui.originCapsule) host.locate(ui.originCapsule);

@@ -101,7 +101,7 @@ async function check(p) {
     (await mapping()).map((a) => a.engine),
     ['Unity', 'Godot']
   );
-  await p.click('[data-area=economy]');
+  assert(await p.isVisible('#economy-area'));
   await p.selectOption('[name=ecDesk]', 'delivery');
   await tab(p, 'scope');
   await p.selectOption(control('scope'), 'all');

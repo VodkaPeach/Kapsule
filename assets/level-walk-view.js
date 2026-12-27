@@ -104,6 +104,21 @@
       e.walkUpdate?.(p);
       e.invalidate();
     }
+    const basis = ({ levelDesign, behavior, groups, items }) => ({ levelDesign, behavior, groups, items });
+    function mount() {
+      e.area.classList.add('ld-readonly', 'ld-walking');
+      e.bar.classList.add('ld-walking');
+      board.setAttribute('aria-label', '关卡走查');
+    }
+    e.restoreWalk = previous => {
+      previous.source = e.sc;
+      previous.playing = false;
+      previous.changed = JSON.stringify(basis(previous.w.s)) !== JSON.stringify(basis(e.sc.s));
+      session = ui.walk = previous;
+      ui.dock = 'walk';
+      mount();
+      e.host.pauseHistory(true);
+    };
     function enter() {
       const params = ui.nextWalk || {};
       delete ui.nextWalk;
@@ -113,7 +128,7 @@
         const journey = trip?.enabled !== false ? trip : null;
         const w =
           params.walk ||
-          new L.Walk(e.sc.s, {
+          new L.Walk(structuredClone(basis(e.sc.s)), {
             levelId: ui.levelId,
             floorId: ui.floorId,
             playerId: model?.id,
@@ -140,9 +155,7 @@
         e.toast(err.message);
         return false;
       }
-      e.area.classList.add('ld-readonly', 'ld-walking');
-      e.bar.classList.add('ld-walking');
-      board.setAttribute('aria-label', '关卡走查');
+      mount();
       board.focus({ preventScroll: true });
     }
     function leave() {
@@ -179,6 +192,8 @@
       leave,
       stale: () => session?.source !== e.sc,
       closeLabel: '退出走查',
+      tools: () => session?.changed ? '<span title="当前设计已有变化">原版本</span>' +
+        btn('walkLatest', '用最新设计重跑', 'walk') : '',
       html: () => panel.controls(e, session),
       mount: (root) => {
         const slider = root.querySelector('[name=walkScrub]');
@@ -189,6 +204,10 @@
         for (const k of ['controls', 'details', 'log', 'gauges', 'prompt']) delete p[k];
         refresh();
       }
+    };
+    actions.walkLatest = () => {
+      if (confirm('按最新设计从起点走查？当前走查进度会清空。'))
+        start(session.mode, { view: session.view, rate: session.rate, seed: session.w.seed });
     };
     e.startWalk = start;
     e.pauseWalk = pause;

@@ -12,7 +12,7 @@ suite(async (browser) => {
     }
   };
   const choose = async (button) => {
-    await p.click('[data-area=behavior]');
+    await require('./foundation.cjs').activate(p, 'behavior');
     await top('more');
     await cmd('jointSample', null, '.sb-menu');
     await form({}, button);
@@ -63,7 +63,7 @@ suite(async (browser) => {
   assert.deepEqual(after.levelDesign, src.levelDesign);
   assert.equal(after.behavior.behaviorOverrides[0].objectId, target.id);
   await reload(p);
-  await p.click('[data-area=level]');
+  assert(await p.isVisible('#level-area'));
   assert.deepEqual((await state()).behavior, after.behavior);
   const run = (k, v = '') => ld.cmd('walk' + k, v, '#ld-bottom');
   await ld.cmd('walk');
