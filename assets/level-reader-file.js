@@ -92,8 +92,9 @@
       /</g,
       '\\u003c'
     );
+    const joint = state.behavior ? [L.pathQuery, ...window.SB.readerModules] : [];
     const code = L.readerModules
-      .concat(L.readOnlyViewer)
+      .concat(joint, L.readOnlyViewer)
       .map((fn) => '(' + fn.toString() + ')();')
       .join('\n');
     const title = escape(opt.name);
@@ -117,6 +118,7 @@
 <aside><nav><button data-tab="info">属性</button><button data-tab="layers" id="layers">图层</button><button data-tab="report">记录</button></nav><div id="content"></div></aside></main>
 <noscript>请在启用 JavaScript 的浏览器中打开这份离线交付稿。</noscript>
 <script type="application/json" id="data">${data}</script><script nonce="${nonce}">'use strict';const K={esc:${escape.toString()}};
+${state.behavior ? 'window.WorkspaceIO={canonical:' + window.WorkspaceIO.canonical.toString() + '};' : ''}
 ${code}</script></body></html>`;
   }
   L.readerFile = readerFile;

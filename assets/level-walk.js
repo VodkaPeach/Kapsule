@@ -99,6 +99,7 @@ window.LD.readerModule(() => {
     }
     restart() {
       const q = (this.q = fresh(this.model, this.seed, this.s));
+      this.joint = window.SB?.joinWalk?.(this);
       this.frames = [];
       this.cursor = -1;
       this.log = [];
@@ -154,7 +155,7 @@ window.LD.readerModule(() => {
         const sc = L.scene(this.s, this.maps.floors.get(floor).levelId, floor);
         this.geometryCache.set(
           floor,
-          L.walkGeometry(sc, (o) => this.disabled(o))
+          L.walkGeometry(sc, (o) => this.disabled(o), this.joint?.controlled)
         );
       }
       const g = this.geometryCache.get(floor);
@@ -254,6 +255,7 @@ window.LD.readerModule(() => {
       this.cursor = index;
       this.q = save(this.frames[index].q);
       this.inputTick = this.frames[index].inputTick;
+      this.joint?.restore();
       this.version++;
       return true;
     }

@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB,
     L = window.LD;
   const senseKinds = { vision: '视觉', sound: '听觉', touch: '接触', distance: '距离', custom: '自定义' };
@@ -203,4 +203,4 @@
     teamMemory,
     senseIssue
   });
-})();
+});

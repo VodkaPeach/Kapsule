@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const randomModes = { uniform: '等概率', weighted: '加权', bag: '无放回', range: '数值或时长区间' };
   const targetSources = {
@@ -252,4 +252,4 @@
     scoreTarget,
     chooseTargets
   });
-})();
+});

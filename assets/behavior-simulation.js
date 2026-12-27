@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const stepUnits = {
     time: '按秒推进',
@@ -447,4 +447,4 @@
     }
   }
   Object.assign(B, { Simulation, stepUnits, nowPlus });
-})();
+});

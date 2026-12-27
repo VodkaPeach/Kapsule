@@ -1,6 +1,11 @@
 'use strict';
-(() => {
+(function behaviorModel() {
   const B = (window.SB = {});
+  B.readerModules = [behaviorModel];
+  B.readerModule = (factory) => {
+    B.readerModules.push(factory);
+    factory();
+  };
   const { id, byId } = window.LD;
   const labels = {
     behaviorPlans: '行为方案',
@@ -174,8 +179,19 @@
       prev = d.behaviorOverrides.find((r) => !r.objectSource && r.objectId === o.id);
     const { planId, initialId, values, plans: active } = fields;
     d.behaviorOverrides = d.behaviorOverrides.filter((r) => r.objectSource || r.objectId !== o.id);
-    if (!planId && !initialId && !values?.length && !active) return;
+    if (
+      !planId &&
+      !initialId &&
+      !values?.length &&
+      !active &&
+      !fields.walk &&
+      !(fields.walk === false && d.behaviorLinks.some((a) => a.overrideId === prev?.id))
+    ) {
+      if (prev) d.behaviorLinks = d.behaviorLinks.filter((a) => a.overrideId !== prev.id);
+      return;
+    }
     const r = { objectId: o.id, capsuleId: o.capsuleId };
+    if (fields.walk != null) r.walk = fields.walk;
     if (active) r.plans = [...active];
     if (planId) r.planId = planId;
     if (initialId) r.initialId = initialId;
@@ -185,10 +201,19 @@
   }
   function copyOverrides(d, ids) {
     for (const r of d.behaviorOverrides.slice())
-      if (!r.objectSource && ids.has(r.objectId))
-        d.behaviorOverrides.push({ ...structuredClone(r), id: id(), objectId: ids.get(r.objectId) });
+      if (!r.objectSource && ids.has(r.objectId)) {
+        const copy = append(d.behaviorOverrides, {
+          ...structuredClone(r),
+          id: id(),
+          objectId: ids.get(r.objectId)
+        });
+        for (const a of d.behaviorLinks.filter((a) => a.overrideId === r.id)) {
+          const link = append(d.behaviorLinks, { ...structuredClone(a), id: id(), overrideId: copy.id });
+          if (!a.objectSource && a.objectId && ids.has(a.objectId)) link.objectId = ids.get(a.objectId);
+        }
+      }
   }
-  function reconcile(s, keep) {
+  function reconcile(s, keep, keepLinks) {
     const d = s.behavior,
       objects = byId(s.levelDesign.objects);
     for (const k of collections)
@@ -196,7 +221,7 @@
         if (r.capsuleId && r.capsuleRef) delete r.capsuleRef;
         if (r.chartRef && r[chartFields[k]]) delete r.chartRef;
       }
-    if (!d?.behaviorOverrides.length) return;
+    if (!d?.behaviorOverrides.length) return d && B.repairLinks(s, keepLinks);
     const inputs = byId(d.behaviorInputs),
       states = byId(d.states);
     d.behaviorOverrides = d.behaviorOverrides.filter((r) => {
@@ -221,8 +246,9 @@
         r.plans = r.plans.filter((id) =>
           d.behaviorBindings.some((b) => subjectKey(b) === subjectKey(r) && b.planId === id)
         );
-      return r.planId || r.initialId || r.values || r.plans;
+      return r.planId || r.initialId || r.values || r.plans || r.walk != null;
     });
+    B.repairLinks(s, keepLinks);
   }
   // Field-level references are shared by copying, schema validation and workspace exchange.
   const references = {

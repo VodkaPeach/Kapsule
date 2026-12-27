@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const inheritedKinds = [
     'behaviorPlans',
@@ -293,4 +293,4 @@
   B.generation.push(
     '派生方案及其继承内容用 baseId 指向同一集合中直接父方案的原项，ownFields 仅列明本项主动覆盖的字段。省略的覆盖沿用父方案。不得构造继承环。'
   );
-})();
+});

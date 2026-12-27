@@ -192,6 +192,7 @@
               ui.origin === 'level' ? btn('return', '返回关卡', 'back') : ''
             )
         ) +
+        (p ? e.jointPanel(o, local) : '') +
         (inputs.length
           ? section(
               '实例参数',
@@ -591,7 +592,7 @@
         const a = B.effective(e.s, e.instance);
         const commit = () => {
           const samePlan = a.plan?.id === (v || a.inherited);
-          changeInstance((r) => ({ ...(samePlan ? r : {}), planId: v }));
+          changeInstance((r) => ({ ...(samePlan ? r : { walk: r.walk }), planId: v }));
           const effective = B.effective(e.s, e.instance);
           ui.planId = effective.plan?.id;
           ui.machineId = effective.machine?.id;

@@ -64,6 +64,23 @@
         '」的局部覆盖。方案「' +
         current.plan.name +
         '」、所有胶囊和其他实例只读。只返回一份 JSON，保留来源、任务及对象标识。不改的参数可以省略。',
+      ...(local?.walk
+        ? [
+            '本实例已接入关卡走查。以下联动只读。\n' +
+              JSON.stringify(
+                s.behavior.behaviorLinks
+                  .filter((a) => a.overrideId === local.id)
+                  .map(({ id, kind, inputId, stateId, stepId, key }) => ({
+                    id,
+                    kind,
+                    inputId,
+                    stateId,
+                    stepId,
+                    key
+                  }))
+              )
+          ]
+        : []),
       '允许设置的参数及当前生效值\n' +
         JSON.stringify(
           inputs.map((i) => ({ id: i.id, name: i.name, kind: i.kind, value: current.values.get(i.id) }))
@@ -142,7 +159,9 @@
         !after.objectSource &&
         after.objectId === task.objectId &&
         after.capsuleId === task.capsuleId &&
-        after.planId === before?.planId,
+        after.planId === before?.planId &&
+        after.walk === before?.walk &&
+        canonical(after.plans) === canonical(before?.plans),
       '回传会间接修改实例范围外的内容'
     );
     const others = (a) => (a?.values || []).filter((v) => !rights.inputIds.includes(v.inputId));

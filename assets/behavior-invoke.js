@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const statuses = { success: '成功', failure: '失败', running: '运行中', unknown: '无法判断' };
   const lookup = (vars, inputs) => {
@@ -301,4 +301,4 @@
     return { ...r, writes, result: r.result || r.status };
   }
   Object.assign(B, { invoke, tickTree, statuses });
-})();
+});

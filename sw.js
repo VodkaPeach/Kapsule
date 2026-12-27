@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v30';
+const CACHE_NAME = 'capsule-board-static-v31';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -92,6 +92,7 @@ const CORE_ASSETS = [
   './assets/behavior-derive.js',
   './assets/behavior-lab-model.js',
   './assets/behavior-test-model.js',
+  './assets/behavior-joint-model.js',
   './assets/behavior-versions.js',
   './assets/behavior-advanced-sample.js',
   './assets/behavior-run.js',
@@ -105,9 +106,11 @@ const CORE_ASSETS = [
   './assets/behavior-sim-states.js',
   './assets/behavior-sim-steps.js',
   './assets/behavior-sim-calls.js',
+  './assets/behavior-joint-slice.js',
   './assets/behavior-history.js',
   './assets/behavior-cases.js',
   './assets/behavior-experiment.js',
+  './assets/behavior-joint-sample.js',
   './assets/behavior-sample.js',
   './assets/projects.js',
   './assets/mapping.js',
@@ -193,6 +196,8 @@ const CORE_ASSETS = [
   './assets/level-report.js',
   './assets/level-cases.js',
   './assets/level-path.js',
+  './assets/behavior-navigation.js',
+  './assets/behavior-joint.js',
   './assets/level-rule-checks.js',
   './assets/level-analysis-checks.js',
   './assets/level-analysis-forms.js',
@@ -297,6 +302,7 @@ const CORE_ASSETS = [
   './assets/behavior-timing-view.js',
   './assets/behavior-config-ui.js',
   './assets/behavior-reuse-ui.js',
+  './assets/behavior-joint-ui.js',
   './assets/behavior-actions-ui.js',
   './assets/behavior-lab-forms.js',
   './assets/behavior-lab-map.js',

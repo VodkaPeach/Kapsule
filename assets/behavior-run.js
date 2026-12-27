@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const operators = { eq: '=', ne: '≠', gt: '>', gte: '≥', lt: '<', lte: '≤' };
   const predicates = {
@@ -14,7 +14,14 @@
   const seconds = (t) => Math.round(t * 1e6) / 1e6;
   function trigger(sc, t) {
     const event = sc.inputMap.get(t.eventId)?.name || '未设事件';
-    if (t.trigger === 'result') return '返回 ' + (t.result || '任意结果');
+    if (t.trigger === 'result')
+      return (
+        '返回 ' +
+        (B.statuses[t.result] ||
+          { timeout: '超时', blocked: '受阻', unreachable: '不可达' }[t.result] ||
+          t.result ||
+          '任意结果')
+      );
     if (t.trigger === 'condition') return '检查条件';
     if (t.trigger === 'timeout') return '超时 ' + (t.seconds || 0) + ' 秒';
     if (t.trigger === 'delay') return event + ' 后 ' + (t.seconds || 0) + ' 秒';
@@ -258,4 +265,4 @@
     return tick(sc, r, { ...pending.cmd, answers });
   }
   Object.assign(B, { operators, phases, fmt, seconds, trigger, condition, reason, begin, timers, tick, respond });
-})();
+});

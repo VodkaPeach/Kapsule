@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const conditionKinds = {
     all: '全部满足（AND）',
@@ -278,4 +278,4 @@
     inputValues,
     formulaSyntax
   });
-})();
+});

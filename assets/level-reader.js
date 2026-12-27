@@ -459,8 +459,18 @@
                   ? '步骤 ' + Math.min(q.pc + 1, w.journey.steps.length) + ' / ' + w.journey.steps.length
                   : '点地图前往目标位置');
         status =
-          [reason, q.last, fmt(q.distance) + ' 米', ...res].filter(Boolean).join(' · ') +
-          exposure(w.frames[w.cursor]);
+          [
+            reason,
+            ...(w.joint
+              ?.status()
+              .filter((a) => a.active && a.floorId === q.floorId)
+              .map((a) => a.name + ' · ' + a.rows.map((r) => r.state).join(' / ')) || []),
+            q.last,
+            fmt(q.distance) + ' 米',
+            ...res
+          ]
+            .filter(Boolean)
+            .join(' · ') + exposure(w.frames[w.cursor]);
       } else if (k)
         status =
           [lastLog(k.log, clock), ...k.resources.map((v, i) => v.name + ' ' + fmt(frame.resources[i]))]

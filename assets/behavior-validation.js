@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const string = (v) => typeof v === 'string',
     num = Number.isFinite;
@@ -285,4 +285,4 @@
     }
   }
   Object.assign(B, { accepts, fields, needs, validateRow, validate, types, check, object });
-})();
+});

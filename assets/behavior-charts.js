@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const chartNames = { state: '状态图', tree: '行为树', rules: '条件规则表', sequence: '时序图' };
   const chartType = (m) => m?.kind || 'state';
@@ -522,4 +522,4 @@
         if (ctx.plans.has(i.planId) && expressions.some((text) => text.includes('[' + i.name + ']')))
           ctx.inputs.add(i.id);
   });
-})();
+});

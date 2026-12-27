@@ -11,13 +11,13 @@ window.LD.readerModule(() => {
     );
   }
   // Sweep a translated footprint. Capsules split into a central strip and two round caps.
-  function travelBlock(world, start, end, model, ignore) {
+  function travelBlock(world, start, end, model, ignore, role = 'player') {
     const { w, h, shape } = model,
       r = Math.min(w, h) / 2;
     const test = (a, b, radius = 0) =>
       !boundaryAllows(world.sc.level.boundary, a, b, radius)
         ? { id: '', kind: 'boundary', name: '关卡边界' }
-        : L.blocked(world, a, b, 'player', ignore, radius);
+        : L.blocked(world, a, b, role, ignore, radius);
     if (shape === 'circle' || !shape) return test(start, end, r);
     const long = Math.max(w, h),
       half = long / 2 - (shape === 'capsule' ? r : 0);
@@ -34,10 +34,11 @@ window.LD.readerModule(() => {
     }
     return test(start, end);
   }
-  function walkGeometry(sc, disabled = () => false) {
-    const tracks = L.tracks(sc),
+  function walkGeometry(sc, disabled = () => false, controlled) {
+    const tracks = L.tracks(sc).filter((t) => !controlled?.has(t.actor.id)),
       doors = new Set(sc.d.passages.map((a) => a.doorId).filter((key) => sc.map.has(key)));
     const dynamic = new Set([...doors, ...tracks.map((t) => t.actor.id)]);
+    if (controlled) for (const id of controlled) if (sc.map.has(id)) dynamic.add(id);
     const regions = sc.rows.filter(
       (o) => placed(o) && (o.kind === 'area' || o.use === '触发区域' || o.use === '危险区域')
     );
@@ -64,6 +65,11 @@ window.LD.readerModule(() => {
       if (stamp === revision) return actors;
       stamp = revision;
       actors = L.poses(tracks, q.t);
+      if (controlled)
+        for (const o of q.joint.actors) {
+          if (o.floorId !== sc.floor.id || !controlled.has(o.id)) continue;
+          actors.set(o.id, { ...sc.map.get(o.id), x: o.x, y: o.y, angle: o.angle });
+        }
       for (const g of q.groups)
         for (const row of g.rows) if (row.floorId === sc.floor.id) actors.set(row.id, sc.data(row));
       for (const id of doors) {

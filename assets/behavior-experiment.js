@@ -201,7 +201,13 @@
       if (!exp.values?.length) throw Error('请指定实验参数的取值');
       params.unshift({ inputId: exp.inputId, values: exp.values });
     }
-    const axes = [exp.caseIds, options(exp.seeds), options(exp.plans), ...params.map((p) => p.values)];
+    const axes = [
+      exp.caseIds,
+      options(exp.seeds),
+      options(exp.plans),
+      options(exp.profiles),
+      ...params.map((p) => p.values)
+    ];
     const n = exp.repeats ?? 1;
     const total = axes.reduce((a, b) => a * b.length, n);
     if (!Number.isSafeInteger(total) || !total || !Number.isSafeInteger(n) || n < 1)
@@ -211,7 +217,7 @@
       at(index) {
         const repeat = (index % n) + 1;
         let i = Math.floor(index / n);
-        const [caseId, seed, planId, ...values] = axes.map((axis) => {
+        const [caseId, seed, planId, profile, ...values] = axes.map((axis) => {
           const value = axis[i % axis.length];
           i = Math.floor(i / axis.length);
           return value;
@@ -220,6 +226,7 @@
           caseId,
           actorId: exp.actorId,
           planId,
+          ...(profile ? { profile } : {}),
           trackId: exp.trackId,
           repeat,
           seed,
@@ -318,6 +325,7 @@
           inputId: 'behaviorInputs'
         }))
           if (variation[k]) variation[k] = id(t, variation[k]);
+        if (variation.profile) B.translate('behaviorExperiments', { profiles: [variation.profile] }, id);
         for (const p of variation.params || []) p.inputId = id('behaviorInputs', p.inputId);
         return { variation };
       });

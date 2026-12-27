@@ -74,7 +74,7 @@
             else delete r[field];
           }
         }
-      if (k === 'behaviorOverrides' && r.objectId) {
+      if ((k === 'behaviorOverrides' || k === 'behaviorLinks') && r.objectId) {
         const source = r.objectSource || c.m.source;
         const local = !r.capsuleRef && objectMatch(c, source, r.objectId);
         if (local) {
@@ -82,7 +82,7 @@
           delete r.objectSource;
         } else {
           r.objectSource = source;
-          c.warnings.push('实例覆盖待解析 · ' + r.objectId + '。未导入对应的关卡实例，保留原始身份。');
+          c.warnings.push((k === 'behaviorLinks' ? '移动目标' : '实例覆盖') + '待解析 · ' + r.objectId + '。未导入对应的关卡实例，保留原始身份。');
         }
       }
       return r;
@@ -228,6 +228,14 @@
           delete r.objectSource;
         }
       }
+    for (const r of out.behaviorLinks)
+      if (r.objectSource) {
+        const id = objectMatch(c, r.objectSource, r.objectId);
+        if (id) {
+          r.objectId = id;
+          delete r.objectSource;
+        }
+      }
     // Keep malformed incoming edits visible to validation. Repair only previously saved dependants.
     const before = new Map(out.behaviorOverrides.map((r) => [r.id, X.canonical(r)]));
     const inherited = B.propagate(out, c.m.original, { verify: true });
@@ -240,7 +248,7 @@
           ' 项）'
       );
     const keep = included.behaviorOverrides;
-    B.reconcile({ behavior: out, levelDesign: out }, keep);
+    B.reconcile({ behavior: out, levelDesign: out }, keep, included.behaviorLinks);
     const removed = before.size - out.behaviorOverrides.length;
     const changed = out.behaviorOverrides.filter((r) => before.get(r.id) !== X.canonical(r)).length;
     if (removed || changed)

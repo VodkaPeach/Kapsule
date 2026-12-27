@@ -1,0 +1,2452 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "level",
+  "source": "kapsule-engine-room",
+  "name": "沉船打捞 · 引擎室走查",
+  "levels": [
+    {
+      "id": "wreck",
+      "name": "沉船残骸",
+      "view": "top",
+      "unit": "米",
+      "meters": 1,
+      "grid": 1,
+      "major": 5,
+      "notes": "从船尾潜入货舱，带回驾驶室遗物。",
+      "status": "草图",
+      "tags": [
+        "打捞"
+      ]
+    }
+  ],
+  "floors": [
+    {
+      "id": "hold",
+      "name": "主舱层",
+      "levelId": "wreck",
+      "height": 0
+    },
+    {
+      "id": "deck",
+      "name": "上甲板",
+      "levelId": "wreck",
+      "height": 4
+    }
+  ],
+  "layers": [
+    {
+      "id": "hold0",
+      "floorId": "hold",
+      "name": "标注",
+      "order": 0
+    },
+    {
+      "id": "hold1",
+      "floorId": "hold",
+      "name": "事件与触发",
+      "order": 1
+    },
+    {
+      "id": "hold2",
+      "floorId": "hold",
+      "name": "路线",
+      "order": 2
+    },
+    {
+      "id": "hold3",
+      "floorId": "hold",
+      "name": "敌人与角色",
+      "order": 3
+    },
+    {
+      "id": "hold4",
+      "floorId": "hold",
+      "name": "道具与交互",
+      "order": 4
+    },
+    {
+      "id": "hold5",
+      "floorId": "hold",
+      "name": "障碍物",
+      "order": 5
+    },
+    {
+      "id": "hold6",
+      "floorId": "hold",
+      "name": "地形",
+      "order": 6
+    },
+    {
+      "id": "hold7",
+      "floorId": "hold",
+      "name": "参考底图",
+      "order": 7
+    },
+    {
+      "id": "deck0",
+      "floorId": "deck",
+      "name": "标注",
+      "order": 0
+    },
+    {
+      "id": "deck1",
+      "floorId": "deck",
+      "name": "事件与触发",
+      "order": 1
+    },
+    {
+      "id": "deck2",
+      "floorId": "deck",
+      "name": "路线",
+      "order": 2
+    },
+    {
+      "id": "deck3",
+      "floorId": "deck",
+      "name": "敌人与角色",
+      "order": 3
+    },
+    {
+      "id": "deck4",
+      "floorId": "deck",
+      "name": "道具与交互",
+      "order": 4
+    },
+    {
+      "id": "deck5",
+      "floorId": "deck",
+      "name": "障碍物",
+      "order": 5
+    },
+    {
+      "id": "deck6",
+      "floorId": "deck",
+      "name": "地形",
+      "order": 6
+    },
+    {
+      "id": "deck7",
+      "floorId": "deck",
+      "name": "参考底图",
+      "order": 7
+    }
+  ],
+  "objects": [
+    {
+      "id": "hold-deck",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "polygon",
+      "x": 35.5,
+      "y": 23,
+      "w": 61,
+      "h": 32,
+      "color": "#8ca4bc",
+      "fill": "#98aec7",
+      "fillOpacity": 0.11,
+      "points": [
+        [
+          -0.48360655737704916,
+          -0.09375
+        ],
+        [
+          -0.5,
+          -0.25
+        ],
+        [
+          -0.45081967213114754,
+          -0.40625
+        ],
+        [
+          -0.3524590163934426,
+          -0.5
+        ],
+        [
+          0.10655737704918032,
+          -0.5
+        ],
+        [
+          0.23770491803278687,
+          -0.46875
+        ],
+        [
+          0.3360655737704918,
+          -0.40625
+        ],
+        [
+          0.4180327868852459,
+          -0.28125
+        ],
+        [
+          0.48360655737704916,
+          -0.09375
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.4672131147540984,
+          0.125
+        ],
+        [
+          0.4016393442622951,
+          0.28125
+        ],
+        [
+          0.30327868852459017,
+          0.40625
+        ],
+        [
+          0.20491803278688525,
+          0.46875
+        ],
+        [
+          0.10655737704918032,
+          0.5
+        ],
+        [
+          -0.3524590163934426,
+          0.5
+        ],
+        [
+          -0.45081967213114754,
+          0.40625
+        ],
+        [
+          -0.5,
+          0.25
+        ],
+        [
+          -0.48360655737704916,
+          0.125
+        ]
+      ],
+      "use": "可通行空间",
+      "thickness": 0.22
+    },
+    {
+      "id": "hold-hull",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "polyline",
+      "x": 35.5,
+      "y": 23,
+      "w": 61,
+      "h": 32,
+      "color": "#50677e",
+      "points": [
+        [
+          -0.48360655737704916,
+          -0.09375
+        ],
+        [
+          -0.5,
+          -0.25
+        ],
+        [
+          -0.45081967213114754,
+          -0.40625
+        ],
+        [
+          -0.3524590163934426,
+          -0.5
+        ],
+        [
+          0.10655737704918032,
+          -0.5
+        ],
+        [
+          0.23770491803278687,
+          -0.46875
+        ],
+        [
+          0.3360655737704918,
+          -0.40625
+        ],
+        [
+          0.4180327868852459,
+          -0.28125
+        ],
+        [
+          0.48360655737704916,
+          -0.09375
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.4672131147540984,
+          0.125
+        ],
+        [
+          0.4016393442622951,
+          0.28125
+        ],
+        [
+          0.30327868852459017,
+          0.40625
+        ],
+        [
+          0.20491803278688525,
+          0.46875
+        ],
+        [
+          0.10655737704918032,
+          0.5
+        ],
+        [
+          -0.3524590163934426,
+          0.5
+        ],
+        [
+          -0.45081967213114754,
+          0.40625
+        ],
+        [
+          -0.5,
+          0.25
+        ],
+        [
+          -0.48360655737704916,
+          0.125
+        ]
+      ],
+      "thickness": 0.92,
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "hold-rib0-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 15,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib0-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 15,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib1-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 17.3,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib1-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 17.3,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib2-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 19.6,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib2-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 19.6,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib3-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 21.9,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib3-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 21.9,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib4-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 24.2,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib4-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 24.2,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib5-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 26.5,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib5-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 26.5,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib6-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 28.799999999999997,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib6-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 28.799999999999997,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib7-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 31.099999999999998,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib7-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 31.099999999999998,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib8-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 33.4,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib8-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 33.4,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib9-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 35.7,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib9-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 35.7,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib10-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 38,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib10-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 38,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib11-8",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 40.3,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "hold-rib11-38",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 40.3,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "entrance",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "area",
+      "x": 12,
+      "y": 23,
+      "name": "沉船入口",
+      "w": 14,
+      "h": 26,
+      "color": "#49769e",
+      "fillOpacity": 0.06,
+      "dashed": true,
+      "label": "always",
+      "node": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cargo",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "area",
+      "x": 30,
+      "y": 23,
+      "name": "货舱",
+      "w": 22,
+      "h": 29,
+      "color": "#257b99",
+      "fillOpacity": 0.06,
+      "dashed": true,
+      "label": "always",
+      "node": [
+        14,
+        0
+      ]
+    },
+    {
+      "id": "bridge",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "area",
+      "x": 49,
+      "y": 16,
+      "name": "驾驶室",
+      "w": 16,
+      "h": 12,
+      "color": "#5b75a4",
+      "fillOpacity": 0.06,
+      "dashed": true,
+      "label": "always",
+      "node": [
+        28,
+        -5
+      ]
+    },
+    {
+      "id": "engine",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "area",
+      "x": 49,
+      "y": 30,
+      "name": "引擎室",
+      "w": 16,
+      "h": 13,
+      "color": "#986930",
+      "fillOpacity": 0.06,
+      "dashed": true,
+      "label": "always",
+      "node": [
+        28,
+        5
+      ]
+    },
+    {
+      "id": "wall-1",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "wall",
+      "x": 19,
+      "y": 14.5,
+      "w": 0.01,
+      "h": 15,
+      "points": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "thickness": 0.55,
+      "color": "#536b85",
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "wall-2",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "wall",
+      "x": 19,
+      "y": 32.25,
+      "w": 0.01,
+      "h": 13.5,
+      "points": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "thickness": 0.55,
+      "color": "#536b85",
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "wall-3",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "wall",
+      "x": 41,
+      "y": 11,
+      "w": 0.01,
+      "h": 8,
+      "points": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "thickness": 0.55,
+      "color": "#536b85",
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "wall-4",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "wall",
+      "x": 41,
+      "y": 23.75,
+      "w": 0.01,
+      "h": 10.5,
+      "points": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "thickness": 0.55,
+      "color": "#536b85",
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "wall-5",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "wall",
+      "x": 41,
+      "y": 35.75,
+      "w": 0.01,
+      "h": 6.5,
+      "points": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "thickness": 0.55,
+      "color": "#536b85",
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "wall-6",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "wall",
+      "x": 50,
+      "y": 23,
+      "w": 18,
+      "h": 0.01,
+      "points": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "thickness": 0.55,
+      "color": "#536b85",
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "fish-a",
+      "floorId": "hold",
+      "layerId": "hold3",
+      "kind": "instance",
+      "x": 29,
+      "y": 22,
+      "areaId": "cargo",
+      "capsuleId": "fish",
+      "name": "巡游鱼 01"
+    },
+    {
+      "id": "fish-b",
+      "floorId": "hold",
+      "layerId": "hold3",
+      "kind": "instance",
+      "x": 52,
+      "y": 32,
+      "areaId": "engine",
+      "capsuleId": "fish",
+      "name": "巡游鱼 02",
+      "angle": 202,
+      "attrs": {
+        "移动速度": "1.1"
+      }
+    },
+    {
+      "id": "ray-a",
+      "floorId": "hold",
+      "layerId": "hold3",
+      "kind": "instance",
+      "x": 12,
+      "y": 29,
+      "areaId": "entrance",
+      "capsuleId": "ray"
+    },
+    {
+      "id": "door-a",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "kind": "instance",
+      "x": 19,
+      "y": 23.75,
+      "areaId": "entrance",
+      "capsuleId": "door"
+    },
+    {
+      "id": "door-b",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "kind": "instance",
+      "x": 41,
+      "y": 16.75,
+      "areaId": "bridge",
+      "capsuleId": "door"
+    },
+    {
+      "id": "door-c",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "kind": "instance",
+      "x": 41,
+      "y": 30.75,
+      "areaId": "engine",
+      "capsuleId": "door"
+    },
+    {
+      "id": "rock-a",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 4,
+      "y": 11,
+      "areaId": "",
+      "capsuleId": "rock",
+      "w": 5.5,
+      "h": 4.4
+    },
+    {
+      "id": "rock-b",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 3,
+      "y": 34,
+      "areaId": "",
+      "capsuleId": "rock"
+    },
+    {
+      "id": "rock-c",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 31,
+      "y": 27,
+      "areaId": "cargo",
+      "capsuleId": "rock"
+    },
+    {
+      "id": "rock-d",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 61,
+      "y": 9,
+      "areaId": "",
+      "capsuleId": "rock"
+    },
+    {
+      "id": "rock-e",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 65,
+      "y": 12,
+      "areaId": "",
+      "capsuleId": "rock",
+      "w": 2.6,
+      "h": 2
+    },
+    {
+      "id": "box-1",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 24,
+      "y": 15,
+      "areaId": "cargo",
+      "capsuleId": "box"
+    },
+    {
+      "id": "box-2",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 28,
+      "y": 15,
+      "areaId": "cargo",
+      "capsuleId": "box"
+    },
+    {
+      "id": "box-3",
+      "floorId": "hold",
+      "layerId": "hold5",
+      "kind": "instance",
+      "x": 36,
+      "y": 34,
+      "areaId": "cargo",
+      "capsuleId": "box"
+    },
+    {
+      "id": "stair-a",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "kind": "instance",
+      "x": 11,
+      "y": 17,
+      "areaId": "entrance",
+      "capsuleId": "ladder"
+    },
+    {
+      "id": "secret",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "kind": "instance",
+      "x": 51,
+      "y": 18,
+      "areaId": "bridge",
+      "capsuleId": "chest"
+    },
+    {
+      "id": "bottle-a",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "kind": "instance",
+      "x": 36,
+      "y": 14,
+      "areaId": "cargo",
+      "capsuleId": "oxygen"
+    },
+    {
+      "id": "diver-a",
+      "floorId": "hold",
+      "layerId": "hold3",
+      "kind": "instance",
+      "x": 54,
+      "y": 26,
+      "areaId": "engine",
+      "capsuleId": "diver",
+      "name": "下潜点",
+      "label": "always"
+    },
+    {
+      "id": "exit-a",
+      "floorId": "hold",
+      "layerId": "hold4",
+      "kind": "instance",
+      "x": 61,
+      "y": 26,
+      "areaId": "engine",
+      "capsuleId": "exit",
+      "name": "备用通道",
+      "label": "always"
+    },
+    {
+      "id": "turbine46",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "ellipse",
+      "x": 46,
+      "y": 27,
+      "w": 4,
+      "h": 4,
+      "color": "#839bb4",
+      "areaId": "engine"
+    },
+    {
+      "id": "blade460",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 46,
+      "y": 27,
+      "angle": 0,
+      "w": 3,
+      "h": 0.32,
+      "color": "#839bb4",
+      "areaId": "engine"
+    },
+    {
+      "id": "blade4660",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 46,
+      "y": 27,
+      "angle": 60,
+      "w": 3,
+      "h": 0.32,
+      "color": "#839bb4",
+      "areaId": "engine"
+    },
+    {
+      "id": "blade46120",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 46,
+      "y": 27,
+      "angle": 120,
+      "w": 3,
+      "h": 0.32,
+      "color": "#839bb4",
+      "areaId": "engine"
+    },
+    {
+      "id": "turbine51",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "ellipse",
+      "x": 51,
+      "y": 29,
+      "w": 4,
+      "h": 4,
+      "color": "#839bb4",
+      "areaId": "engine",
+      "name": "涡轮外壳",
+      "label": "never",
+      "blockEnemy": true,
+      "blockPlayer": true,
+      "blockSight": true
+    },
+    {
+      "id": "blade510",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 51,
+      "y": 29,
+      "angle": 0,
+      "w": 3,
+      "h": 0.32,
+      "color": "#839bb4",
+      "areaId": "engine"
+    },
+    {
+      "id": "blade5160",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 51,
+      "y": 29,
+      "angle": 60,
+      "w": 3,
+      "h": 0.32,
+      "color": "#839bb4",
+      "areaId": "engine"
+    },
+    {
+      "id": "blade51120",
+      "floorId": "hold",
+      "layerId": "hold6",
+      "kind": "rect",
+      "x": 51,
+      "y": 29,
+      "angle": 120,
+      "w": 3,
+      "h": 0.32,
+      "color": "#839bb4",
+      "areaId": "engine"
+    },
+    {
+      "id": "deck-deck",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "polygon",
+      "x": 35.5,
+      "y": 23,
+      "w": 61,
+      "h": 32,
+      "color": "#8ca4bc",
+      "fill": "#98aec7",
+      "fillOpacity": 0.11,
+      "points": [
+        [
+          -0.48360655737704916,
+          -0.09375
+        ],
+        [
+          -0.5,
+          -0.25
+        ],
+        [
+          -0.45081967213114754,
+          -0.40625
+        ],
+        [
+          -0.3524590163934426,
+          -0.5
+        ],
+        [
+          0.10655737704918032,
+          -0.5
+        ],
+        [
+          0.23770491803278687,
+          -0.46875
+        ],
+        [
+          0.3360655737704918,
+          -0.40625
+        ],
+        [
+          0.4180327868852459,
+          -0.28125
+        ],
+        [
+          0.48360655737704916,
+          -0.09375
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.4672131147540984,
+          0.125
+        ],
+        [
+          0.4016393442622951,
+          0.28125
+        ],
+        [
+          0.30327868852459017,
+          0.40625
+        ],
+        [
+          0.20491803278688525,
+          0.46875
+        ],
+        [
+          0.10655737704918032,
+          0.5
+        ],
+        [
+          -0.3524590163934426,
+          0.5
+        ],
+        [
+          -0.45081967213114754,
+          0.40625
+        ],
+        [
+          -0.5,
+          0.25
+        ],
+        [
+          -0.48360655737704916,
+          0.125
+        ]
+      ],
+      "use": "可通行空间",
+      "thickness": 0.22
+    },
+    {
+      "id": "deck-hull",
+      "floorId": "deck",
+      "layerId": "deck5",
+      "kind": "polyline",
+      "x": 35.5,
+      "y": 23,
+      "w": 61,
+      "h": 32,
+      "color": "#50677e",
+      "points": [
+        [
+          -0.48360655737704916,
+          -0.09375
+        ],
+        [
+          -0.5,
+          -0.25
+        ],
+        [
+          -0.45081967213114754,
+          -0.40625
+        ],
+        [
+          -0.3524590163934426,
+          -0.5
+        ],
+        [
+          0.10655737704918032,
+          -0.5
+        ],
+        [
+          0.23770491803278687,
+          -0.46875
+        ],
+        [
+          0.3360655737704918,
+          -0.40625
+        ],
+        [
+          0.4180327868852459,
+          -0.28125
+        ],
+        [
+          0.48360655737704916,
+          -0.09375
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.4672131147540984,
+          0.125
+        ],
+        [
+          0.4016393442622951,
+          0.28125
+        ],
+        [
+          0.30327868852459017,
+          0.40625
+        ],
+        [
+          0.20491803278688525,
+          0.46875
+        ],
+        [
+          0.10655737704918032,
+          0.5
+        ],
+        [
+          -0.3524590163934426,
+          0.5
+        ],
+        [
+          -0.45081967213114754,
+          0.40625
+        ],
+        [
+          -0.5,
+          0.25
+        ],
+        [
+          -0.48360655737704916,
+          0.125
+        ]
+      ],
+      "thickness": 0.92,
+      "use": "墙体",
+      "blockPlayer": true,
+      "blockEnemy": true,
+      "blockSight": true,
+      "blockShot": true
+    },
+    {
+      "id": "deck-rib0-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 15,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib0-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 15,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib1-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 17.3,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib1-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 17.3,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib2-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 19.6,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib2-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 19.6,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib3-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 21.9,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib3-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 21.9,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib4-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 24.2,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib4-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 24.2,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib5-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 26.5,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib5-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 26.5,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib6-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 28.799999999999997,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib6-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 28.799999999999997,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib7-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 31.099999999999998,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib7-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 31.099999999999998,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib8-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 33.4,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib8-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 33.4,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib9-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 35.7,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib9-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 35.7,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib10-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 38,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib10-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 38,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib11-8",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 40.3,
+      "y": 8,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "deck-rib11-38",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "rect",
+      "x": 40.3,
+      "y": 38,
+      "w": 1.4,
+      "h": 0.52,
+      "color": "#66819b",
+      "fillOpacity": 0.75
+    },
+    {
+      "id": "stern",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "area",
+      "x": 17,
+      "y": 23,
+      "name": "后甲板",
+      "w": 22,
+      "h": 24,
+      "color": "#49769e",
+      "fillOpacity": 0.06,
+      "dashed": true,
+      "label": "always",
+      "node": [
+        0,
+        13
+      ]
+    },
+    {
+      "id": "bow",
+      "floorId": "deck",
+      "layerId": "deck6",
+      "kind": "area",
+      "x": 44,
+      "y": 23,
+      "name": "前甲板",
+      "w": 30,
+      "h": 25,
+      "color": "#257b99",
+      "fillOpacity": 0.06,
+      "dashed": true,
+      "label": "always",
+      "node": [
+        14,
+        13
+      ]
+    },
+    {
+      "id": "fish-c",
+      "floorId": "deck",
+      "layerId": "deck3",
+      "kind": "instance",
+      "x": 39,
+      "y": 26,
+      "areaId": "bow",
+      "capsuleId": "fish",
+      "name": "巡游鱼 03"
+    },
+    {
+      "id": "rock-f",
+      "floorId": "deck",
+      "layerId": "deck5",
+      "kind": "instance",
+      "x": 50,
+      "y": 20,
+      "areaId": "bow",
+      "capsuleId": "rock"
+    },
+    {
+      "id": "box-4",
+      "floorId": "deck",
+      "layerId": "deck5",
+      "kind": "instance",
+      "x": 20,
+      "y": 26,
+      "areaId": "stern",
+      "capsuleId": "box"
+    },
+    {
+      "id": "box-5",
+      "floorId": "deck",
+      "layerId": "deck5",
+      "kind": "instance",
+      "x": 20,
+      "y": 29,
+      "areaId": "stern",
+      "capsuleId": "box"
+    },
+    {
+      "id": "stair-b",
+      "floorId": "deck",
+      "layerId": "deck4",
+      "kind": "instance",
+      "x": 11,
+      "y": 17,
+      "areaId": "stern",
+      "capsuleId": "ladder"
+    },
+    {
+      "id": "bottle-b",
+      "floorId": "deck",
+      "layerId": "deck4",
+      "kind": "instance",
+      "x": 27,
+      "y": 19,
+      "areaId": "stern",
+      "capsuleId": "oxygen"
+    },
+    {
+      "id": "exit-b",
+      "floorId": "deck",
+      "layerId": "deck4",
+      "kind": "instance",
+      "x": 57,
+      "y": 23,
+      "areaId": "bow",
+      "capsuleId": "exit",
+      "label": "always"
+    }
+  ],
+  "levelMedia": [],
+  "passages": [
+    {
+      "id": "access",
+      "name": "进舱门",
+      "levelId": "wreck",
+      "from": "entrance",
+      "to": "cargo",
+      "doorId": "door-a",
+      "type": "水密门",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "bridgeDoor",
+      "name": "驾驶室门",
+      "levelId": "wreck",
+      "from": "cargo",
+      "to": "bridge",
+      "doorId": "door-b",
+      "type": "水密门",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "engineDoor",
+      "name": "引擎室门",
+      "levelId": "wreck",
+      "from": "cargo",
+      "to": "engine",
+      "doorId": "door-c",
+      "type": "水密门",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "steps",
+      "name": "后舷梯",
+      "levelId": "wreck",
+      "from": "entrance",
+      "to": "stern",
+      "doorId": "stair-a",
+      "type": "舷梯",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    },
+    {
+      "id": "deckPath",
+      "name": "甲板走道",
+      "levelId": "wreck",
+      "from": "stern",
+      "to": "bow",
+      "doorId": "",
+      "type": "走道",
+      "initial": "open",
+      "cost": 1,
+      "oneWay": false
+    }
+  ],
+  "portals": [
+    {
+      "id": "escape",
+      "name": "备用通道",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "x": 61,
+      "y": 26,
+      "objectId": "exit-a",
+      "enabled": false,
+      "returnable": false,
+      "mode": "撤离",
+      "areaId": "engine"
+    }
+  ],
+  "kits": [
+    {
+      "id": "store",
+      "name": "货舱掩体",
+      "category": "沉船",
+      "members": [
+        {
+          "id": "a",
+          "kind": "instance",
+          "capsuleId": "box",
+          "x": -2,
+          "y": -2,
+          "layerName": "障碍物"
+        },
+        {
+          "id": "b",
+          "kind": "instance",
+          "capsuleId": "box",
+          "x": 2,
+          "y": -2,
+          "layerName": "障碍物"
+        },
+        {
+          "id": "c",
+          "kind": "instance",
+          "capsuleId": "rock",
+          "x": 0,
+          "y": 2,
+          "layerName": "障碍物"
+        }
+      ],
+      "links": []
+    }
+  ],
+  "palettes": [
+    {
+      "id": "utility",
+      "name": "沉船打捞",
+      "slots": [
+        {
+          "ref": "fish",
+          "type": "cap"
+        },
+        {
+          "ref": "ray",
+          "type": "cap"
+        },
+        {
+          "ref": "rock",
+          "type": "cap"
+        },
+        {
+          "ref": "box",
+          "type": "cap"
+        },
+        {
+          "ref": "door",
+          "type": "cap"
+        },
+        {
+          "ref": "oxygen",
+          "type": "cap"
+        },
+        {
+          "ref": "store",
+          "type": "kit"
+        }
+      ]
+    }
+  ],
+  "bookmarks": [],
+  "schemes": [],
+  "filters": [],
+  "versions": [],
+  "routes": [
+    {
+      "id": "watch",
+      "name": "货舱警戒线",
+      "color": "#cc5036",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "layerId": "hold2",
+      "mode": "pingpong",
+      "style": "polyline",
+      "speed": 1.5,
+      "points": [
+        {
+          "id": "w1",
+          "x": 29,
+          "y": 22,
+          "wait": 2,
+          "angle": 68
+        },
+        {
+          "id": "w2",
+          "x": 36,
+          "y": 22,
+          "wait": 2,
+          "angle": 120
+        },
+        {
+          "id": "w3",
+          "x": 36,
+          "y": 29,
+          "wait": 1,
+          "angle": 180
+        }
+      ]
+    },
+    {
+      "id": "engine-watch",
+      "name": "引擎室巡逻",
+      "color": "#bd7430",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "layerId": "hold2",
+      "mode": "pingpong",
+      "style": "polyline",
+      "speed": 1.5,
+      "points": [
+        {
+          "id": "e1",
+          "x": 52,
+          "y": 32,
+          "wait": 2,
+          "angle": 202
+        },
+        {
+          "id": "e2",
+          "x": 45,
+          "y": 32,
+          "wait": 2,
+          "angle": 190
+        },
+        {
+          "id": "e3",
+          "x": 45,
+          "y": 26,
+          "wait": 1,
+          "angle": 0
+        }
+      ]
+    }
+  ],
+  "patrols": [
+    {
+      "id": "watch-a",
+      "levelId": "wreck",
+      "name": "货舱值守",
+      "objectId": "fish-a",
+      "routeId": "watch",
+      "speedAttr": "移动速度"
+    },
+    {
+      "id": "watch-b",
+      "levelId": "wreck",
+      "name": "引擎室值守",
+      "objectId": "fish-b",
+      "routeId": "engine-watch",
+      "offset": 3.5,
+      "delay": 0,
+      "speedAttr": "移动速度"
+    }
+  ],
+  "generators": [],
+  "triggers": [
+    {
+      "id": "sound",
+      "name": "引爆声响诱饵",
+      "levelId": "wreck",
+      "enabled": true,
+      "once": true,
+      "event": {
+        "type": "timer",
+        "seconds": 1
+      },
+      "responses": [
+        {
+          "type": "emit",
+          "key": "近处声响"
+        },
+        {
+          "type": "delay",
+          "seconds": 3
+        },
+        {
+          "type": "emit",
+          "key": "照明开启"
+        },
+        {
+          "type": "delay",
+          "seconds": 3
+        },
+        {
+          "type": "emit",
+          "key": "照明关闭"
+        }
+      ],
+      "node": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "alarm",
+      "name": "警报后封锁引擎室",
+      "levelId": "wreck",
+      "enabled": true,
+      "once": true,
+      "event": {
+        "type": "custom",
+        "key": "引擎室警报"
+      },
+      "responses": [
+        {
+          "type": "state",
+          "key": "警报",
+          "value": true
+        },
+        {
+          "type": "delay",
+          "seconds": 2
+        },
+        {
+          "type": "close",
+          "target": {
+            "kind": "object",
+            "ref": "door-c"
+          }
+        }
+      ],
+      "node": [
+        18,
+        0
+      ]
+    },
+    {
+      "id": "safe",
+      "name": "恢复警戒",
+      "levelId": "wreck",
+      "enabled": true,
+      "once": true,
+      "event": {
+        "type": "custom",
+        "key": "恢复巡逻"
+      },
+      "responses": [
+        {
+          "type": "state",
+          "key": "警报",
+          "value": false
+        },
+        {
+          "type": "open",
+          "target": {
+            "kind": "object",
+            "ref": "door-c"
+          }
+        }
+      ],
+      "node": [
+        36,
+        0
+      ]
+    }
+  ],
+  "players": [
+    {
+      "name": "打捞员",
+      "w": 0.8,
+      "h": 0.8,
+      "shape": "circle",
+      "sight": 15,
+      "arc": 135,
+      "reach": 2.5,
+      "hearing": 9,
+      "remember": true,
+      "screenW": 32,
+      "screenH": 22,
+      "modes": [
+        {
+          "id": "swim",
+          "name": "巡游",
+          "speed": 3
+        },
+        {
+          "id": "rush",
+          "name": "加速",
+          "speed": 5
+        }
+      ],
+      "states": {
+        "警报": false
+      },
+      "attributes": {
+        "负重": 0
+      },
+      "resources": [
+        {
+          "key": "氧气",
+          "amount": 120,
+          "rate": 1
+        }
+      ],
+      "id": "salvager",
+      "levelId": "wreck",
+      "floorId": "hold",
+      "x": 54,
+      "y": 26,
+      "areaId": "engine",
+      "objectId": "diver-a",
+      "capsuleId": "diver",
+      "known": [
+        "secret",
+        "exit-a"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "lure",
+      "name": "异响、追踪与封舱",
+      "playerId": "salvager",
+      "levelId": "wreck",
+      "steps": [
+        {
+          "id": "watch",
+          "type": "wait",
+          "seconds": 4.5
+        },
+        {
+          "id": "dive",
+          "type": "move",
+          "floorId": "hold",
+          "x": 56,
+          "y": 30
+        },
+        {
+          "id": "return",
+          "type": "wait",
+          "seconds": 13
+        }
+      ]
+    }
+  ],
+  "cases": [],
+  "runs": [],
+  "reviews": [],
+  "deliveries": [
+    {
+      "id": "deck-sheet",
+      "levelId": "wreck",
+      "name": "货舱与撤离路线",
+      "views": [
+        "plane",
+        "topology"
+      ],
+      "floorIds": [
+        "hold"
+      ],
+      "include": {
+        "scale": true,
+        "names": true,
+        "routes": true,
+        "legend": true,
+        "ranges": true
+      },
+      "engine": "Godot",
+      "unit": 1
+    }
+  ],
+  "groups": [
+    {
+      "id": "enemy",
+      "name": "敌人",
+      "color": "#c04335"
+    },
+    {
+      "id": "parts",
+      "name": "关卡构件",
+      "color": "#506a85"
+    },
+    {
+      "id": "loot",
+      "name": "道具",
+      "fixedRole": "item",
+      "color": "#b45309"
+    }
+  ],
+  "items": [
+    {
+      "id": "fish",
+      "title": "巡游鱼",
+      "groupId": "enemy",
+      "tags": [
+        "巡逻"
+      ],
+      "appearance": {
+        "glyph": "fish",
+        "color": "#c44532",
+        "w": 3.6,
+        "h": 2.2,
+        "footprint": false,
+        "shape": "ellipse",
+        "ranges": [
+          {
+            "id": "sight",
+            "name": "警戒视野",
+            "purpose": "视觉",
+            "shape": "sector",
+            "block": "sight",
+            "radius": 13,
+            "arc": 86,
+            "follow": true,
+            "angle": 0,
+            "dx": 0,
+            "dy": 0,
+            "color": "#d65b36",
+            "opacity": 0.22
+          }
+        ]
+      },
+      "attrs": [
+        {
+          "key": "移动速度",
+          "value": "1.5",
+          "type": "quantity",
+          "unit": "m/s",
+          "pinned": true
+        }
+      ],
+      "engineRefs": [
+        {
+          "engine": "Godot",
+          "key": "res://salvage/patrol_fish.tscn"
+        },
+        {
+          "engine": "Unity",
+          "key": "Salvage/PatrolFish"
+        }
+      ]
+    },
+    {
+      "id": "ray",
+      "title": "伏击鳐",
+      "groupId": "enemy",
+      "tags": [
+        "巡逻"
+      ],
+      "appearance": {
+        "glyph": "ray",
+        "color": "#7645a1",
+        "w": 3.4,
+        "h": 3.4,
+        "footprint": false,
+        "shape": "ellipse",
+        "ranges": [
+          {
+            "id": "sound",
+            "name": "水声感知",
+            "purpose": "听觉",
+            "shape": "circle",
+            "block": "none",
+            "radius": 5,
+            "color": "#9061d8",
+            "opacity": 0.13
+          }
+        ]
+      },
+      "attrs": [
+        {
+          "key": "移动速度",
+          "value": "0.8",
+          "type": "quantity",
+          "unit": "m/s",
+          "pinned": true
+        }
+      ]
+    },
+    {
+      "id": "rock",
+      "title": "岩石",
+      "groupId": "parts",
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "rock",
+        "color": "#647b94",
+        "w": 4,
+        "h": 3,
+        "footprint": false,
+        "shape": "ellipse",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true,
+        "use": "遮蔽物"
+      },
+      "attrs": []
+    },
+    {
+      "id": "door",
+      "title": "水密门",
+      "groupId": "parts",
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "door",
+        "color": "#087e87",
+        "w": 1.55,
+        "h": 3.5,
+        "footprint": false,
+        "shape": "rect"
+      },
+      "attrs": []
+    },
+    {
+      "id": "box",
+      "title": "货箱",
+      "groupId": "parts",
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "box",
+        "color": "#7794ae",
+        "w": 2.7,
+        "h": 2.7,
+        "footprint": false,
+        "shape": "rect",
+        "blockPlayer": true,
+        "blockEnemy": true,
+        "blockSight": true,
+        "blockShot": true,
+        "use": "阻挡物"
+      },
+      "attrs": []
+    },
+    {
+      "id": "ladder",
+      "title": "舷梯",
+      "groupId": "parts",
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "stairs",
+        "color": "#536883",
+        "w": 2.5,
+        "h": 2.5,
+        "footprint": false,
+        "shape": "rect"
+      },
+      "attrs": []
+    },
+    {
+      "id": "exit",
+      "title": "撤离点",
+      "groupId": "parts",
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "exit",
+        "color": "#087d63",
+        "w": 2.4,
+        "h": 2.4,
+        "footprint": false,
+        "shape": "rect"
+      },
+      "attrs": []
+    },
+    {
+      "id": "chest",
+      "title": "遗物宝箱",
+      "groupId": "loot",
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "chest",
+        "color": "#b67210",
+        "w": 3.2,
+        "h": 2.2,
+        "footprint": false,
+        "shape": "rect"
+      },
+      "attrs": []
+    },
+    {
+      "id": "oxygen",
+      "title": "氧气瓶",
+      "groupId": "loot",
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "bottle",
+        "color": "#148a8b",
+        "w": 1.6,
+        "h": 2.8,
+        "footprint": false,
+        "shape": "rect"
+      },
+      "attrs": []
+    },
+    {
+      "id": "diver",
+      "title": "潜水员",
+      "groupId": null,
+      "tags": [
+        "沉船"
+      ],
+      "appearance": {
+        "glyph": "arrow",
+        "color": "#2563eb",
+        "w": 2,
+        "h": 2,
+        "footprint": false,
+        "shape": "rect"
+      },
+      "attrs": []
+    }
+  ]
+}

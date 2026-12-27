@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const valueKinds = {
     number: '小数',
@@ -629,4 +629,4 @@
   B.generation.push(
     'behaviorInputs.kind 可为 event、number、integer、flag、text、enum、time、point、direction、capsule、object、objects。scope 可为 parameter、attribute、shared、local、public。behaviorConditions 以 parentId 组织 all、any、not，ruleId 引用条件组。behaviorSenses、behaviorTargets、behaviorChannels、behaviorTeams、behaviorRandoms 与 behaviorEventFields 均写 planId 和 name。对象识别与已知位置分开，未配置全知时不能读取失去感知后的实时坐标。'
   );
-})();
+});

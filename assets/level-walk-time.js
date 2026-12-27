@@ -11,6 +11,7 @@ window.LD.readerModule(() => {
         if (t != null && t > q.t + eps) dt = Math.min(dt, t - q.t);
       };
       limit(q.queue[0]?.at);
+      limit(this.joint?.sim.nextDue());
       for (const state of q.generators.values()) if (state.enabled) limit(state.next);
       return dt;
     },

@@ -140,7 +140,8 @@
         draft.objects.find(B.isActor);
     if (!o) throw Error('请为该场景选择有效的比较对象');
     let trackId = opt.trackId;
-    const settings = [...structuredClone(opt.params || [])];
+    if (opt.profile) o.initialId = opt.profile.initialId || '';
+    const settings = structuredClone([...(opt.profile?.values || []), ...(opt.params || [])]);
     if (opt.inputId && opt.value !== undefined) settings.push({ inputId: opt.inputId, value: opt.value });
     const planId = opt.planId || o.solutionId || B.actorPlans(s, o)[0];
     if (opt.planId && !B.actorPlans(s, o).includes(planId)) {
@@ -179,6 +180,12 @@
       for (const a of settings) a.inputId = translate('behaviorInputs', a.inputId);
       if (trackId) trackId = translate('states', trackId);
     }
+    if (
+      opt.profile &&
+      o.initialId &&
+      B.find(d.states, o.initialId)?.machineId !== B.find(d.behaviorPlans, planId)?.mainId
+    )
+      throw Error('实例配置的初始状态与比较方案不符');
     for (const { inputId, value } of settings) {
       const field = B.find(d.behaviorInputs, inputId);
       if (!field || !B.actorPlans(s, o).includes(field.planId) || !B.accepts(field, value))

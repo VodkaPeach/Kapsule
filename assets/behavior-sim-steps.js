@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const policy = (a) => a.timerPolicy || (a.survive ? 'keep' : 'cancel');
   function nextStep(job) {
@@ -326,4 +326,4 @@
       finish(a.kind === 'describe' ? '说明' : undefined, { before: prev, value });
     }
   });
-})();
+});

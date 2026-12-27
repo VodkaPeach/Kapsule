@@ -336,6 +336,14 @@
       (values || [])
         .map((a) => (Array.isArray(a) ? a.join('、') : B.object(a) ? a.x + ', ' + a.y : String(a)))
         .join('\n');
+    const saved = original?.profiles || [];
+    const available = B.levelProfiles(l.e.s, l.e.plan.id);
+    const choices = [
+      ...saved,
+      ...available.filter(
+        (a) => !saved.some((b) => window.WorkspaceIO.canonical(a) === window.WorkspaceIO.canonical(b))
+      )
+    ].map((data, id) => ({ id, data, name: (id < saved.length ? '已保存 · ' : '当前 · ') + data.name }));
     const v = original || { caseIds: [l.caseId || cases[0].id] };
     dynamic(
       id ? '编辑批量实验' : '新建批量实验',
@@ -359,6 +367,15 @@
         ) +
         heading('对照方案（留空时沿用场景）') +
         pick('variant', d.behaviorPlans, v.plans) +
+        (choices.length
+          ? heading('对照关卡实例') +
+            pick(
+              'profile',
+              choices,
+              saved.map((_, i) => i)
+            ) +
+            note('保存所选实例的初始状态、参数与属性。对象引用和位置沿用测试场景。下方指定的取值优先。')
+          : '') +
         select('inputId', '对照参数', maybe(params, '使用场景初值'), v.inputId) +
         area('values', '参数取值（每行一个）', listOf(v.values)) +
         area(
@@ -382,6 +399,9 @@
       (v) => {
         v.caseIds = selected(v, 'case', cases);
         v.plans = selected(v, 'variant', d.behaviorPlans);
+        const profiles = selected(v, 'profile', choices).map((i) => choices[i].data);
+        if (profiles.length) v.profiles = structuredClone(profiles);
+        else delete v.profiles;
         v.seeds = [...new Set(strings(v.seeds))];
         if (!v.name.trim() || !v.caseIds.length) return '请填写名称并至少选择一个用例';
         if (v.inputId) v.values = parsed(B.find(params, v.inputId), v.values);

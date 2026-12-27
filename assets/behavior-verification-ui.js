@@ -84,6 +84,7 @@
         '方案',
         a.plans?.length ? a.plans.map((id) => B.find(l.e.d.behaviorPlans, id)?.name).join('、') : '沿用场景'
       ) +
+      (a.profiles?.length ? line('实例配置', a.profiles.map((v) => v.name).join('、')) : '') +
       line('种子', a.seeds?.join('、') || '沿用用例') +
       line('每组重复', a.repeats || 1) +
       ranges(l.e.d, a) +
@@ -170,6 +171,7 @@
       d = s.behavior;
     return [
       B.find(d.behaviorPlans, v.planId)?.name,
+      v.profile?.name,
       ...(v.params || []).map(
         (p) => (B.find(d.behaviorInputs, p.inputId)?.name || '参数') + ' ' + B.fmt(p.value)
       ),

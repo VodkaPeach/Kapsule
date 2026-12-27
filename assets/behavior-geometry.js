@@ -173,7 +173,12 @@
     if (a.kind === 'emit') return '发出 · ' + (input?.name || '未指定事件');
     if (a.kind === 'set') return (input?.name || '未指定参数') + ' ← ' + (a.expression || B.fmt(a.value));
     if (a.kind && a.kind !== 'describe')
-      return [B.operations[a.kind], input?.name, a.seconds != null ? a.seconds + ' 秒' : '', a.text]
+      return [
+        B.motions[a.travel] || B.operations[a.kind],
+        input?.name,
+        a.seconds != null ? a.seconds + ' 秒' : '',
+        a.text
+      ]
         .filter(Boolean)
         .join(' · ');
     return sc.caps?.get(a.capsuleId)?.title || a.capsuleRef?.name || a.text || '待完善';

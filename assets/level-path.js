@@ -1,6 +1,7 @@
 'use strict';
-(() => {
+(function pathQuery() {
   const L = window.LD;
+  L.pathQuery = pathQuery;
   const { xy, point, dist, hit, placed, byId, box, rect, pointAt } = L;
   const modes = {
     distance: '最短距离',
@@ -213,7 +214,7 @@
     const env = opt.environment || pathSpace(sc, opt),
       { model, world, notes, sensors } = env;
     const target = opt.targetId && sc.map.get(opt.targetId);
-    const blocker = (p, b) => L.travelBlock(world, p, b, model, model.objectId);
+    const blocker = env.blocker || ((p, b) => L.travelBlock(world, p, b, model, model.objectId));
     for (const [label, p] of [
       ['起点', start],
       ['终点', end]

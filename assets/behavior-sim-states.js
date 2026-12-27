@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const priority = (t) => t.priority ?? 50;
   const order = (a, b) => priority(b.t) - priority(a.t) || b.depth - a.depth || B.byOrder(a.t, b.t);
@@ -212,6 +212,7 @@
           return false;
         });
         if (o.motion?.serial === layer.serial) delete o.motion;
+        if (o.turn?.serial === layer.serial) delete o.turn;
         this.record('exit', '离开「' + n.name + '」', { state: n.id });
         this.notify(o, r, 'exit', { stateId: n.id });
       }
@@ -285,4 +286,4 @@
       this.onTransition?.(o, r, { from, to, edge });
     }
   });
-})();
+});

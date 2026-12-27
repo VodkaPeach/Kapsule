@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   // Expressions are data. Resolve only explicit inputs and pure functions; never evaluate JavaScript.
   const B = window.SB;
   function parseFormula(source) {
@@ -193,4 +193,4 @@
     for (const r of list) if ((point -= weight(r)) < 0) return r;
   };
   Object.assign(B, { parseFormula, calculate, formula, compare, random, pickWeighted });
-})();
+});

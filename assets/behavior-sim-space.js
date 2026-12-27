@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB,
     L = window.LD;
   const position = (o) => ({ x: o.x, y: o.y, angle: o.angle, speed: o.speed });
@@ -323,7 +323,7 @@
           const seen =
             r.given.get(key) ??
             (this.scene.mode === 'space' &&
-              B.senseHit(this.s, { ...o, stateId: r.at }, sense, target, this.world));
+              B.senseHit(this.s, { ...o, stateId: r.at }, sense, target, this.worldFor?.(o) || this.world));
           if (!prev && !seen) continue;
           const memo = B.perceive(sense, prev, { time, seen, target, start: B.seconds(time - q.dt) });
           if (!memo.known && !memo.tracking && !memo.level && !prev?.known) {
@@ -399,4 +399,4 @@
     }
   });
   B.sceneSpace = sceneSpace;
-})();
+});

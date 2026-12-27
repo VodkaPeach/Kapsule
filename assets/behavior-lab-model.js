@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const sceneKinds = ['behaviorScenes', 'behaviorObjects', 'behaviorSignals'];
   const stageTypes = {
@@ -439,4 +439,4 @@
   B.generation.push(
     '独立推演使用 behaviorScenes（planId、name、mode 为 logic 或 space）、behaviorObjects（同一 planId、sceneId、kind、name、x、y，solutionId 指向运行方案）和 behaviorSignals（同一 planId、sceneId、name、kind、time、receiverId）。time、interval 以秒计，count 包含首次。preset 为 true 时手动点选才发送。条件须连续成立的秒数写 held。步骤 timerPolicy 可选 cancel、keep、pause、restart、object。模拟对象位置属于场景初值。推演现场与日志不随方案回传。'
   );
-})();
+});

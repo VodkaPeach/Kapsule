@@ -70,6 +70,7 @@ window.LD.readerModule(() => {
       const q = this.q,
         levelId = ev.levelId || q.levelId;
       const event = { levelId, ...ev };
+      if (ev.type === 'custom') this.joint?.receive(event);
       if (ev.type === 'custom') this.note('signal', '事件 · ' + ev.key, { key: ev.key });
       for (const a of this.index.get(levelId + '/' + ev.type) || []) {
         if (a.event.type === 'stay' || a.event.type === 'timer') continue;
@@ -117,27 +118,30 @@ window.LD.readerModule(() => {
           for (const track of this.geometry(f.id).tracks) {
             if (this.disabled(track.actor)) continue;
             for (const v of track.arrivals(from, to, 128)) {
-              const { point: p } = v;
-              const event = {
-                type: 'arrival',
-                objectId: track.actor.id,
-                capsuleId: track.actor.capsuleId,
-                routeId: track.route.id,
-                pointId: p.id
-              };
-              if (p.behavior || p.actionId)
-                this.note(
-                  'behavior',
-                  this.name(track.actor.id) +
-                    ' · ' +
-                    [p.behavior, this.maps.items.get(p.actionId)?.title].filter(Boolean).join(' · '),
-                  { objectId: track.actor.id, pointId: p.id }
-                );
-              this.signal(event);
-              if (p.event) this.signal({ ...event, type: 'custom', key: p.event });
+              this.patrolArrival(track, v.point);
             }
           }
         }
+    },
+    patrolArrival(track, p) {
+      const event = {
+        type: 'arrival',
+        levelId: this.maps.floors.get(track.actor.floorId)?.levelId || this.q.levelId,
+        objectId: track.actor.id,
+        capsuleId: track.actor.capsuleId,
+        routeId: track.route.id,
+        pointId: p.id
+      };
+      if (p.behavior || p.actionId)
+        this.note(
+          'behavior',
+          this.name(track.actor.id) +
+            ' · ' +
+            [p.behavior, this.maps.items.get(p.actionId)?.title].filter(Boolean).join(' · '),
+          { objectId: track.actor.id, pointId: p.id }
+        );
+      this.signal(event);
+      if (p.event) this.signal({ ...event, type: 'custom', key: p.event });
     },
     fire(task) {
       const q = this.q,
@@ -304,7 +308,10 @@ window.LD.readerModule(() => {
       let budget = 512;
       while (!q.pending && !q.exited) {
         this.signalsDue();
-        if (!q.queue.length || q.queue[0].at > q.t + eps) break;
+        if (!q.queue.length || q.queue[0].at > q.t + eps) {
+          if (!this.joint?.settle() || q.pending || q.block) break;
+          if (!q.queue.length || q.queue[0].at > q.t + eps) break;
+        }
         if (--budget < 0) {
           q.queue = q.queue.filter((a) => a.at > q.t + eps);
           this.problem('同一时刻触发过多，请检查循环响应');
@@ -338,7 +345,8 @@ window.LD.readerModule(() => {
         this.note('choice', '选择 · ' + t.options[value].label, { stepId: t.id });
       } else {
         this.note('decision', (accept ? '确认 · ' : '跳过 · ') + t.text, { accepted: accept });
-        if (t.kind === 'condition') {
+        if (t.kind === 'behavior') this.joint.sim.answer(accept);
+        else if (t.kind === 'condition') {
           (t.task.answers ??= new Map()).set(t.path, accept);
           this.fire(t.task);
         } else if (t.kind === 'manual') {

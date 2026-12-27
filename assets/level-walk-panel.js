@@ -199,6 +199,30 @@
         .join('')
     );
   }
+  function behaviorStatus(w) {
+    if (!w.joint) return '';
+    return w.joint
+      .status()
+      .filter((a) => a.active && a.floorId === w.q.floorId)
+      .map((a) =>
+        section(
+          a.name,
+          a.rows
+            .map(
+              (r) =>
+                stat(r.plan, r.state) +
+                (r.target ? stat('当前目标', r.target) : '') +
+                r.timers.map((t) => stat(t.name || '行为计时', clock(t.left))).join('')
+            )
+            .join('') +
+            (a.mode ? stat('移动', a.mode) : '') +
+            (a.outcome ? stat('移动结果', a.outcome) : '') +
+            stat('当前位置', fmt(a.x, 1) + '，' + fmt(a.y, 1)),
+          true
+        )
+      )
+      .join('');
+  }
   function details(p) {
     const { w } = p,
       q = w.q,
@@ -209,7 +233,14 @@
       .rules('custom')
       .map((r) => r.event.key)
       .filter(Boolean);
+    if (w.joint)
+      for (const [id, links] of w.joint.links) {
+        const actor = w.joint.sim.actor(id);
+        if (actor.levelId !== q.levelId || !actor.active) continue;
+        for (const a of links) if (window.SB.inputLink(a) && w.joint.sim.run(actor, a.planId)) manual.push(a.key);
+      }
     return (
+      (['god', 'dual'].includes(p.view) ? behaviorStatus(w) : '') +
       section('随身物品', entries(q.items, (id) => w.maps.items.get(id)?.title) || note('空')) +
       section(
         '目标与状态',

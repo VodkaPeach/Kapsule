@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const blueprintKinds = [...B.historyKinds, 'behaviorBindings'];
   // A version is a closed document with its own identifiers. It contains no other versions or project history.
@@ -294,4 +294,4 @@
     keepPersonal,
     removePersonal
   });
-})();
+});

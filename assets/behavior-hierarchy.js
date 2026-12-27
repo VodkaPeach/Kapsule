@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   function initialChild(sc, r, n, entry, stack) {
     if (!n?.child || !n.linkId) return;
@@ -116,4 +116,4 @@
   }
   B.diagnostics.push(diagnose);
   Object.assign(B, { enterChild, proposeChild, stepCall, childEvents, pathOf });
-})();
+});

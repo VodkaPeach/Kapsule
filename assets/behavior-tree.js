@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   // The order field is the only order read by the runner. A diagram may be moved freely.
   const palette = {
@@ -155,4 +155,4 @@
     }
   });
   Object.assign(B, { palette, nodeLimit, node, tree, graft, wrap, extractTree, treeLayout });
-})();
+});

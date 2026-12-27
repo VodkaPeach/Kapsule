@@ -121,7 +121,7 @@ window.LD.readerModule(() => {
         }
       return list;
     }
-    return { at, arrivals, phases, visits, path, duration, delay, offset, route, job, actor };
+    return { at, arrivals, phases, visits, path, duration, delay, offset, route, job, actor, normal };
   }
   function tracks(sc) {
     const routes = L.byId(sc.d.routes);

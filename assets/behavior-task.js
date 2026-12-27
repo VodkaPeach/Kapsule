@@ -47,6 +47,7 @@
     'appearance',
     'engineRefs',
     'mappingColor',
+    'profiles',
     'objectSource'
   ]);
   function context(s, opt) {
@@ -67,6 +68,7 @@
   function fixedOwner(k, f) {
     return (
       ['sceneId', 'caseId', 'planId', 'machineId'].includes(f) ||
+      (k === 'behaviorExperiments' && f === 'profiles') ||
       (k === 'behaviorCells' && ['rowId', 'columnId'].includes(f)) ||
       (k === 'behaviorSteps' && ['stateId', 'transitionId'].includes(f)) ||
       (k === 'behaviorArgs' && ['stateId', 'nodeId', 'stepId', 'portId'].includes(f))

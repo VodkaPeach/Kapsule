@@ -37,6 +37,7 @@ const types = {
   ids: { ...list(id), uniqueItems: true },
   overrides: list(object({ inputId: id, value: ref('behaviorValue') }))
 };
+const profile = object({ name: types.name, initialId: id, values: types.overrides }, ['name', 'values']);
 const open = (properties) => ({ ...object(properties), additionalProperties: true });
 const stamp = { op: types.whole, time: types.seconds };
 const status = { enum: Object.keys(B.verdicts) };
@@ -44,6 +45,7 @@ Object.assign(types, {
   identityMap: list(object({ kind: { enum: ['items', 'groups', ...B.blueprintKinds] }, key: id, id })),
   path: list(id),
   literals: list(types.value),
+  profiles: list(profile),
   dimensions: list(object({ inputId: id, values: { ...list(types.value), minItems: 1 } })),
   trace: open({
     scene: id,
@@ -53,12 +55,15 @@ Object.assign(types, {
     events: list(open({ ...stamp, kind: id, text: types.text }))
   }),
   report: open({
-    config: open({ planId: id, caseIds: types.ids }),
+    config: {
+      ...open({ planId: id, caseIds: types.ids, profiles: list(profile) }),
+      required: ['planId', 'caseIds']
+    },
     samples: list(
       open({
         name: types.text,
         status,
-        variation: { type: 'object' },
+        variation: { type: 'object', properties: { profile, params: types.overrides } },
         results: list(open({ status, reason: types.text }))
       })
     ),

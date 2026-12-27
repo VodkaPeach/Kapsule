@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const messageTypes = {
     message: '消息',
@@ -89,4 +89,4 @@
       B.checkRow(add, '时序图', 'behaviorMessages', a, 'sequence', a.name + ' · ' + why);
   });
   Object.assign(B, { messageTypes, actor, message, timeline, traceOf, compareTimeline });
-})();
+});

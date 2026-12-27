@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const breakKinds = {
     enter: '进入状态',
@@ -57,6 +57,16 @@
   Object.assign(B.types, {
     path: (v) => Array.isArray(v) && v.every(B.types.id),
     literals: (v) => Array.isArray(v) && v.every(B.types.value),
+    profiles: (v) =>
+      Array.isArray(v) &&
+      v.every(
+        (a) =>
+          B.object(a) &&
+          Object.keys(a).every((k) => ['name', 'initialId', 'values'].includes(k)) &&
+          B.types.name(a.name) &&
+          (!Object.hasOwn(a, 'initialId') || B.types.id(a.initialId)) &&
+          B.types.overrides(a.values)
+      ),
     dimensions: (v) =>
       Array.isArray(v) &&
       v.every(
@@ -117,6 +127,7 @@
       B.object(v.config) &&
       B.types.id(v.config.planId) &&
       B.types.ids(v.config.caseIds) &&
+      (!Object.hasOwn(v.config, 'profiles') || B.types.profiles(v.config.profiles)) &&
       (!v.config.dimensions || B.types.dimensions(v.config.dimensions)) &&
       (!v.config.values || B.types.literals(v.config.values)) &&
       Array.isArray(v.samples) &&
@@ -125,6 +136,7 @@
           B.object(a) &&
           typeof a.name === 'string' &&
           B.object(a.variation) &&
+          (!Object.hasOwn(a.variation, 'profile') || B.types.profiles([a.variation.profile])) &&
           (!a.variation.params || B.types.overrides(a.variation.params)) &&
           (!a.covered || B.types.strings(a.covered)) &&
           (!a.first || (B.object(a.first) && B.types.seconds(a.first.time) && B.types.text(a.first.reason))) &&
@@ -225,6 +237,7 @@
     {
       ...common,
       trackId: 'ref',
+      profiles: 'profiles',
       dimensions: 'dimensions',
       caseIds: 'ids',
       seeds: 'strings',
@@ -298,6 +311,10 @@
   const multiple = { states: 'states', plans: 'behaviorPlans', caseIds: 'behaviorCases' };
   B.translators.push((k, r, resolve) => {
     if (!verifyKinds.includes(k)) return;
+    for (const a of r.profiles || []) {
+      if (a.initialId) a.initialId = resolve('states', a.initialId, 'profiles');
+      for (const p of a.values) p.inputId = resolve('behaviorInputs', p.inputId, 'profiles');
+    }
     for (const a of r.dimensions || []) a.inputId = resolve('behaviorInputs', a.inputId, 'dimensions');
     for (const [f, t] of Object.entries(multiple)) if (r[f]) r[f] = r[f].map((id) => resolve(t, id, f));
   });
@@ -327,6 +344,21 @@
               r.values.every((v) => B.accepts(i, v)),
               '实验参数类型不符'
             );
+        }
+        for (const a of r.profiles || []) {
+          if (a.initialId)
+            check(
+              maps.states.has(a.initialId) &&
+                maps.states.get(a.initialId).machineId === maps.behaviorPlans.get(r.planId).mainId,
+              '实例配置的初始状态不属于本方案主图'
+            );
+          for (const p of a.values) {
+            const i = maps.behaviorInputs.get(p.inputId);
+            check(
+              i?.planId === r.planId && B.profileInput(i) && B.accepts(i, p.value),
+              '实例配置的参数或属性无效'
+            );
+          }
         }
         if (r.dimensions)
           for (const a of r.dimensions)
@@ -360,6 +392,10 @@
           (k === 'behaviorBreaks' && gone('behaviorScenes', r.sceneId))
       );
       for (const r of d[k]) {
+        for (const a of r.profiles || []) {
+          if (gone('states', a.initialId)) delete a.initialId;
+          a.values = a.values.filter((v) => !gone('behaviorInputs', v.inputId));
+        }
         if (r.dimensions) r.dimensions = r.dimensions.filter((a) => !gone('behaviorInputs', a.inputId));
         for (const [f, t] of Object.entries(B.references[k])) if (gone(t, r[f])) delete r[f];
         for (const [f, t] of Object.entries(multiple))
@@ -422,7 +458,7 @@
   B.generation.push(
     'behaviorCases 用 planId、sceneId、duration 指定当前规则下的重跑范围。behaviorExpectations 用 caseId 与 actorId 关联预期，kind 可选 ' +
       Object.keys(expectKinds).join('、') +
-      '。start 和 end 为检查窗口，time 为检查时刻或时限，jitter 和 tolerance 分别为时间和数值容差。behaviorExperiments 用 caseIds、seeds、plans、inputId 与 values 组合对照。behaviorRecords 与 behaviorResults 为当时证据，默认不纳入任务，不能替写结果。'
+      '。start 和 end 为检查窗口，time 为检查时刻或时限，jitter 和 tolerance 分别为时间和数值容差。behaviorExperiments 用 caseIds、seeds、plans、profiles、inputId 与 values 组合对照。profiles 保存关卡实例当时的 name、可选 initialId、values，不包含关卡引用。behaviorRecords 与 behaviorResults 为当时证据，默认不纳入任务，不能替写结果。'
   );
   Object.assign(B, {
     breakKinds,
@@ -434,4 +470,4 @@
     testScopes,
     casesFor
   });
-})();
+});

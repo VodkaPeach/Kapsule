@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const modes = {
     first: '首条命中',
@@ -239,4 +239,4 @@
     decide,
     copyRules
   });
-})();
+});

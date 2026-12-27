@@ -189,6 +189,29 @@
     g.stroke();
     g.restore();
   }
+  function behaviorPaths(g, c, w, visible, trail) {
+    g.save();
+    g.strokeStyle = '#d5712d';
+    g.lineJoin = 'round';
+    g.lineWidth = 2.25;
+    for (const o of w.q.joint.actors) {
+      if (!w.joint.controlled.has(o.id) || !o.active || o.floorId !== w.q.floorId || !visible(w.object(o.id)))
+        continue;
+      if (trail) {
+        g.setLineDash([]);
+        g.beginPath();
+        for (const point of o.tracks) g.lineTo(...c.screen(point));
+        g.stroke();
+      }
+      if (!o.motion?.path?.length) continue;
+      g.setLineDash([5, 4]);
+      g.beginPath();
+      g.moveTo(...c.screen(xy(o)));
+      for (const point of o.motion.path) g.lineTo(...c.screen(point));
+      g.stroke();
+    }
+    g.restore();
+  }
   function paintWalk(g, c, p, opt, view = p.view) {
     const { w } = p,
       { q, model } = w,
@@ -260,6 +283,7 @@
           }
       L.paintActors(g, c, sc, config, known.values(), 'generated');
     }
+    if (god && w.joint) behaviorPaths(g, c, w, visible, p.trail);
     if (p.trail && god) trail(g, c, w, t.blue);
     if (god || p.mode === 'free') focusTargets(g, c, p, t);
     marker(g, c, w, t);

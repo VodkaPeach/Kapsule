@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const message = (m, kind, row) => {
     switch (kind) {
@@ -182,4 +182,4 @@
       );
     }
   });
-})();
+});

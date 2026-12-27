@@ -1086,6 +1086,9 @@
         },
         "behaviorResults": {
           "$ref": "#/$defs/behaviorIdList"
+        },
+        "behaviorLinks": {
+          "$ref": "#/$defs/behaviorIdList"
         }
       },
       "required": [],
@@ -2507,6 +2510,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/behaviorResults"
+      }
+    },
+    "behaviorLinks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/behaviorLinks"
       }
     }
   },
@@ -9771,6 +9780,44 @@
         "protected": {
           "type": "boolean"
         },
+        "travel": {
+          "enum": [
+            "move",
+            "follow",
+            "search",
+            "flee",
+            "return",
+            "pause"
+          ]
+        },
+        "backTo": {
+          "enum": [
+            "leave",
+            "nearest",
+            "next",
+            "start",
+            "spawn"
+          ]
+        },
+        "turnSpeed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "replan": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "onFailure": {
+          "enum": [
+            "stop",
+            "retry",
+            "return"
+          ]
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -9816,7 +9863,13 @@
               "timerPolicy",
               "interval",
               "count",
-              "protected"
+              "protected",
+              "travel",
+              "backTo",
+              "turnSpeed",
+              "tolerance",
+              "replan",
+              "onFailure"
             ]
           },
           "uniqueItems": true
@@ -10073,6 +10126,9 @@
           },
           "uniqueItems": true
         },
+        "walk": {
+          "type": "boolean"
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -10082,7 +10138,8 @@
               "initialId",
               "values",
               "capsuleRef",
-              "plans"
+              "plans",
+              "walk"
             ]
           },
           "uniqueItems": true
@@ -17580,6 +17637,45 @@
         "trackId": {
           "$ref": "#/$defs/behaviorRef"
         },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "initialId": {
+                "$ref": "#/$defs/behaviorId"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "inputId": {
+                      "$ref": "#/$defs/behaviorId"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/behaviorValue"
+                    }
+                  },
+                  "required": [
+                    "inputId",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          }
+        },
         "dimensions": {
           "type": "array",
           "items": {
@@ -17647,6 +17743,7 @@
               "notes",
               "order",
               "trackId",
+              "profiles",
               "dimensions",
               "seeds",
               "plans",
@@ -17959,6 +18056,45 @@
                     "$ref": "#/$defs/behaviorId"
                   },
                   "uniqueItems": true
+                },
+                "profiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "initialId": {
+                        "$ref": "#/$defs/behaviorId"
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "inputId": {
+                              "$ref": "#/$defs/behaviorId"
+                            },
+                            "value": {
+                              "$ref": "#/$defs/behaviorValue"
+                            }
+                          },
+                          "required": [
+                            "inputId",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "values"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -17984,7 +18120,64 @@
                     ]
                   },
                   "variation": {
-                    "type": "object"
+                    "type": "object",
+                    "properties": {
+                      "profile": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "initialId": {
+                            "$ref": "#/$defs/behaviorId"
+                          },
+                          "values": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "inputId": {
+                                  "$ref": "#/$defs/behaviorId"
+                                },
+                                "value": {
+                                  "$ref": "#/$defs/behaviorValue"
+                                }
+                              },
+                              "required": [
+                                "inputId",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "values"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "params": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "inputId": {
+                              "$ref": "#/$defs/behaviorId"
+                            },
+                            "value": {
+                              "$ref": "#/$defs/behaviorValue"
+                            }
+                          },
+                          "required": [
+                            "inputId",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    }
                   },
                   "results": {
                     "type": "array",
@@ -18040,6 +18233,94 @@
               "caseId",
               "experimentId",
               "identities"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "behaviorLinks": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "overrideId": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "planId": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "kind": {
+          "enum": [
+            "event",
+            "set",
+            "start",
+            "stop",
+            "emit",
+            "enter",
+            "exit",
+            "point",
+            "object",
+            "player"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "inputId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "value": {
+          "$ref": "#/$defs/behaviorValue"
+        },
+        "payload": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/behaviorId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/behaviorValue"
+          }
+        },
+        "stateId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "stepId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "objectId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "objectSource": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "px": {
+          "type": "number"
+        },
+        "py": {
+          "type": "number"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "key",
+              "enabled",
+              "inputId",
+              "value",
+              "payload",
+              "stateId",
+              "stepId",
+              "objectId",
+              "objectSource",
+              "px",
+              "py"
             ]
           },
           "uniqueItems": true
@@ -18214,7 +18495,8 @@
               "behaviorBreaks": false,
               "behaviorExperiments": false,
               "behaviorRecords": false,
-              "behaviorResults": false
+              "behaviorResults": false,
+              "behaviorLinks": false
             }
           },
           "attachments": false,
@@ -18367,7 +18649,8 @@
           "behaviorBreaks": false,
           "behaviorExperiments": false,
           "behaviorRecords": false,
-          "behaviorResults": false
+          "behaviorResults": false,
+          "behaviorLinks": false
         },
         "anyOf": [
           {
@@ -18644,7 +18927,8 @@
               "behaviorBreaks": false,
               "behaviorExperiments": false,
               "behaviorRecords": false,
-              "behaviorResults": false
+              "behaviorResults": false,
+              "behaviorLinks": false
             }
           },
           "levels": false,
@@ -18795,7 +19079,8 @@
           "behaviorBreaks": false,
           "behaviorExperiments": false,
           "behaviorRecords": false,
-          "behaviorResults": false
+          "behaviorResults": false,
+          "behaviorLinks": false
         },
         "anyOf": [
           {
@@ -19119,7 +19404,8 @@
               "behaviorBreaks": false,
               "behaviorExperiments": false,
               "behaviorRecords": false,
-              "behaviorResults": false
+              "behaviorResults": false,
+              "behaviorLinks": false
             }
           },
           "attachments": false,
@@ -19272,7 +19558,8 @@
           "behaviorBreaks": false,
           "behaviorExperiments": false,
           "behaviorRecords": false,
-          "behaviorResults": false
+          "behaviorResults": false,
+          "behaviorLinks": false
         },
         "anyOf": [
           {
@@ -19508,7 +19795,8 @@
               "behaviorBreaks": false,
               "behaviorExperiments": false,
               "behaviorRecords": false,
-              "behaviorResults": false
+              "behaviorResults": false,
+              "behaviorLinks": false
             }
           },
           "growthRefs": false,
@@ -19627,7 +19915,8 @@
           "behaviorBreaks": false,
           "behaviorExperiments": false,
           "behaviorRecords": false,
-          "behaviorResults": false
+          "behaviorResults": false,
+          "behaviorLinks": false
         },
         "anyOf": [
           {
@@ -20252,7 +20541,8 @@
               "behaviorBreaks": false,
               "behaviorExperiments": false,
               "behaviorRecords": false,
-              "behaviorResults": false
+              "behaviorResults": false,
+              "behaviorLinks": false
             }
           },
           "taskId": false,
@@ -20315,7 +20605,8 @@
           "behaviorBreaks": false,
           "behaviorExperiments": false,
           "behaviorRecords": false,
-          "behaviorResults": false
+          "behaviorResults": false,
+          "behaviorLinks": false
         },
         "anyOf": [
           {
@@ -21142,7 +21433,8 @@
               "behaviorBreaks": false,
               "behaviorExperiments": false,
               "behaviorRecords": false,
-              "behaviorResults": false
+              "behaviorResults": false,
+              "behaviorLinks": false
             }
           },
           "taskId": false,
@@ -21207,7 +21499,8 @@
           "behaviorBreaks": false,
           "behaviorExperiments": false,
           "behaviorRecords": false,
-          "behaviorResults": false
+          "behaviorResults": false,
+          "behaviorLinks": false
         },
         "anyOf": [
           {
@@ -23073,6 +23366,11 @@
             "required": [
               "behaviorResults"
             ]
+          },
+          {
+            "required": [
+              "behaviorLinks"
+            ]
           }
         ],
         "if": {
@@ -23765,6 +24063,18 @@
                   "report"
                 ]
               }
+            },
+            "behaviorLinks": {
+              "items": {
+                "properties": {
+                  "unset": false
+                },
+                "required": [
+                  "overrideId",
+                  "planId",
+                  "kind"
+                ]
+              }
             }
           },
           "allOf": [
@@ -24099,6 +24409,13 @@
               }
             },
             "behaviorResults": {
+              "items": {
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "behaviorLinks": {
               "items": {
                 "required": [
                   "id"

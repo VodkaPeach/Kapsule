@@ -282,7 +282,7 @@
         e.edit((next, s) => {
           if (o) {
             const chosen = enabled.includes(local?.planId) ? local.planId : enabled[0];
-            const fields = chosen === B.effective(s, o).plan?.id ? { ...local } : {};
+            const fields = chosen === B.effective(s, o).plan?.id ? { ...local } : { walk: local?.walk };
             B.override(s, o, { ...fields, planId: chosen, plans: enabled });
           } else {
             const first =

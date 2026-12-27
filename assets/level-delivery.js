@@ -190,6 +190,7 @@
     for (const a of doc.objects) delete a.locked;
     opt.floorIds = doc.floors.map((r) => r.id);
     opt.layerIds = doc.layers.map((r) => r.id);
+    window.SB?.jointSlice?.(s, state, full, issues);
     return { state, opt, full: [...full], issues, checks: [] };
   }
   function* prepareDelivery(s, opt) {

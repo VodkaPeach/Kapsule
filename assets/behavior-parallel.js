@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const interrupts = {
     pause: '暂停并保留进度',
@@ -208,4 +208,4 @@
     }
   });
   Object.assign(B, { interrupts, activePlans, channels, contend, writeConflicts, dispatch, payload });
-})();
+});

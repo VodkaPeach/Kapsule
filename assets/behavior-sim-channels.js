@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   function shiftClock(frame, dt) {
     if (!frame || typeof frame !== 'object') return;
@@ -22,6 +22,7 @@
     },
     cancelRun(o, r) {
       this.pauseTimers(o, r, true);
+      if (o.turn?.plan === r.id) delete o.turn;
       if (o.motion?.plan === r.id) delete o.motion;
       Object.assign(r, {
         active: false,
@@ -101,6 +102,16 @@
         for (const frame of r.calls.values()) shiftClock(frame, dt);
         shiftClock(r.tree, dt);
         this.unfreeze(r.timers);
+        if (mode === 'continue') {
+          if (r.paused.motion) {
+            const m = (o.motion = r.paused.motion);
+            for (const k of ['started', 'retry', 'next']) if (m[k] != null) m[k] = B.nowPlus(m[k], dt);
+            // Another plan may have moved the actor while this one was paused.
+            delete m.path;
+            if (m.mode === 'route') m.rejoin = true;
+          }
+          if (r.paused.turn) o.turn = r.paused.turn;
+        }
         if (mode === 'decide') {
           r.tree = {};
           r.calls.clear();
@@ -156,6 +167,11 @@
           else {
             this.pauseTimers(o, r);
             r.paused = { at: q.time, target: r.target.id };
+            for (const key of ['motion', 'turn'])
+              if (o[key]?.plan === r.id) {
+                r.paused[key] = o[key];
+                delete o[key];
+              }
             r.active = false;
           }
         }
@@ -243,4 +259,4 @@
       this.record('timer', '计时到期 · ' + job.name, { edge: job.edge });
     }
   });
-})();
+});

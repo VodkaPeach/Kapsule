@@ -44,7 +44,15 @@
         'payload',
         'execution',
         'randomId',
-        'targetId'
+        'targetId',
+        'travel',
+        'backTo',
+        'turnSpeed',
+        'tolerance',
+        'replan',
+        'onFailure',
+        'speed',
+        'distance'
       ])
         delete v[key];
     }
@@ -114,11 +122,39 @@
     if (['wait', 'cooldown', 'timeout'].includes(k)) main += duration() + random;
     if (k === 'goto') main += config('targetStateId', '切换到', e.sc.states);
     if (['start', 'stop'].includes(k)) main += config('runPlanId', '行为方案', d.behaviorPlans);
-    if (['move', 'face', 'distance'].includes(k)) main += object();
+    if (k === 'move') main += choose('travel', '移动方式', B.motions, v.travel || 'move');
+    if (['move', 'face', 'distance'].includes(k) && !['return', 'pause'].includes(v.travel)) main += object();
+    if (k === 'move' && ['search', 'flee'].includes(v.travel))
+      main += num(
+        'distance',
+        v.travel === 'flee' ? '安全距离' : '搜索半径',
+        v.distance ?? (v.travel === 'flee' ? 4 : 1)
+      );
     if (k === 'distance') main += num('distance', '保持距离', v.distance ?? 1);
     if (k === 'route')
       main += field('route', '路线用途', v.route, 'text', '', 'placeholder="留空采用实例巡逻路线"');
-    if (['move', 'route', 'distance'].includes(k)) main += num('speed', '速度（米/秒）', v.speed ?? 1);
+    if (k === 'distance')
+      main += choose('travel', '到达指定距离后', { move: '完成移动', follow: '持续跟随' }, v.travel || 'follow');
+    if (['move', 'route', 'distance'].includes(k) && v.travel !== 'pause') {
+      main += row(
+        num('speed', '速度（米/秒）', v.speed ?? ''),
+        num('turnSpeed', '最大转速（度/秒）', v.turnSpeed ?? '', 0.000001)
+      );
+      main += section(
+        '关卡移动',
+        row(
+          num('tolerance', '到达容差（米）', v.tolerance ?? 0.05),
+          num('replan', '重新寻路间隔（秒）', v.replan ?? 0.5, 0.000001)
+        ) +
+          choose('onFailure', '失败处理', B.failures, v.onFailure || 'stop') +
+          (v.travel === 'return' || v.onFailure === 'return'
+            ? choose('backTo', '返回到', B.backTo, v.backTo || 'leave')
+            : '') +
+          note('速度留空沿用实例设置。具体坐标或移动对象可在关卡实例中指定。'),
+        !!v.travel || !!v.onFailure
+      );
+    }
+    if (k === 'face') main += num('turnSpeed', '最大转速（度/秒）', v.turnSpeed ?? '', 0.000001);
     if (['choose', 'switch'].includes(k))
       main += config('targetRuleId', '选择规则', B.planRows(d, 'behaviorTargets', id));
     if (['ignore', 'forget'].includes(k))
@@ -199,7 +235,7 @@
           return '请核对步骤引用和参数类型';
         if (cmd === 'another') setTimeout(() => stepForm(e, '', when), 0);
       },
-      ['kind', 'receiver', 'inputId'],
+      ['kind', 'receiver', 'inputId', 'travel', 'onFailure'],
       [
         ['ok', '保存'],
         ['another', '保存并继续添加']

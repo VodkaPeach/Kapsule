@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.readerModule(() => {
   const B = window.SB;
   const domain = (t, c) => {
     const cells = t.rules.map((r) => t.get(r, c)).filter((a) => a && a.test !== 'any');
@@ -143,4 +143,4 @@
       ]);
   });
   B.analyzeTable = analyzeTable;
-})();
+});

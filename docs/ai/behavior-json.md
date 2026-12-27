@@ -161,3 +161,24 @@
 每条预期独立判断。`pass` 已通过，`fail` 有违反预期的证据，`pending` 需要人工判断，`unverified` 缺少配置或没有执行完毕。例如示例里缺坐标的预期需要补充 `x`、`y` 后再运行。使用预设答案时保留标记。实验的覆盖项可反查用例，未覆盖不能证明该路径不可达。
 
 保存记录与结果时不会把其他历史递归写入 `data`。跨工程导入时，`identities` 另记历史标识和当前对象的对应关系。默认 AI 上下文排除记录、结果、断点与私人备注。
+
+## 在关卡走查中启用行为
+
+先预览[引擎室关卡](examples/engine-room.level.json)，再预览[引擎室警戒](examples/engine-room.behavior.json)。两份文件的 `source` 一致。反向导入时，`objectSource` 保存待解析的原始身份。不要按实例名称猜测目标。
+
+`behaviorOverrides.walk` 只对指定的关卡实例生效。没有启用时沿用关卡的固定巡逻。每条 `behaviorLinks` 记录都要给出 `id`、`overrideId`、`planId` 与 `kind`。方案必须关联这个实例的胶囊。将 `enabled` 设为 `false` 可停用一条联动并保留配置。
+
+| 联动方式 | 必要内容与效果 |
+|---|---|
+| `event` | 关卡发出自定义事件 `key`，向实例投递行为事件 `inputId`。可用 `payload` 指定符合事件定义的参数 |
+| `set` | 收到 `key`，把可调整的参数 `inputId` 临时设为 `value` |
+| `start`、`stop` | 收到 `key` 后启停该实例组合中的方案 |
+| `emit` | 行为发出 `inputId` 时通知关卡事件 `key`。由关卡触发器决定目标、延迟与操作 |
+| `enter`、`exit` | 进入或离开 `stateId` 时通知关卡事件 `key` |
+| `point`、`object`、`player` | 给移动步骤 `stepId` 指定同层坐标 `px`、`py`，或同层 `objectId`，或当前玩家。同一步骤只允许一个已启用的目的地 |
+
+直接指定对象或玩家允许读取其同层实时位置。需要遵守视线和记忆时，省略这种绑定，使用感知和目标选择规则。事件名相同不会自动联动。
+
+移动步骤可设 `travel` 为 `move`、`follow`、`search`、`flee`、`return`、`pause`。沿路线使用 `kind: "route"`，保持距离使用 `kind: "distance"`。按米、秒和度设置 `speed`、`distance`、`turnSpeed`、`tolerance`、`replan` 和 `deadline`。返回位置 `backTo` 可选 `leave`、`nearest`、`next`、`start` 和 `spawn`。失败处理 `onFailure` 可选 `stop`、`retry`、`return`。计时已到上限会结束重试。可在转换中用 `trigger: "result"` 区分 `blocked`、`unreachable`、`timeout` 与 `success`。
+
+批量实验的 `profiles` 保存选中实例的名称、初始状态和当时的类型化参数与属性值。每份配置为 `{name, initialId?, values: [{inputId, value}]}`。对象引用和坐标沿用测试场景，显式指定的实验参数最后覆盖。不需要把关卡一并交给实验接收者。
