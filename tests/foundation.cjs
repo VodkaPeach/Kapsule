@@ -68,6 +68,12 @@ async function activate(page, area) {
 const ready = (page) => page.waitForSelector('#app:not([inert])');
 const saved = (page) =>
   page.waitForFunction(() => document.querySelector('#save-indicator').textContent === '已自动保存');
+async function restoreSnapshot(page) {
+  await page.click('dialog[open] button[value=restore]');
+  // The dialog closes before the project and its safety copy finish committing.
+  await ready(page);
+  await page.locator('#toast:text-is("已恢复，原版本可从快照找回")').waitFor();
+}
 async function reload(page) {
   await saved(page);
   await page.reload();
@@ -902,4 +908,4 @@ if (require.main === module)
     console.error(error);
     process.exitCode = 1;
   });
-module.exports = { open, activate, ready, saved, reload, download, upload, library, command, errors, edit, pool, node };
+module.exports = { open, activate, ready, saved, restoreSnapshot, reload, download, upload, library, command, errors, edit, pool, node };

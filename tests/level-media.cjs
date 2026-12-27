@@ -1,4 +1,5 @@
 const { suite, open, assert, reload, saved } = require('./support/level.cjs');
+const { restoreSnapshot } = require('./foundation.cjs');
 async function main(b) {
   const { page: p, cmd, state, selected, click, ok, done, sample } = await open(b);
   await sample();
@@ -108,7 +109,7 @@ async function main(b) {
   assert.equal((await state()).levelDesign.levelMedia.length, 2);
   await fileAction('snapshots');
   await p.selectOption('dialog[open] select[name=restore]', archive.expected.snapshots[0].id);
-  await p.click('dialog[open] button[value=restore]');
+  await restoreSnapshot(p);
   const restored = await state();
   assert.deepEqual(restored.levelDesign, s.levelDesign);
   assert.equal(restored.snapshots[0].data.levelDesign.levelMedia.length, 2);
