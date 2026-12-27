@@ -58,6 +58,13 @@ async function open(browser, url = file, init) {
   await ready(page);
   return page;
 }
+// Clicking the current workspace name opens the navigator. Select only when changing workspaces.
+async function activate(page, area) {
+  await ready(page);
+  const trigger = page.locator('[data-area="' + area + '"]');
+  if ((await trigger.getAttribute('aria-pressed')) !== 'true') await trigger.click();
+  await page.waitForSelector('#' + area + '-area:not([hidden])');
+}
 const ready = (page) => page.waitForSelector('#app:not([inert])');
 const saved = (page) =>
   page.waitForFunction(() => document.querySelector('#save-indicator').textContent === '已自动保存');
@@ -232,7 +239,7 @@ async function workspaces(page) {
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 830 });
   for (const area of ['mapping', 'graph']) {
-    await page.click('[data-area=' + area + ']');
+    await activate(page, area);
     await page.click('#btn-toggle-pool');
     assert(await page.isVisible('#' + area + '-area .sidebar-left'));
     await page.click('#btn-toggle-inspector');
@@ -600,7 +607,9 @@ async function installed(manifestId) {
     await context.setOffline(true);
     const reopened = await launch();
     assert.equal(await reopened.inputValue(title), '独立窗口');
-    await reopened.click('[data-area=ui]');
+    await reopened.click('#ia-search');
+    await reopened.click('#ia-panel [data-go=ui][aria-current]');
+    assert(await reopened.isVisible('#ui-area'));
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().uiDesign), hud);
     await reopened.selectOption('[data-ui-setting=game]', { label:'甲板搜索' });
     await reopened.click('#ui-board [data-kind="血条"]');
@@ -844,4 +853,4 @@ if (require.main === module)
     console.error(error);
     process.exitCode = 1;
   });
-module.exports = { open, ready, saved, reload, download, upload, library, command, errors, edit, pool, node };
+module.exports = { open, activate, ready, saved, reload, download, upload, library, command, errors, edit, pool, node };

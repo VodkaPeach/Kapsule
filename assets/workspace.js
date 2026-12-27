@@ -5,7 +5,7 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, escapeHtml, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor }) {
+  window.createWorkspaces = function ({ getState, escapeHtml, project, toast, manageCapsule, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
@@ -243,13 +243,15 @@
       applyPose();
     }
 
-    const nav = $('.workspace-nav');
-    function revealTab() {
-      if (nav.scrollWidth <= nav.clientWidth) return;
-      const tab = $('[data-area="' + active + '"]');
-      nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+    function reveal(side) {
+      panes[active].focus = false;
+      panes[active].hidden.delete(side);
+      if (narrow.matches) panes[active].drawer = side;
+      applyPanels();
     }
-    new ResizeObserver(revealTab).observe(nav);
+    const navigation = K.createNavigation({
+      project, getState, toast, switchTo, manageCapsule, active: () => active, reveal
+    });
     function switchTo(area) {
       if (active === 'economy' && (area === active || !economy.leave())) return;
       if (active === 'behavior' && area !== active) behavior.leave();
@@ -264,13 +266,10 @@
         $('[data-area="' + id + '"]').setAttribute('aria-pressed', String(!elem.hidden));
       }
       applyPanels();
-      revealTab();
+      navigation.sync();
       draw();
       onSwitch();
     }
-    document
-      .querySelectorAll('[data-area]')
-      .forEach((btn) => (btn.onclick = () => switchTo(btn.dataset.area)));
     $('#mapping-tools').onclick = (e) => {
       if (e.target.dataset.view) {
         K.ui.key = '';
@@ -328,12 +327,7 @@
       draw,
       switchTo,
       isGraph: () => active === 'graph',
-      reveal(side) {
-        panes[active].focus = false;
-        panes[active].hidden.delete(side);
-        if (narrow.matches) panes[active].drawer = side;
-        applyPanels();
-      },
+      reveal,
       dismiss() {
         if (narrow.matches && panes[active].drawer) {
           panes[active].drawer = null;
@@ -352,6 +346,7 @@
         switchTo('mapping');
       },
       reset() {
+        navigation.reset();
         interfaceEditor.reset();
         economy.reset();
         behavior.reset();

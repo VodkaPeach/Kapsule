@@ -4051,7 +4051,8 @@
 
     // Keyboard Shortcuts
     window.addEventListener('keydown', function (e) {
-      if (document.querySelector('dialog[open]') || document.querySelector('#app').inert) return;
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 ||
+          document.querySelector('dialog[open]') || document.querySelector('#app').inert) return;
       // Escape ALWAYS works regardless of focused control
       if (e.key === 'Escape') {
         if (!dom.batchModal.hidden) {
@@ -4084,7 +4085,7 @@
       }
 
       const tag = document.activeElement && document.activeElement.tagName;
-      const isEditing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      const isEditing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
       if (isEditing) return;
 
       if (mod && key === 'z') {
@@ -4335,7 +4336,15 @@
   });
   const workspace = window.createWorkspaces({
     cycle, level, progression, economy, behavior, interfaceEditor,
-    getState: () => state, escapeHtml,
+    getState: () => state, escapeHtml, project: () => current.id, toast: showToast,
+    manageCapsule(id) {
+      if (!capsule(id)) return showToast('胶囊已删除');
+      ui.poolGroupFilter = 'all';
+      ui.poolSearch = dom.poolSearch.value = '';
+      ui.collapsed.delete(capsule(id).groupId || '');
+      selectSingleNode(id, true);
+      workspace.reveal('right');
+    },
     onSwitch() {
       ui.spacePressed = false;
       dom.canvasViewport.classList.remove('is-panning');
@@ -4438,7 +4447,7 @@
         } else report('已自动保存');
         if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
         if (ctx.d.workspace === 'behavior') behavior.imported(ctx);
-        document.querySelector('[data-area="' + ctx.d.workspace + '"]').click();
+        workspace.switchTo(ctx.d.workspace);
         if (ctx.d.workspace === 'cycle') document.querySelector('#cycle-tools [data-cmd=fit]')?.click();
         if (ctx.d.workspace === 'graph') fitView();
         if (ctx.d.workspace === 'progression') progression.afterImport(ctx);

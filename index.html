@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="./assets/behavior-lab.css">
   <link rel="stylesheet" href="./assets/behavior-verify.css">
   <link rel="stylesheet" href="./assets/ui-design.css">
+  <link rel="stylesheet" href="./assets/navigation.css">
 </head>
 <body>
   <div id="app" class="app-shell" inert>
@@ -38,19 +39,32 @@
         <span class="brand"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#2563eb"/><g transform="rotate(-42 14 14)"><rect x="4" y="9" width="20" height="10" rx="5" fill="none" stroke="white" stroke-width="2"/><path d="M14 9v10H9a5 5 0 0 1 0-10z" fill="white"/></g></svg><span>Kapsule</span></span>
         <div class="brand-block">
           <input id="board-title-input" class="board-title-input" type="text" aria-label="工程名称">
+          <button type="button" class="icon-btn" id="ia-project" aria-label="工程管理面板" title="管理当前工程" aria-haspopup="dialog">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
+          </button>
           <span id="save-indicator" class="save-indicator" aria-live="polite">正在打开…</span>
         </div>
       </div>
       <nav aria-label="工作区" class="workspace-nav">
-        <button class="seg-btn" data-area="graph">关系画布</button>
-        <button class="seg-btn" data-area="cycle">核心循环</button>
-        <button class="seg-btn" data-area="mapping">操作映射</button>
-        <button class="seg-btn" data-area="ui">界面设计</button>
-        <button class="seg-btn" data-area="level">关卡设计</button>
-        <button class="seg-btn" data-area="progression">成长与解锁</button>
-        <button class="seg-btn" data-area="economy">数值推演</button>
-        <button class="seg-btn" data-area="behavior">状态与行为</button>
-        <button class="seg-btn" id="btn-guide" type="button" aria-controls="guide" aria-expanded="false" aria-keyshortcuts="Shift+/" title="操作指南与快捷键 (?)">
+        <button type="button" class="icon-btn" id="ia-prev" title="上一个工作区" aria-label="上一个工作区" disabled>
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3-4 4 4 4M2 7h15m-3 10 4-4-4-4m4 4H3"/></svg>
+        </button>
+        <div class="ia-rail">
+          <div class="ia-tabs">
+            <button class="seg-btn" data-area="graph">关系画布</button>
+            <button class="seg-btn" data-area="cycle">核心循环</button>
+            <button class="seg-btn" data-area="mapping">操作映射</button>
+            <button class="seg-btn" data-area="ui">界面设计</button>
+            <button class="seg-btn" data-area="level">关卡设计</button>
+            <button class="seg-btn" data-area="progression">成长与解锁</button>
+            <button class="seg-btn" data-area="economy">数值推演</button>
+            <button class="seg-btn" data-area="behavior">状态与行为</button>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="ia-search" aria-label="打开导航搜索" aria-keyshortcuts="/" title="搜索工作区和操作 (/)">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m12.5 12.5 5 5"/></svg>
+        </button>
+        <button class="seg-btn" id="btn-guide" aria-label="操作指南 Guide" type="button" aria-controls="guide" aria-expanded="false" aria-keyshortcuts="Shift+/" title="操作指南与快捷键 (?)">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 3.5Q5 1.8 1.5 2.7V13Q5 12.1 8 13.8Q11 12.1 14.5 13V2.7Q11 1.8 8 3.5V13.8"/>
           </svg>
@@ -502,6 +516,12 @@
     <div class="modal-header"><h2 class="panel-title">工作台设置</h2><form method="dialog"><button class="icon-btn" aria-label="关闭设置">×</button></form></div>
     <div class="modal-body">
       <label>外观 <select id="theme" class="field-input"><option value="light">浅色</option><option value="dark">深色</option></select></label>
+      <label>上一个工作区快捷键
+        <select id="ia-key" class="field-input">
+          <option value="&#96;">&#96;　反引号</option><option value="\">\　反斜杠</option>
+          <option>~</option><option>F2</option><option value="">关闭</option>
+        </select>
+      </label>
       <button class="text-btn" id="reset-panels">恢复当前工作区的默认面板</button>
     </div>
   </dialog>
@@ -703,6 +723,14 @@
   <script src="./assets/reports.js"></script>
   <script src="./assets/guide.js"></script>
   <script src="./assets/cycle.js"></script>
+  <dialog id="ia-panel" aria-labelledby="ia-heading">
+    <header><button type="button" id="ia-home" class="icon-btn" aria-label="回到工程管理面板" hidden>‹</button><h2 id="ia-heading">工作区导航器</h2>
+      <input type="search" aria-label="搜索工作区和操作" placeholder="搜索工作区和操作" class="field-input" id="ia-query" autocomplete="off">
+      <button type="button" id="ia-close" class="icon-btn" aria-label="关闭">×</button></header>
+    <div id="ia-body"></div>
+  </dialog>
+  <script src="./assets/project-tools.js"></script>
+  <script src="./assets/navigation.js"></script>
   <script src="./assets/workspace.js"></script>
   <script src="./assets/exchange-format.js"></script>
   <script src="./assets/exchange-match.js"></script>
