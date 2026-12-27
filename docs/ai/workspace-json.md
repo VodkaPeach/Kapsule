@@ -19,6 +19,7 @@
 | 库存与经营 | [免费补氧](examples/operations-minimal.economy.json) | [打捞与维修](examples/operations-full.economy.json) | [维修费与掉落](examples/operations-delta.economy.json) |
 | 连续推演 | [三局耗氧](examples/simulation-minimal.economy.json) | [多局经营](examples/simulation-full.economy.json) | [延长经营并调整返程耗氧](examples/simulation-delta.economy.json) |
 | 批量实验 | [四次独立准备](examples/experiments-minimal.economy.json) | [经营风险与增产反例](examples/experiments-full.economy.json) | [追加样本量](examples/experiments-delta.economy.json) |
+| 数值交付 | [两种取整](examples/delivery-minimal.economy.json) | [沉船交付与回收](examples/delivery-full.economy.json) | [调整文件格式](examples/delivery-delta.economy.json) |
 | 参数实验 | [返程氧气](examples/studies-minimal.economy.json) | [回收率与参数组合](examples/studies-full.economy.json) | [增加收益目标](examples/studies-delta.economy.json) |
 | 数值表与曲线 | [单列水深](examples/tables-minimal.economy.json) | [水深与装备](examples/tables-full.economy.json) | [调整耗氧与回收率](examples/tables-delta.economy.json) |
 | 数值推演 | [潜水耗氧](examples/minimal.economy.json) | [沉船打捞](examples/full.economy.json) | [改变成本和回收率](examples/delta.economy.json) |
@@ -35,7 +36,7 @@
 - 关系画布用 items 的 title 定义胶囊，instances 的 capsuleId 引用它，roleTag 只描述当前实例。groups 和 relationTypes 需要 name。关系 edges 的 from、to 是两个不同实例，relationTypeId 引用关系种类，label 写具体动词。方向可用 forward、backward、both、none。系统 systems 的 nodeIds 不能为空，每个实例只能属于一个系统。关系不得跨系统边界。
 - 核心循环的 phases 需要 name，kind 用 normal、choice 或 exit。loops 用 name、phases 定义环路，start 属于本环。level 可用微、中、外，parent 不得形成祖先循环。flows 可以在环内写对象，也可以在顶层定义后按标识引用。from、to 都在本环，label 写条件，sign 选 →、+、−、!，media 最多引用两枚胶囊。defaults 列出默认流转。仅引用系统时使用阶段的 systems 和顶层 refs。缺少的系统或父环路可以稍后关联。
 - 操作映射 plans 需要 name。bindings 的 platform 选 keyboard、gamepad、touch，base.keys 列出输入位，如 E、A 或本方案控件标识。base.targets 引用 fixed-action 动作或 fixed-item 道具，可各取一个。trigger 默认单击。scene 为空表示通用，changes 按场景标识覆盖，null 表示停用。触屏 nodes 以及 backgrounds 引用 media 的标识，精简文件可不带图片 data。完整文件接受 PNG、JPEG 或 WebP 数据地址。
-- 数值推演用 ecResources 复用胶囊，ecModels 下的 ecStocks 和 ecRules 分别定义初值与收支。参见[数值推演 JSON](economy-json.md)和[独立字段规范](economy.schema.json)。
+- 数值推演用 ecResources 复用胶囊，ecModels 下的 ecStocks 和 ecRules 分别定义初值与收支。组合选区用 ecScope 列出所选内容与外部引用，只能合并。ecDeliveries 可保存交付配置。见[数值推演 JSON](economy-json.md)、[独立字段规范](economy.schema.json)和[开发端核对](economy-delivery.md)。
 - 关卡设计用 levels、floors、layers 区分关卡、空间层和图层，objects 中的实例引用 items。坐标与朝向参与设计合并。用 cases 验证当下设计，runs 只保留走查时的事实。见[关卡 JSON 的字段、覆盖和示例](level-json.md)和[验证用例](examples/minimal.analysis.level.json)。
 
 - 成长与解锁用 growthGraphs、growthItems、growthPaths 表示成长图、成长项和取得途径。条件和成本属于途径，效果属于成长项。跨图和区域引用按身份解析。用 growthScope 指明选区，growthEdits 增量指定等级。用 growthTaskId 回传本机生成的原任务。见[成长 JSON 指南](progression-json.md)。

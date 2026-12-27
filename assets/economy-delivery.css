@@ -1,0 +1,210 @@
+#economy-tools .ec-desk-actions[data-desk='delivery'] {
+  min-width: 0;
+}
+#economy-tools select[data-lab-field='deliveryChoose'] {
+  width: auto;
+  min-width: 70px;
+  max-width: 250px;
+  flex: 0 1 auto;
+}
+.ec-delivery-title,
+.ec-delivery-output,
+.ec-delivery-row,
+.ec-delivery-diff > div:last-child,
+.ec-delivery-status {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#economy-area .ec-delivery-title h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  flex: 1;
+  min-width: 0;
+  margin: 17px 0 10px;
+}
+.ec-delivery-output {
+  align-items: end;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--border-default);
+}
+.ec-delivery-output .ec-field {
+  margin: 0;
+  flex: 0 1 260px;
+}
+.ec-delivery-output .ec-btn {
+  min-height: 32px;
+}
+.ec-delivery-status:empty,
+.ec-delivery-settings .ec-error:empty {
+  display: none;
+}
+.ec-delivery-settings .ec-actions {
+  margin: 10px 0;
+}
+.ec-delivery-settings .ec-details {
+  margin: 12px 0;
+}
+.ec-delivery-settings .ec-check {
+  padding: 3px 0;
+}
+.ec-delivery-row {
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 49px;
+  padding: 9px 0;
+}
+.ec-delivery-row + .ec-delivery-row,
+.ec-delivery-receipt + .ec-delivery-receipt,
+.ec-delivery-diff + .ec-delivery-diff {
+  border-top: 1px solid var(--border-subtle, var(--border-default));
+}
+.ec-delivery-row > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ec-delivery-row strong {
+  font-weight: 580;
+}
+.ec-delivery-row span {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.ec-delivery-receipt .ec-delivery-row > strong {
+  font-size: 19px;
+  color: var(--accent);
+}
+.ec-delivery-row .ec-btn[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ec-delivery-scope .ec-actions {
+  flex-wrap: wrap;
+}
+.ec-delivery-reader {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+  overflow: auto;
+  flex: 1 0 480px;
+  border: 1px solid var(--border-default);
+  background: white;
+  margin-top: 10px;
+}
+.ec-delivery-raw {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+}
+.ec-delivery-picture {
+  max-width: 100%;
+  overflow: auto;
+}
+.ec-delivery-picture svg {
+  display: block;
+  min-width: 800px;
+  width: 100%;
+  height: auto;
+}
+.ec-delivery-diff {
+  padding-bottom: 12px;
+}
+.ec-delivery-diff[data-verdict='failed'] b {
+  color: var(--danger, #d26b46);
+}
+.ec-delivery-diff[data-verdict='passed'] b {
+  color: var(--accent);
+}
+.ec-delivery-upload {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+#economy-area .ec-delivery-upload input[type='file'] {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.ec-delivery-upload:focus-within {
+  outline: 2px solid var(--accent);
+}
+#economy-area .ec-delivery-input textarea {
+  min-height: 110px;
+  font-family: monospace;
+}
+.ec-delivery-body .ec-batch-table td {
+  white-space: normal;
+  min-width: 6em;
+}
+.ec-delivery-settings .ec-note,
+.ec-delivery-body .ec-note {
+  line-height: 1.6;
+}
+@media (max-width: 650px) {
+  #economy-area .ec-delivery-title h2 {
+    font-size: 17px;
+    margin-block: 12px;
+  }
+  .ec-delivery-output {
+    flex-wrap: nowrap;
+  }
+  .ec-delivery-output .ec-field {
+    flex: 1;
+  }
+  .ec-delivery-scope .ec-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ec-delivery-body .ec-check {
+    min-height: 36px;
+  }
+  .ec-delivery-body .ec-batch-table th {
+    white-space: normal;
+  }
+}
+@media (max-width: 520px) {
+  .ec-delivery-receipt > .ec-batch-table table,
+  .ec-delivery-receipt > .ec-batch-table tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .ec-delivery-receipt > .ec-batch-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(100%);
+    overflow: hidden;
+  }
+  .ec-delivery-receipt > .ec-batch-table tr {
+    display: block;
+    padding: 5px 0 10px;
+    border-top: 1px solid var(--border-default);
+  }
+  .ec-delivery-receipt > .ec-batch-table td {
+    display: grid;
+    grid-template-columns: 6em minmax(0, 1fr);
+    border: 0;
+    min-width: 0;
+    padding: 3px 0;
+    text-align: left;
+    font-size: 13px;
+  }
+  .ec-delivery-receipt > .ec-batch-table td::before {
+    content: attr(data-label);
+    color: var(--ink-secondary);
+  }
+  .ec-delivery-diff > div:last-child > span {
+    white-space: nowrap;
+  }
+  .ec-delivery-diff {
+    padding-bottom: 40px;
+  }
+}

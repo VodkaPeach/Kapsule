@@ -4379,6 +4379,7 @@
     selection: () => [...ui.selectedNodeIds],
     level: () => level.selection(),
     progression: () => progression.selection(),
+    economy: () => economy.selection(),
     behavior: () => behavior.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,

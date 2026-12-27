@@ -50,6 +50,7 @@
       $('#io-input').oninput();
       at('check').click();
     };
+    X.openEconomy = (economy) => open('export', null, {economy});
     X.openBehavior = (opt) => open('export', null, { behaviorExport: opt });
     X.openLevels = (ids) => open('export', ids);
     X.openProgression = (growth) => open('export', null, {growth});

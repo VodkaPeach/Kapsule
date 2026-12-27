@@ -11,7 +11,7 @@
 
 只返回一个 JSON 对象。使用 `type: "kapsule-workspace"`、`version: 1`、`workspace: "economy"`。新设计取稳定的 `source`，后续保留来源、行的 `id` 和工作台生成的 `baseline`。已有工程给出引用清单时，沿用工程的来源与胶囊标识，可以省略未改动的胶囊。每个集合内标识唯一，不含方括号与换行。名称可以相同。
 
-默认 `mode` 为 `full`。`scope` 默认 `all`。可替换整个工作区，或完整的 `ecModels`、`ecTables`、`ecCurves`、`ecPlans`。指定 `ecDefinitions`、`ecTemplates`、`ecQueries`、`ecSubjects` 时只合并。增量用 `mode: "delta"`，只写发生变化的字段，数组字段提交完整的新列表。新增行带齐必填字段。用 `"unset": ["capacity"]` 取消容量上限。删除须明确列在 `delete` 中，例如 `"delete": {"ecNodes":["node-wallet"]}` 仅移除钱包的一处展示。此文件不能删除共享胶囊、分组或其他工作区内容。
+默认 `mode` 为 `full`。`scope` 默认 `all`。可替换整个工作区，或完整的 `ecModels`、`ecTables`、`ecCurves`、`ecPlans`、`ecScenarios`。指定目标时保留导出文件的 `ecTargets` 标识数组，只替换这些目标，随附的子模型和共享依赖可独立合并。指定 `ecDefinitions`、`ecTemplates`、`ecQueries`、`ecSubjects` 时只合并。增量用 `mode: "delta"`，只写发生变化的字段，数组字段提交完整的新列表。新增行带齐必填字段。用 `"unset": ["capacity"]` 取消容量上限。删除须明确列在 `delete` 中，例如 `"delete": {"ecNodes":["node-wallet"]}` 仅移除钱包的一处展示。此文件不能删除共享胶囊、分组或其他工作区内容。
 
 | 数组 | 每行除 id 外的内容 |
 | --- | --- |
@@ -167,3 +167,52 @@
 3. `generate` 按顺序展开在独立配置表上。`rows` 用 prefix 和序号构造行 id，默认 first 为 1。其余规则指定 tableId 和 columnId，默认按业务顺序，可列 rowIds，也可设从 0 开始的 offset 和 count。`values` 提供数值数组，`fill` 提供公式，`series` 的第 i 项为 `(start + step * i) * growth^i * multiplier^floor(i / every)`，i 从 0 开始。step 默认 0，growth 默认 1，multiplier 和 every 成对出现。可用 digits 取 0 到 10 位小数。每次最多 1,000 条规则、50,000 项变更，超出请按新任务读取最新设计后分批回填。
 4. 例如第 6 项为 `100 × 1.08⁵ × 1.1 ≈ 161.63`，同一行保底为 `[col:price] * 0.8`，得 129.304 金币。若返回除零错误，复制 `kapsule-economy-errors`，沿用原表、行、列标识，修正公式后重新提交整份建议。格式错误先改正，计算错误只能明确选择作为未验证草稿保留。
 5. 任务生成后费用等相关输入有变动时，即使回收率没有字段冲突，也须重新验证。可在本地试算结果中发起下一轮，复用本轮摘要并读取当前设计。外部说明按文本保留，不参与通过判定。采纳会写入整次撤销和采纳前快照，计算与任务记录单独存于浏览器。
+
+## 组合选区与交付配置
+
+[完整示例](examples/delivery-full.economy.json)包含「三件遗物的回收结算」与「沉船打捞平衡报告」两套配置。合并[增量示例](examples/delivery-delta.economy.json)后，第一套改用 Markdown，曲线采样改为 80 段，模型与收支保持原样。[最小示例](examples/delivery-minimal.economy.json)独立核对逐件和整笔取整。
+
+### 只交付一部分设计
+
+- `scope: "selection"` 表示组合选区，可含经济图、表格、配方等多种对象。`ecScope.focus` 按集合名列出用户选中的标识，`ecScope.external` 逐一写明未随附的引用。两者都要提供。组合选区和一切增量只允许合并。
+- 完整选区要附上所有选中对象。用明确的行与列标识确定单元格，计算格可以只有行、列和来源公式。配方的投入与产出、曲线的控制点、数值方案的各条调整都有自己的标识。增量只写发生变化的内容，清空某个已有单元格时只删除它的 `ecCells` 记录。
+- 按原文件保留 `baseline`。相同来源的独立改动可以同时采纳。例如本地调了公式倍率，外部换了被引用的定义，可分别判断表达式与引用。双方改了同一字段时，在预览中选择采纳哪一边。涉及范围外的共享来源时可保留本地、在指定模型或方案覆盖、独立复制或明确更新共享定义。
+- 原工程中的关卡、实例、走查、行为方案和画布关系按标识关联。外部来源的同名同号对象不能直接认作本地对象。请先核对关联工作区。数值选区中缺失的依赖可以在导入记录中重新对应。受影响的内容暂存，独立内容仍可合并。
+
+下例把回收率留在原工程，只发送与它相关的公式。导入新工程后，在导入记录里关联已有的百分比定义，或再导入相同来源的 `rate`。
+
+```json
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "ec-settlement",
+  "mode": "full",
+  "scope": "selection",
+  "ecScope": {
+    "focus": { "ecDefinitions": ["per-item"] },
+    "external": [{ "kind": "ecDefinitions", "id": "rate", "name": "回收率" }]
+  },
+  "ecDefinitions": [
+    { "id": "per-item", "name": "单件折后读数", "role": "result", "formula": "11 * [def:rate]" }
+  ]
+}
+```
+
+### ecDeliveries
+
+一条记录须有 `id`、`name`、`format`、`scope`。这里的范围属于交付配置，独立于外层工作区文件的 `scope`。
+
+| 字段 | 写法与作用 |
+| --- | --- |
+| format | workspace、engine、html、md、pdf、csv、tsv、xlsx、png、svg、analysis、archive |
+| scope | all 表示整个数值工作区。selection 需提供非空 picks。archive 始终导出整个工程 |
+| picks、exclude | 形如 `[{"kind":"ecModels","id":"receipt-unit"}]`。一个单元格用 `{"kind":"ecRows","id":"行标识","columnId":"列标识"}`。胶囊随设计引用，可在 exclude 排除。选择失效时重新选择，不自动扩大范围 |
+| dependencies | auto 随附计算依赖。picked 只带所选内容和所属明细，其余成为外部引用。缺少依赖时可交付工作区 JSON，先补齐再生成计算结果 |
+| engine、values、segments | 目标引擎名可留空。rules 保留规则，sampled 另列静态值。曲线默认 40 段，取 1 至 100,000 的整数 |
+| examples、includeNotes、tolerance | 是否包含单局示例或开发端验证样例，是否随附设计备注，绝对误差上限。默认包含示例、省略备注、误差 0.000000001。工作区 JSON 和工程包保留编辑资料 |
+| modelIdForReport、planIdForReport | 为属性和公式指定计算情境与数值方案。未选择时使用共享基础值。单局示例按各自的模型计算 |
+| figure、curveIdForReport、tableIdForReport | model、curve、stat 分别输出经济模型、曲线和统计图。可指定曲线或选单张数值表。未选表时输出配置和结果汇总 |
+| batchIdForReport、samples、metrics、detail、checks | 可筛选本机独立实验。样本编号用文本，如 `"2,13"`。metrics 为统计指标名数组，detail 和 checks 控制所选流水和检查。保存配置只记录条件，不会将本机记录一并分享 |
+
+外部实际结果只在「交付 → 核对结果」读取。数值工作区 JSON、AI 建议、通用引擎数据与实际结果各有用途，见[开发端数据与回填](economy-delivery.md)。

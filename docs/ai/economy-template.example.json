@@ -1,0 +1,29 @@
+{
+  "type": "kapsule-economy-results",
+  "version": 1,
+  "revision": "6058-1539309003-3822620225",
+  "cases": [
+    {
+      "id": "model.receipt-unit",
+      "values": {
+        "step.1.raw.1": null,
+        "step.1.amount.1": null,
+        "stock.cash-unit": null,
+        "stock.crate-unit": null,
+        "wallet": null,
+        "net": null
+      }
+    },
+    {
+      "id": "model.receipt-deal",
+      "values": {
+        "step.1.raw.1": null,
+        "step.1.amount.1": null,
+        "stock.cash-deal": null,
+        "stock.crate-deal": null,
+        "wallet": null,
+        "net": null
+      }
+    }
+  ]
+}

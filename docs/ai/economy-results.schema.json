@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vodkapeach.github.io/Kapsule/docs/ai/economy-results.schema.json",
+  "title": "数值推演 · 开发端实际结果 v1",
+  "description": "从同一交付批次的空模板开始。只填写实际值，预期结果、单位、误差和统计目标由本地设计提供。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "version", "revision", "cases"],
+  "properties": {
+    "type": { "const": "kapsule-economy-results" },
+    "version": { "const": 1 },
+    "revision": { "$ref": "#/$defs/id" },
+    "cases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["id", "values"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "seed": { "$ref": "#/$defs/id" },
+              "sample": { "type": "integer", "minimum": 1 },
+              "values": {
+                "type": "object",
+                "propertyNames": { "$ref": "#/$defs/id" },
+                "additionalProperties": { "type": ["number", "null"] }
+              }
+            },
+            "dependentRequired": { "seed": ["sample"], "sample": ["seed"] }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "observations"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "observations": { "type": "array", "maxItems": 100000, "items": { "type": "number" } }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 }
+  }
+}

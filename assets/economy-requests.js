@@ -80,6 +80,10 @@
           .map(({ key, type, value }) => ({ key, type, value }));
         return { id, title: a.title, ...(attrs.length ? { attrs } : {}) };
       });
+    return { design, baseline, batchId, inputs: calculationInputs(s, design) };
+  }
+  // AI requests and engine handoffs need the same numbers without the rest of the level.
+  function calculationInputs(s, design) {
     const inputs = [];
     for (const q of design.ecScenarios || [])
       if (q.routeRunId || q.routeCaseId) {
@@ -114,12 +118,14 @@
           meters: level?.meters
         });
       }
+    const objectsByCapsule = new Map();
+    for (const r of design.ecRows || [])
+      if (r.objectId) {
+        if (!objectsByCapsule.has(r.capsuleId)) objectsByCapsule.set(r.capsuleId, new Set());
+        objectsByCapsule.get(r.capsuleId).add(r.objectId);
+      }
     for (const binding of design.ecBindings || []) {
-      const objectIds = new Set(
-        (design.ecRows || [])
-          .filter((r) => r.objectId && r.capsuleId === binding.capsuleId)
-          .map((r) => r.objectId)
-      );
+      const objectIds = new Set(objectsByCapsule.get(binding.capsuleId));
       if (binding.objectId) objectIds.add(binding.objectId);
       for (const objectId of objectIds) {
         const o = s.levelDesign?.objects?.find((o) => o.id === objectId && o.capsuleId === binding.capsuleId);
@@ -133,7 +139,7 @@
         });
       }
     }
-    return { design, baseline, batchId, inputs };
+    return inputs;
   }
   function validatePolicy(design, policy) {
     const visible = new Set();
@@ -278,6 +284,7 @@
   Object.assign(E, {
     taskKinds,
     taskBasis,
+    calculationInputs,
     privateFields,
     taskContext,
     createAITask,

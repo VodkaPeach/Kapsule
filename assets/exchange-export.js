@@ -54,11 +54,60 @@
     '<div class="io-grid">' +
     rows.map((a) => box(key, X.name(a), ids.includes(a.id), a.id)).join('') +
     '</div>';
+  function economyLists(data) {
+    const groups = X.allowed.economy.filter(k => data[k]?.length);
+    const links = window.EC.deliveryReferences(data);
+    const context = links.length ? '<p>只保留标识，换工程后请核对' +
+      esc([...new Set(links.map(a => a.name))].join('、')) + '的对应关系（共 ' + links.length + ' 项）。</p>' : '';
+    if (data.ecScope?.external.length) groups.unshift('external');
+    const title = data.ecScope?.external.length
+      ? '核对随附对象 · ' + data.ecScope.external.length + ' 项需原工程支持'
+      : '核对随附对象';
+    return context + '<details data-economic-lists><summary>' + esc(title) + '</summary>' + groups.map(k => {
+      const title = k === 'external' ? '需原工程支持或重新对应' : X.labels[k];
+      const count = k === 'external' ? data.ecScope.external.length : data[k].length;
+      return '<details data-economic-list="' + k + '"><summary>' + esc(title) + ' · ' + count +
+        '</summary><div></div></details>';
+    }).join('') + '</details>';
+  }
+  // Opening the dialog should not build tens of thousands of row labels.
+  function bindEconomyLists(body, data, state) {
+    let index;
+    for (const el of body.querySelectorAll('details[data-economic-list]')) {
+      const k = el.dataset.economicList;
+      const entries = k === 'external' ? data.ecScope.external : data[k];
+      const container = el.querySelector('div'), size = 50;
+      let offset = 0;
+      const label = r => {
+        if (k === 'external') return X.labels[r.kind] + ' · ' + r.name;
+        if (k === 'groups' || data.mode === 'delta') return X.name(r);
+        index ??= window.EC.byId(state);
+        return window.EC.display(index, k, r);
+      };
+      function show() {
+        const list = entries.slice(offset, offset + size);
+        const pager = entries.length > size
+          ? '<div class="io-row">' + (offset ? button('earlier', '上一页') : '') +
+            (offset + 1) + '–' + (offset + list.length) + ' / ' + entries.length +
+            (offset + size < entries.length ? button('later', '下一页') : '') + '</div>'
+          : '';
+        container.innerHTML = pager + '<p>' + list.map(r => esc(label(r))).join('、') + '</p>';
+      }
+      el.ontoggle = () => { if (el.open) show(); };
+      container.onclick = e => {
+        const action = e.target.closest('button')?.dataset.io;
+        if (!action) return;
+        offset += action === 'earlier' ? -size : size;
+        show();
+      };
+    }
+  }
   X.ui.export = (s) => {
     const { host, page, body, at, notice, clipboard, $ } = s,
       state = host.state(),
       a = X.rows(state);
     const opt = { scope: 'all', tree: 'only', ids: [], attachments: [], source: host.source() };
+    if (s.options?.economy && s.w === 'economy') Object.assign(opt, s.options.economy);
     if (s.options?.growth && s.w === 'progression') Object.assign(opt, s.options.growth);
     if (s.w === 'behavior' && s.options?.behaviorExport) Object.assign(opt, s.options.behaviorExport);
     if (s.levelIds && s.w === 'level') {
@@ -88,7 +137,7 @@
         select(
           'scope',
           '导出范围',
-          X.scopes[w].map((k) => [k, ['level', 'progression', 'behavior'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
+          X.scopes[w].map((k) => [k, w === 'economy' && k === 'selection' ? '当前数值选区' : ['level', 'progression', 'behavior'].includes(w) && k === 'selection' ? '当前选区' : scopes[k]]),
           scope
         ) +
         select('basis', '内容与比较基准', bases, basis) +
@@ -107,6 +156,9 @@
         fields += a[scope].length
           ? list(a[scope], 'ids', opt.ids)
           : '<p>还没有可选的' + (X.labels[scope] || scopes[scope]) + '。</p>';
+      if (scope === 'selection' && w === 'economy') fields +=
+        '<p>组合选区只允许合并。可在数值推演的「交付」中追加内容或逐项排除依赖。</p>' +
+        select('dependencies','随附内容',[['auto','计算所需的定义与数据'],['picked','只带所选内容和外部标识']],opt.dependencies || 'auto');
       if (scope === 'selection' && w === 'graph') fields += box('expand', '扩选到完整封闭系统', opt.expand);
       if (scope === 'loops')
         fields += select(
@@ -130,6 +182,7 @@
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
+        if (w === 'economy') fields += economyLists(data);
         if (w === 'progression') fields += window.PG.scopeManifest(a, data, opt, state);
         if (w === 'behavior' && !basis) {
           if (scope === 'behaviorPlans') {
@@ -196,6 +249,7 @@
           (src ? '<label>工作区 JSON v1<textarea readonly spellcheck="false"></textarea></label>' : ''),
         src ? button('copy', '复制 JSON') + button('download', '下载 JSON', true) : ''
       );
+      if (w === 'economy' && data) bindEconomyLists(body, data, state);
       body.scrollTop = scroll;
       body.onclick = (e) => {
         const el = e.target.closest('[data-less]');
@@ -226,6 +280,10 @@
         }
         if (key === 'scope') {
           if (w === 'behavior') Object.assign(opt,{excludeCapsules:[],excludeCases:[],independent:false,omitHistory:false,omitParents:false,omitCalls:false});
+          if (w === 'economy') {
+            opt.exclude = [];
+            opt.dependencies = 'auto';
+          }
           if (w === 'progression') opt.extra = {};
           if (w === 'level') window.LD.scopeUI.clear(opt);
           opt.scope = el.value;
@@ -234,7 +292,7 @@
               ? w === 'level'
                 ? host.level().ids
                 : w === 'progression' ? host.progression().ids
-                : w === 'behavior' ? host.behavior().ids : host.selection()
+                : w === 'economy' ? host.economy() : w === 'behavior' ? host.behavior().ids : host.selection()
               : w === 'progression' && opt.scope === 'growthGraphs' && host.progression().id ? [host.progression().id]
               : w === 'progression' && ['growthItems', 'growthBranches'].includes(opt.scope) ? host.progression().ids
               : w === 'behavior' && host.behavior()[opt.scope] ? [host.behavior()[opt.scope]]

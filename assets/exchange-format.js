@@ -12,7 +12,7 @@
   const economy = window.EC.collections;
   const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy, ...behavior];
   const scopes = {
-    economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases', 'ecStudies'],
+    economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases', 'ecStudies', 'selection'],
     graph: ['all', 'systems', 'selection'],
     progression: Object.keys(window.PG.exchangeScopes),
     behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs', 'behaviorScenes', ...window.SB.testScopes],
@@ -144,6 +144,7 @@
           'attachments',
           ...(w === 'progression' ? ['growthRefs', 'growthScope', 'growthEdits', 'growthTaskId'] : []),
           ...(w === 'behavior' ? ['taskId', 'behaviorPartial'] : []),
+          ...(w === 'economy' ? ['ecScope', 'ecTargets'] : []),
           ...(w === 'level' ? ['placements', 'scopeInfo'] : [])
         ].includes(k),
         '不支持的字段 ' + k
@@ -331,6 +332,7 @@
         check(owners.get(e.from) === owners.get(e.to), 'edges[' + e.id + '] 跨系统关系');
       }
     }
+    if (w === 'economy') window.EC.selectionInfo(d);
     if (placeEconomy) d.ecNodes = window.EC.startLayout(d);
     return d;
   }

@@ -639,7 +639,7 @@ EC-01 复用胶囊标识、属性名、关卡实例的逐项覆盖和所选关�
 
 例如 Q16 的三件战利品逐件向下取整得 27 金币，合计后向下取整得 28 金币。交付时明确所选规则，便于核对游戏实际采用的取整环节。
 
-工作区文件遵循 [ADR 0009](../adr/0009-workspace-interchange-format.md)，数值对象见[数值 JSON 规范](../ai/economy-json.md)。外部引擎标识和跨工作区调用仍待共同协调。
+工作区文件遵循 [ADR 0009](../adr/0009-workspace-interchange-format.md)，数值对象见[数值 JSON 规范](../ai/economy-json.md)。引擎标识与关卡设计共用胶囊的资源对应。关卡比例、实例属性与已指定的走查输入按原工程取值，跨工作区综合设计分析继续暂缓。见[开发交付约定](../ai/economy-delivery.md)与[EC-07 验收](../verification/economy-ec07.md)。
 
 ## 第八轮　开发阶段、交付范围与验收
 

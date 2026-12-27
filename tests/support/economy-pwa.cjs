@@ -120,6 +120,29 @@ async function offline(p, economy) {
   await p.click('#btn-undo');
   assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
   console.log('PASS offline PWA uses workers for search and paired trial, then undoes just the sample');
+  await choose('delivery');
+  await p.click('#economy-tools [data-lab=delivery-example]');
+  await p.click('[data-io=apply]');
+  await p.click('#ec-bar [data-id=preview]');
+  const cases = await p.innerText('.ec-delivery-cases');
+  assert.match(cases, /27金币/);
+  assert.match(cases, /28金币/);
+  const [download] = await Promise.all([
+    p.waitForEvent('download'),
+    p.click('#ec-content [data-lab=delivery-download]')
+  ]);
+  const file = JSON.parse(await require('node:fs/promises').readFile(await download.path()));
+  assert.equal(file.verification.cases.length, 2);
+  await download.delete();
+  await p.selectOption('[data-lab-field=deliverySetting][data-key=format]', 'html');
+  const frame = p.locator('.ec-delivery-reader');
+  await frame.locator('[data-view=replay]').click();
+  await frame.locator('#replay').selectOption('1');
+  await frame.locator('[type=range]').press('End');
+  assert.match(await frame.locator('#frame').innerText(), /28金币/);
+  await p.click('#btn-undo');
+  assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
+  console.log('PASS offline PWA engine JSON, 27/28 receipts, interactive delivery report, undo');
   await choose('flow');
   console.log('PASS offline operation sample upgrade, shared shop receipt and undo');
   console.log(

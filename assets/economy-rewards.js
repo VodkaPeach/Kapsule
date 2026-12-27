@@ -135,7 +135,7 @@
       if (row.roundAt === 'final' && !final) continue;
       const amount = rounded(row.raw, row);
       outputs.push(leg(row.stockId, amount));
-      lines.push({ ...row, total: amount });
+      lines.push({ ...row, unit: x.sc.stockUnit(x.sc.m.ecStocks.get(row.stockId)), total: amount });
       pending.delete(key);
     }
     if (!lines.length) return idle('没有待结金额');
@@ -198,7 +198,17 @@
         const later = ['round', 'final'].includes(row.roundAt);
         if (later) late(pending, row.targetId, raw, row, r.id);
         else outputs.push(leg(row.targetId, total));
-        lines.push({ price, units: qty, raw, total, unit, roundAt: row.roundAt || 'deal', later });
+        lines.push({
+          price,
+          units: qty,
+          raw,
+          total,
+          unit,
+          roundAt: row.roundAt || 'deal',
+          rounding: row.rounding || 'none',
+          digits: row.digits ?? 0,
+          later
+        });
       } else if (row.method === 'move') {
         outputs.push(leg(row.targetId, qty));
         moves.push({ from: s.id, to: row.targetId });

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v34';
+const CACHE_NAME = 'capsule-board-static-v35';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './assets/economy-simulation.css',
   './assets/economy-experiments.css',
   './assets/economy-studies.css',
+  './assets/economy-delivery.css',
   './assets/behavior.css',
   './assets/behavior-charts.css',
   './assets/behavior-lab.css',
@@ -98,6 +99,17 @@ const CORE_ASSETS = [
   './assets/economy-evidence.js',
   './assets/economy-generation.js',
   './assets/economy-material.js',
+  './assets/economy-selection.js',
+  './assets/economy-pending.js',
+  './assets/economy-delivery-model.js',
+  './assets/economy-delivery-sample.js',
+  './assets/economy-engine.js',
+  './assets/economy-contract.js',
+  './assets/economy-compare.js',
+  './assets/economy-report.js',
+  './assets/economy-document.js',
+  './assets/economy-plates.js',
+  './assets/economy-reader.js',
   './assets/behavior-model.js',
   './assets/behavior-validation.js',
   './assets/behavior-charts.js',
@@ -327,6 +339,11 @@ const CORE_ASSETS = [
   './assets/economy-request-view.js',
   './assets/economy-request-editor.js',
   './assets/economy-study-editor.js',
+  './assets/economy-export.js',
+  './assets/economy-delivery-view.js',
+  './assets/economy-delivery-preview.js',
+  './assets/economy-delivery-results.js',
+  './assets/economy-delivery-editor.js',
   './assets/economy-map-tools.js',
   './assets/economy-wire-path.js',
   './assets/economy-editor.js',

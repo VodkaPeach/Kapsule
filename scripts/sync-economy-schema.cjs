@@ -11,6 +11,18 @@ const a = require(file('economy')),
 const id = { type: 'string', minLength: 1 },
   list = { type: 'array', items: id, uniqueItems: true };
 const types = {
+  selection: {
+    type: 'array',
+    uniqueItems: true,
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['kind', 'id'],
+      properties: { kind: { enum: [...E.publicKinds, 'items'] }, id, columnId: id },
+      if: { required: ['columnId'] },
+      then: { properties: { kind: { const: 'ecRows' } } }
+    }
+  },
   id,
   list,
   number: { type: 'number' },
@@ -69,20 +81,65 @@ for (const k of E.collections) {
 }
 a.anyOf = ['items', 'groups', 'delete', ...E.collections].map((k) => ({ required: [k] }));
 a.then.anyOf = E.collections.map((k) => ({ required: [k] }));
-a.then.allOf = scopes.slice(1).map((k) => ({
-  if: { properties: { scope: { const: k } }, required: ['scope'] },
-  then: { required: [k], properties: { [k]: { minItems: 1 } } }
-}));
+const selection = {
+  type: 'object',
+  required: ['focus', 'external'],
+  additionalProperties: false,
+  properties: {
+    focus: {
+      type: 'object',
+      minProperties: 1,
+      additionalProperties: false,
+      properties: Object.fromEntries(E.collections.map((k) => [k, { ...list, minItems: 1 }]))
+    },
+    external: {
+      type: 'array',
+      uniqueItems: true,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['kind', 'id', 'name'],
+        properties: { kind: { enum: ['items', ...E.collections] }, id, name: { type: 'string' } }
+      }
+    }
+  }
+};
+a.properties.ecScope = all.properties.ecScope = selection;
+a.properties.ecTargets = all.properties.ecTargets = { ...list, minItems: 1 };
+a.allOf = [
+  {
+    if: { required: ['scope'], properties: { scope: { const: 'selection' } } },
+    then: { required: ['ecScope'] },
+    else: { properties: { ecScope: false } }
+  },
+  {
+    if: { required: ['ecTargets'] },
+    then: {
+      required: ['scope'],
+      properties: { scope: { enum: ['ecModels', 'ecTables', 'ecCurves', 'ecPlans', 'ecScenarios'] } }
+    }
+  }
+];
+a.then.allOf = scopes
+  .slice(1)
+  .filter((k) => k !== 'selection')
+  .map((k) => ({
+    if: { properties: { scope: { const: k } }, required: ['scope'] },
+    then: { required: [k], properties: { [k]: { minItems: 1 } } }
+  }));
 for (const rule of all.allOf) {
   const body = rule.then;
   if (rule.if.properties.workspace.const === 'economy') {
     body.properties.scope.enum = scopes;
-    for (const key of ['anyOf', 'if', 'then']) body[key] = a[key];
-  } else
+    for (const key of ['anyOf', 'if', 'then', 'allOf']) body[key] = a[key];
+  } else {
+    body.properties.ecScope = false;
+    body.properties.ecTargets = false;
     for (const k of E.collections) {
       body.properties[k] = false;
       body.properties.delete.properties[k] = false;
     }
+  }
 }
 for (const [name, schema] of [
   ['economy', a],

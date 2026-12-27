@@ -10,7 +10,7 @@ load(
 );
 load(
   'economy',
-  'model formula values tables curves plans edits sheets dependencies operations inventory production rewards calls process routes run scenarios sampling decisions session campaign statistics statement experiments validation batches checks slices analysis study-model search optimizer trials'
+  'model formula values tables curves plans edits sheets dependencies operations inventory production rewards calls process routes run scenarios sampling decisions session campaign statistics statement experiments validation batches checks slices analysis study-model search optimizer trials delivery-model'
 );
 let runner;
 self.onmessage = (e) => {

@@ -137,7 +137,6 @@
     const initial = () => ({
       ids: {},
       panel: null,
-      viewKind: 'ecTables',
       search: '',
       deps: null,
       side: [],
@@ -430,8 +429,30 @@
       center();
       showInspector();
     }
+    function selection() {
+      if (v.view === 'ecTables')
+        return L.grid.selected().map((a) => E.token('region', [a.rowId, a.columnId]));
+      if (v.view === 'delivery') return L.deliverySelection();
+      const [k, key] =
+        {
+          simulation: ['ecScenarios', v.sim?.scenario],
+          studies: ['ecStudies', v.study?.id],
+          experiments: ['ecBatches', v.batch?.batch],
+          workshop: ['ecModels', v.modelId],
+          deps: [state.deps?.k, state.deps?.id]
+        }[v.view] ||
+        (active()
+          ? [v.view, id()]
+          : v.sel?.nodeId
+            ? ['ecNodes', v.sel.nodeId]
+            : v.sel
+              ? [v.sel.k, v.sel.id]
+              : ['ecModels', v.modelId]);
+      return E.collections.includes(k) && v.sc?.m[k]?.has(key) ? [E.token(k, key)] : [];
+    }
     const L = {
       ...api,
+      selection,
       state,
       active,
       go,
@@ -689,6 +710,7 @@
       locate,
       imported,
       navigation,
+      selection,
       tools: toolsHtml,
       keydown
     };

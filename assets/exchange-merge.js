@@ -17,6 +17,7 @@
           if (value !== undefined) result[token([key, a.id], field)] = fingerprint(value);
       }
     if (X.progression.includes(kind)) window.PG.markCells(result, kind, r);
+    if (r.formula && X.economy.includes(kind)) X.markEconomyFormula(result, r.formula);
     return result;
   }
   // Plan-local IDs let independent edits to different controls or bindings commute.
@@ -106,7 +107,10 @@
     const source = m.source;
     let link = hit.link;
     const known = link && !hit.changed && !link.reference;
-    const baseline = (m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
+    // A scoped override can deliberately leave the original shared value unchanged.
+    const reviewed = m.same && known && link.economyReview && ctx.d.workspace === 'economy' &&
+      link.economyReview === fingerprint([m.range, r, ctx.d.baseline?.[t]]);
+    const baseline = (!reviewed && m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
     const title = labels[k] + ' · ' + (prev && X.progression.includes(k)
       ? window.PG.rowTitle(ctx.growthIndex ??= window.PG.index(ctx.s), k, prev)
       : prev && X.economy.includes(k) && window.EC.schema[k].display
@@ -219,6 +223,7 @@
       X.growthImpact?.(ctx, k, prev, users);
       X.economyImpact?.(ctx, k, prev, next, users);
     }
+    let preserveShared = false;
     if (users.length && canonical(next) !== canonical(prev)) {
       const update = conflict(ctx, token(t, 'shared'), title + ' 也用于 ' + users.join('、'), prev, next, [
         '保留本地',
@@ -237,6 +242,7 @@
         if (f.value === 'override') (ctx.overrides ??= []).push([prev, copy(next)]);
       }
       if (!update) {
+        preserveShared = ctx.d.workspace === 'economy' && m.same;
         for (const key of Object.keys(next)) delete next[key];
         Object.assign(next, copy(prev));
       }
@@ -252,6 +258,7 @@
       delete link.synced;
       delete link.external;
     }
+    if (preserveShared) link.economyReview = fingerprint([m.range, r, ctx.d.baseline?.[t]]);
     Object.assign(link.base, stamp);
     delete link.reference;
     link.workspace = ctx.d.workspace;
@@ -323,6 +330,7 @@
         for (const k of keys) for (const r of out[k]) if (!included[k].has(r.id)) remove[k].add(r.id);
       } else {
         for (const r of d[d.scope]) {
+          if (d.ecTargets && !d.ecTargets.includes(r.id)) continue;
           if (d.scope === 'growthGraphs' && d.growthScope && !d.growthScope.focus.growthGraphs.includes(r.id)) continue;
           const hit = m.hits.get(token(d.scope, r.id));
           if (!hit.local) ctx.problems.push('请选择要替换的' + labels[d.scope]);
@@ -436,6 +444,7 @@
       return window.LD.planReview(state, raw, opt);
     if (opt.guard) window.LD.guardInput(state, d, opt);
     check(d.mode !== 'delta' || (!opt.copy && opt.mode !== 'new'), '增量只能更新已有工程');
+    if (d.ecScope) check(!opt.copy && (!opt.mode || opt.mode === 'merge'), '数值组合选区只能合并到已有工程');
     if (d.workspace === 'cycle' && d.attachments?.length) X.attach?.(d, opt);
     const s = copy(state),
       exchange = (s.exchange ??= { source: opt.source || uid(), links: [], records: [], pending: [] });
@@ -446,7 +455,8 @@
     if (d.mode === 'delta' && opt.mode === 'replace') throw Error('增量只能合并到已有工程');
     if (growthReview) window.PG.selectGrowth(growthReview, d, m, opt);
     const kept = opt.omit ? window.LD.omitRows(d, m, opt) : [];
-    const external = d.workspace === 'level' ? window.LD.holdMissing(d, m, exchange, opt) : null;
+    const external = d.workspace === 'level' ? window.LD.holdMissing(d, m, exchange, opt) :
+      d.workspace === 'economy' ? window.EC.holdSelection(d, m, exchange, opt) : null;
     m.original = copy(out);
     const included = Object.fromEntries(kinds.map((k) => [k, new Set(d[k].map((r) => m.resolve(k, r.id)))]));
     for (const [k, id] of growthReview?.keep || []) included[k].add(id);
@@ -517,7 +527,10 @@
     )
       s.controls = copy(state.controls);
     ctx.result = window.KapsuleProjects.normalize(s);
-    if (d.workspace === 'economy') X.checkEconomy(ctx);
+    if (d.workspace === 'economy') {
+      if (external?.held.length) ctx.warnings.push('待解析内容未验证，暂不参加计算。');
+      X.checkEconomy(ctx);
+    }
     // Normalization detaches the result. Record the final local baseline on that copy.
     const normalized = X.rows(ctx.result);
     const linksByKey = new Map();
@@ -588,6 +601,7 @@
     ctx.changed =
       ctx.changes.some((c) => c.action !== '复用') ||
       canonical(state.exchange?.pending || []) !== canonical(exchange.pending) ||
+      canonical(state.exchange?.economyPending || []) !== canonical(exchange.economyPending || []) ||
       canonical(state.exchange?.levelPending || []) !== canonical(exchange.levelPending || []);
     if (opt.guard) window.LD.guardResult(state, ctx, opt.guard);
     if (blocked) window.SB.verify(state, ctx, blocked);

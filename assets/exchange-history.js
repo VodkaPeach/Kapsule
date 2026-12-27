@@ -51,11 +51,11 @@
   X.historyView = ({ host, page, dialog, body }) => {
     const s = host.state(),
       records = s.exchange?.records || [];
-    const held = s.exchange?.levelPending || [];
+    const held = [...(s.exchange?.levelPending || []), ...(s.exchange?.economyPending || [])];
     const entries = held
       .map(
         (a, i) =>
-          '<article class="io-list"><strong>关卡 · 待解析</strong><p>' +
+          '<article class="io-list"><strong>' + X.names[a.file.workspace] + ' · 待解析</strong><p>' +
           K.esc(
             a.file.name + ' · ' + a.missing.map((r) => X.labels[r.kind] + '「' + r.name + '」').join('、')
           ) +

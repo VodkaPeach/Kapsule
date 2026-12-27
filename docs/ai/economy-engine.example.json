@@ -1,0 +1,582 @@
+{
+  "type": "kapsule-economy-engine",
+  "version": 1,
+  "source": "ec-settlement",
+  "name": "三件遗物的回收结算",
+  "engine": "Godot",
+  "contexts": [],
+  "mode": "sampled",
+  "capsules": [
+    {
+      "id": "gold",
+      "name": "金币",
+      "resource": null,
+      "attributes": []
+    },
+    {
+      "id": "relic",
+      "name": "打捞遗物",
+      "resource": null,
+      "attributes": []
+    }
+  ],
+  "config": {
+    "ecUnits": [],
+    "ecDefinitions": [
+      {
+        "id": "rate",
+        "name": "回收率",
+        "unit": "%",
+        "role": "parameter",
+        "type": "percent",
+        "value": 85,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "smallPrice",
+        "name": "普通遗物标价",
+        "type": "number",
+        "role": "parameter",
+        "unit": "金币/件",
+        "value": 11
+      },
+      {
+        "id": "batchSize",
+        "name": "本次出售件数",
+        "type": "integer",
+        "role": "parameter",
+        "unit": "件",
+        "value": 3,
+        "min": 1
+      }
+    ],
+    "ecResources": [
+      {
+        "id": "coins",
+        "capsuleId": "gold",
+        "unit": "金币",
+        "integer": true
+      },
+      {
+        "id": "loot",
+        "capsuleId": "relic",
+        "unit": "件",
+        "integer": true
+      }
+    ],
+    "ecBindings": [],
+    "ecModels": [
+      {
+        "id": "receipt-unit",
+        "name": "三件遗物 · 逐件取整",
+        "walletId": "cash-unit",
+        "accounting": "cash"
+      },
+      {
+        "id": "receipt-deal",
+        "name": "三件遗物 · 整笔取整",
+        "walletId": "cash-deal",
+        "accounting": "cash"
+      }
+    ],
+    "ecOverrides": [],
+    "ecStocks": [
+      {
+        "id": "cash-unit",
+        "modelId": "receipt-unit",
+        "name": "本次入账",
+        "resourceId": "coins",
+        "initial": 0
+      },
+      {
+        "id": "crate-unit",
+        "modelId": "receipt-unit",
+        "name": "普通遗物",
+        "resourceId": "loot",
+        "initial": "[def:batchSize]",
+        "storage": "count"
+      },
+      {
+        "id": "cash-deal",
+        "modelId": "receipt-deal",
+        "name": "本次入账",
+        "resourceId": "coins",
+        "initial": 0
+      },
+      {
+        "id": "crate-deal",
+        "modelId": "receipt-deal",
+        "name": "普通遗物",
+        "resourceId": "loot",
+        "initial": "[def:batchSize]",
+        "storage": "count"
+      }
+    ],
+    "ecRules": [
+      {
+        "id": "recycle-unit",
+        "modelId": "receipt-unit",
+        "kind": "trade",
+        "name": "回收普通遗物",
+        "order": 1,
+        "roundAt": "unit",
+        "rounding": "floor",
+        "digits": 0,
+        "inputs": [
+          {
+            "stockId": "crate-unit",
+            "amount": "[def:batchSize]"
+          }
+        ],
+        "outputs": [
+          {
+            "stockId": "cash-unit",
+            "amount": "[def:smallPrice] * [def:rate] * [def:batchSize]"
+          }
+        ]
+      },
+      {
+        "id": "recycle-deal",
+        "modelId": "receipt-deal",
+        "kind": "trade",
+        "name": "回收普通遗物",
+        "order": 1,
+        "roundAt": "deal",
+        "rounding": "floor",
+        "digits": 0,
+        "inputs": [
+          {
+            "stockId": "crate-deal",
+            "amount": "[def:batchSize]"
+          }
+        ],
+        "outputs": [
+          {
+            "stockId": "cash-deal",
+            "amount": "[def:smallPrice] * [def:rate] * [def:batchSize]"
+          }
+        ]
+      }
+    ],
+    "ecSubjects": [],
+    "ecAssignments": [],
+    "ecTemplates": [],
+    "ecTables": [],
+    "ecColumns": [],
+    "ecRows": [],
+    "ecCells": [],
+    "ecQueries": [],
+    "ecCurves": [],
+    "ecPoints": [],
+    "ecPlans": [],
+    "ecAdjustments": [],
+    "ecPins": [],
+    "ecBins": [],
+    "ecLots": [],
+    "ecRecipes": [],
+    "ecParts": [],
+    "ecStores": [],
+    "ecOffers": [],
+    "ecPrices": [],
+    "ecDrops": [],
+    "ecRewards": [],
+    "ecEndings": [],
+    "ecDisposals": [],
+    "ecChannels": [],
+    "ecPorts": [],
+    "ecLinks": [],
+    "ecStrategies": [],
+    "ecDecisions": [],
+    "ecScenarios": [],
+    "ecInputs": [],
+    "ecSteps": [],
+    "ecWatches": [],
+    "ecRoutes": [],
+    "ecBatches": [],
+    "ecCases": [],
+    "ecStudies": [],
+    "ecAxes": [],
+    "ecGoals": []
+  },
+  "unmapped": [
+    {
+      "id": "gold",
+      "name": "金币"
+    },
+    {
+      "id": "relic",
+      "name": "打捞遗物"
+    }
+  ],
+  "dynamic": [
+    {
+      "kind": "ecStocks",
+      "id": "cash-unit",
+      "name": "本次入账",
+      "reason": "余额随收支变化，库存初值另列"
+    },
+    {
+      "kind": "ecStocks",
+      "id": "crate-unit",
+      "name": "普通遗物",
+      "reason": "余额随收支变化，库存初值另列"
+    },
+    {
+      "kind": "ecStocks",
+      "id": "cash-deal",
+      "name": "本次入账",
+      "reason": "余额随收支变化，库存初值另列"
+    },
+    {
+      "kind": "ecStocks",
+      "id": "crate-deal",
+      "name": "普通遗物",
+      "reason": "余额随收支变化，库存初值另列"
+    },
+    {
+      "kind": "ecRules",
+      "id": "recycle-unit",
+      "name": "回收普通遗物",
+      "reason": "按触发条件和执行顺序结算"
+    },
+    {
+      "kind": "ecRules",
+      "id": "recycle-deal",
+      "name": "回收普通遗物",
+      "reason": "按触发条件和执行顺序结算"
+    }
+  ],
+  "unverified": [],
+  "static": {
+    "definitions": [
+      {
+        "id": "rate",
+        "name": "回收率",
+        "value": 85,
+        "unit": "%",
+        "type": "percent"
+      },
+      {
+        "id": "smallPrice",
+        "name": "普通遗物标价",
+        "value": 11,
+        "unit": "金币/件",
+        "type": "number"
+      },
+      {
+        "id": "batchSize",
+        "name": "本次出售件数",
+        "value": 3,
+        "unit": "件",
+        "type": "integer"
+      }
+    ],
+    "bindings": [],
+    "tables": [],
+    "curves": [],
+    "stocks": [
+      {
+        "modelId": "receipt-unit",
+        "id": "cash-unit",
+        "name": "本次入账",
+        "unit": "金币",
+        "initial": 0
+      },
+      {
+        "modelId": "receipt-unit",
+        "id": "crate-unit",
+        "name": "普通遗物",
+        "unit": "件",
+        "initial": 3
+      },
+      {
+        "modelId": "receipt-deal",
+        "id": "cash-deal",
+        "name": "本次入账",
+        "unit": "金币",
+        "initial": 0
+      },
+      {
+        "modelId": "receipt-deal",
+        "id": "crate-deal",
+        "name": "普通遗物",
+        "unit": "件",
+        "initial": 3
+      }
+    ]
+  },
+  "verification": {
+    "revision": "6058-1539309003-3822620225",
+    "cases": [
+      {
+        "id": "model.receipt-unit",
+        "modelId": "receipt-unit",
+        "name": "三件遗物 · 逐件取整",
+        "kind": "fixed",
+        "inputs": [
+          {
+            "id": "cash-unit",
+            "name": "本次入账",
+            "initial": 0,
+            "unit": "金币"
+          },
+          {
+            "id": "crate-unit",
+            "name": "普通遗物",
+            "initial": 3,
+            "unit": "件"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "ruleId": "recycle-unit",
+            "name": "回收普通遗物",
+            "seconds": 0,
+            "status": "done",
+            "reason": "",
+            "rounding": "floor",
+            "digits": 0,
+            "roundAt": "unit",
+            "inputs": [
+              {
+                "key": "def:batchSize",
+                "name": "本次出售件数",
+                "value": 3,
+                "source": "工程定义",
+                "unit": "件"
+              },
+              {
+                "key": "def:smallPrice",
+                "name": "普通遗物标价",
+                "value": 11,
+                "source": "工程定义",
+                "unit": "金币/件"
+              },
+              {
+                "key": "def:rate",
+                "name": "回收率",
+                "value": 85,
+                "source": "工程定义",
+                "unit": "%"
+              }
+            ],
+            "receipts": [
+              {
+                "unit": "金币",
+                "raw": 28.05,
+                "total": 27,
+                "units": 3,
+                "roundAt": "unit",
+                "later": false,
+                "rounding": "floor",
+                "digits": 0,
+                "unitRaw": 9.35,
+                "unitRounded": 9
+              }
+            ],
+            "changes": [
+              {
+                "stockId": "crate-unit",
+                "before": 3,
+                "after": 0,
+                "out": 3,
+                "income": 0
+              },
+              {
+                "stockId": "cash-unit",
+                "before": 0,
+                "after": 27,
+                "out": 0,
+                "income": 27
+              }
+            ]
+          }
+        ],
+        "readings": [
+          {
+            "key": "step.1.raw.1",
+            "name": "回收普通遗物 · 取整前",
+            "step": 1,
+            "ruleId": "recycle-unit",
+            "unit": "金币",
+            "expected": 28.05,
+            "tolerance": 1e-9
+          },
+          {
+            "key": "step.1.amount.1",
+            "name": "回收普通遗物 · 取整后",
+            "step": 1,
+            "ruleId": "recycle-unit",
+            "unit": "金币",
+            "expected": 27,
+            "tolerance": 1e-9
+          },
+          {
+            "key": "stock.cash-unit",
+            "stockId": "cash-unit",
+            "name": "本次入账 · 期末",
+            "expected": 27,
+            "unit": "金币",
+            "tolerance": 1e-9
+          },
+          {
+            "key": "stock.crate-unit",
+            "stockId": "crate-unit",
+            "name": "普通遗物 · 期末",
+            "expected": 0,
+            "unit": "件",
+            "tolerance": 1e-9
+          },
+          {
+            "key": "wallet",
+            "name": "期末钱包",
+            "expected": 27,
+            "unit": "金币",
+            "tolerance": 1e-9
+          },
+          {
+            "key": "net",
+            "name": "净收益",
+            "expected": 27,
+            "unit": "金币",
+            "tolerance": 1e-9
+          }
+        ]
+      },
+      {
+        "id": "model.receipt-deal",
+        "modelId": "receipt-deal",
+        "name": "三件遗物 · 整笔取整",
+        "kind": "fixed",
+        "inputs": [
+          {
+            "id": "cash-deal",
+            "name": "本次入账",
+            "initial": 0,
+            "unit": "金币"
+          },
+          {
+            "id": "crate-deal",
+            "name": "普通遗物",
+            "initial": 3,
+            "unit": "件"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "ruleId": "recycle-deal",
+            "name": "回收普通遗物",
+            "seconds": 0,
+            "status": "done",
+            "reason": "",
+            "rounding": "floor",
+            "digits": 0,
+            "roundAt": "deal",
+            "inputs": [
+              {
+                "key": "def:batchSize",
+                "name": "本次出售件数",
+                "value": 3,
+                "source": "工程定义",
+                "unit": "件"
+              },
+              {
+                "key": "def:smallPrice",
+                "name": "普通遗物标价",
+                "value": 11,
+                "source": "工程定义",
+                "unit": "金币/件"
+              },
+              {
+                "key": "def:rate",
+                "name": "回收率",
+                "value": 85,
+                "source": "工程定义",
+                "unit": "%"
+              }
+            ],
+            "receipts": [
+              {
+                "raw": 28.05,
+                "total": 28,
+                "unit": "金币",
+                "roundAt": "deal",
+                "rounding": "floor",
+                "digits": 0
+              }
+            ],
+            "changes": [
+              {
+                "stockId": "crate-deal",
+                "before": 3,
+                "after": 0,
+                "out": 3,
+                "income": 0
+              },
+              {
+                "stockId": "cash-deal",
+                "before": 0,
+                "after": 28,
+                "out": 0,
+                "income": 28
+              }
+            ]
+          }
+        ],
+        "readings": [
+          {
+            "key": "step.1.raw.1",
+            "name": "回收普通遗物 · 取整前",
+            "step": 1,
+            "ruleId": "recycle-deal",
+            "unit": "金币",
+            "expected": 28.05,
+            "tolerance": 1e-9
+          },
+          {
+            "key": "step.1.amount.1",
+            "name": "回收普通遗物 · 取整后",
+            "step": 1,
+            "ruleId": "recycle-deal",
+            "unit": "金币",
+            "expected": 28,
+            "tolerance": 1e-9
+          },
+          {
+            "key": "stock.cash-deal",
+            "stockId": "cash-deal",
+            "name": "本次入账 · 期末",
+            "expected": 28,
+            "unit": "金币",
+            "tolerance": 1e-9
+          },
+          {
+            "key": "stock.crate-deal",
+            "stockId": "crate-deal",
+            "name": "普通遗物 · 期末",
+            "expected": 0,
+            "unit": "件",
+            "tolerance": 1e-9
+          },
+          {
+            "key": "wallet",
+            "name": "期末钱包",
+            "expected": 28,
+            "unit": "金币",
+            "tolerance": 1e-9
+          },
+          {
+            "key": "net",
+            "name": "净收益",
+            "expected": 28,
+            "unit": "金币",
+            "tolerance": 1e-9
+          }
+        ]
+      }
+    ]
+  }
+}

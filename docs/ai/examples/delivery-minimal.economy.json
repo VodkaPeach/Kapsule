@@ -1,0 +1,275 @@
+{
+  "ecUnits": [],
+  "ecDefinitions": [
+    {
+      "id": "rate",
+      "name": "回收率",
+      "unit": "%",
+      "role": "parameter",
+      "type": "percent",
+      "value": 85,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "smallPrice",
+      "name": "普通遗物标价",
+      "type": "number",
+      "role": "parameter",
+      "unit": "金币/件",
+      "value": 11
+    },
+    {
+      "id": "batchSize",
+      "name": "本次出售件数",
+      "type": "integer",
+      "role": "parameter",
+      "unit": "件",
+      "value": 3,
+      "min": 1
+    }
+  ],
+  "ecResources": [
+    {
+      "id": "coins",
+      "capsuleId": "gold",
+      "unit": "金币",
+      "integer": true
+    },
+    {
+      "id": "loot",
+      "capsuleId": "relic",
+      "unit": "件",
+      "integer": true
+    }
+  ],
+  "ecBindings": [],
+  "ecModels": [
+    {
+      "id": "receipt-unit",
+      "name": "三件遗物 · 逐件取整",
+      "walletId": "cash-unit",
+      "accounting": "cash"
+    },
+    {
+      "id": "receipt-deal",
+      "name": "三件遗物 · 整笔取整",
+      "walletId": "cash-deal",
+      "accounting": "cash"
+    }
+  ],
+  "ecOverrides": [],
+  "ecStocks": [
+    {
+      "id": "cash-unit",
+      "modelId": "receipt-unit",
+      "name": "本次入账",
+      "resourceId": "coins",
+      "initial": 0
+    },
+    {
+      "id": "crate-unit",
+      "modelId": "receipt-unit",
+      "name": "普通遗物",
+      "resourceId": "loot",
+      "initial": "[def:batchSize]",
+      "storage": "count"
+    },
+    {
+      "id": "cash-deal",
+      "modelId": "receipt-deal",
+      "name": "本次入账",
+      "resourceId": "coins",
+      "initial": 0
+    },
+    {
+      "id": "crate-deal",
+      "modelId": "receipt-deal",
+      "name": "普通遗物",
+      "resourceId": "loot",
+      "initial": "[def:batchSize]",
+      "storage": "count"
+    }
+  ],
+  "ecRules": [
+    {
+      "id": "recycle-unit",
+      "modelId": "receipt-unit",
+      "kind": "trade",
+      "name": "回收普通遗物",
+      "order": 1,
+      "roundAt": "unit",
+      "rounding": "floor",
+      "digits": 0,
+      "inputs": [
+        {
+          "stockId": "crate-unit",
+          "amount": "[def:batchSize]"
+        }
+      ],
+      "outputs": [
+        {
+          "stockId": "cash-unit",
+          "amount": "[def:smallPrice] * [def:rate] * [def:batchSize]"
+        }
+      ]
+    },
+    {
+      "id": "recycle-deal",
+      "modelId": "receipt-deal",
+      "kind": "trade",
+      "name": "回收普通遗物",
+      "order": 1,
+      "roundAt": "deal",
+      "rounding": "floor",
+      "digits": 0,
+      "inputs": [
+        {
+          "stockId": "crate-deal",
+          "amount": "[def:batchSize]"
+        }
+      ],
+      "outputs": [
+        {
+          "stockId": "cash-deal",
+          "amount": "[def:smallPrice] * [def:rate] * [def:batchSize]"
+        }
+      ]
+    }
+  ],
+  "ecNodes": [
+    {
+      "id": "stock-unit",
+      "modelId": "receipt-unit",
+      "stockId": "crate-unit",
+      "x": 40,
+      "y": 80
+    },
+    {
+      "id": "rule-unit",
+      "modelId": "receipt-unit",
+      "ruleId": "recycle-unit",
+      "x": 325,
+      "y": 80
+    },
+    {
+      "id": "wallet-unit",
+      "modelId": "receipt-unit",
+      "stockId": "cash-unit",
+      "x": 610,
+      "y": 80
+    },
+    {
+      "id": "stock-deal",
+      "modelId": "receipt-deal",
+      "stockId": "crate-deal",
+      "x": 40,
+      "y": 80
+    },
+    {
+      "id": "rule-deal",
+      "modelId": "receipt-deal",
+      "ruleId": "recycle-deal",
+      "x": 325,
+      "y": 80
+    },
+    {
+      "id": "wallet-deal",
+      "modelId": "receipt-deal",
+      "stockId": "cash-deal",
+      "x": 610,
+      "y": 80
+    }
+  ],
+  "ecSubjects": [],
+  "ecAssignments": [],
+  "ecTemplates": [],
+  "ecTables": [],
+  "ecColumns": [],
+  "ecRows": [],
+  "ecCells": [],
+  "ecQueries": [],
+  "ecCurves": [],
+  "ecPoints": [],
+  "ecPlans": [],
+  "ecAdjustments": [],
+  "ecPins": [],
+  "ecBins": [],
+  "ecLots": [],
+  "ecRecipes": [],
+  "ecParts": [],
+  "ecStores": [],
+  "ecOffers": [],
+  "ecPrices": [],
+  "ecDrops": [],
+  "ecRewards": [],
+  "ecEndings": [],
+  "ecDisposals": [],
+  "ecChannels": [],
+  "ecPorts": [],
+  "ecLinks": [],
+  "ecZones": [],
+  "ecStrategies": [],
+  "ecDecisions": [],
+  "ecScenarios": [],
+  "ecInputs": [],
+  "ecSteps": [],
+  "ecWatches": [],
+  "ecRoutes": [],
+  "ecBatches": [],
+  "ecCases": [],
+  "ecStudies": [],
+  "ecAxes": [],
+  "ecGoals": [],
+  "ecDeliveries": [
+    {
+      "format": "engine",
+      "name": "三件遗物的回收结算",
+      "scope": "selection",
+      "picks": [
+        {
+          "kind": "ecModels",
+          "id": "receipt-unit"
+        },
+        {
+          "kind": "ecModels",
+          "id": "receipt-deal"
+        }
+      ],
+      "exclude": [],
+      "dependencies": "auto",
+      "includeNotes": false,
+      "examples": true,
+      "metrics": [
+        "profit",
+        "wallet",
+        "expense",
+        "exitRate",
+        "interrupted"
+      ],
+      "engine": "Godot",
+      "samples": "",
+      "values": "sampled",
+      "segments": 40,
+      "figure": "model",
+      "checks": true,
+      "detail": false,
+      "id": "rounding"
+    }
+  ],
+  "type": "kapsule-workspace",
+  "workspace": "economy",
+  "version": 1,
+  "source": "ec-settlement",
+  "name": "核对遗物入账",
+  "items": [
+    {
+      "id": "gold",
+      "title": "金币"
+    },
+    {
+      "id": "relic",
+      "title": "打捞遗物"
+    }
+  ]
+}

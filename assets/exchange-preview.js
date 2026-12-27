@@ -248,7 +248,7 @@
       modes = Object.entries(X.modes).filter(
         ([v]) =>
           v === 'merge' ||
-          (!opt.guard && !opt.behaviorTask && !opt.growthTask && ((v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))))
+          (!d.ecScope && !opt.guard && !opt.behaviorTask && !opt.growthTask && ((v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))))
       );
     const view = {};
     let generation = 0;
@@ -263,7 +263,7 @@
         '<strong>' +
         X.names[d.workspace] +
         ' · ' +
-        X.scopeNames[d.scope] +
+        (d.ecScope ? '数值组合选区' : X.scopeNames[d.scope]) +
         ' · ' +
         (d.mode === 'delta' ? '增量' : '完整内容') +
         ' v1 · ' +
@@ -322,7 +322,7 @@
           : settings;
       if (d.workspace === 'level' && d.mode === 'full')
         fields += '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>';
-      if (!opt.guard && !opt.behaviorTask && !opt.growthTask && d.mode === 'full' && opt.mode === 'merge')
+      if (!d.ecScope && !opt.guard && !opt.behaviorTask && !opt.growthTask && d.mode === 'full' && opt.mode === 'merge')
         fields += box('copy', '作为独立副本导入', opt.copy);
       if (d.attachments?.length)
         fields +=

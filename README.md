@@ -130,6 +130,13 @@
 3. 在回收率示例中点「新建 AI 任务」。确认只允许修改困难方案的回收率，生成并检查资料。可复制给外部作者，也可直接点「填入本地求解示例」。点击「本地试算」检查候选收益和验证目标。外部结论仅供参考。
 4. 在「相关定义」把补给费用从 100 改到 110，再回到「参数实验 → AI 任务」。按新费用重新试算，原建议 84% 只赚 142 金币。将建议改为 87%，点「修改」并重新试算，收益为 151 金币。采纳前会保存快照，可以一次撤销。任务与结果只保存在本机浏览器，见[任务范围和回填示例](docs/ai/economy-json.md#数值-ai-任务)。
 
+### 数值交付与开发核对
+
+1. 在「数值推演」顶部选「交付」，打开「沉船交付示例」并确认导入。切到「预览」，每件标价 11 金币，回收率 85%。逐件向下取整得 9 × 3 = 27 金币，整笔取整得 28 金币。
+2. 在「核对结果」下载回填模板。把第一个样例的 `net` 填成 28，保留其他 `null`，粘贴后点「逐项核对」。第一笔净收益会显示差值 +1 金币，未填写的读数保留为未验证。把对应步骤的金额也填成 28，可从差异返回该操作。见[开发端数据与回填示例](docs/ai/economy-delivery.md)。
+3. 要给合作者看，选「沉船打捞平衡报告」，可随附本机已保存的实验和推演记录。点「预览」切换模型、查询数值表、放大曲线、对照方案和回放。下载的离线 HTML 可直接用浏览器打开。
+4. 只交换一部分设计时，先在表格或图上选择内容。到「交付」新建配置，选「组合选区 → 添加上个选区」，再添加配方等对象。选「工作区 JSON」可核对依赖，比较工程快照或上次同步，导入时逐项合并。保存配置只保留设置，历史记录需每次单独选择。
+
 ## 状态与行为
 
 1. 打开「状态与行为」，点「新建方案」。双击空白处依次添加「巡逻」和「调查」。第一个状态会成为初始状态。也可以点「沉船打捞示例」预览五个状态，选新建工程单独试用。
@@ -193,7 +200,7 @@
 
 ## 本地验证
 
-[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)、[EC-03 库存与经营](docs/verification/economy-ec03.md)、[EC-04 连续推演](docs/verification/economy-ec04.md)、[EC-05 批量实验](docs/verification/economy-ec05.md)、[EC-06 参数实验与候选试算](docs/verification/economy-ec06.md)。
+[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)、[EC-03 库存与经营](docs/verification/economy-ec03.md)、[EC-04 连续推演](docs/verification/economy-ec04.md)、[EC-05 批量实验](docs/verification/economy-ec05.md)、[EC-06 参数实验与候选试算](docs/verification/economy-ec06.md)、[EC-07 交换与开发交付](docs/verification/economy-ec07.md)。
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)、[SB-02 多种行为表达](docs/verification/state-behavior-sb02.md)、[SB-03 高级行为与复用](docs/verification/state-behavior-sb03.md)、[SB-04 独立推演](docs/verification/state-behavior-sb04.md)、[SB-05 调试与验证](docs/verification/state-behavior-sb05.md)、[SB-06 关卡联合推演](docs/verification/state-behavior-sb06.md)、[SB-07 协作与开发交付](docs/verification/state-behavior-sb07.md)。
 

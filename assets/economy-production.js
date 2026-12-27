@@ -319,7 +319,18 @@
         check(raw >= 0, '手续费超过商人应付金额');
         const total = rounded(raw, p, n);
         send(p.resourceId, !selling, total);
-        lines.push({ price, rate, units: n, fee: charge, raw, total, unit: u, roundAt: p.roundAt || 'deal' });
+        lines.push({
+          price,
+          rate,
+          units: n,
+          fee: charge,
+          raw,
+          total,
+          unit: u,
+          roundAt: p.roundAt || 'deal',
+          rounding: p.rounding || 'none',
+          digits: p.digits ?? 0
+        });
       }
       send(
         offer.resourceId,

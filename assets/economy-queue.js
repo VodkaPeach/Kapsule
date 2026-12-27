@@ -103,6 +103,7 @@
         engine,
         project,
         name: spec.name,
+        subject: spec.id,
         state: 'queued',
         revision: 1,
         created: Date.now(),

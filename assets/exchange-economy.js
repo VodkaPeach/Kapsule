@@ -4,7 +4,7 @@
     E = window.EC;
   const { check, token, copy, canonical } = X;
   const owned = E.collections.filter((k) => E.schema[k].refs?.modelId);
-  X.selectEconomy = [...X.scopes.economy.slice(1), 'ecUnits'];
+  X.selectEconomy = [...X.scopes.economy.filter((k) => E.collections.includes(k)), 'ecUnits'];
   X.economyOwners = (k, row, byId) => {
     const parent = E.parent(k, row);
     if (!parent) return [];
@@ -17,6 +17,11 @@
       'scope 可用 ' +
         X.scopes.economy.join('、') +
         '。完整内容用 full。增量用 delta，只列变化。引用现有胶囊时，沿用当前工程的 source 和胶囊 id，可省略已有胶囊行。不要建立重复资源。禁止删除共享胶囊与分组。',
+      '组合选区只允许合并。scope 为 selection 时附上 ecScope，其中 focus 按数值集合列出所选标识数组，external 逐一写明未随附的 kind、id、name。无外部引用时用空数组。只提供外部身份时，未对应的内容暂存，不当作零。',
+      '只有整个数值工作区或完整的 ecModels、ecTables、ecCurves、ecPlans、ecScenarios 能替换。按目标导出时原样保留 ecTargets，只列需要替换的标识，随附的子模型和共享来源不扩大替换范围。',
+      'ecDeliveries 记住交付设置。format 选 ' +
+        Object.keys(E.deliveryFormats).join('、') +
+        '。scope 为 all 或 selection，后者用 picks 指定 {kind,id}，单元格为 {kind:"ecRows",id:行标识,columnId:列标识}。dependencies 选 auto 或 picked，可用 exclude 排除。工程包使用 all。禁止写入本机记录、开发端实际结果或外部验证结论。',
       '每行须有 id。完整行另需下列必填字段。可选字段在增量中用 unset 列表清除。库存、规则、容器、接口、区域、结算使用 modelId，配方、商店、掉落表可以跨模型复用。库存持有量与钱包收入由本地试算产生，禁止写回。',
       ...E.collections.map(
         (k) =>
@@ -103,7 +108,7 @@
       E.translate(k, r, c.ref, type);
       if (k === 'ecOverrides' && r.value && E.valueType(k, { ...prev, ...r }, c.out) === 'capsule')
         r.value = c.ref('items', r.value);
-      X.translateEconomyContext(r, (kind, id) => {
+      const optionalRef = (kind, id) => {
         const local = c.ref.maybe(kind, id);
         if (local) return local;
         check(
@@ -113,11 +118,14 @@
             '」与本工程已有对象标识相同，来源未匹配。请先导入关联工作区，或移除此引用后重新关联'
         );
         return id;
-      });
+      };
+      X.translateEconomyContext(r, optionalRef);
+      if (k === 'ecDeliveries') E.translateDelivery(r, optionalRef);
       return r;
     };
 
-  function exportEconomy(a, scope, ids) {
+  function exportEconomy(a, scope, ids, opt) {
+    if (scope === 'selection') return E.selection(a, ids, opt);
     const part = E.empty(),
       wanted = new Set(),
       all = scope === 'all',
@@ -168,11 +176,20 @@
     }
     for (const k of E.collections) part[k] = a[k].filter((r) => wanted.has(token(k, r.id)));
     X.dependencies(part, a, itemIds, 'economy');
+    if (['ecModels', 'ecTables', 'ecCurves', 'ecPlans', 'ecScenarios'].includes(scope))
+      part.ecTargets = [...new Set(ids)];
     return part;
   }
   X.exporters.economy = exportEconomy;
 
+  const scopedTargets = (c, kind) => {
+    if (kind === c.d.scope && c.d.ecTargets)
+      return new Set(c.d.ecTargets.map((id) => c.m.resolve(kind, id)).filter(Boolean));
+    return c.included[kind];
+  };
   function targetModels(c) {
+    if (c.d.workspace === 'economy' && c.d.scope === 'ecModels' && c.d.ecTargets)
+      return scopedTargets(c, 'ecModels');
     if (c.economyModels) return c.economyModels;
     const models = new Set(c.included.ecModels);
     for (const k of owned)
@@ -184,9 +201,83 @@
       }
     return (c.economyModels = models);
   }
+  // Reference slots stay comparable when the surrounding arithmetic changes.
+  // A changed number or kind of references requires a decision about the full formula.
+  const splitFormula = (value) => {
+    if (typeof value !== 'string') return;
+    const tags = [],
+      refs = [],
+      parts = [];
+    let pos = 0;
+    for (const match of value.matchAll(/\[([a-zA-Z]+):([^\[\]\r\n]+)\]/g)) {
+      if (!E.expressionRefs[match[1]]) continue;
+      tags.push(match[1]);
+      refs.push(match[0]);
+      parts.push(value.slice(pos, match.index));
+      pos = match.index + match[0].length;
+    }
+    if (!refs.length) return;
+    parts.push(value.slice(pos));
+    return { tags, refs, parts };
+  };
+  const slot = (i) => token('formula', i);
+  X.markEconomyFormula = (base, formula) => {
+    const pieces = splitFormula(formula);
+    if (!pieces) return;
+    base[slot('types')] = X.fingerprint(pieces.tags);
+    base[slot('text')] = X.fingerprint(pieces.parts);
+    pieces.refs.forEach((r, i) => (base[slot(i)] = X.fingerprint(r)));
+  };
+  function mergeFormula(c, t, title, local, remote, base, stamp, next) {
+    if (
+      !base[slot('types')] ||
+      stamp[slot('types')] !== base[slot('types')] ||
+      !local ||
+      local === remote ||
+      stamp.formula === base.formula ||
+      X.fingerprint(local) === base.formula
+    )
+      return false;
+    const a = splitFormula(local),
+      b = splitFormula(remote);
+    if (
+      !a ||
+      !b ||
+      X.fingerprint(a.tags) !== base[slot('types')] ||
+      a.refs.some((_, i) => !base[slot(i)]) ||
+      !base[slot('text')]
+    )
+      return false;
+    const choose = (i, x, y, label) => {
+      const before = base[slot(i)];
+      if (stamp[slot(i)] === before || canonical(x) === canonical(y)) return x;
+      if (X.fingerprint(x) === before) return y;
+      return X.conflict(
+        c,
+        token(t, slot(i)),
+        title + ' · ' + label,
+        i === 'text' ? local : x,
+        i === 'text' ? remote : y
+      )
+        ? y
+        : x;
+    };
+    const parts = choose('text', a.parts, b.parts, '公式表达式');
+    next.formula =
+      parts[0] +
+      a.refs.map((x, i) => choose(i, x, b.refs[i], '第 ' + (i + 1) + ' 处引用') + parts[i + 1]).join('');
+    return true;
+  }
   // Value, formula and item are alternate representations of one cell. A conflict must
   // present one choice for the whole value, even when an update also clears the old field.
   X.economyPayload = (ctx, k, t, title, prev, incoming, unset, next, baseline, stamp, previous) => {
+    if (
+      previous &&
+      E.schema[k] &&
+      incoming.formula &&
+      mergeFormula(ctx, t, title, prev.formula, incoming.formula, baseline, stamp, next)
+    )
+      return ['formula'];
     if (k !== 'ecCells' && k !== 'ecAdjustments') return;
     const keys = ['value', 'formula', 'itemId'];
     if (k === 'ecCells') keys.push('original');
@@ -305,7 +396,12 @@
       }
   };
   X.economyConflict = (c, k, before, after) => {
-    if (c.d.workspace !== 'economy' || !targetModels(c).size) return;
+    if (c.d.workspace !== 'economy') return;
+    const plans =
+      c.d.scope === 'ecPlans'
+        ? [...scopedTargets(c, 'ecPlans')]
+        : (c.d.ecScope?.focus.ecPlans || []).map((id) => c.m.resolve('ecPlans', id)).filter(Boolean);
+    if (!targetModels(c).size && !plans.length) return;
     const f = c.conflicts.at(-1),
       updates = [];
     if (
@@ -333,6 +429,36 @@
         if (bindingId) updates.push({ bindingId, value: a.value });
       }
     }
+    if (plans.length) {
+      const key = Object.keys(E.targets).find((a) => E.targets[a] === k);
+      if (key && k !== 'ecDefinitions') {
+        const fields = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
+          (field) => canonical(before[field]) !== canonical(after[field])
+        );
+        if (fields.length && fields.every((field) => E.targetFields[key].includes(field)))
+          for (const field of fields) {
+            if (after[field] === undefined) continue;
+            updates.push({
+              [key]: after.id,
+              field,
+              ...(field === 'formula' || (key === 'stockId' && typeof after[field] === 'string')
+                ? { formula: after[field] }
+                : { value: after[field] })
+            });
+          }
+      }
+      if (!updates.length) return;
+      f.override = true;
+      f.overrideLabel = '仅在所选数值方案覆盖' + (plans.length > 1 ? '（' + plans.length + ' 个）' : '');
+      if (f.value === 'override')
+        for (const planId of plans)
+          for (const update of updates)
+            (c.ecPlanLocal ??= []).push({
+              planId,
+              change: { field: update.formula !== undefined ? 'formula' : 'value', ...update }
+            });
+      return;
+    }
     if (!updates.length) return;
     f.override = true;
     f.overrideLabel = '仅在导入模型覆盖数值';
@@ -342,11 +468,12 @@
   X.removeEconomyRows = (c, remove) => {
     if (c.d.workspace !== 'economy') return;
     const replace = c.opt.mode === 'replace' && c.d.scope === 'ecModels';
+    const models = scopedTargets(c, 'ecModels');
     for (const k of owned)
       for (const row of c.out[k]) {
         if (
           remove.ecModels.has(row.modelId) ||
-          (replace && c.included.ecModels.has(row.modelId) && !c.included[k].has(row.id))
+          (replace && models.has(row.modelId) && !c.included[k].has(row.id))
         )
           remove[k].add(row.id);
       }
@@ -355,7 +482,7 @@
       c.out,
       remove,
       c.opt.mode === 'replace' && ['ecTables', 'ecCurves', 'ecPlans', 'ecScenarios'].includes(scope)
-        ? { kind: scope, ids: c.included[scope], included: c.included }
+        ? { kind: scope, ids: scopedTargets(c, scope), included: c.included }
         : null
     );
     for (const r of c.out.ecNodes)
@@ -387,6 +514,32 @@
           after?.attrs?.some((x) => x.key === b.key),
           '数值推演仍使用属性「' + b.key + '」，请先解除关联'
         );
+    }
+    for (const { planId, change } of c.ecPlanLocal || []) {
+      const state = { ...c.s, items: a.items, economy: a };
+      const before = a.ecAdjustments.find(
+        (r) => r.planId === planId && E.identifier(r) === E.identifier(change)
+      );
+      if (!a.ecPlans.some((r) => r.id === planId)) throw Error('所选数值方案不存在，请重新指定');
+      if (
+        change.definitionId &&
+        a.ecDefinitions.find((r) => r.id === change.definitionId)?.type === 'capsule' &&
+        change.value
+      ) {
+        change.itemId = change.value;
+        delete change.value;
+      }
+      const row = E.adjust(state, planId, change, X.uid, true);
+      const entry = c.changes.find((r) => r.k === 'ecAdjustments' && r.id === row.id);
+      if (!entry)
+        c.changes.push({
+          k: 'ecAdjustments',
+          id: row.id,
+          title: '方案覆盖 · ' + a.ecPlans.find((r) => r.id === planId).name,
+          action: before ? '更新' : '新增',
+          before,
+          after: row
+        });
     }
     for (const patch of c.ecLocal || [])
       for (const modelId of targetModels(c)) {

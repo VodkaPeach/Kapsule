@@ -272,29 +272,32 @@
       req(d.fields.includes(key), '未知字段 ' + key);
       if (d.spec?.[key]) {
         const t = d.spec[key];
-        const ok = Array.isArray(t)
-          ? t.includes(val)
-          : t[0] === '@' || t === 'id'
-            ? validId(val)
-            : t[0] === '*' || t === 'list'
-              ? Array.isArray(val) && val.every(validId) && new Set(val).size === val.length
-              : t === 'expr'
-                ? expression(val)
-                : t === 'value'
-                  ? expression(val) ||
-                    typeof val === 'boolean' ||
-                    (Array.isArray(val) && val.length === 2 && val.every(Number.isFinite))
-                  : t === 'number'
-                    ? Number.isFinite(val)
-                    : t === 'positive'
-                      ? Number.isFinite(val) && val > 0
-                      : t === 'count'
-                        ? Number.isSafeInteger(val) && val >= 0
-                        : t === 'bool'
-                          ? typeof val === 'boolean'
-                          : t === 'text'
-                            ? typeof val === 'string' && (!d.required.includes(key) || nonblank(val))
-                            : false;
+        const ok =
+          t === 'selection'
+            ? E.validSelection(val, validId)
+            : Array.isArray(t)
+              ? t.includes(val)
+              : t[0] === '@' || t === 'id'
+                ? validId(val)
+                : t[0] === '*' || t === 'list'
+                  ? Array.isArray(val) && val.every(validId) && new Set(val).size === val.length
+                  : t === 'expr'
+                    ? expression(val)
+                    : t === 'value'
+                      ? expression(val) ||
+                        typeof val === 'boolean' ||
+                        (Array.isArray(val) && val.length === 2 && val.every(Number.isFinite))
+                      : t === 'number'
+                        ? Number.isFinite(val)
+                        : t === 'positive'
+                          ? Number.isFinite(val) && val > 0
+                          : t === 'count'
+                            ? Number.isSafeInteger(val) && val >= 0
+                            : t === 'bool'
+                              ? typeof val === 'boolean'
+                              : t === 'text'
+                                ? typeof val === 'string' && (!d.required.includes(key) || nonblank(val))
+                                : false;
         req(ok, key + ' 格式或取值无效');
       } else if (Object.hasOwn(enums, key))
         req(typeof val === 'string' && Object.hasOwn(enums[key], val), key + ' 选项无效');
@@ -360,6 +363,7 @@
   }
   function validate(s) {
     const data = s.economy;
+    if (s.exchange?.economyPending !== undefined) E.validatePending(s.exchange.economyPending);
     check(record(data) && Object.keys(data).every((k) => collections.includes(k)), '数值工作区数据不兼容');
     for (const k of collections) {
       if (schema[k].extended && !Object.hasOwn(data, k)) data[k] = [];

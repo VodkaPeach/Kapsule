@@ -1004,6 +1004,6 @@
         play();
       }
     });
-    return { draw, reset, leave, imported };
+    return { draw, reset, leave, imported, selection: lab.selection };
   };
 })();

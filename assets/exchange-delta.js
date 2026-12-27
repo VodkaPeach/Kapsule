@@ -53,6 +53,7 @@
     if (X.economy.includes(k)) {
       window.EC.translate(k, r, id, window.EC.valueType(k, whole, rows));
       X.translateEconomyContext(r, id);
+      if (k === 'ecDeliveries') window.EC.translateDelivery(r, id);
     }
     if (X.behavior.includes(k)) window.SB.translate(k, r, id);
     if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
@@ -67,7 +68,8 @@
     const index = new Map(links.map((l) => [token(l.kind, l.id), l]));
     const id = (k, key) => index.get(token(k, key))?.key || key;
     const old = snapshot
-      ? w === 'progression' && current.growthScope
+      ? current.ecScope ? window.EC.selectionBaseline(snapshot,opt)
+      : w === 'progression' && current.growthScope
         ? window.PG.scopeBaseline(snapshot, opt)
         : w === 'mapping' &&
         (!snapshot.controls ||
@@ -99,6 +101,7 @@
           ? Object.values(current.growthScope.focus).flat()
           : (current[scope] || []).map((r) => r.id)
     );
+    const inSelection = current.ecScope && window.EC.selectionDeletes(opt.ids, links, old);
     for (const k of X.allowed[w]) {
       if (w === 'level' && window.LD.records[k]?.history && !opt.history && scope !== k) continue;
       if (!current[k] || (w === 'cycle' && X.graph.includes(k))) continue;
@@ -143,7 +146,7 @@
       const currentIds = new Set(rows[k].map((r) => r.id));
       for (const a of before) {
         if (currentIds.has(a.id)) continue;
-        if (scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
+        if (inSelection ? !inSelection(k, a) : scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
         if (['level', 'progression', 'economy', 'behavior'].includes(w) && ['items', 'groups', 'levelMedia'].includes(k)) continue;
         const key = id(k, a.id);
@@ -154,6 +157,8 @@
         }
       }
     }
+    if (current.ecTargets) out.ecTargets = current.ecTargets.map(key => id(scope, key));
+    if (current.ecScope) out.ecScope = window.EC.mapSelection(current.ecScope, id);
     if (current.growthScope) out.growthScope = window.PG.mapScope(current.growthScope, id);
     if (current.growthRefs) out.growthRefs = current.growthRefs.map(r => ({...r, id:id(r.kind,r.id)}));
     if (current.scopeInfo) out.scopeInfo = window.LD.translateInfo(current.scopeInfo, id);

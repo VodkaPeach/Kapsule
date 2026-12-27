@@ -1,0 +1,14 @@
+{
+  "type": "kapsule-workspace",
+  "workspace": "economy",
+  "mode": "delta",
+  "version": 1,
+  "source": "kapsule-economy-wreck",
+  "ecDeliveries": [
+    {
+      "id": "rounding",
+      "format": "md",
+      "segments": 80
+    }
+  ]
+}
