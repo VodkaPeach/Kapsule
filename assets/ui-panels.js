@@ -18,6 +18,8 @@
   const pair = (text, body) => `<div class="ui-pair"><span>${esc(text)}</span>${body}</div>`;
   const categories = { layers: '图层', library: '胶囊库', pieces: '组件', assets: '资源' };
   const fieldNames = {
+    worldId: '空间位置',
+    displayId: '显示数据',
     imageMode: '图片呈现',
     variant: '组件变体',
     assetId: '图片素材',
@@ -400,6 +402,7 @@
         ) +
         E.section('arrange', r) +
         part(n.hud ? '显示内容' : '共享控件', content) +
+        E.section('data', r) +
         E.section('inspector', r) +
         part(
           '外观',
@@ -445,12 +448,14 @@
     function render() {
       const risks = E.issues();
       $('#ui-tools').innerHTML = tools();
-      $('#ui-actions').innerHTML = actions();
+      E.renderViews?.();
+      $('#ui-actions').innerHTML = E.section('actions-' + s.view) || actions();
       $('#ui-tabs').innerHTML = Object.entries(categories)
         .map(([k, v]) => B('tab', '', v, k, v, s.tab === k))
         .join('');
-      $('#ui-left').innerHTML = left();
-      $('#ui-right').innerHTML = right();
+      $('#ui-left').innerHTML = E.section('left-' + s.view) || left();
+      $('#ui-right').innerHTML = E.section('right-' + s.view) || right();
+      $('#ui-tabs').hidden = !!E.hideTabs?.();
       $('#ui-zoom').innerHTML = s.player
         ? B('player', 'close', '退出玩家视角')
         : B('zoom', 'minus', '', '-1', '缩小') +

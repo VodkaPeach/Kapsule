@@ -4324,6 +4324,7 @@
     importData: data => window.WorkspaceIO.openData(data)
   });
   const interfaceEditor = window.UID.createEditor({
+    trial: id => economy.trial(id),
     get: () => state,
     toast: showToast, locate: locateCapsule,
     reveal: side => workspace.reveal(side),

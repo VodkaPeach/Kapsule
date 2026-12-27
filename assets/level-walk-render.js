@@ -265,22 +265,7 @@
     gates(g, c, w, t, actor);
     g.restore();
     if (!god) {
-      const known = new Map();
-      const mark = (o) => {
-        if (o && o.floorId === q.floorId && visible(o) && !observer.visible.has(o.id)) known.set(o.id, o);
-      };
-      if (model.showGoals !== false) for (const id of q.known) mark(w.object(id));
-      if (model.showEnemies) {
-        geo.sensors.forEach(mark);
-        for (const o of w.actors().values()) if (o.ranges?.length) mark(o);
-      }
-      if (model.showItems)
-        for (const t of w.rules('interact'))
-          if (t.responses.some((a) => a.type === 'give' || a.type === 'resource')) {
-            if (t.event.objectId) mark(w.object(t.event.objectId));
-            if (t.event.capsuleId)
-              for (const o of sc.rows) if (o.capsuleId === t.event.capsuleId) mark(w.object(o.id));
-          }
+      const known = L.knownMarkers(w,visible);
       L.paintActors(g, c, sc, config, known.values(), 'generated');
     }
     if (god && w.joint) behaviorPaths(g, c, w, visible, p.trail);

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v38';
+const CACHE_NAME = 'capsule-board-static-v39';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './assets/behavior-lab.css',
   './assets/behavior-verify.css',
   './assets/ui-design.css',
+  './assets/ui-preview.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -158,6 +159,9 @@ const CORE_ASSETS = [
   './assets/ui-arrange.js',
   './assets/ui-audit.js',
   './assets/ui-resources.js',
+  './assets/ui-values.js',
+  './assets/ui-states.js',
+  './assets/ui-world.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -361,6 +365,7 @@ const CORE_ASSETS = [
   './assets/economy-editor.js',
   './assets/ui-symbols.js',
   './assets/ui-images.js',
+  './assets/ui-cartography.js',
   './assets/ui-wreck.js',
   './assets/ui-sample.js',
   './assets/ui-artwork.js',
@@ -370,6 +375,10 @@ const CORE_ASSETS = [
   './assets/ui-studio.js',
   './assets/ui-batch.js',
   './assets/ui-media.js',
+  './assets/ui-views.js',
+  './assets/ui-preview.js',
+  './assets/ui-data-editor.js',
+  './assets/ui-world-editor.js',
   './assets/ui-gestures.js',
   './assets/ui-editor.js',
   './assets/behavior-editor.js',

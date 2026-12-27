@@ -23,7 +23,7 @@ const values = Object.fromEntries(
     [['w', 'h', 'font', 'hitW', 'hitH'], positive],
     [['radius', 'minW', 'minH', 'maxW', 'maxH', 'limit', 'stroke'], offset],
     [['scale', 'ratio', 'locked', 'hidden', 'gradient', 'shadow', 'noText'], flag],
-    [['label', 'sample', 'family', 'icon', 'assetId', 'fontId', 'variant'], text],
+    [['label', 'sample', 'family', 'icon', 'assetId', 'fontId', 'variant', 'worldId', 'displayId'], text],
     [['tint', 'line', 'color'], { type: 'string', pattern: '^(#[a-fA-F0-9]{6})?$' }],
     [['widthMode', 'heightMode'], enumeration('fixed', 'percent', 'fill', 'content')]
   ].flatMap(([keys, value]) => keys.map((k) => [k, value]))
@@ -122,14 +122,135 @@ const specs = {
 };
 // Read the same registration table as the editor. New fields must opt in to the schema.
 global.window = {};
-for (const file of ['model', 'layout', 'relations', 'library', 'arrange', 'audit', 'resources'])
+for (const file of [
+  'model',
+  'layout',
+  'relations',
+  'library',
+  'arrange',
+  'audit',
+  'resources',
+  'values',
+  'states',
+  'world'
+])
   require('../assets/ui-' + file + '.js');
 const ref = (name) => ({ $ref: '#/$defs/' + name });
 schema.$defs.uiLook = object(Object.fromEntries(window.UID.inheritable.map((k) => [k, values[k]])));
 const look = ref('uiLook');
 schema.$defs.uiNode = hud;
 specs.uiPlans[0].nodes = list(ref('uiNode'));
+const anyObject = { type: 'object' };
+const scalar = { type: ['string', 'boolean', 'number'] };
+const source = object(
+  {
+    kind: enumeration(...Object.keys(window.UID.sources)),
+    value: scalar,
+    capsuleId: id,
+    subject: enumeration('fixed', 'player', 'equipment'),
+    modelId: id,
+    stockId: id,
+    key: id,
+    definitionId: id,
+    bindingId: id,
+    objectId: id
+  },
+  ['kind']
+);
+const condition = object(
+  {
+    key: enumeration(...Object.keys(window.UID.conditions)),
+    op: enumeration(...Object.keys(window.UID.comparisons)),
+    compare: id,
+    value: scalar
+  },
+  ['key', 'op']
+);
+const states = list(
+  object(
+    {
+      id,
+      name: text,
+      priority: number,
+      match: enumeration('all', 'any'),
+      hold: offset,
+      repeat: offset,
+      when: list(condition),
+      until: list(condition),
+      values: anyObject
+    },
+    ['id', 'name', 'when']
+  )
+);
+const point = { type: 'array', items: number, minItems: 2, maxItems: 2 };
 const extra = {
+  uiDisplays: {
+    sources: object(Object.fromEntries(Object.keys(window.UID.channels).map((k) => [k, source]))),
+    format: object({
+      kind: enumeration(...Object.keys(window.UID.formats)),
+      channel: id,
+      unit: text,
+      round: enumeration('near', 'down', 'up'),
+      precision: { type: 'integer', minimum: 0, maximum: 8 },
+      segments: positive,
+      smooth: offset,
+      delay: offset,
+      showDelta: flag,
+      deltaTime: offset
+    }),
+    states
+  },
+  uiPreviews: {
+    modelId: id,
+    step: { type: 'integer', minimum: 0 },
+    eventId: text,
+    overrides: list(object({ displayId: id, values: anyObject }, ['displayId', 'values'])),
+    player: anyObject,
+    equipment: anyObject,
+    flags: list(id),
+    event: text,
+    elapsed: offset,
+    world: anyObject,
+    page: text,
+    stack: list(anyObject),
+    language: text,
+    themeId: id,
+    access: anyObject,
+    input: text,
+    scenario: text
+  },
+  uiWorlds: {
+    mode: enumeration(...Object.keys(window.UID.worldModes)),
+    levelId: id,
+    playerId: id,
+    journeyId: id,
+    floorId: id,
+    objectId: id,
+    capsuleId: id,
+    layerId: id,
+    assetId: id,
+    occlusion: enumeration('visible', 'known'),
+    orientation: enumeration('north', 'player'),
+    zoom: positive,
+    span: positive,
+    shape: enumeration(...Object.keys(window.UID.mapMasks)),
+    points: list(point),
+    include: list(id),
+    cross: flag,
+    maxDistance: offset,
+    minScale: offset,
+    dx: number,
+    dy: number,
+    fog: flag,
+    distance: flag,
+    onlyOffscreen: flag,
+    state: text,
+    side: flag,
+    camera: point,
+    names: flag,
+    zoomMin: positive,
+    zoomMax: positive
+  },
   uiComponents: {
     parts: list(object({ id, node: ref('uiNode'), parent: id }, ['id', 'node'])),
     variants: list(

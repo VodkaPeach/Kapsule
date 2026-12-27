@@ -74,3 +74,13 @@
 图层的 `componentId` 和 `partId` 选择组件成员。同一组实例沿用 `placementId`，复制整组时使用新的组标识。`ownProps` 只列出明确改过的属性。`variant` 可按场景和设备切换。容器的 `arrange.mode` 支持 `free`、`row`、`column`、`grid`、`wrap`、`ring`，`columns` 等于 0 时按 `cell` 和可用宽度自动分列。自动布局内移动容器或调整间距，不单独写死子项位置。
 
 `assetId`、`fontId` 分别引用图片和字体。`imageMode` 调整缩放、裁剪、遮罩、叠色和序列帧。旧的 `icon` 和底图 `id` 仍指向实际图片。替换一处时新建素材引用，不能只凭内容相同更新其他用途。精简文件省略图片、声音和字体的字节，留存原始标识。含文件的完整工程归档可离线重开。
+
+## 数据、状态和空间
+
+[临时预览氧气警报](examples/preview.ui.json)从图层示例读取当前值，把最大值定为 120。在「状态预览」里选「余量 5%」会看到 6/120 和危险色。希望展示真实随身瓶时，先从目标工程确定库存标识，再修改仪表的 `sources`。
+
+- `uiDisplays` 用 `sources` 分别声明 `current`、`max`、`time`、`threshold`、`input`、`text`。`format.channel` 选择要呈现的那一项。`displayId` 挂在图层或组件成员上。直接输入用 `literal`，沿用图层示例用 `sample`。`stock` 和 `capacity` 以 `modelId`、`stockId`、资源 `capsuleId` 指定库存。只有一个资源标识且存在多个候选库存时，必须让策划选择。
+- `definition`、`binding`、`attribute` 分别读取数值定义、已绑定的数值属性和胶囊属性。`subject` 可选 `player` 或 `equipment`，取值对象随预览条件变化。`input` 读取操作映射的生效输入位。外部模型与关卡对象沿用来源工程中的标识，跨工程时需重新核对，界面文件不会生成相应库存或关卡。
+- `states` 每项有局部 `id`、`name`、`when`，可加 `match`、`until`、`hold`、`repeat`、`priority` 和 `values`。`percent` 按原始比例乘 100 判定。`when` 默认全部满足，`until` 任一满足即可解除。`hold`、`repeat` 按秒计。属性冲突时优先使用优先级更高的规则。显示精度、进度延迟和增减量均不参与原值计算。
+- `uiPreviews` 可保存 `overrides`、`flags`、`event`、`elapsed`、取值对象和走查位置。推演取样同时核对 `modelId`、`step` 和 `eventId`。最近试算在当前编辑会话中有效，另行打开后需要复核。预览没有权限改写来源设计。
+- `uiWorlds` 的 `mode` 取 `screen`、`follow`、`world`、`edge`、`map` 或 `art`。`worldId` 对应一组地图或空间设置。已知信息受关卡玩家配置约束，展开画面不扩大可见权限。自定义轮廓点以图片宽高百分比表示。

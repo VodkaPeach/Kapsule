@@ -2,14 +2,21 @@
 (() => {
   const U = window.UID;
   const { check, uid, nodes, find, localId, plans, context, project, screen, nodeOwner } = U;
+  function dataUsage(design, ids) {
+    const refs = [];
+    const visit = (value) => {
+      if (!value || typeof value !== 'object') return;
+      if (ids.has(value.capsuleId)) refs.push(value);
+      for (const child of Object.values(value)) visit(child);
+    };
+    for (const k of Object.keys(U.records || {})) visit(design[k]);
+    return refs;
+  }
+  U.dataUsage = dataUsage;
   const usage = (state, ids) =>
     [...plans(state), ...state.uiDesign.uiPlans]
       .flatMap((p) => (p.nodes || []).filter((n) => ids.has(n.capsuleId)))
-      .concat(
-        (state.uiDesign.uiComponents || []).flatMap((def) =>
-          def.parts.map((p) => p.node).filter((n) => ids.has(n.capsuleId))
-        )
-      );
+      .concat(dataUsage(state.uiDesign, ids));
   function mediaIds(state) {
     const ids = new Set();
     for (const p of [...plans(state), ...state.uiDesign.uiPlans]) {

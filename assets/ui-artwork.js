@@ -25,7 +25,8 @@
   function meter(n, c, percent, current, total, name) {
     const { w, h, font } = n;
     const heart = n.type === '血条';
-    const end = w - (String(total).length + 1) * font * 0.5 - 12;
+    const suffix = n.display && !n.sample.includes('/') ? '' : '/' + total;
+    const end = w - suffix.length * font * 0.5 - 12;
     const pad = n.type === '横条' ? Math.min(w * 0.32, (name.length + 1) * font * 0.82) : h * 1.1;
     const bar = Math.max(0, end - pad - current.length * font * 0.68 - 12);
     return (
@@ -40,7 +41,7 @@
         lineS(pad + ((i + 1) * bar) / 10, h * 0.37, pad + ((i + 1) * bar) / 10, h * 0.63, '#071b26a8', 1.5)
       ) +
       numS(end, h / 2 + font * 0.39, current, font * 1.15, '#fff', 'end') +
-      numS(w - 12, h / 2 + font * 0.34, '/' + total, font * 0.83, '#c4dce4', 'end')
+      numS(w - 12, h / 2 + font * 0.34, suffix, font * 0.83, '#c4dce4', 'end')
     );
   }
   function shortcut(n, mapping) {
@@ -71,7 +72,11 @@
     const name = n.label || mapping.item(n.capsuleId)?.title || type;
     const c = n.color || teal;
     const [current = '0', total = '100'] = String(n.sample || '0').split('/');
-    const ratio = cap((parseFloat(current) || 0) / (parseFloat(total) || 100), 0, 1);
+    const ratio = cap(
+      n.display?.renderRatio ?? n.display?.ratio ?? (parseFloat(current) || 0) / (parseFloat(total) || 100),
+      0,
+      1
+    );
     const inline = (a, b, inner) => groupS(`transform="scale(${w / a} ${h / b})"`, inner);
     const outline = n.line || edgeFill;
     const gradient = 'hud-grad-' + index;
@@ -111,8 +116,11 @@
     if (!n.hud) return '';
     const url = n.icon && mapping.controls.media?.[n.icon];
     const custom = () => {
+      if (n.dataMissing && !n.sample?.trim().replace('—', '')) return plate() + centered(w, h, '—', f, c);
       switch (type) {
         case '地图':
+          if (n.worldError) return plate() + centered(w, h, '地图来源缺失', Math.min(f, w / 7), c);
+          if (n.map) return U.mapArt(n, mapping, index);
           return inline(172, 172, makeMap(outline, n.stroke ?? 1.5, fill));
         case '罗盘':
           return inline(358, 45, makeCompass());
@@ -221,6 +229,17 @@
     return (
       start +
       custom() +
+      (n.edge ? U.direction(n) : '') +
+      (n.display?.delta
+        ? numS(
+            w,
+            -6,
+            (n.display.delta > 0 ? '+' : '') + U.fmt(n.display.delta),
+            f,
+            n.display.delta > 0 ? '#52edaa' : '#ff837b',
+            'end'
+          )
+        : '') +
       (url
         ? n.assetId || n.imageMode
           ? U.imageArt(n, url, index, small)

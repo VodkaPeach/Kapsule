@@ -165,6 +165,9 @@ require('../../assets/ui-library.js');
 require('../../assets/ui-arrange.js');
 require('../../assets/ui-audit.js');
 require('../../assets/ui-resources.js');
+require('../../assets/ui-values.js');
+require('../../assets/ui-states.js');
+require('../../assets/ui-world.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

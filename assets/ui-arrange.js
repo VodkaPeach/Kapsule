@@ -109,12 +109,21 @@
     if (!box) return body;
     return `<defs><clipPath id="${key}"><rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}"/></clipPath></defs><g clip-path="url(#${key})">${body}</g>`;
   }
+  U.presenters = [];
+  U.composers = [];
   function compose(c, d = U.screen(c)) {
     c.arranged = new Map();
     try {
-      return U.visibleNodes(c)
+      delete c.readings;
+      delete c.worlds;
+      const rows = U.visibleNodes(c)
         .map((n, i) => ({ n, i, id: U.viewId(c, n), a: U.project(c, n, d) }))
-        .sort((a, b) => (a.a.z ?? a.i) - (b.a.z ?? b.i));
+        .map((r) => {
+          for (const fn of U.presenters) fn(c, r, d);
+          return r;
+        });
+      for (const fn of U.composers) fn(c, rows, d);
+      return rows.sort((a, b) => (a.a.z ?? a.i) - (b.a.z ?? b.i));
     } finally {
       delete c.arranged;
     }

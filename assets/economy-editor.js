@@ -91,12 +91,15 @@
     }
     function reset() {
       pause();
+      previewTrial=null;
       Object.assign(v, start());
       graph.reset();
       lab.reset();
     }
+    let previewTrial;
     function leave() {
       if (!discard()) return false;
+      previewTrial=v.run && {run:v.run,temporary:new Map(v.temporary),modelId:v.modelId,state:v.s};
       pause();
       v.connect = null;
       v.temporary.clear();
@@ -1004,6 +1007,6 @@
         play();
       }
     });
-    return { draw, reset, leave, imported, selection: lab.selection };
+    return { draw, reset, leave, imported, selection: lab.selection, trial:id=>previewTrial?.state===host.get() && previewTrial.modelId===id ? previewTrial:null };
   };
 })();

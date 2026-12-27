@@ -143,6 +143,7 @@
   X.interfaceImpact = (ctx, k, prev, next, users) => {
     const old = ctx.m.original;
     if (k === 'items' && ctx.d.workspace !== 'ui') {
+      if(U.dataUsage(old,new Set([prev.id])).length)users.push('界面设计 · 显示来源与组件');
       for (const p of [...old.uiPlans, ...old.plans]) {
         if (p.nodes?.some((n) => n.capsuleId === prev.id)) users.push('界面 · ' + p.name);
       }
@@ -165,9 +166,7 @@
           delete n.capsuleId;
         }
       }
-    for (const def of out.uiComponents || [])
-      for (const part of def.parts || [])
-        if (removed.items.has(part.node.capsuleId)) delete part.node.capsuleId;
+    if(removed.items.size)for(const row of U.dataUsage(out,removed.items))delete row.capsuleId;
     if (ctx.d.workspace === 'ui') {
       // Do not silently regenerate a deleted companion or linked scene under a different ID.
       for (const sheet of m.original.uiPlans)

@@ -109,6 +109,20 @@
       });
     }
     const result = [];
+    const meter = U.create(state.uiDesign.uiDisplays, '随身氧气', {
+      sources: { current: { kind: 'sample' }, max: { kind: 'sample' } },
+      format: { kind: 'fraction' },
+      states: U.oxygenStates()
+    });
+    for (const [name, percent] of [
+      ['正常探索', 72],
+      ['背包打开时缺氧', 5],
+      ['氧气耗尽', 0]
+    ])
+      U.create(state.uiDesign.uiPreviews, name, {
+        overrides: [{ displayId: meter.id, values: { percent } }],
+        elapsed: 0
+      });
     for (const left of [false, true]) {
       const p = K.plan(left ? '左手操作' : '默认操作');
       p.screen = { ...desktop, id: '自定义' };
@@ -133,7 +147,8 @@
       }
       put('血条', '生命条', 0, 13, 12, { capsuleId: sources['生命值'], hidden: left });
       const o2 = put(left ? '环形仪表' : '氧气条', '氧气仪表', 0, 13, left ? 12 : 68, {
-        capsuleId: sources['氧气']
+        capsuleId: sources['氧气'],
+        displayId: meter.id
       });
       put('深度计', '深度计', 0, 14, 128, { capsuleId: sources['深度'] });
       put('罗盘', '方位罗盘', 1, 0, 9);

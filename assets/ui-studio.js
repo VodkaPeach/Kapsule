@@ -362,11 +362,11 @@
           line('保存 ' + members.length + ' 个图层，原位置成为第一个实例。')
         );
       },
-      placeComponent(id, e, point) {
+      placeComponent(id, e, point, capsuleId = s.pending?.capsuleId) {
         const def = find(E.c.design.uiComponents, id);
         if (!def) return;
         if (!point) {
-          s.pending = { type: def.name, action: 'placeComponent', id };
+          s.pending = { type: def.name, action: 'placeComponent', id, capsuleId };
           s.mode = 'select';
           host.dismiss();
           E.refresh();
@@ -374,6 +374,7 @@
         }
         commit((c) => {
           const nodes = U.placeComponent(c, def, point, s.scope);
+          if (capsuleId) nodes[0].capsuleId = capsuleId;
           Object.assign(s, { pending: null, tab: 'layers', selected: nodes.map((n) => n.id) });
         });
       },

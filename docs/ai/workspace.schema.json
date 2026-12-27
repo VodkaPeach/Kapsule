@@ -1211,6 +1211,27 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "uiDisplays": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiPreviews": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uiWorlds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [],
@@ -3290,6 +3311,24 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/uiFiles"
+      }
+    },
+    "uiDisplays": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiDisplays"
+      }
+    },
+    "uiPreviews": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiPreviews"
+      }
+    },
+    "uiWorlds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/uiWorlds"
       }
     }
   },
@@ -21290,6 +21329,12 @@
             "variant": {
               "type": "string"
             },
+            "worldId": {
+              "type": "string"
+            },
+            "displayId": {
+              "type": "string"
+            },
             "tint": {
               "type": "string",
               "pattern": "^(#[a-fA-F0-9]{6})?$"
@@ -21607,6 +21652,12 @@
           "type": "string",
           "pattern": "^(#[a-fA-F0-9]{6})?$"
         },
+        "worldId": {
+          "type": "string"
+        },
+        "displayId": {
+          "type": "string"
+        },
         "assetId": {
           "type": "string"
         },
@@ -21771,6 +21822,12 @@
           "type": "string"
         },
         "variant": {
+          "type": "string"
+        },
+        "worldId": {
+          "type": "string"
+        },
+        "displayId": {
           "type": "string"
         },
         "tint": {
@@ -22230,6 +22287,916 @@
       },
       "required": [],
       "additionalProperties": false
+    },
+    "uiDisplays": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "object",
+          "properties": {
+            "current": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sample",
+                    "literal",
+                    "stock",
+                    "capacity",
+                    "definition",
+                    "binding",
+                    "attribute",
+                    "input",
+                    "title"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                },
+                "capsuleId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject": {
+                  "enum": [
+                    "fixed",
+                    "player",
+                    "equipment"
+                  ]
+                },
+                "modelId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stockId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definitionId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "objectId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "max": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sample",
+                    "literal",
+                    "stock",
+                    "capacity",
+                    "definition",
+                    "binding",
+                    "attribute",
+                    "input",
+                    "title"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                },
+                "capsuleId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject": {
+                  "enum": [
+                    "fixed",
+                    "player",
+                    "equipment"
+                  ]
+                },
+                "modelId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stockId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definitionId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "objectId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "time": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sample",
+                    "literal",
+                    "stock",
+                    "capacity",
+                    "definition",
+                    "binding",
+                    "attribute",
+                    "input",
+                    "title"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                },
+                "capsuleId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject": {
+                  "enum": [
+                    "fixed",
+                    "player",
+                    "equipment"
+                  ]
+                },
+                "modelId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stockId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definitionId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "objectId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "threshold": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sample",
+                    "literal",
+                    "stock",
+                    "capacity",
+                    "definition",
+                    "binding",
+                    "attribute",
+                    "input",
+                    "title"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                },
+                "capsuleId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject": {
+                  "enum": [
+                    "fixed",
+                    "player",
+                    "equipment"
+                  ]
+                },
+                "modelId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stockId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definitionId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "objectId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sample",
+                    "literal",
+                    "stock",
+                    "capacity",
+                    "definition",
+                    "binding",
+                    "attribute",
+                    "input",
+                    "title"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                },
+                "capsuleId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject": {
+                  "enum": [
+                    "fixed",
+                    "player",
+                    "equipment"
+                  ]
+                },
+                "modelId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stockId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definitionId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "objectId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "text": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sample",
+                    "literal",
+                    "stock",
+                    "capacity",
+                    "definition",
+                    "binding",
+                    "attribute",
+                    "input",
+                    "title"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "number"
+                  ]
+                },
+                "capsuleId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject": {
+                  "enum": [
+                    "fixed",
+                    "player",
+                    "equipment"
+                  ]
+                },
+                "modelId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stockId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definitionId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "objectId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "format": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "number",
+                "fraction",
+                "percent",
+                "clock",
+                "short",
+                "segments",
+                "text"
+              ]
+            },
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string"
+            },
+            "round": {
+              "enum": [
+                "near",
+                "down",
+                "up"
+              ]
+            },
+            "precision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "segments": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "smooth": {
+              "type": "number",
+              "minimum": 0
+            },
+            "delay": {
+              "type": "number",
+              "minimum": 0
+            },
+            "showDelta": {
+              "type": "boolean"
+            },
+            "deltaTime": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "priority": {
+                "type": "number"
+              },
+              "match": {
+                "enum": [
+                  "all",
+                  "any"
+                ]
+              },
+              "hold": {
+                "type": "number",
+                "minimum": 0
+              },
+              "repeat": {
+                "type": "number",
+                "minimum": 0
+              },
+              "when": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "percent",
+                        "current",
+                        "max",
+                        "time",
+                        "threshold",
+                        "elapsed",
+                        "flag",
+                        "event",
+                        "missing"
+                      ]
+                    },
+                    "op": {
+                      "enum": [
+                        "lt",
+                        "le",
+                        "gt",
+                        "ge",
+                        "is",
+                        "not"
+                      ]
+                    },
+                    "compare": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "boolean",
+                        "number"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "op"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "until": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "percent",
+                        "current",
+                        "max",
+                        "time",
+                        "threshold",
+                        "elapsed",
+                        "flag",
+                        "event",
+                        "missing"
+                      ]
+                    },
+                    "op": {
+                      "enum": [
+                        "lt",
+                        "le",
+                        "gt",
+                        "ge",
+                        "is",
+                        "not"
+                      ]
+                    },
+                    "compare": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "boolean",
+                        "number"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "op"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "values": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "when"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "format",
+              "states"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiPreviews": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "displayId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "values": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "displayId",
+              "values"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "player": {
+          "type": "object"
+        },
+        "equipment": {
+          "type": "object"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "event": {
+          "type": "string"
+        },
+        "elapsed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "world": {
+          "type": "object"
+        },
+        "page": {
+          "type": "string"
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "language": {
+          "type": "string"
+        },
+        "themeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "access": {
+          "type": "object"
+        },
+        "input": {
+          "type": "string"
+        },
+        "scenario": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "modelId",
+              "step",
+              "eventId",
+              "overrides",
+              "player",
+              "equipment",
+              "flags",
+              "event",
+              "elapsed",
+              "world",
+              "page",
+              "stack",
+              "language",
+              "themeId",
+              "access",
+              "input",
+              "scenario"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uiWorlds": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "screen",
+            "follow",
+            "world",
+            "edge",
+            "map",
+            "art"
+          ]
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "journeyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capsuleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occlusion": {
+          "enum": [
+            "visible",
+            "known"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "north",
+            "player"
+          ]
+        },
+        "zoom": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "span": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shape": {
+          "enum": [
+            "circle",
+            "rect",
+            "polygon"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cross": {
+          "type": "boolean"
+        },
+        "maxDistance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minScale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "fog": {
+          "type": "boolean"
+        },
+        "distance": {
+          "type": "boolean"
+        },
+        "onlyOffscreen": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "string"
+        },
+        "side": {
+          "type": "boolean"
+        },
+        "camera": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "names": {
+          "type": "boolean"
+        },
+        "zoomMin": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "zoomMax": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "levelId",
+              "playerId",
+              "journeyId",
+              "floorId",
+              "objectId",
+              "capsuleId",
+              "layerId",
+              "assetId",
+              "occlusion",
+              "orientation",
+              "zoom",
+              "span",
+              "shape",
+              "points",
+              "include",
+              "cross",
+              "maxDistance",
+              "minScale",
+              "dx",
+              "dy",
+              "fog",
+              "distance",
+              "onlyOffscreen",
+              "state",
+              "side",
+              "camera",
+              "names",
+              "zoomMin",
+              "zoomMax"
+            ]
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -22415,7 +23382,10 @@
               "uiThemes": false,
               "uiWaivers": false,
               "uiAssets": false,
-              "uiFiles": false
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false
             }
           },
           "attachments": false,
@@ -22588,7 +23558,10 @@
           "uiThemes": false,
           "uiWaivers": false,
           "uiAssets": false,
-          "uiFiles": false
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false
         },
         "anyOf": [
           {
@@ -22882,7 +23855,10 @@
               "uiThemes": false,
               "uiWaivers": false,
               "uiAssets": false,
-              "uiFiles": false
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false
             }
           },
           "levels": false,
@@ -23053,7 +24029,10 @@
           "uiThemes": false,
           "uiWaivers": false,
           "uiAssets": false,
-          "uiFiles": false
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false
         },
         "anyOf": [
           {
@@ -23394,7 +24373,10 @@
               "uiThemes": false,
               "uiWaivers": false,
               "uiAssets": false,
-              "uiFiles": false
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false
             }
           },
           "attachments": false,
@@ -23567,7 +24549,10 @@
           "uiThemes": false,
           "uiWaivers": false,
           "uiAssets": false,
-          "uiFiles": false
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false
         },
         "anyOf": [
           {
@@ -23820,7 +24805,10 @@
               "uiThemes": false,
               "uiWaivers": false,
               "uiAssets": false,
-              "uiFiles": false
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false
             }
           },
           "growthRefs": false,
@@ -23959,7 +24947,10 @@
           "uiThemes": false,
           "uiWaivers": false,
           "uiAssets": false,
-          "uiFiles": false
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false
         },
         "anyOf": [
           {
@@ -24601,7 +25592,10 @@
               "uiThemes": false,
               "uiWaivers": false,
               "uiAssets": false,
-              "uiFiles": false
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false
             }
           },
           "taskId": false,
@@ -24684,7 +25678,10 @@
           "uiThemes": false,
           "uiWaivers": false,
           "uiAssets": false,
-          "uiFiles": false
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false
         },
         "anyOf": [
           {
@@ -25526,7 +26523,10 @@
               "uiThemes": false,
               "uiWaivers": false,
               "uiAssets": false,
-              "uiFiles": false
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false
             }
           },
           "taskId": false,
@@ -25603,7 +26603,10 @@
           "uiThemes": false,
           "uiWaivers": false,
           "uiAssets": false,
-          "uiFiles": false
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false
         },
         "anyOf": [
           {
@@ -27480,7 +28483,10 @@
               "uiThemes": false,
               "uiWaivers": false,
               "uiAssets": false,
-              "uiFiles": false
+              "uiFiles": false,
+              "uiDisplays": false,
+              "uiPreviews": false,
+              "uiWorlds": false
             }
           },
           "growthShared": false,
@@ -27562,7 +28568,10 @@
           "uiThemes": false,
           "uiWaivers": false,
           "uiAssets": false,
-          "uiFiles": false
+          "uiFiles": false,
+          "uiDisplays": false,
+          "uiPreviews": false,
+          "uiWorlds": false
         },
         "anyOf": [
           {
@@ -29246,6 +30255,21 @@
             "required": [
               "uiFiles"
             ]
+          },
+          {
+            "required": [
+              "uiDisplays"
+            ]
+          },
+          {
+            "required": [
+              "uiPreviews"
+            ]
+          },
+          {
+            "required": [
+              "uiWorlds"
+            ]
           }
         ],
         "if": {
@@ -29305,6 +30329,21 @@
             {
               "required": [
                 "uiFiles"
+              ]
+            },
+            {
+              "required": [
+                "uiDisplays"
+              ]
+            },
+            {
+              "required": [
+                "uiPreviews"
+              ]
+            },
+            {
+              "required": [
+                "uiWorlds"
               ]
             }
           ],
@@ -29467,6 +30506,41 @@
                 "required": [
                   "name",
                   "mime"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiDisplays": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "sources"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiPreviews": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "unset": false
+                }
+              }
+            },
+            "uiWorlds": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "name",
+                  "mode"
                 ],
                 "properties": {
                   "unset": false

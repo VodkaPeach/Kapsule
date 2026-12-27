@@ -54,6 +54,7 @@
       if (reset && !area.hidden) refresh();
     }
     function start(e) {
+      if (E.eventStart?.(e)) return;
       if (s.player || e.target.closest('button,select,input,#ui-empty') || ![0, 1].includes(e.button)) return;
       e.preventDefault();
       stage.focus({ preventScroll: true });
@@ -319,6 +320,7 @@
         e.target.closest('input,textarea,select,[contenteditable],[role=separator]')
       )
         return;
+      if (E.onKey?.(e)) return;
       if (e.key === 'Escape') {
         if (drag) return cancel();
         if (s.player) return actions.player();
@@ -327,7 +329,7 @@
         if (!E.host.dismiss()) E.show([]);
         return;
       }
-      if (s.player) return;
+      if (s.player || s.view !== 'canvas') return;
       if (e.code === 'Space' && !e.target.closest('button')) {
         e.preventDefault();
         space = true;

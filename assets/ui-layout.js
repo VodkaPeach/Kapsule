@@ -52,6 +52,8 @@
       'widthMode',
       'heightMode',
       'tint',
+      'worldId',
+      'displayId',
       'variant',
       'assetId',
       'fontId'

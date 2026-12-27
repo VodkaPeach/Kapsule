@@ -24,6 +24,7 @@
       row,
       selected,
       adapt,
+      paint,
       sync,
       fit,
       source,
@@ -38,9 +39,11 @@
     };
     function reset() {
       E.cancel?.();
+      E.stopPlayback?.();
       Object.keys(s).forEach((k) => delete s[k]);
       draft = lastSheet = lastGame = undefined;
       Object.assign(s, {
+        view: 'canvas',
         zoom: 1,
         panX: 0,
         panY: 0,
@@ -77,6 +80,7 @@
       const state = source();
       if (!s.sheet && !host.get().controls && host.get().uiDesign.uiPlans.length)
         s.sheet = host.get().uiDesign.uiPlans[0].id;
+      E.beforeContext?.(state);
       c = U.context(state, s);
       if (!c.sheet || !c.scheme) return;
       if (s.device && !c.device && !Object.hasOwn(U.presets, s.device)) s.device = '';
@@ -84,6 +88,9 @@
       Object.assign(s, { sheet: c.sheet.id, plan: c.scheme.id, game: c.game?.id || '' });
       d = U.screen(c);
       mapping = K.context(state, { ...s, scene: c.scene, model: K.ui.model || 'Xbox' });
+      c.mapping = mapping;
+      mapping.layout = c;
+      c.trial = host.trial;
       rows = U.compose(c, d);
       const index = new Map(rows.map((r) => [r.id, r]));
       s.selected = s.selected.filter((id) => index.has(id));
@@ -127,6 +134,7 @@
     }
     function leave() {
       E.cancel?.();
+      E.stopPlayback?.();
       s.pending = null;
       s.player = false;
       area.classList.remove('ui-full');
@@ -245,7 +253,7 @@
               return `<g data-ring="${esc(E.key(n))}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})">
           <rect x="${-a.w / 2}" y="${-a.h / 2}" width="${a.w}" height="${a.h}" class="ui-outline" ${a.locked ? 'stroke-dasharray="4 3"' : ''}/>
           ${
-            a.locked || s.selected.length > 1
+            s.view !== 'canvas' || a.world || a.locked || s.selected.length > 1
               ? ''
               : handle(-a.w / 2, -a.h / 2, '-1,-1') +
                 handle(a.w / 2, -a.h / 2, '1,-1') +
@@ -287,7 +295,15 @@
         U.art.defs() +
         picture +
         shade +
-        rows.map(renderNode).join('') +
+        rows
+          .map(
+            (r) =>
+              renderNode(r) +
+              (r.a.copies || [])
+                .map((copy, i) => renderNode({ ...r, a: { ...r.a, ...copy }, i: r.i + '-' + i }))
+                .join('')
+          )
+          .join('') +
         cut +
         safe +
         '<g id="ui-lines"></g><g id="ui-outlines"></g>';
@@ -310,6 +326,7 @@
       if (area.hidden) return;
       E.panels();
       paint();
+      E.afterPaint?.();
       sync();
     }
     function draw() {

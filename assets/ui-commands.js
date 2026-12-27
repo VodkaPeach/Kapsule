@@ -61,6 +61,10 @@
     }
     function canEdit(n, keys) {
       if (!n) return false;
+      if (row(E.key(n))?.a.world && keys.some((k) => k === 'x' || k === 'y')) {
+        toast('位置跟随目标，请到空间位置调整偏移');
+        return false;
+      }
       if (row(E.key(n))?.a.arranged && keys.some((k) => k === 'x' || k === 'y')) {
         toast('位置由父容器的自动布局决定');
         return false;
@@ -137,9 +141,18 @@
       const current = E.c;
       K.form(
         '展示「' + it.title + '」',
-        K.choice('format', '展示形式', U.forms, '横条'),
+        K.choice(
+          'format',
+          '展示形式',
+          [...U.forms, ...current.design.uiComponents.map((d) => ['component:' + d.id, '组件 · ' + d.name])],
+          '横条'
+        ),
         (data) => {
           if (E.c !== current) return '场景已更改，请重新选择';
+          if (data.format.startsWith('component:')) {
+            E.actions.placeComponent(data.format.slice(10), null, point, id);
+            return;
+          }
           if (point) insert(data.format, point, id);
           else place(data.format, id);
         },
