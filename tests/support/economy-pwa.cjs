@@ -21,7 +21,17 @@ async function offline(p, economy) {
   assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
   await choose('ecPlans');
   assert(await p.isVisible('.ec-pin'));
+  await choose('workshop');
+  await p.click('#economy-tools [data-lab=op-sample]');
+  await p.click('[data-io=apply]');
+  await p.waitForSelector('.ec-workshop');
+  assert.match(await p.textContent('.ec-work-profit'), /135/);
+  await p.selectOption('[data-lab-field=opGroup]', 'ecStores');
+  assert.match(await p.textContent('.ec-workshop'), /本次成交 255 金币/);
+  await p.click('#btn-undo');
+  assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
   await choose('flow');
+  console.log('PASS offline operation sample upgrade, shared shop receipt and undo');
   console.log(
     'PASS offline cell, dependent formula, linked curve, plan and undo after installed PWA relaunch'
   );

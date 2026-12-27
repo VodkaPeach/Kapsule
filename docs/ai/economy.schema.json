@@ -22,7 +22,13 @@
         "ecPlans",
         "ecTemplates",
         "ecQueries",
-        "ecSubjects"
+        "ecSubjects",
+        "ecRecipes",
+        "ecStores",
+        "ecOffers",
+        "ecDrops",
+        "ecEndings",
+        "ecBins"
       ]
     },
     "mode": {
@@ -216,6 +222,126 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "ecBins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecLots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecRecipes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecParts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecStores": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecOffers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecPrices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecDrops": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecRewards": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecEndings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecDisposals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecChannels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecPorts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecLinks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecZones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -367,6 +493,96 @@
       "items": {
         "$ref": "#/$defs/ecAssignments"
       }
+    },
+    "ecBins": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecBins"
+      }
+    },
+    "ecLots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecLots"
+      }
+    },
+    "ecRecipes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecRecipes"
+      }
+    },
+    "ecParts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecParts"
+      }
+    },
+    "ecStores": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecStores"
+      }
+    },
+    "ecOffers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecOffers"
+      }
+    },
+    "ecPrices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecPrices"
+      }
+    },
+    "ecDrops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecDrops"
+      }
+    },
+    "ecRewards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecRewards"
+      }
+    },
+    "ecEndings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecEndings"
+      }
+    },
+    "ecDisposals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecDisposals"
+      }
+    },
+    "ecChannels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecChannels"
+      }
+    },
+    "ecPorts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecPorts"
+      }
+    },
+    "ecLinks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecLinks"
+      }
+    },
+    "ecZones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecZones"
+      }
     }
   },
   "required": [
@@ -500,6 +716,81 @@
       "required": [
         "ecPins"
       ]
+    },
+    {
+      "required": [
+        "ecBins"
+      ]
+    },
+    {
+      "required": [
+        "ecLots"
+      ]
+    },
+    {
+      "required": [
+        "ecRecipes"
+      ]
+    },
+    {
+      "required": [
+        "ecParts"
+      ]
+    },
+    {
+      "required": [
+        "ecStores"
+      ]
+    },
+    {
+      "required": [
+        "ecOffers"
+      ]
+    },
+    {
+      "required": [
+        "ecPrices"
+      ]
+    },
+    {
+      "required": [
+        "ecDrops"
+      ]
+    },
+    {
+      "required": [
+        "ecRewards"
+      ]
+    },
+    {
+      "required": [
+        "ecEndings"
+      ]
+    },
+    {
+      "required": [
+        "ecDisposals"
+      ]
+    },
+    {
+      "required": [
+        "ecChannels"
+      ]
+    },
+    {
+      "required": [
+        "ecPorts"
+      ]
+    },
+    {
+      "required": [
+        "ecLinks"
+      ]
+    },
+    {
+      "required": [
+        "ecZones"
+      ]
     }
   ],
   "if": {
@@ -619,6 +910,81 @@
       {
         "required": [
           "ecPins"
+        ]
+      },
+      {
+        "required": [
+          "ecBins"
+        ]
+      },
+      {
+        "required": [
+          "ecLots"
+        ]
+      },
+      {
+        "required": [
+          "ecRecipes"
+        ]
+      },
+      {
+        "required": [
+          "ecParts"
+        ]
+      },
+      {
+        "required": [
+          "ecStores"
+        ]
+      },
+      {
+        "required": [
+          "ecOffers"
+        ]
+      },
+      {
+        "required": [
+          "ecPrices"
+        ]
+      },
+      {
+        "required": [
+          "ecDrops"
+        ]
+      },
+      {
+        "required": [
+          "ecRewards"
+        ]
+      },
+      {
+        "required": [
+          "ecEndings"
+        ]
+      },
+      {
+        "required": [
+          "ecDisposals"
+        ]
+      },
+      {
+        "required": [
+          "ecChannels"
+        ]
+      },
+      {
+        "required": [
+          "ecPorts"
+        ]
+      },
+      {
+        "required": [
+          "ecLinks"
+        ]
+      },
+      {
+        "required": [
+          "ecZones"
         ]
       }
     ],
@@ -930,6 +1296,199 @@
             "unset": false
           }
         }
+      },
+      "ecBins": {
+        "type": "array",
+        "items": {
+          "required": [
+            "modelId",
+            "name"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecLots": {
+        "type": "array",
+        "items": {
+          "required": [
+            "modelId",
+            "stockId",
+            "name",
+            "quantity"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecRecipes": {
+        "type": "array",
+        "items": {
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecParts": {
+        "type": "array",
+        "items": {
+          "required": [
+            "recipeId",
+            "resourceId",
+            "side",
+            "amount"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecStores": {
+        "type": "array",
+        "items": {
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecOffers": {
+        "type": "array",
+        "items": {
+          "required": [
+            "storeId",
+            "name",
+            "resourceId",
+            "direction"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecPrices": {
+        "type": "array",
+        "items": {
+          "required": [
+            "offerId",
+            "resourceId",
+            "price"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecDrops": {
+        "type": "array",
+        "items": {
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecRewards": {
+        "type": "array",
+        "items": {
+          "required": [
+            "dropId",
+            "name",
+            "draw"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecEndings": {
+        "type": "array",
+        "items": {
+          "required": [
+            "name",
+            "modelId",
+            "state"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecDisposals": {
+        "type": "array",
+        "items": {
+          "required": [
+            "endingId",
+            "modelId",
+            "stockId",
+            "method"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecChannels": {
+        "type": "array",
+        "items": {
+          "required": [
+            "modelId",
+            "ruleId",
+            "stream",
+            "resourceId",
+            "stockId"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecPorts": {
+        "type": "array",
+        "items": {
+          "required": [
+            "modelId",
+            "name",
+            "pass"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecLinks": {
+        "type": "array",
+        "items": {
+          "required": [
+            "modelId",
+            "ruleId",
+            "portId"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecZones": {
+        "type": "array",
+        "items": {
+          "required": [
+            "modelId",
+            "name"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
       }
     },
     "allOf": [
@@ -1104,6 +1663,138 @@
           ],
           "properties": {
             "ecSubjects": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecRecipes"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecRecipes"
+          ],
+          "properties": {
+            "ecRecipes": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecStores"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecStores"
+          ],
+          "properties": {
+            "ecStores": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecOffers"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecOffers"
+          ],
+          "properties": {
+            "ecOffers": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecDrops"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecDrops"
+          ],
+          "properties": {
+            "ecDrops": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecEndings"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecEndings"
+          ],
+          "properties": {
+            "ecEndings": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecBins"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecBins"
+          ],
+          "properties": {
+            "ecBins": {
               "minItems": 1
             }
           }
@@ -1412,10 +2103,59 @@
           "items": {
             "enum": [
               "integer",
-              "levelKey"
+              "levelKey",
+              "storage",
+              "stackLimit",
+              "spaces",
+              "weight",
+              "volume",
+              "geometry",
+              "deficit"
             ]
           },
           "uniqueItems": true
+        },
+        "storage": {
+          "enum": [
+            "continuous",
+            "count",
+            "stack",
+            "individual",
+            "lot"
+          ]
+        },
+        "stackLimit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spaces": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "weight": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "volume": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "geometry": {
+          "type": "boolean"
+        },
+        "deficit": {
+          "enum": [
+            "reject",
+            "drain",
+            "debt",
+            "pause"
+          ]
         }
       },
       "additionalProperties": false,
@@ -1496,10 +2236,40 @@
             "enum": [
               "walletId",
               "outcome",
-              "scaleLevelId"
+              "scaleLevelId",
+              "seed",
+              "endingId",
+              "accounting",
+              "cost",
+              "stepLimit"
             ]
           },
           "uniqueItems": true
+        },
+        "seed": {
+          "type": "string"
+        },
+        "endingId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accounting": {
+          "enum": [
+            "cash",
+            "assets",
+            "cost"
+          ]
+        },
+        "cost": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "stepLimit": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false,
@@ -1643,10 +2413,98 @@
               "capacity",
               "minimum",
               "price",
-              "priceAt"
+              "priceAt",
+              "binId",
+              "storage",
+              "stackLimit",
+              "spaces",
+              "weight",
+              "volume",
+              "geometry",
+              "lifetime",
+              "resetIf",
+              "deficit",
+              "onEmpty",
+              "shrink",
+              "spareId"
             ]
           },
           "uniqueItems": true
+        },
+        "binId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "storage": {
+          "enum": [
+            "continuous",
+            "count",
+            "stack",
+            "individual",
+            "lot"
+          ]
+        },
+        "stackLimit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spaces": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "weight": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "volume": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "geometry": {
+          "type": "boolean"
+        },
+        "lifetime": {
+          "enum": [
+            "operation",
+            "phase",
+            "round",
+            "campaign"
+          ]
+        },
+        "resetIf": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "deficit": {
+          "enum": [
+            "reject",
+            "drain",
+            "debt",
+            "pause"
+          ]
+        },
+        "onEmpty": {
+          "type": "string"
+        },
+        "shrink": {
+          "enum": [
+            "reject",
+            "loss",
+            "redirect"
+          ]
+        },
+        "spareId": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": false,
@@ -1679,7 +2537,17 @@
             "convert",
             "trade",
             "exit",
-            "assign"
+            "assign",
+            "craft",
+            "cancel",
+            "collect",
+            "shop",
+            "restock",
+            "reward",
+            "result",
+            "claim",
+            "call",
+            "checkpoint"
           ]
         },
         "order": {
@@ -1857,10 +2725,224 @@
               "amount",
               "event",
               "edgeIds",
-              "external"
+              "external",
+              "recipeId",
+              "times",
+              "queue",
+              "sourceRuleId",
+              "offerId",
+              "storeId",
+              "dropId",
+              "rewardStep",
+              "endingId",
+              "childId",
+              "depthLimit",
+              "stageName",
+              "signal",
+              "trigger",
+              "rearm",
+              "listen",
+              "moment",
+              "period",
+              "cooldown",
+              "priority",
+              "runs",
+              "stopIf",
+              "passId",
+              "failId",
+              "until",
+              "cycles",
+              "parallel",
+              "finish",
+              "tags",
+              "favorite",
+              "streamKey",
+              "feeStockId",
+              "failureFee",
+              "roundAt",
+              "pieceCount"
             ]
           },
           "uniqueItems": true
+        },
+        "recipeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "times": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "queue": {
+          "type": "boolean"
+        },
+        "sourceRuleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "storeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dropId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rewardStep": {
+          "enum": [
+            "place",
+            "roll",
+            "pick",
+            "grant"
+          ]
+        },
+        "endingId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "childId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "depthLimit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stageName": {
+          "type": "string"
+        },
+        "signal": {
+          "type": "string"
+        },
+        "trigger": {
+          "enum": [
+            "ordered",
+            "manual",
+            "event",
+            "continuous",
+            "period",
+            "condition",
+            "quantity",
+            "phase",
+            "delay"
+          ]
+        },
+        "rearm": {
+          "enum": [
+            "first",
+            "each",
+            "again"
+          ]
+        },
+        "listen": {
+          "type": "string"
+        },
+        "moment": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "period": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "cooldown": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "priority": {
+          "type": "number"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stopIf": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "passId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "until": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "cycles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parallel": {
+          "type": "string"
+        },
+        "finish": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "feeStockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failureFee": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "roundAt": {
+          "enum": [
+            "unit",
+            "deal",
+            "round",
+            "final"
+          ]
+        },
+        "pieceCount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "streamKey": {
+          "type": "string"
         }
       },
       "additionalProperties": false,
@@ -1900,8 +2982,30 @@
           "items": {
             "enum": [
               "stockId",
-              "ruleId"
+              "ruleId",
+              "zoneId",
+              "locked",
+              "favorite",
+              "tags"
             ]
+          },
+          "uniqueItems": true
+        },
+        "zoneId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
           },
           "uniqueItems": true
         }
@@ -3104,6 +4208,1002 @@
           "minLength": 1
         },
         "unset": false
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecBins": {
+      "title": "容器",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slots": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "maxWeight": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "maxVolume": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "constraint": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "softWeight": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "slowId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "softFactor": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "slots",
+              "maxWeight",
+              "maxVolume",
+              "allowed",
+              "constraint",
+              "softWeight",
+              "slowId",
+              "softFactor",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecLots": {
+      "title": "库存明细",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "quality": {
+          "type": "string"
+        },
+        "originName": {
+          "type": "string"
+        },
+        "paid": {
+          "type": "number"
+        },
+        "durability": {
+          "type": "number"
+        },
+        "insideId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "quality",
+              "originName",
+              "paid",
+              "durability",
+              "insideId"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecRecipes": {
+      "title": "生产配方",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "process": {
+          "enum": [
+            "make",
+            "break"
+          ]
+        },
+        "duration": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "chance": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "payment": {
+          "enum": [
+            "start",
+            "reserve",
+            "staged"
+          ]
+        },
+        "deposit": {
+          "type": "number"
+        },
+        "cancelRefund": {
+          "type": "number"
+        },
+        "failureRefund": {
+          "type": "number"
+        },
+        "requires": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "queueName": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "process",
+              "duration",
+              "chance",
+              "payment",
+              "deposit",
+              "cancelRefund",
+              "failureRefund",
+              "requires",
+              "queueName",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecParts": {
+      "title": "配方明细",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "recipeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "enum": [
+            "take",
+            "give",
+            "tool",
+            "waste"
+          ]
+        },
+        "amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "alternative": {
+          "type": "string"
+        },
+        "order": {
+          "type": "number"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "alternative",
+              "order",
+              "quality"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecStores": {
+      "title": "商店",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "discount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "fee": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "refresh": {
+          "enum": [
+            "never",
+            "round",
+            "success",
+            "period"
+          ]
+        },
+        "interval": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "discount",
+              "fee",
+              "refresh",
+              "interval",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecOffers": {
+      "title": "商品",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "storeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "buy",
+            "sell",
+            "swap"
+          ]
+        },
+        "quantity": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supply": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requires": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "discount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "quantity",
+              "limit",
+              "supply",
+              "requires",
+              "discount",
+              "partial"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecPrices": {
+      "title": "商品对价",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "offerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "fixedFee": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "rounding": {
+          "enum": [
+            "none",
+            "floor",
+            "ceil",
+            "round",
+            "trunc"
+          ]
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "roundAt": {
+          "enum": [
+            "unit",
+            "deal"
+          ]
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fixedFee",
+              "rounding",
+              "digits",
+              "roundAt"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecDrops": {
+      "title": "掉落表",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draws": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replacement": {
+          "type": "boolean"
+        },
+        "pity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "draws",
+              "replacement",
+              "pity",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecRewards": {
+      "title": "奖励项",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "dropId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draw": {
+          "enum": [
+            "fixed",
+            "chance",
+            "weight"
+          ]
+        },
+        "resourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nestedId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "maxQuantity": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "chance": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "weight": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "condition": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "rare": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "resourceId",
+              "nestedId",
+              "amount",
+              "maxQuantity",
+              "chance",
+              "weight",
+              "condition",
+              "rare",
+              "order",
+              "quality"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecEndings": {
+      "title": "结束结果",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "success",
+            "failure"
+          ]
+        },
+        "condition": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "condition",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecDisposals": {
+      "title": "结算明细",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "endingId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "enum": [
+            "keep",
+            "lose",
+            "retain",
+            "random",
+            "move",
+            "sell",
+            "defer"
+          ]
+        },
+        "fraction": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "rounding": {
+          "enum": [
+            "none",
+            "floor",
+            "ceil",
+            "round",
+            "trunc"
+          ]
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "roundAt": {
+          "enum": [
+            "unit",
+            "deal",
+            "round",
+            "final"
+          ]
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fraction",
+              "targetId",
+              "price",
+              "rounding",
+              "digits",
+              "roundAt"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecChannels": {
+      "title": "资源去向",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stream": {
+          "enum": [
+            "take",
+            "give",
+            "merchantIn",
+            "merchantOut"
+          ]
+        },
+        "resourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unset": false
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecPorts": {
+      "title": "模型接口",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pass": {
+          "enum": [
+            "input",
+            "output",
+            "shared",
+            "parameter"
+          ]
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "stockId",
+              "definitionId",
+              "optional"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecLinks": {
+      "title": "接口绑定",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "portId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 1024
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "stockId",
+              "definitionId",
+              "amount"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecZones": {
+      "title": "图上区域",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tone": {
+          "enum": [
+            "blue",
+            "green",
+            "orange",
+            "gray"
+          ]
+        },
+        "collapsed": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "tone",
+              "collapsed",
+              "locked",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
       },
       "additionalProperties": false,
       "required": [

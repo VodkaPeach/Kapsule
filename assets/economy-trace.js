@@ -147,9 +147,9 @@
         '<div class="ec-tuning"><h3>' +
         esc(sc.model.name) +
         ' · ' +
-        (ledger ? '试算流水' : '执行顺序') +
+        (ledger ? '试算流水' : '执行流程') +
         '</h3>' +
-        (ledger ? note('单局净收益 ' + qty(run.last.net, run.unit)) : '') +
+        (ledger && run.last.net != null ? note('单局净收益 ' + qty(run.last.net, run.unit)) : '') +
         run.events
           .slice(ledger ? 0 : 1, 250)
           .map((e) => {
@@ -164,7 +164,7 @@
               '<div class="ec-before"><b>' +
               esc(e.name) +
               '</b>　' +
-              esc(ledger ? E.ui.status[e.status] : E.operations[r?.kind]) +
+              esc((ledger ? E.ui.status[e.status] : E.operations[r?.kind]) || e.reason || '时间推进') +
               '<p>' +
               esc(
                 ledger

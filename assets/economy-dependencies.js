@@ -38,7 +38,7 @@
       for (const id of replace.ids)
         for (const [k, key] of kids.get(token(replace.kind, id)) || []) {
           if (!replace.included[k].has(key)) queue.push([k, key]);
-          if (k === 'ecRows')
+          if (k === 'ecRows' || k === 'ecOffers')
             for (const [ck, cell] of kids.get(token(k, key)) || [])
               if (!replace.included[ck].has(cell)) queue.push([ck, cell]);
         }
@@ -193,6 +193,18 @@
         if (obj) add(kind, r.id, owner, obj);
       }
     };
+    for (const kind of [
+      'ecParts',
+      'ecRewards',
+      'ecPrices',
+      'ecDisposals',
+      'ecLinks',
+      'ecChannels',
+      'ecLots'
+    ]) {
+      const field = owners[kind];
+      invert(kind, E.schema[kind].refs[field], field);
+    }
     invert('ecCells', 'ecColumns', 'columnId');
     invert('ecPoints', 'ecCurves', 'curveId');
     invert('ecAssignments', 'ecSubjects', 'subjectId');

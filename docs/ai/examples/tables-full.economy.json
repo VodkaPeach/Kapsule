@@ -897,6 +897,21 @@
       "step": 1
     }
   ],
+  "ecBins": [],
+  "ecLots": [],
+  "ecRecipes": [],
+  "ecParts": [],
+  "ecStores": [],
+  "ecOffers": [],
+  "ecPrices": [],
+  "ecDrops": [],
+  "ecRewards": [],
+  "ecEndings": [],
+  "ecDisposals": [],
+  "ecChannels": [],
+  "ecPorts": [],
+  "ecLinks": [],
+  "ecZones": [],
   "items": [
     {
       "id": "oxygen",

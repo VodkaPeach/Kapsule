@@ -87,7 +87,9 @@
     ecSubjects: '情境取值'
   };
   const rowFor = (v, k, id) => v.sc.m[k]?.get(id);
-  const parts = [];
+  const parts = [],
+    families = {},
+    desks = {};
   E.labUI = {
     ...F,
     ...U,
@@ -107,6 +109,8 @@
     field: F.input,
     choose: F.pick,
     parts,
+    families,
+    desks,
     enums,
     kinds
   };
@@ -176,7 +180,7 @@
       for (const h of hooks) h.sync?.();
     }
     function id(k = v.view) {
-      return ['flow', 'ledger'].includes(k) ? v.modelId : state.ids[k];
+      return ['flow', 'ledger'].includes(k) || desks[k]?.model ? v.modelId : state.ids[k];
     }
     function current(k = v.view) {
       return rowFor(v, k, id(k));
@@ -195,7 +199,9 @@
     function go(view, key) {
       pause();
       if (view === 'flow' && !v.sc.model && v.d.ecDefinitions.length) view = 'values';
-      if (key) state.ids[view] = key;
+      if (key && desks[view]?.model && key !== v.modelId) {
+        api.changeModel(key);
+      } else if (key) state.ids[view] = key;
       if (v.view !== view || key) {
         for (const h of hooks) h.switch?.(view, key);
         state.panel = null;
@@ -253,7 +259,9 @@
       go('deps');
     }
     function imported(c, model) {
-      const k = Object.keys(kinds).find((k) => c.included[k]?.size);
+      const k =
+        Object.keys(kinds).find((k) => c.included[k]?.size) ||
+        Object.keys(desks).find((k) => desks[k].matches?.(c));
       if (!k) return false;
       if (model) v.modelId = model.id;
       for (const kind of Object.keys(kinds))
@@ -261,12 +269,17 @@
       v.view = Object.hasOwn(enums, c.d.scope) ? c.d.scope : Object.hasOwn(enums, k) ? k : 'ecTables';
       state.panel = null;
       for (const h of hooks) h.imported?.(c, model);
+      host.dismiss();
       return true;
     }
     function navigation() {
       return U.select('ecDesk', { flow: '经济模型', ...enums }, active() ? v.view : 'flow', '数值工具');
     }
     function commonTools() {
+      for (const h of hooks) {
+        const tools = h.tools?.();
+        if (tools) return tools;
+      }
       return (
         (v.d.ecModels.length ? select('model', '计算使用的模型', F.pairs(v.d.ecModels), v.modelId) : '') +
         button('new', '新建表', 'ecTables') +
@@ -288,6 +301,7 @@
     panels['more-tools'] = () => ({ title: '数值工具', html: line(commonTools()) });
     actions['more-tools'] = () => open('more-tools');
     function library() {
+      for (const h of hooks) if (h.library?.()) return;
       const list = left.querySelector('#ec-list'),
         y = list?.scrollTop || 0;
       if (!left.querySelector('[data-lab-field=library]'))
@@ -334,7 +348,7 @@
     }
     const extraNames = { ...enums, flow: '模型', ledger: '单局结算' };
     function paneOptions(view) {
-      return ['flow', 'ledger'].includes(view) ? v.d.ecModels : v.d[view] || [];
+      return ['flow', 'ledger'].includes(view) || desks[view]?.model ? v.d.ecModels : v.d[view] || [];
     }
     function companion(p, index) {
       const rows = paneOptions(p.view);
@@ -361,11 +375,14 @@
         a.scrollTop
       ]);
       bar.innerHTML =
-        '<div class="ec-tabs">' +
-        Object.entries(enums)
-          .map(([k, title]) => button('go', title, k, '', 'aria-pressed="' + (k === v.view) + '"'))
-          .join('') +
-        '</div><span class="ec-fill"></span>' +
+        (desks[v.view]?.bar?.(v) ??
+          '<div class="ec-tabs">' +
+            Object.entries(enums)
+              .filter(([k]) => (families[k] || 'numeric') === (families[v.view] || 'numeric'))
+              .map(([k, title]) => button('go', title, k, '', 'aria-pressed="' + (k === v.view) + '"'))
+              .join('') +
+            '</div>') +
+        '<span class="ec-fill"></span>' +
         button('layout', '分屏', '', 'ec-wide') +
         button('home', '返回模型', '', 'ec-link');
       const extra = narrow() ? [] : state.side;

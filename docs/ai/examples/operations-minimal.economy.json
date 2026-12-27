@@ -1,0 +1,60 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "ec-oxygen-refill",
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "氧气"
+    }
+  ],
+  "ecModels": [
+    {
+      "id": "dive",
+      "name": "潜水"
+    }
+  ],
+  "ecResources": [
+    {
+      "id": "air",
+      "capsuleId": "oxygen",
+      "unit": "点"
+    }
+  ],
+  "ecStocks": [
+    {
+      "id": "tank",
+      "modelId": "dive",
+      "resourceId": "air",
+      "name": "随身氧气瓶",
+      "initial": 80,
+      "capacity": 120
+    }
+  ],
+  "ecRules": [
+    {
+      "id": "fill",
+      "modelId": "dive",
+      "name": "充入 40 点",
+      "kind": "reward",
+      "dropId": "refill"
+    }
+  ],
+  "ecDrops": [
+    {
+      "id": "refill",
+      "name": "氧气补给"
+    }
+  ],
+  "ecRewards": [
+    {
+      "id": "air",
+      "dropId": "refill",
+      "resourceId": "air",
+      "name": "免费补给",
+      "draw": "fixed",
+      "amount": 40
+    }
+  ]
+}

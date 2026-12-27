@@ -450,6 +450,22 @@
     labels[kind] = label;
     collections.push(kind);
   }
+  // A later stage may add optional fields to a shared row without introducing a second identity.
+  function extend(kind, spec) {
+    const d = schema[kind];
+    d.spec ??= {};
+    d.many ??= {};
+    expressionKeys[kind] ??= [];
+    for (const [key, t] of Object.entries(spec)) {
+      check(!d.fields.includes(key), '重复字段 ' + kind + '.' + key);
+      d.fields.push(key);
+      d.optional.push(key);
+      d.spec[key] = t;
+      if (t[0] === '@') (d.refs ??= {})[key] = t.slice(1);
+      if (t[0] === '*') d.many[key] = t.slice(1);
+      if (t === 'expr') expressionKeys[kind].push(key);
+    }
+  }
   function copyModel(data, id, uid) {
     const model = data.ecModels.find((a) => a.id === id);
     check(model, '没有找到要复制的模型');
@@ -498,6 +514,7 @@
   }
   Object.assign(E, {
     register,
+    extend,
     expressionRefs,
     checkDesign: [],
     startLayout,

@@ -65,6 +65,7 @@
   const status = {
     done: '已执行',
     skipped: '跳过',
+    paused: '等待材料',
     failed: '未执行',
     depleted: '耗尽',
     lost: '撤离失败',
@@ -91,7 +92,7 @@
   };
   function choice(v, k, r, text, extra = {}) {
     const name = E.display(v.sc.m, k, r);
-    const sym = k === 'ecRules' ? r.kind : roleIcon[k];
+    const sym = k === 'ecRules' ? E.jobIcon?.(r.kind) || r.kind : roleIcon[k];
     return button('pick', '', {
       k,
       id: r.id,
@@ -129,7 +130,8 @@
   }
   const tabs = {
     flow: ['资源流向', 'flow'],
-    order: ['执行顺序', 'timeline'],
+    order: ['执行流程', 'timeline'],
+    rules: ['规则列表', 'list'],
     values: ['数值定义', 'formula'],
     ledger: ['逐笔流水', 'list']
   };
@@ -141,7 +143,20 @@
         button('disconnect', '取消连接', { icon: 'close' })
       );
     const tabsHtml = Object.entries(tabs)
-      .map(([id, [name, symbol]]) => button('view', name, { id, icon: symbol, pressed: v.view === id }))
+      .map(([id, [name, symbol]]) =>
+        button('view', name, {
+          id,
+          icon: symbol,
+          pressed: v.view === id,
+          title: name,
+          html:
+            '<span class="ec-tab-title">' +
+            name +
+            '</span><span class="ec-tab-short">' +
+            { flow: '流向', order: '流程', rules: '规则', values: '定义', ledger: '流水' }[id] +
+            '</span>'
+        })
+      )
       .join('');
     return (
       '<div class="ec-tabs">' +
@@ -361,7 +376,7 @@
     if ((f.ecEvent && r?.event !== f.ecEvent) || (f.ecStatus && e.status !== f.ecStatus)) return false;
     if ((f.ecFrom && e.time < Number(f.ecFrom)) || (f.ecTo && e.time > Number(f.ecTo))) return false;
     if (!f.ecStock && !f.ecResource) return true;
-    return [...e.changes, ...(r?.inputs || []), ...(r?.outputs || [])].some(
+    return [...e.changes, ...(e.requested || []), ...(r?.inputs || []), ...(r?.outputs || [])].some(
       (a) =>
         (!f.ecStock || a.stockId === f.ecStock) &&
         (!f.ecResource || v.sc.m.ecStocks.get(a.stockId)?.resourceId === f.ecResource)
@@ -432,6 +447,9 @@
         : metric('总收入', end.income) +
           metric('总支出', end.expense) +
           metric('净收益', end.net, true) +
+          (end.profit != null && sc.model.accounting && sc.model.accounting !== 'cash'
+            ? metric(sc.model.accounting === 'assets' ? '含估值收益' : '指定成本后收益', end.profit, true)
+            : '') +
           metric('钱包余额', end.wallet)) +
       (end.assets === undefined ? '' : metric('未售估值', end.assets)) +
       '</div>';
@@ -489,52 +507,6 @@
       '<th>说明</th></tr></thead><tbody>' +
       rows +
       '</tbody></table></div>'
-    );
-  }
-  function order(v) {
-    if (!v.sc.rules.length) return empty(v);
-    return (
-      '<div class="ec-order"><div class="ec-head"><h3>执行顺序</h3>' +
-      button('new', '添加操作', { k: 'ecRules', icon: 'add' }) +
-      '</div>' +
-      v.sc.rules
-        .map((r, i) => {
-          const e = v.run.events[i + 1];
-          return (
-            '<div class="ec-order-row">' +
-            button('pick', '', {
-              id: r.id,
-              k: 'ecRules',
-              pressed: selected(v, 'ecRules', r.id),
-              html:
-                '<span class="ec-index">' +
-                (i + 1) +
-                '</span><span class="ec-desc"><strong>' +
-                esc(r.name) +
-                '</strong><small>' +
-                esc(
-                  [
-                    E.operations[r.kind],
-                    r.when ? E.when[r.when] : '',
-                    v.sc.readable(r.condition),
-                    r.event ? '事件 ' + r.event : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                ) +
-                '</small></span><span class="' +
-                (failed(e) ? 'ec-warn' : '') +
-                '">' +
-                status[e.status] +
-                '</span>'
-            }) +
-            tool('earlier', 'up', '提前执行 ' + r.name, { id: r.id, disabled: i === 0 }) +
-            tool('later', 'down', '推后执行 ' + r.name, { id: r.id, disabled: i === v.sc.rules.length - 1 }) +
-            '</div>'
-          );
-        })
-        .join('') +
-      '</div>'
     );
   }
   function metrics(v) {
@@ -643,7 +615,6 @@
     empty,
     definitions,
     report,
-    order,
     metrics,
     playback,
     stockChanges
