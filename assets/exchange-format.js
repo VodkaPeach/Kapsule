@@ -12,7 +12,7 @@
   const economy = window.EC.collections;
   const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy, ...behavior];
   const scopes = {
-    economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies'],
+    economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases'],
     graph: ['all', 'systems', 'selection'],
     progression: Object.keys(window.PG.exchangeScopes),
     behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs', 'behaviorScenes', ...window.SB.testScopes],
@@ -155,7 +155,7 @@
       [
         'ecModels',
         'ecDefinitions',
-        'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies',
+        'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases',
         'behaviorPlans',
         'machines',
         'behaviorInputs',

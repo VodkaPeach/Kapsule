@@ -2103,6 +2103,8 @@
     }
   ],
   "ecRoutes": [],
+  "ecBatches": [],
+  "ecCases": [],
   "items": [
     {
       "id": "oxygen",

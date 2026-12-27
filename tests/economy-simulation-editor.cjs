@@ -89,8 +89,16 @@ async function edit(p) {
   await reload(p);
   await p.click('[data-area=economy]');
   await p.selectOption('[name=ecDesk]', 'simulation');
+  assert.equal(
+    await p.locator(form + ' [autofocus]').count(),
+    0,
+    'the default panel must not take focus from the active control'
+  );
   await p.fill(form + ' [name=rounds]', '2');
+  await p.press(form + ' [name=rounds]', 'Tab');
+  assert.equal(await p.inputValue(form + ' [name=rounds]'), '2');
   await save(p);
+  assert.equal((await get(p)).ecScenarios[0].rounds, 2, 'the current design saves before history opens');
   await tab(p, 'records');
   await p.click('[data-lab=sim-resume]');
   await p.waitForSelector('.ec-sim-tick');

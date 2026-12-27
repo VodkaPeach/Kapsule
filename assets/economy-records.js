@@ -35,11 +35,15 @@
     return new Promise((resolve, reject) => {
       const t = db.transaction(stores, mode),
         store = (k) => t.objectStore(k);
-      let read;
+      let read, conflict;
       t.oncomplete = () => resolve(read?.result);
-      t.onabort = () => reject(Error('本机记录未写入，请检查可用空间。' + (t.error?.message || '')));
+      t.onabort = () =>
+        reject(conflict || Error('本机记录未写入，请检查可用空间。' + (t.error?.message || '')));
       try {
-        read = create(store);
+        read = create(store, () => {
+          conflict = Error('记录已在其他窗口更新，请重新读取进度');
+          t.abort();
+        });
       } catch (e) {
         t.abort();
         reject(e);
@@ -52,13 +56,23 @@
     const { snapshots, ...rest } = s;
     return structuredClone(rest);
   };
-  const save = async (meta, data, parts = []) => {
+  const save = async (meta, data, parts = [], expected) => {
     E.check(meta.project && meta.id && meta.kind, '记录缺少工程或标识');
     const record = { ...meta, time: Date.now(), bytes: meta.bytes ?? bytes(data) };
-    await request(['records', 'payloads', 'parts'], 'readwrite', (store) => {
-      store('records').put(record);
-      if (data !== undefined) store('payloads').put(data, meta.id);
-      for (const [i, part] of parts) store('parts').put(part, [meta.id, i]);
+    await request(['records', 'payloads', 'parts'], 'readwrite', (store, abort) => {
+      function write() {
+        store('records').put(record);
+        if (data !== undefined) store('payloads').put(data, meta.id);
+        for (const [i, part] of parts) store('parts').put(part, [meta.id, i]);
+      }
+      if (expected === undefined) write();
+      else {
+        const read = store('records').get(meta.id);
+        read.onsuccess = () => {
+          if ((read.result?.revision ?? null) !== expected) return abort();
+          write();
+        };
+      }
     });
     return record;
   };
@@ -88,5 +102,8 @@
   const format = (n) =>
     n >= 1048576 ? (n / 1048576).toFixed(2) + ' MiB' : n >= 1024 ? Math.ceil(n / 1024) + ' KiB' : n + ' B';
   const basis = (s) => JSON.stringify([s.economy, s.items, s.levelDesign]);
-  E.records = { copyDesign, list, load, save, remove, bytes, format, basis };
+  const meta = (id) => request(['records'], 'readonly', (get) => get('records').get(id));
+  const parts = (id, first, last) =>
+    request(['parts'], 'readonly', (get) => get('parts').getAll(IDBKeyRange.bound([id, first], [id, last])));
+  E.records = { copyDesign, list, load, save, remove, bytes, format, basis, meta, parts };
 })();

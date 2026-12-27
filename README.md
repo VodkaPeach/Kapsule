@@ -116,6 +116,13 @@
 3. 点「存档」保留当前分支和位置。重开后在「存档」里按原条件恢复。要把补氧操作用于新设计，在保存面板选「另存为推演方案」。
 4. 若关卡已算过耗氧，在「关卡输入」里指定由该记录接替的规则，同时停用重复消耗。选择已存走查可复查历史，选择关卡用例可按当前设计重跑。
 
+### 批量实验
+
+1. 在「批量实验」中预览「经营风险示例」，选择「激进打捞的经营风险」。每次从同一个初始钱包开始，最多连续出航 30 局，共重复 1,000 次。需要先试算时，可点「编辑」改为 20 次。
+2. 在「任务」查看进度和已保存的结果。运行时仍可改设计。关闭页面会中断计算，重开后点「继续」沿用启动时的条件。离开当前浏览器前，可下载任务归档。
+3. 在「分析」点「暂时短缺」，打开样本 13。第五局后钱包为零。点「回放」查收支，在样本详情点「建立回归用例」可保留原种子和这次的预期余额。
+4. 在「检查」核对置信区间与样本量。切换「回收增产反例」，验证废钢是否会凭空增加。收支统计一次选同一种资源的库存，基地到随身瓶的补氧在两处都选中时算内部转移。
+
 ## 状态与行为
 
 1. 打开「状态与行为」，点「新建方案」。双击空白处依次添加「巡逻」和「调查」。第一个状态会成为初始状态。也可以点「沉船打捞示例」预览五个状态，选新建工程单独试用。
@@ -171,7 +178,7 @@
 
 ## 本地验证
 
-[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)、[EC-03 库存与经营](docs/verification/economy-ec03.md)、[EC-04 连续推演](docs/verification/economy-ec04.md)。
+[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)、[EC-03 库存与经营](docs/verification/economy-ec03.md)、[EC-04 连续推演](docs/verification/economy-ec04.md)、[EC-05 批量实验](docs/verification/economy-ec05.md)。
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)、[SB-02 多种行为表达](docs/verification/state-behavior-sb02.md)、[SB-03 高级行为与复用](docs/verification/state-behavior-sb03.md)、[SB-04 独立推演](docs/verification/state-behavior-sb04.md)、[SB-05 调试与验证](docs/verification/state-behavior-sb05.md)。
 

@@ -30,7 +30,9 @@
         "ecEndings",
         "ecBins",
         "ecScenarios",
-        "ecStrategies"
+        "ecStrategies",
+        "ecBatches",
+        "ecCases"
       ]
     },
     "mode": {
@@ -400,6 +402,22 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "ecBatches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "ecCases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [],
@@ -683,6 +701,18 @@
       "items": {
         "$ref": "#/$defs/ecRoutes"
       }
+    },
+    "ecBatches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecBatches"
+      }
+    },
+    "ecCases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ecCases"
+      }
     }
   },
   "required": [
@@ -926,6 +956,16 @@
       "required": [
         "ecRoutes"
       ]
+    },
+    {
+      "required": [
+        "ecBatches"
+      ]
+    },
+    {
+      "required": [
+        "ecCases"
+      ]
     }
   ],
   "if": {
@@ -1155,6 +1195,16 @@
       {
         "required": [
           "ecRoutes"
+        ]
+      },
+      {
+        "required": [
+          "ecBatches"
+        ]
+      },
+      {
+        "required": [
+          "ecCases"
         ]
       }
     ],
@@ -1749,6 +1799,35 @@
             "unset": false
           }
         }
+      },
+      "ecBatches": {
+        "type": "array",
+        "items": {
+          "required": [
+            "name",
+            "scenarioId",
+            "runs"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
+      },
+      "ecCases": {
+        "type": "array",
+        "items": {
+          "required": [
+            "name",
+            "batchId",
+            "kind",
+            "metric",
+            "compare",
+            "target"
+          ],
+          "properties": {
+            "unset": false
+          }
+        }
       }
     },
     "allOf": [
@@ -2099,6 +2178,50 @@
           ],
           "properties": {
             "ecStrategies": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecBatches"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecBatches"
+          ],
+          "properties": {
+            "ecBatches": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "ecCases"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        "then": {
+          "required": [
+            "ecCases"
+          ],
+          "properties": {
+            "ecCases": {
               "minItems": 1
             }
           }
@@ -6311,6 +6434,271 @@
               "key",
               "factor",
               "insteadIds"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecBatches": {
+      "title": "独立实验",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "string"
+        },
+        "strategyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manual": {
+          "enum": [
+            "default",
+            "random",
+            "unverified"
+          ]
+        },
+        "stockId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accountIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "store": {
+          "enum": [
+            "typical",
+            "summary",
+            "specified",
+            "anomaly",
+            "full"
+          ]
+        },
+        "keepers": {
+          "type": "string"
+        },
+        "budgetTime": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "budgetMB": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "swingLimit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inflationLimit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lowStock": {
+          "type": "number"
+        },
+        "acceptedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "rounds",
+              "seed",
+              "strategyId",
+              "planId",
+              "manual",
+              "stockId",
+              "accountIds",
+              "store",
+              "keepers",
+              "budgetTime",
+              "budgetMB",
+              "swingLimit",
+              "inflationLimit",
+              "lowStock",
+              "acceptedIds",
+              "notes"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ecCases": {
+      "title": "数值验证用例",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\[\\]\\r\\n]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "batchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "fixed",
+            "seeded",
+            "statistical"
+          ]
+        },
+        "metric": {
+          "enum": [
+            "wallet",
+            "profit",
+            "income",
+            "expense",
+            "roi",
+            "growth",
+            "assets",
+            "loot",
+            "seconds",
+            "rounds",
+            "exitSuccess",
+            "exitRate",
+            "lossRate",
+            "longestFailure",
+            "negative",
+            "risk",
+            "interrupted",
+            "balance",
+            "minimum",
+            "peak",
+            "overflow",
+            "shortfall",
+            "consumed",
+            "burn",
+            "goal",
+            "goalRounds",
+            "goalSeconds",
+            "goalCost"
+          ]
+        },
+        "compare": {
+          "enum": [
+            "le",
+            "ge",
+            "eq"
+          ]
+        },
+        "target": {
+          "type": "number"
+        },
+        "tolerance": {
+          "type": "number"
+        },
+        "required": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "confidence": {
+          "enum": [
+            "90",
+            "95",
+            "99"
+          ]
+        },
+        "sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "string"
+        },
+        "strategyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manual": {
+          "enum": [
+            "default",
+            "random",
+            "unverified"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "tolerance",
+              "required",
+              "error",
+              "confidence",
+              "sample",
+              "rounds",
+              "seed",
+              "strategyId",
+              "planId",
+              "manual",
+              "notes"
             ]
           },
           "uniqueItems": true

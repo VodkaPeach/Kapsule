@@ -206,7 +206,7 @@
         ];
     }
   };
-  function field(v, k, r, key, intervening = false) {
+  function field(v, k, r, key, intervening = false, autofocus = false) {
     const base = E.schema[k].spec[key],
       row = { ...r };
     let label = labels[key] || O.labels[key] || key;
@@ -266,7 +266,7 @@
         key,
         k === 'ecSteps' && r.command === 'judge' ? '需要判断的问题' : '名称',
         row.name || '',
-        'required autofocus'
+        autofocus ? 'required autofocus' : 'required'
       );
     const form = O.field(v, k, row, key);
     if (!labels[key]) return form;
@@ -275,7 +275,7 @@
       (_, opening) => opening + esc(label)
     );
   }
-  function editor(v, k, r) {
+  function editor(v, k, r, autofocus = false) {
     const hint =
       k === 'ecInputs' ? '数值定义、库存初值和撤离概率只选一项。概率使用 0 到 1 之间的小数。' : extra[k];
     return (
@@ -283,7 +283,7 @@
       editable(k, r)
         .map(([title, keys, opened]) => {
           const list = keys.split(' ').filter(Boolean),
-            html = list.map((f) => field(v, k, r, f)).join('');
+            html = list.map((f) => field(v, k, r, f, false, autofocus)).join('');
           return title ? details(title, html, opened || list.some((f) => r[f] !== undefined)) : html;
         })
         .join('') +

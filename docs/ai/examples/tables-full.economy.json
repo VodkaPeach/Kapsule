@@ -919,6 +919,8 @@
   "ecSteps": [],
   "ecWatches": [],
   "ecRoutes": [],
+  "ecBatches": [],
+  "ecCases": [],
   "items": [
     {
       "id": "oxygen",

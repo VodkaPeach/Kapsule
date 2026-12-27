@@ -125,3 +125,19 @@
 | ecRoutes | 先在推演方案指定 routeRunId 或 routeCaseId，按需要加 caseSeed。每个映射填 scenarioId、ruleId、metric。duration 取经过时间，resource 和 item 取指定 key 的净变化并指定 stockId，exit 接替撤离判断。insteadIds 列出一并停用的重复规则。来源缺失或待确认会标明未验证 |
 
 局部范围可以导出推演方案或玩家策略。完整替换推演方案时，策略、数值方案、模型和胶囊依然按共享依赖核对。策略可独立合并。单个方案最多 100,000 局、100,000 步。导入预览至多试跑 5 个方案，每个至多 30 局、2,000 步。预览截断后在工作区复核完整结果。关卡和行为标识依赖目标工程已有对象。回放分支和本机进度不随设计 JSON 传递。
+
+## 批量实验与验证
+
+- [四次独立准备](examples/experiments-minimal.economy.json)每次从 80 点氧气重新开始，三局之后均剩 20 点。用确定性验证核对。
+- [经营风险示例](examples/experiments-full.economy.json)沿用同一个沉船设计和标识。首次合并后可选择「激进打捞的经营风险」。每次最多 30 局，1,000 次中有 31 次暂时短缺。对照组只有支出且明确关闭其他来源，1,000 次中有 502 次确认死局。循环回收用例实际得到 3 件废钢，超过预期上限 1 件。
+- [追加样本量](examples/experiments-delta.economy.json)把激进策略的独立实验次数和统计用例要求改成 2,000 次，允许误差改成 0.02。用原 source、id 重复合并不会增加实验对象。任务须在本机明确启动，导入预览只估算规模。
+
+| 数组 | 必填与选填 |
+| --- | --- |
+| ecBatches | 填 name、scenarioId、runs。runs 为 1 到 100,000 次，rounds 为每次最多几局。可用 seed、planId、strategyId、manual 覆盖推演条件。manual 选 default、random 或 unverified，问题缺少对应设置时保留未验证 |
+| ecBatches 观察范围 | stockId 观察一个库存，accountIds 合计同一模型同一种资源的库存，省略则使用钱包。lowStock、swingLimit、inflationLimit 分别检查库存下限、单笔钱包变化和平均每局净收益。acceptedIds 指向已有设计意图的规则 |
+| ecBatches 任务设置 | budgetTime 以秒计，budgetMB 以 MiB 计。store 选 typical、summary、specified、anomaly 或 full。指定流水时用 keepers 给出文本，如 `"1,13,88"`。每次都保留统计摘要，完整流水会增加存储用量 |
+| ecCases | 填 name、batchId、kind、metric、compare、target。compare 选 ge、le、eq。可增设非负 tolerance。fixed 需要确定条件，seeded 指定 seed 和从 1 开始的 sample。statistical 需要 required 及 error，可指定字符串 confidence 为 90、95 或 99，默认 95 |
+| ecCases 指标 | 钱包 wallet、累计净收益 profit、每局净收益 growth、余额 balance、最低量 minimum、累计消耗 consumed、经营中止 interrupted、确认死局 risk、末局成功 exitSuccess、逐局撤离率 exitRate。完整枚举见 Schema。比例写小数，10% 对应 0.1。统计目标按每次独立实验取读数 |
+
+独立实验和数值验证用例可选范围导出、增量合并。改动涉及范围外已使用的方案或规则时先核对冲突。设计交换不接受实验流水、本机进度或外部验证结论。下载的 `kapsule-economy-history` 是复查资料，包含启动时的工程设计和所选流水，分享前核对隐私。

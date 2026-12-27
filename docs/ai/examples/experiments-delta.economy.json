@@ -1,0 +1,20 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "kapsule-economy-wreck",
+  "mode": "delta",
+  "ecBatches": [
+    {
+      "id": "fleet",
+      "runs": 2000
+    }
+  ],
+  "ecCases": [
+    {
+      "id": "lossTarget",
+      "required": 2000,
+      "error": 0.02
+    }
+  ]
+}

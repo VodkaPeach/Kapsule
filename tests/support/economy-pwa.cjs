@@ -11,6 +11,33 @@ async function sample(p) {
   await p.click('[data-io=apply]');
   await p.click('#economy-tools [data-lab=sim-run]');
   await p.waitForSelector('.ec-sim-session');
+  await p.evaluate(async () => {
+    const s = K.projectView.get();
+    await EC.tasks.submit('offline-economy', 'experiments', s, {
+      name: '跨重启重算',
+      scenarioId: s.economy.ecScenarios[0].id,
+      runs: 400,
+      rounds: 4,
+      store: 'summary'
+    });
+  });
+  await p.evaluate(async () => {
+    const item = (await EC.tasks.history('offline-economy'))[0];
+    if (item.state === 'running' && !item.done)
+      await new Promise((resolve, reject) => {
+        const stop = EC.tasks.listen((r) => {
+          if (r.id !== item.id) return;
+          if (r.done > 0) {
+            stop();
+            resolve();
+          } else if (r.state === 'failed') {
+            stop();
+            reject(Error(r.reason));
+          }
+        });
+      });
+    await EC.tasks.control(item.id, 'pause');
+  });
   await p.click('[data-lab=sim-save]');
   await p.fill('#ec-right [name=title]', '断网回看六局');
   await p.click('[data-lab-form=simSave] [type=submit]');
@@ -49,6 +76,31 @@ async function offline(p, economy) {
   assert.match(await p.innerText('.ec-sim-session'), /1820 金币/);
   assert.match(await p.innerText('.ec-sim-tick'), /第 6 \/ 6/);
   assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
+  const output = await p.evaluate(async () => {
+    const item = (await EC.tasks.history('offline-economy'))[0];
+    const ready = new Promise((resolve, reject) => {
+      const stop = EC.tasks.listen((r) => {
+        if (r.id !== item.id) return;
+        if (r.state === 'failed') {
+          stop();
+          reject(Error(r.reason));
+        }
+        if (r.state === 'done') {
+          stop();
+          resolve(r);
+        }
+      });
+    });
+    await EC.tasks.control(item.id, 'resume');
+    const end = await ready;
+    const { rows } = await EC.tasks.read(item.id);
+    return { method: end.method, rounds: end.totals.rounds, count: rows.length };
+  });
+  assert.deepEqual(output, { method: 'worker', rounds: 1600, count: 400 });
+  assert.deepEqual(await p.evaluate(() => K.projectView.get().economy), economy);
+  console.log(
+    'PASS offline worker resumes a saved queue on installed PWA after the source design was undone'
+  );
   console.log('PASS simulator checkpoint restores original seed, model and wallet after offline relaunch');
   await choose('flow');
   console.log('PASS offline operation sample upgrade, shared shop receipt and undo');

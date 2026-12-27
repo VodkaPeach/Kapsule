@@ -46,6 +46,7 @@
       'sample([curve:id],输入) 读取 ecCurves。origin 选 points、table、formula 或只读 reference。table 绑定 tableId、xId、yId。formula 用 [x] 代表坐标。ecPoints 的 at 是输入，amount 是输出。ecAdjustments 只写相对基础的改变，用 planId、definitionId 和 field、value、beforeValue 表示参数调整。ecPins 关联滑块，不改变基础值。',
       ...E.operationGuide(),
       ...E.scenarioGuide(),
+      ...E.batchGuide(),
       'ecNodes 每行指定 stockId 或 ruleId 二选一并填写 x、y。图上展示不增加库存或执行次数。规则缺少必要配置时显式标为 draft: true，作为草稿保存。scaleLevelId 可关联当前工程的关卡比例。'
     ].join('\n');
 
@@ -239,6 +240,8 @@
         'ecInputs',
         'ecRoutes',
         'ecWatches',
+        'ecBatches',
+        'ecCases',
         'ecRecipes',
         'ecParts',
         'ecStores',
@@ -258,8 +261,9 @@
     if (c.d.scope !== 'all' || c.d.workspace !== 'economy') {
       const outside = refs.filter(
         ([kind, r]) =>
-          ['ecCurves', 'ecPlans', 'ecTables', 'ecScenarios', 'ecStrategies'].includes(kind) &&
-          !c.included[kind].has(r.id)
+          ['ecCurves', 'ecPlans', 'ecTables', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases'].includes(
+            kind
+          ) && !c.included[kind].has(r.id)
       );
       const tableIds = new Set(
         refs
@@ -436,6 +440,18 @@
     for (const r of d.ecRules)
       if (r.edgeIds?.some((id) => !s.edges.some((e) => e.id === id)))
         add(r.name + ' · 说明关系未匹配，推演不依赖这条连线');
+    c.batches = [];
+    const batchIds = new Set(c.included.ecBatches);
+    for (const test of d.ecCases) if (c.included.ecCases.has(test.id)) batchIds.add(test.batchId);
+    for (const b of d.ecBatches.filter((r) => batchIds.has(r.id)).slice(0, 5)) {
+      try {
+        const preview = E.batchPreview(s, b);
+        for (const warning of preview.warnings) add(b.name + ' · ' + warning);
+        c.batches.push({ b, preview, tests: d.ecCases.filter((a) => a.batchId === b.id).length });
+      } catch (e) {
+        add(b.name + ' · ' + e.message);
+      }
+    }
     c.trials = [];
     const requested = new Set(c.included.ecScenarios);
     for (const key of ['ecInputs', 'ecSteps', 'ecRoutes', 'ecWatches'])
@@ -491,6 +507,18 @@
         '</p></section>'
       );
     });
+    for (const { b, preview, tests } of c.batches || [])
+      out.push(
+        '<section class="ec-import"><h4>' +
+          esc(b.name) +
+          ' · 独立实验</h4><p>' +
+          preview.runs +
+          ' 次 · 最多 ' +
+          preview.maxRounds +
+          ' 局 · ' +
+          tests +
+          ' 个验证用例</p><p>合并后可手动运行，当前预览未执行批量计算。</p></section>'
+      );
     for (const { q, preview: r } of c.trials || []) {
       const t = r.stats;
       out.push(

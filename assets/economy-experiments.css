@@ -1,0 +1,324 @@
+#economy-tools .ec-desk-actions[data-desk='experiments'] {
+  min-width: 0;
+}
+#economy-tools select[data-lab-field='batchChoose'] {
+  width: auto;
+  min-width: 74px;
+  max-width: 220px;
+  flex: 0 1 auto;
+}
+.ec-batch-body {
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: var(--ink-primary);
+}
+.ec-batch-body .ec-head {
+  padding-inline: 0;
+  gap: 8px;
+  margin: 6px 0;
+  background: transparent;
+  flex-wrap: wrap;
+  height: auto;
+}
+.ec-batch-body .ec-head h3 {
+  flex: 1 1 140px;
+}
+.ec-batch-body .ec-actions {
+  gap: 7px;
+  margin: 5px 0;
+  min-width: 0;
+}
+.ec-batch-math,
+.ec-batch-line,
+.ec-batch-case,
+.ec-batch-stops {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.ec-batch-math {
+  padding-block: 12px;
+  margin: 4px 0;
+  border-block: 1px solid var(--border-default);
+  font-size: 15px;
+}
+.ec-batch-math strong {
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--accent);
+}
+.ec-batch-spec {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 10px 22px;
+  margin: 14px 0 20px;
+}
+.ec-batch-spec dt,
+.ec-batch-history,
+.ec-batch-case p,
+.ec-batch-line > span {
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.ec-batch-spec dd {
+  margin: 2px 0 0;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+}
+#ec-content .ec-batch-spec .ec-link,
+#ec-content .ec-batch-case .ec-link,
+#ec-content .ec-batch-stops .ec-link {
+  justify-content: flex-start;
+  padding-inline: 0;
+}
+.ec-batch-case {
+  padding-block: 8px;
+}
+.ec-batch-case + .ec-batch-case,
+.ec-batch-issue + .ec-batch-issue {
+  border-top: 1px solid var(--border-subtle, var(--border-default));
+}
+.ec-batch-case > div {
+  flex: 1 1 160px;
+}
+.ec-batch-case p {
+  margin: 0;
+}
+.ec-batch-body [data-status='passed'] {
+  color: var(--ec-c2);
+}
+.ec-batch-body [data-status='failed'] {
+  color: var(--danger);
+}
+.ec-batch-body [data-status='unverified'] {
+  color: var(--ec-c1);
+}
+.ec-batch-line {
+  justify-content: space-between;
+  margin: 4px 0;
+}
+.ec-batch-line strong {
+  font-size: 14px;
+  font-weight: 570;
+}
+.ec-batch-task {
+  padding: 12px 0;
+  border-top: 1px solid var(--border-default);
+}
+.ec-batch-task progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+}
+.ec-batch-selected .ec-batch-line:first-child strong {
+  color: var(--accent);
+}
+.ec-batch-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 12px 10px;
+  margin-block: 14px;
+}
+.ec-batch-facts .ec-sim-metric {
+  padding: 0;
+  gap: 0;
+}
+.ec-batch-facts .ec-sim-metric b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.ec-batch-stops {
+  margin-bottom: 12px;
+}
+.ec-batch-chart {
+  border-top: 1px solid var(--border-default);
+  padding-block: 8px 14px;
+}
+#ec-content .ec-batch-body select,
+#ec-content .ec-batch-body input {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+#ec-content .ec-batch-body input {
+  width: 92px;
+}
+.ec-batch-plot,
+.ec-batch-table {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.ec-batch-plot svg {
+  display: block;
+  width: 100%;
+  min-width: 535px;
+  max-width: 890px;
+  margin-inline: auto;
+}
+.ec-batch-plot g[data-lab] {
+  cursor: pointer;
+  outline-offset: 3px;
+}
+.ec-batch-plot g[data-lab]:is(:hover, :focus-visible) > :is(rect, path, circle) {
+  stroke: var(--ink-primary);
+  stroke-width: 1.8;
+  opacity: 1;
+}
+.ec-batch-table table {
+  font-size: 12px;
+  line-height: 1.6;
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: right;
+}
+.ec-batch-table td,
+.ec-batch-table th {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border-default);
+}
+.ec-batch-table :is(td, th):first-child {
+  text-align: left;
+  padding-left: 0;
+  white-space: normal;
+  min-width: 80px;
+}
+.ec-batch-table th {
+  font-weight: 530;
+  color: var(--ink-secondary);
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  z-index: 1;
+}
+.ec-batch-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+.ec-batch-issue {
+  padding: 6px 0 8px;
+}
+.ec-batch-validation,
+.ec-batch-findings {
+  border-top: 1px solid var(--border-default);
+  padding-top: 10px;
+}
+@media (max-width: 650px) {
+  .ec-batch-spec,
+  .ec-batch-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 14px;
+  }
+  .ec-batch-math {
+    font-size: 13px;
+    column-gap: 7px;
+  }
+  .ec-batch-math strong {
+    margin: 0;
+  }
+  .ec-batch-body .ec-head h3 {
+    flex-basis: 112px;
+  }
+  #ec-bar .ec-tabs.ec-batch-tabs .ec-btn {
+    padding-inline: 5px;
+  }
+  .ec-batch-plot svg {
+    min-width: 490px;
+  }
+}
+@media (max-width: 370px) {
+  #ec-bar .ec-tabs.ec-batch-tabs .ec-btn {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+
+.ec-batch-plot[data-plot='numeric'] {
+  container-type: inline-size;
+}
+.ec-batch-plot[data-plot='numeric'] svg {
+  min-width: 0;
+}
+@container (max-width:580px) {
+  .ec-batch-plot[data-plot='numeric'] text {
+    font-size: 16px;
+  }
+}
+@container (max-width:430px) {
+  .ec-batch-plot[data-plot='numeric'] text {
+    font-size: 20px;
+  }
+}
+@container (max-width:335px) {
+  .ec-batch-plot[data-plot='numeric'] text {
+    font-size: 22px;
+  }
+}
+.ec-batch-samples {
+  container-type: inline-size;
+}
+@container (max-width:545px) {
+  .ec-batch-samples .ec-batch-table :is(table, tbody) {
+    display: block;
+    width: 100%;
+  }
+  .ec-batch-samples .ec-batch-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  .ec-batch-samples .ec-batch-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 2px 10px;
+    border-top: 1px solid var(--border-default);
+    padding-block: 7px;
+  }
+  .ec-batch-samples .ec-batch-table td {
+    display: block;
+    padding: 0;
+    text-align: left;
+    border: 0;
+    white-space: normal;
+    min-width: 0;
+  }
+  .ec-batch-samples .ec-batch-table td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ec-batch-samples .ec-batch-table td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--ink-secondary);
+  }
+  .ec-batch-samples .ec-batch-table td:last-child {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  .ec-batch-samples .ec-batch-table td:nth-child(2) {
+    grid-column: 3;
+    grid-row: 2;
+    text-align: right;
+  }
+  .ec-batch-samples .ec-batch-table td:nth-child(2)::after {
+    content: ' 局';
+  }
+  .ec-batch-samples .ec-batch-table td:is(:nth-child(3), :nth-child(4))::before {
+    content: attr(data-label) ' ';
+    color: var(--ink-secondary);
+  }
+  .ec-batch-samples .ec-batch-table td .ec-link {
+    padding-inline: 0;
+    justify-content: flex-start;
+  }
+}
