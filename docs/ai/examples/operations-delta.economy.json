@@ -1,0 +1,37 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "kapsule-economy-wreck",
+  "mode": "delta",
+  "ecBins": [
+    {
+      "id": "pack",
+      "slots": 10
+    }
+  ],
+  "ecRecipes": [
+    {
+      "id": "recycle",
+      "duration": 12
+    }
+  ],
+  "ecPrices": [
+    {
+      "id": "relicCash",
+      "fixedFee": 5
+    }
+  ],
+  "ecRewards": [
+    {
+      "id": "scrapRoll",
+      "amount": 4
+    }
+  ],
+  "ecDefinitions": [
+    {
+      "id": "maintenance",
+      "value": 25
+    }
+  ]
+}

@@ -86,3 +86,25 @@
 3. `interpolation` 可选 `exact`、`step`、`linear`、`smooth`、`bezier`，`boundary` 可选 `hold`、`extend`、`default`、`error`。使用默认值时给出 `fallback`。`increasing`、`nonnegative` 用于检查单调性和非负约束。参考曲线只作对照。采样为独立表会固定当前读数。
 4. `suggestMin`、`suggestMax` 只供调参参考。基础定义的 `min`、`max` 和 `step` 是计算约束，可用引用设置动态上下限。工作区交换以稳定标识追踪单元格和控制点，保留字段冲突供用户核对。复制或改名时勿用名称代替标识。
 5. CSV、TSV 和 XLSX 用于导入和导出读数。首行列名可带单位，如「水深 (厘米)」。可逐行、追加或按键回填，空值跳过。仅转换可确定对应关系的同表 A1 算术公式，单位冲突或外部工作表引用请改用缓存结果或保留原文。文本导出防止起始运算符被当作公式执行。要保留身份、继承与引用，请用工作区 JSON。
+
+## 库存与经营
+
+- [免费补氧](examples/operations-minimal.economy.json)把随身瓶从 80 点补到 120 点。
+- [打捞与维修](examples/operations-full.economy.json)使用同一玩家钱包支付补给 100、收回 255、支付维修 20，扣费后的余额为 635 金币。耗时 70 秒，回收废金属与清洗装备有重叠。撤离失败时余额为 400。
+- 合并[维修费与掉落增量](examples/operations-delta.economy.json)后，维修费改为 25，出售每笔另扣 5，废金属改为 4 件，回收用时改为 12 秒，余额为 625。再次合并不会重复增加规则或扣款。
+
+配方、商店、商品、掉落表用工程级定义，库存和接口绑定属于具体模型。局部导出可选 ecBins、ecRecipes、ecStores、ecOffers、ecDrops、ecEndings，导入时逐项合并。效果、耗时、件数等字段写数值或同单位公式。规则中的专用操作不再另填 inputs 或 outputs。将既有通用操作改为专用操作时，用空数组清掉旧的投入和产出。
+
+| 数组 | 生成与核对 |
+| --- | --- |
+| ecResources、ecStocks | storage 选 continuous、count、stack、individual、lot。堆叠时填 stackLimit。每件占格 spaces，重量 weight 按千克，体积 volume 按升。库存可覆盖资源的默认配置，binId 为所在容器，lifetime 选 operation、phase、round、campaign。resetIf 为重置条件。deficit 可选 reject、drain、debt、pause，onEmpty 写耗尽时发出的事件 |
+| ecBins、ecLots | 容器填 modelId、name，可设 slots、maxWeight、maxVolume、allowed、constraint 或软上限 softWeight。明细填 modelId、stockId、name、quantity，另可填 quality、originName、paid、durability、insideId。明细已计入初值，insideId 另指库存。geometry 表示还需检查摆放形状 |
+| ecRecipes、ecParts | 配方填 name，payment 选 start、reserve、staged。deposit、cancelRefund、failureRefund 和 chance 用 0 到 1 的比例。明细填 recipeId、resourceId、side、amount，side 选 take、tool、give、waste。同一 alternative 消耗组按顺序选可用材料，工具只检查。craft 填 recipeId，queue 可排队。cancel、collect 用 sourceRuleId 指向原规则 |
+| ecStores、ecOffers、ecPrices | 商店填 name，discount 是成交倍率，fee 是手续费率。商品填 storeId、name、resourceId、direction，方向选 buy、sell、swap。quantity 是每份数量，supply 是供应份数，limit 为限购份数。partial 明示允许部分成交。对价填 offerId、resourceId、price，fixedFee 每笔一次。roundAt 选 unit 或 deal。shop 引用 offerId，restock 引用 storeId |
+| ecDrops、ecRewards | 表填 name，draws 控制加权抽取次数，replacement 控制放回，pity 指定保底。奖励填 dropId、name、draw，选 fixed、chance、weight。resourceId、nestedId 至多一项，两者留空为空奖励。支持随机数量上下界 amount、maxQuantity。reward 的 rewardStep 选 place、roll、pick、grant。拾取时引用已抽出的 sourceRuleId，避免重复抽取 |
+| ecEndings、ecDisposals | 结果填 name、modelId、state，状态选 success 或 failure。result 规则引用 endingId。明细填 endingId、modelId、stockId、method。keep、lose、retain、random、move、sell、defer 对应保留、失去、按比例保留、随机损失、转移、出售、暂存。后三项填 targetId。claim 用 sourceRuleId 领取暂存。按件、按笔、按局和最终取整分别用 unit、deal、round、final |
+| ecChannels | 填 modelId、ruleId、resourceId、stockId、stream。投入和产出选 take、give，商人的收入和支出选 merchantIn、merchantOut。多处持有同一资源时必须消除歧义 |
+| ecPorts、ecLinks | 子模型接口填 modelId、name、pass。输入、输出和共享库存选 input、output、shared 并填 stockId。参数选 parameter 并填 definitionId。调用规则 call 填 childId。在父模型按 modelId、ruleId、portId 绑定库存或提供定义或数值。共用库存只核算一次 |
+| ecZones、ecNodes | 区域填 modelId、name，可选 collapsed、locked、notes、tone。展示以 zoneId 归入区域，可以锁定、收藏或填 tags。删除展示不删除库存 |
+
+规则的 trigger 可选 ordered、manual、event、continuous、period、condition、quantity、phase、delay。持续变化填写每秒速率。period、moment、cooldown、duration 按秒。signal 发出事件，listen 指定监听的事件或阶段，event 是每局去重键。rearm 指定 first、each 或 again。passId 和 failId 只能指向同一模型中按序执行的步骤。连续的同名 parallel 组共享开始时刻。用 cycles、until、runs 和模型 stepLimit 约束重复执行。模型 seed 与各规则的 streamKey 用来重现随机结果，不要用流水覆盖初值。

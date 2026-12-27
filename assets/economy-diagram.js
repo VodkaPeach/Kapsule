@@ -51,15 +51,17 @@
       path: 'V' + y + ' H' + last.x + ' V' + last.y
     };
   }
-  function link(a, b, color, label, ruleId, dashed = false) {
+  function link(a, b, color, label, ruleId, dashed = false, title = '', route) {
     if (!a || !b) return '';
-    const { first: f, x, y, vertical, path } = anchors(a, b);
+    const { first: f, x, y, vertical, path } = route || anchors(a, b);
     return (
       '<g data-ec="pick" data-k="ecRules" data-id="' +
       esc(ruleId) +
       '" class="ec-wire ec-c' +
       color +
-      '">' +
+      '"><title>' +
+      esc(title || label) +
+      '</title>' +
       '<path d="M' +
       f.x +
       ' ' +
@@ -119,8 +121,17 @@
     v.color = new Map(d.ecResources.map((r, i) => [r.id, [0, 1, 2, 4][i % 4]]));
     const occurrences = new Map(),
       nodes = [];
-    for (const row of d.ecNodes) {
-      if (row.modelId !== sc.model?.id) continue;
+    const all = (v.flowIndex ??= E.edges(sc));
+    const view = (v.mapView ??= {});
+    const filtered = E.graphSelection(sc, view, all),
+      zones = new Map();
+    for (const row of filtered) {
+      const zone = sc.m.ecZones.get(row.zoneId);
+      if (zone) {
+        if (!zones.has(zone)) zones.set(zone, []);
+        zones.get(zone).push(row);
+        if (zone.collapsed) continue;
+      }
       const n = { ...row };
       const key = n.stockId ? 's' + n.stockId : 'r' + n.ruleId;
       if (!occurrences.has(key)) occurrences.set(key, []);
@@ -128,6 +139,10 @@
       nodes.push(n);
     }
     const positions = new Set(nodes.map((n) => n.x + ',' + n.y));
+    const covered = (x, y) =>
+      nodes.length > 300
+        ? positions.has(x + ',' + y)
+        : nodes.some((q) => Math.abs(q.x - x) < W + 12 && Math.abs(q.y - y) < H + 8);
     const links = [],
       external = [];
     const exits = sc.rules.filter((a) => a.kind === 'exit');
@@ -135,10 +150,12 @@
       n.color = visual(n, v);
       if (!n.ruleId) continue;
       const rule = sc.m.ecRules.get(n.ruleId),
-        event = v.eventById.get(n.ruleId);
+        event = v.run.events[v.idx]?.id === n.ruleId ? v.run.events[v.idx] : v.eventById.get(n.ruleId);
       if (rule.external) {
-        const x = n.x - 248;
-        if (!positions.has(x + ',' + n.y)) {
+        const x = [n.x - 248, n.x + 248, n.x - 496, n.x + 496].find(
+          (px) => !covered(px, n.y) && !positions.has(px + ',' + n.y)
+        );
+        if (x !== undefined) {
           const source = { external: rule.external, ruleId: n.ruleId, color: n.color, x, y: n.y };
           external.push(source);
           positions.add(x + ',' + n.y);
@@ -151,10 +168,19 @@
           });
         }
       }
+      if (rule.sourceRuleId) {
+        const source = closest(occurrences.get('r' + rule.sourceRuleId), n);
+        if (source) links.push({ a: source, b: n, ruleId: rule.id, color: 3, dashed: true, label: '来源' });
+      }
       const connected = new Set();
+      const lines = all.legs.get(n.ruleId).slice();
+      for (const q of event.changes) {
+        if (q.income) lines.push({ stockId: q.stockId, side: 'in' });
+        if (q.out) lines.push({ stockId: q.stockId, side: 'out' });
+      }
       for (const [rows, receive] of [
-        [rule.inputs, false],
-        [rule.outputs, true]
+        [lines.filter((a) => a.side === 'out'), false],
+        [lines.filter((a) => a.side === 'in'), true]
       ]) {
         for (const leg of rows || []) {
           const side = receive ? '收入' : '支出';
@@ -171,12 +197,38 @@
             : amount === undefined
               ? undefined
               : 0;
-          const label = actual === undefined ? '' : actual === 0 ? '0' : (receive ? '+' : '−') + fmt(actual);
+          const stock = sc.m.ecStocks.get(leg.stockId),
+            unit = sc.stockUnit(stock);
+          const resource = E.display(sc.m, 'ecResources', sc.m.ecResources.get(stock.resourceId));
+          const frequency =
+            rule.trigger === 'continuous'
+              ? '/秒'
+              : rule.period !== undefined
+                ? ' 每 ' + sc.readable(rule.period) + ' 秒'
+                : '';
+          const rate =
+            rule.trigger === 'continuous'
+              ? leg.amount
+              : (actual ?? (lines.length === 1 ? leg.amount : undefined));
+          const number =
+            rate === undefined
+              ? ''
+              : typeof rate === 'number'
+                ? rate === 0
+                  ? '0'
+                  : (receive ? '+' : '−') + fmt(rate)
+                : sc.readable(rate);
+          const text =
+            (leg.dependency ? leg.dependency + ' ' : '') + resource + ' ' + number + ' ' + unit + frequency;
+          const label =
+            view.labels === 'none' ? '' : view.labels === 'full' ? text : leg.dependency || number;
           links.push({
             a: receive ? n : s,
             b: receive ? s : n,
             ruleId: n.ruleId,
             color: visual(s, v),
+            dashed: !!leg.dependency,
+            title: text + (typeof leg.amount === 'string' ? ' · ' + sc.readable(leg.amount) : ''),
             label
           });
         }
@@ -186,7 +238,7 @@
           exits.flatMap((r) => occurrences.get('r' + r.id) || []),
           n
         );
-        if (gate)
+        if (gate && (!exits.some((q) => q.passId || q.failId) || rule.kind === 'result'))
           links.push({
             a: gate,
             b: n,
@@ -209,7 +261,7 @@
         connected.add('支出' + id);
       }
     }
-    return { nodes: [...external, ...nodes], links, occurrences };
+    return { nodes: [...external, ...nodes], links, occurrences, zones, filtered };
   }
   function nodeHTML(n, v, c) {
     const { sc, frame } = v;
@@ -220,15 +272,19 @@
     const name = external || row.name;
     const sel =
       !external && v.sel?.k === kind && v.sel.id === row.id && (!v.sel.nodeId || v.sel.nodeId === n.id);
-    const event = isStock ? null : v.eventById.get(row.id);
-    const current = !external && v.idx > 0 && event?.index === v.idx;
+    const event = isStock
+      ? null
+      : v.run?.events[v.idx]?.id === row.id
+        ? v.run.events[v.idx]
+        : v.eventById.get(row.id);
+    const current = !external && !isStock && v.idx > 0 && row.id === v.run.events[v.idx]?.id;
     const sym = external
       ? 'source'
       : isStock
         ? sc.model.walletId === row.id
           ? 'wallet'
           : 'stock'
-        : row.kind;
+        : E.jobIcon?.(row.kind) || row.kind;
     let detail = '',
       value = '',
       unit = '',
@@ -260,7 +316,10 @@
         }
       }
     } else {
-      detail = E.operations[row.kind] + ' · 第 ' + event.index + ' 步';
+      detail =
+        E.operations[row.kind] +
+        ' · ' +
+        (event.index ? '第 ' + event.index + ' 步' : E.triggers[row.trigger] || '未触发');
       const req = event.requested?.find((r) => r.side === '收入') || event.requested?.[0];
       if (req) {
         const change = event.changes.find((a) => a.stockId === req.stockId);
@@ -280,6 +339,8 @@
         unit = status.failed;
       }
     }
+    if (n.locked || sc.m.ecZones.get(n.zoneId)?.locked) detail = '锁定 · ' + detail;
+    if (n.favorite || row.favorite) detail = '★ ' + detail;
     const title = [name, detail, value, unit, flag, event?.reason].filter(Boolean).join(' · ');
     return (
       '<button type="button" class="ec-node ec-c' +
@@ -337,6 +398,7 @@
       if (!pose) return;
       scene.style.transform = 'translate(' + pose.x + 'px,' + pose.y + 'px) scale(' + pose.z + ')';
       stage.style.backgroundPosition = pose.x + 'px ' + pose.y + 'px';
+      E.moveMap?.(stage, pose);
       const readout = zoom.querySelector('[data-ec=fit]');
       if (readout) readout.textContent = Math.round(pose.z * 100) + '%';
     };
@@ -351,7 +413,7 @@
       const z = auto && full < 0.74 ? 0.82 : full;
       pose = {
         x: Math.max(18, (stage.clientWidth - w * z) / 2) - x * z,
-        y: Math.max(18, (stage.clientHeight - 30 - h * z) / 2) - y * z,
+        y: Math.max(data.zones?.size ? 50 : 18, (stage.clientHeight - 30 - h * z) / 2) - y * z,
         z,
         auto,
         overview: !auto && !id
@@ -376,12 +438,19 @@
       pose = { x: x - p.x * z, y: y - p.y * z, z };
       pan();
     }
-    const wires = () => data.links.map((a) => link(a.a, a.b, a.color, a.label, a.ruleId, a.dashed)).join('');
+    const wires = () =>
+      data.links
+        .map((a) =>
+          link(a.a, a.b, a.color, a.label, a.ruleId, a.dashed, a.title, drag?.moved ? null : a.route)
+        )
+        .join('');
     function render() {
       data = graphData(v);
-      if (!data.nodes.length) return;
+      E.routeWires(data.nodes, data.links);
+      stage.classList.toggle('ec-big-scene', data.nodes.length > 500);
       const c = E.context(v.sc, v.frame.balances, v.frame.variables, v.temporary);
       scene.innerHTML =
+        E.zoneHtml(v, data) +
         '<svg class="ec-lines" aria-hidden="true">' +
         markers +
         '<g>' +
@@ -393,7 +462,10 @@
         button('fit', '100%', { title: '查看全图' }) +
         tool('in', 'add', '放大') +
         tool('fit-all', 'fit', '适应画布') +
-        tool('arrange', 'flow', '重新排列展示');
+        tool('arrange', 'flow', '重新排列展示') +
+        E.labUI.button('map-toggle', '整理', '', '', 'aria-expanded="' + !!v.mapView?.open + '"');
+      E.drawMap(v, data, stage);
+      if (!data.nodes.length && !pose) pose = { x: 0, y: 0, z: 1, auto: true };
       if (!pose || pose.auto) fit(null, true);
       else pan();
     }
@@ -404,7 +476,7 @@
     stage.addEventListener(
       'wheel',
       (e) => {
-        if (!pose) return;
+        if (!pose || e.target.closest('#ec-map-tools,#ec-minimap')) return;
         e.preventDefault();
         const p = local(e.clientX, e.clientY);
         scale(Math.exp(clamp(-e.deltaY * 0.0016, -0.5, 0.5)), p.x, p.y);
@@ -423,7 +495,8 @@
       stage.classList.remove('ec-moving');
     }
     stage.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || !pose || e.target.closest('#ec-zoom')) return;
+      if (e.button !== 0 || !pose || e.target.closest('#ec-zoom,#ec-map-tools,#ec-minimap,[data-ec-zone]'))
+        return;
       suppressClick = false;
       const p = local(e.clientX, e.clientY);
       pointers.set(e.pointerId, p);
@@ -435,7 +508,8 @@
         return;
       }
       const el = e.target.closest('[data-node]');
-      const node = el && data.nodes.find((a) => a.id === el.dataset.node);
+      const candidate = el && data.nodes.find((a) => a.id === el.dataset.node);
+      const node = candidate && !E.pinned(v.sc, candidate) ? candidate : null;
       drag = { p, node, el, old: { ...(node || pose) }, id: e.pointerId };
     });
     stage.addEventListener('pointermove', (e) => {
@@ -513,7 +587,19 @@
       render,
       scale,
       center,
+      refreshTools() {
+        if (data) {
+          E.drawMap(v, data, stage);
+          pan();
+        }
+      },
+      focusPoint(x, y) {
+        if (!pose) return;
+        pose = { x: stage.clientWidth / 2 - x * pose.z, y: stage.clientHeight / 2 - y * pose.z, z: pose.z };
+        pan();
+      },
       reset() {
+        v.mapView = {};
         cancel();
         pose = null;
         data = null;

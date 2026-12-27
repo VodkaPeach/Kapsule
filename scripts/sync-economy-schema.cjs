@@ -38,7 +38,15 @@ a.properties.scope.enum = scopes;
 all.properties.scope.enum = [...new Set([...all.properties.scope.enum, ...scopes])];
 for (const k of E.collections) {
   const { label, extended, spec, required, optional } = E.schema[k];
-  if (!extended) continue;
+  if (!extended) {
+    for (const s of [a, all]) {
+      const p = s.$defs[k].properties;
+      for (const [key, t] of Object.entries(spec || {})) p[key] = shape(t, false);
+      for (const field of E.schema[k].fields) if (E.enums[field]) p[field].enum = Object.keys(E.enums[field]);
+      if (p.unset) p.unset.items.enum = optional;
+    }
+    continue;
+  }
   const properties = { id: a.$defs.ecModels.properties.id };
   for (const [key, t] of Object.entries(spec)) properties[key] = shape(t, required.includes(key));
   properties.unset = optional.length

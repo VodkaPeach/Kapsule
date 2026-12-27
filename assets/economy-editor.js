@@ -50,8 +50,13 @@
       bar,
       stage,
       playback,
+      graph,
       narrow,
       render,
+      changeModel: (id) => {
+        setModel(id);
+        calculate();
+      },
       refresh: () => {
         calculate();
         render();
@@ -108,7 +113,17 @@
       if (v.sel && !v.sc.m[v.sel.k]?.has(v.sel.id)) v.sel = null;
       if (!v.sel && v.modelId) v.sel = { k: 'ecModels', id: v.modelId };
       v.run = v.sc.model ? E.simulate(v.sc, { temporary: v.temporary }) : null;
-      v.eventById = new Map((v.run?.events || []).map((e) => [e.id, e]));
+      v.flowIndex = null;
+      v.eventById = new Map((v.run?.events || []).filter((e) => e.id).map((e) => [e.id, e]));
+      for (const r of v.sc.rules)
+        if (!v.eventById.has(r.id))
+          v.eventById.set(r.id, {
+            id: r.id,
+            name: r.name,
+            changes: [],
+            status: 'skipped',
+            reason: r.trigger === 'manual' ? '等待手动操作' : '本次未触发'
+          });
       v.idx = Math.min(v.idx, (v.run?.events.length || 1) - 1);
       v.hasNodes = v.d.ecNodes.some((n) => n.modelId === v.modelId);
     }
@@ -159,7 +174,13 @@
       if (flow) {
         graph.render();
       } else {
-        const render = { values: U.definitions, ledger: U.report, order: U.order, flow: U.empty }[v.view];
+        const render = {
+          values: U.definitions,
+          ledger: U.report,
+          order: U.order,
+          rules: U.rules,
+          flow: U.empty
+        }[v.view];
         const y = content.scrollTop,
           x = content.scrollLeft;
         content.innerHTML = render(v);
@@ -217,7 +238,7 @@
     }
     function focusNode(id) {
       if (!id || stage.hidden) return;
-      const el = [...stage.querySelectorAll('[data-node]')].find((a) => a.dataset.node === id);
+      const el = stage.querySelector('[data-node="' + CSS.escape(id) + '"]');
       if (!el) return;
       const b = el.getBoundingClientRect(),
         c = stage.getBoundingClientRect();
@@ -295,6 +316,11 @@
         return;
       }
       const n = v.sc.m.ecNodes.get(id);
+      if (E.pinned(v.sc, n)) {
+        graph.render();
+        host.toast('位置已锁定');
+        return;
+      }
       const sel = { k: n.stockId ? 'ecStocks' : 'ecRules', id: n.stockId || n.ruleId, nodeId: id };
       graph.manual();
       save(
@@ -397,8 +423,10 @@
       v.sel = { k, id, nodeId };
       v.connect = null;
       if (k === 'ecModels') v.view = 'flow';
-      if (onFlow && v.modelId === currentModel) highlight();
-      else render(true);
+      if (onFlow && v.modelId === currentModel) {
+        highlight();
+        if (v.mapView?.open) graph.refreshTools();
+      } else render(true);
       host.reveal('right');
       if (focus) focusNode(nodeId);
     }
@@ -418,7 +446,9 @@
       if (!v.run) return;
       const next = Math.max(0, Math.min(index, v.run.events.length - 1));
       const e = v.run.events[next];
-      if (inspect) v.sel = e.id ? { k: 'ecRules', id: e.id } : { k: 'ecModels', id: v.modelId };
+      if (inspect)
+        v.sel =
+          e.id && v.sc.m.ecRules.has(e.id) ? { k: 'ecRules', id: e.id } : { k: 'ecModels', id: v.modelId };
       v.idx = next;
       if (next === v.run.events.length - 1) pause();
       render(true);
@@ -471,6 +501,17 @@
         (s, d) => {
           if (independent) {
             const copy = { ...structuredClone(row), id: sel.id, name: row.name + ' 副本' };
+            for (const field of k === 'ecRules' ? ['ecChannels', 'ecLinks'] : ['ecLots']) {
+              const owner = E.owners[field];
+              for (const nested of d[field].filter((a) => a[owner] === id)) {
+                const child = { ...structuredClone(nested), id: uid(), [owner]: sel.id };
+                if (child.insideId) {
+                  const source = d.ecStocks.find((a) => a.id === child.insideId);
+                  child.insideId = E.duplicateObject(d, 'ecStocks', source.id, source.name + ' 副本');
+                }
+                d[field].push(child);
+              }
+            }
             if (k === 'ecRules') {
               delete copy.event;
               copy.order = (v.sc.rules.at(-1)?.order ?? v.sc.rules.length) + 1;
@@ -495,9 +536,12 @@
     function remove() {
       const { k, id } = v.sel;
       const name = E.display(v.sc.m, k, v.sc.m[k].get(id));
-      const deps = E.dependents(v.d, k, id, false).filter(
-        ([kind, r]) => kind !== 'ecNodes' && !(k === 'ecModels' && r.modelId === id)
+      const nested = (kind, r) => E.parent(kind, r)?.[0] === k && E.parent(kind, r)?.[1] === id;
+      const refs = E.dependents(v.d, k, id, false);
+      const deps = refs.filter(
+        ([kind, r]) => kind !== 'ecNodes' && !nested(kind, r) && !(k === 'ecModels' && r.modelId === id)
       );
+      const children = refs.filter(([kind, r]) => kind !== 'ecNodes' && nested(kind, r));
       if (deps.length) {
         alert(
           '「' +
@@ -518,12 +562,19 @@
             v.sc.rules.length +
             ' 条规则、全部展示和模型覆盖。保留共享定义与胶囊。'
           : ['ecStocks', 'ecRules'].includes(k)
-            ? '这会删除全部 ' + displayed().length + ' 处展示。只想整理画布时请用「移除展示」。'
+            ? '这会删除全部 ' +
+              displayed().length +
+              ' 处展示。只想整理画布时请用「移除展示」。' +
+              (children.length
+                ? '同时删除以下从属内容。\n' +
+                  children.map(([kind, r]) => E.labels[kind] + ' · ' + E.display(v.sc.m, kind, r)).join('\n')
+                : '')
             : '';
       if (!confirm('删除' + E.labels[k] + '「' + name + '」？' + message)) return;
       save(
         (s, d) => {
           d[k] = d[k].filter((a) => a.id !== id);
+          for (const [kind, r] of children) d[kind] = d[kind].filter((a) => a.id !== r.id);
           if (k === 'ecStocks') d.ecNodes = d.ecNodes.filter((a) => a.stockId !== id);
           if (k === 'ecRules') d.ecNodes = d.ecNodes.filter((a) => a.ruleId !== id);
           if (k === 'ecModels') {
@@ -766,12 +817,7 @@
         case 'arrange':
           save(
             (s, d) => {
-              const nodes = d.ecNodes.filter((a) => a.modelId === v.modelId),
-                cols = Math.ceil(Math.sqrt(nodes.length * 1.3));
-              nodes.forEach((a, i) => {
-                a.x = 32 + 248 * (i % cols);
-                a.y = 36 + 172 * Math.floor(i / cols);
-              });
+              E.organize(d, v.sc, new Set(d.ecNodes.filter((a) => a.modelId === v.modelId).map((a) => a.id)));
             },
             v.sel,
             { layout: true, message: '已重排展示，可撤销' }
@@ -852,6 +898,21 @@
       if (e.target.id === 'ec-form') guard(() => F.store(v, e.target));
     });
     right.addEventListener('focusin', (e) => {
+      if (e.target.dataset.ecOptions) {
+        const el = e.target,
+          k = el.dataset.ecOptions,
+          form = el.closest('form'),
+          val = el.value,
+          first = el.options[0].textContent;
+        el.innerHTML = K.options(
+          F.blank(
+            E.opFields.choices(v, k, { ...v.sel, ...Object.fromEntries(new FormData(form)) }, el.name),
+            first
+          ),
+          val
+        );
+        delete el.dataset.ecOptions;
+      }
       if (e.target.matches('[data-expression]')) v.expression = e.target;
       if (isField(e.target) && v.playing) {
         pause();

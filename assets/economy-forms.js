@@ -362,7 +362,7 @@
         '</div>'
       );
     };
-    const lossOrAssignment = kind === 'exit' || kind === 'assign';
+    const lossOrAssignment = kind === 'exit' || kind === 'assign' || !!E.specialFields[kind];
     const labels =
       kind === 'exit'
         ? details(
@@ -387,6 +387,7 @@
         : (kind === 'produce' ? '' : quantities('inputs', one ? '转出' : '投入')) +
           (kind === 'consume' ? '' : quantities('outputs', one ? '转入' : '产出'))) +
       labels +
+      E.opFields.ruleExtra(v, r) +
       (['consume', 'produce'].includes(kind)
         ? input('external', kind === 'consume' ? '外部去向' : '外部来源', r.external)
         : '') +
@@ -410,7 +411,12 @@
         : details(
             '库存限制与结算',
             (kind === 'consume'
-              ? pick('shortage', '不足时', E.enums.shortage, r.shortage || 'reject')
+              ? pick(
+                  'shortage',
+                  '不足时',
+                  blank(Object.entries(E.enums.shortage), '按库存或资源设置'),
+                  r.shortage
+                )
               : pick(
                   'overflow',
                   '容量溢出',
@@ -449,6 +455,7 @@
             ? ''
             : pick('walletId', '结算钱包', blank(pairs(sc.stocks), '不统计货币收支'), r.walletId)) +
           pick('outcome', '默认撤离结果', E.enums.outcome, r.outcome || 'success') +
+          E.opFields.extendForm(v, k, r) +
           (v.s.levelDesign.levels.length || r.scaleLevelId
             ? pick(
                 'scaleLevelId',
@@ -478,9 +485,9 @@
       case 'ecBindings':
         return bindingFields(v, r);
       case 'ecResources':
-        return resourceFields(v, r);
+        return resourceFields(v, r) + E.opFields.extendForm(v, k, r);
       case 'ecStocks':
-        return stockFields(v, r);
+        return stockFields(v, r) + E.opFields.extendForm(v, k, r);
       case 'ecRules':
         return ruleFields(v, r);
     }
@@ -526,6 +533,7 @@
   }
   function eventView(v, e) {
     if (!e) return '';
+    if (!Number.isInteger(e.index)) return note(e.reason || '本次未触发');
     const sc = v.sc;
     const reads = (e.reads || [])
       .map((a) => {
@@ -564,6 +572,7 @@
       '</div>' +
       (e.reason ? '<p class="' + (failed(e) ? 'ec-warn' : 'ec-note') + '">' + esc(e.reason) + '</p>' : '') +
       stockChanges(v, e) +
+      E.opFields.eventDetail(v, e) +
       (e.assets != null && e.estimated != null
         ? '<div class="ec-change">持有估值 <b>' +
           esc(qty(e.assets, v.run.unit)) +
@@ -702,7 +711,7 @@
     const summary = v.edit
       ? ''
       : k === 'ecRules'
-        ? eventView(v, v.eventById.get(r.id))
+        ? eventView(v, v.run?.events[v.idx]?.id === r.id ? v.run.events[v.idx] : v.eventById.get(r.id))
         : k === 'ecModels'
           ? modelStatus(v)
           : showValue(v, k, r);
@@ -716,7 +725,7 @@
       esc(title) +
       '</h2>' +
       summary +
-      (v.edit ? '' : objectActions(v, k, r)) +
+      (v.edit ? '' : objectActions(v, k, r) + (E.opActions?.(v, k, r) || '')) +
       (k === 'ecOverrides' ? note(v.sc.model.name + ' · ' + v.sc.entry(v.edit.key).name) : '') +
       controls(v, k, inspection(v, k, r), k === 'ecOverrides' ? '应用到此模型' : '') +
       (v.edit
@@ -925,6 +934,7 @@
       if (draft) row.draft = true;
       if (row.kind !== 'exit') text('when');
       if (row.kind === 'exit') row.lossIds = r.lossIds || [];
+      else if (E.specialFields[row.kind]) text('onFailure');
       else if (row.kind === 'assign') {
         text('variableId');
         formulas('amount');
@@ -952,6 +962,8 @@
       }
       if (r.edgeIds?.length) row.edgeIds = r.edgeIds;
     }
+    if (['ecStocks', 'ecResources', 'ecModels', 'ecRules'].includes(k))
+      E.opFields.saveFields(v, form, row, k, expr);
     const hasLocal = k === 'ecOverrides';
     const selection = hasLocal
       ? { k: v.sel.k, id: v.sel.id }
@@ -1042,10 +1054,16 @@
           input.name === 'price'
             ? v.run.unit + '/' + (v.sc.m.ecResources.get(r.resourceId)?.unit || '')
             : v.sc.m.ecResources.get(r.resourceId)?.unit;
-      if (input.name === 'duration') unit = '秒';
+      if (['duration', 'period', 'moment', 'cooldown'].includes(input.name)) unit = '秒';
+      if (['weight', 'volume'].includes(input.name)) {
+        const u = v.sc.m.ecResources.get(r.resourceId)?.unit || r.unit;
+        unit = u ? (input.name === 'weight' ? '千克/' : '升/') + u : '';
+      }
+      if (input.name === 'resetIf') unit = '';
       if (input.name.endsWith('Amount')) {
         const stock = v.sc.m.ecStocks.get(input.closest('.ec-leg-row').querySelector('select').value);
-        if (stock) unit = v.sc.stockUnit(stock);
+        if (stock)
+          unit = v.sc.stockUnit(stock) + (form.elements.trigger?.value === 'continuous' ? '/秒' : '');
       }
       const result = unit ? c.number(raw, unit) : parsed.v;
       output.className = 'ec-live ec-good';
@@ -1182,6 +1200,7 @@
   }
   E.forms = {
     inspector,
+    eventView,
     input,
     pick,
     number,

@@ -8,6 +8,7 @@
   X.economyOwners = (k, row, byId) => {
     const parent = E.parent(k, row);
     if (!parent) return [];
+    if (parent[0] === 'ecOffers') return [parent[1], byId.ecOffers.get(parent[1])?.storeId].filter(Boolean);
     if (parent[0] === 'ecRows') return [byId.ecRows.get(parent[1])?.tableId].filter(Boolean);
     return [parent[1]];
   };
@@ -16,7 +17,7 @@
       'scope 可用 ' +
         X.scopes.economy.join('、') +
         '。完整内容用 full。增量用 delta，只列变化。引用现有胶囊时，沿用当前工程的 source 和胶囊 id，可省略已有胶囊行。不要建立重复资源。禁止删除共享胶囊与分组。',
-      '每行须有 id。完整行另需下列必填字段。可选字段在增量中用 unset 列表清除。模型只持有库存、规则、局部覆盖和图上展示。库存持有量与钱包收入由本地试算产生，禁止写回。',
+      '每行须有 id。完整行另需下列必填字段。可选字段在增量中用 unset 列表清除。库存、规则、容器、接口、区域、结算使用 modelId，配方、商店、掉落表可以跨模型复用。库存持有量与钱包收入由本地试算产生，禁止写回。',
       ...E.collections.map(
         (k) =>
           k +
@@ -43,6 +44,7 @@
         Object.keys(E.matches).join('、') +
         '。区间使用 keyId 和 endId，默认左闭右开。pair、band 另填 key2Id 和第二个输入。',
       'sample([curve:id],输入) 读取 ecCurves。origin 选 points、table、formula 或只读 reference。table 绑定 tableId、xId、yId。formula 用 [x] 代表坐标。ecPoints 的 at 是输入，amount 是输出。ecAdjustments 只写相对基础的改变，用 planId、definitionId 和 field、value、beforeValue 表示参数调整。ecPins 关联滑块，不改变基础值。',
+      ...E.operationGuide(),
       'ecNodes 每行指定 stockId 或 ruleId 二选一并填写 x、y。图上展示不增加库存或执行次数。规则缺少必要配置时显式标为 draft: true，作为草稿保存。scaleLevelId 可关联当前工程的关卡比例。'
     ].join('\n');
 
@@ -76,6 +78,8 @@
     d.mode === 'full' &&
     ((r.modelId && opt.matches?.[token('ecModels', r.modelId)] === '@new') ||
       (E.parent(k, r) && opt.matches?.[token(...E.parent(k, r))] === '@new') ||
+      (k === 'ecPrices' &&
+        opt.matches?.[token('ecStores', d.ecOffers.find((a) => a.id === r.offerId)?.storeId)] === '@new') ||
       (k === 'ecCells' &&
         opt.matches?.[token('ecTables', d.ecRows.find((a) => a.id === r.rowId)?.tableId)] === '@new') ||
       (r.capsuleId && opt.matches?.[token('items', r.capsuleId)] === '@new'));
@@ -129,6 +133,11 @@
         r = maps[k]?.get(id);
       if (!r) continue;
       if (!all && k !== 'ecModels') for (const [to, id] of kids.get(t) || []) include(to, id);
+      if (!all && k === 'ecRules' && r.childId)
+        for (const kind of owned)
+          for (const child of a[kind]) if (child.modelId === r.childId) include(kind, child.id);
+      if (!all && k === 'ecBins')
+        for (const stock of a.ecStocks) if (stock.binId === id) include('ecStocks', stock.id);
       if (!all && k === 'ecTables' && r.mode === 'attributes') {
         const capsuleIds = new Set(a.ecRows.filter((row) => row.tableId === id).map((row) => row.capsuleId));
         const defs = new Set(a.ecColumns.filter((col) => col.tableId === id).map((col) => col.definitionId));
@@ -215,7 +224,17 @@
         'ecCells',
         'ecQueries',
         'ecTables',
-        'ecSubjects'
+        'ecSubjects',
+        'ecRecipes',
+        'ecParts',
+        'ecStores',
+        'ecOffers',
+        'ecPrices',
+        'ecDrops',
+        'ecRewards',
+        'ecPorts',
+        'ecEndings',
+        'ecDisposals'
       ].includes(k)
     )
       return;

@@ -188,7 +188,9 @@
   }
   const checkCount = (sc, s, n) => {
     check(Number.isFinite(n), s.name + ' 数量无效');
-    if (sc.m.ecResources.get(s.resourceId).integer) check(Number.isSafeInteger(n), s.name + ' 按整数计量');
+    const res = sc.m.ecResources.get(s.resourceId);
+    if (res.integer || ['count', 'stack', 'individual'].includes(s.storage || res.storage))
+      check(Number.isSafeInteger(n), s.name + ' 按整数计量');
     return n;
   };
   function limits(sc, c, s) {

@@ -7,13 +7,18 @@
     check(Number.isFinite(value), '累计数值超出范围');
     return value;
   }
-  function initial(sc, temporary) {
-    const c = E.context(sc, new Map(), new Map(), temporary);
+  function initial(sc, temporary, seeds = new Map(), variables = new Map()) {
+    const c = E.context(sc, seeds, variables, temporary);
     const balances = new Map(),
       issues = [];
     for (const s of sc.stocks) {
       try {
-        balances.set(s.id, c.resolve('stock:' + s.id).value);
+        const n = checkCount(sc, s, c.resolve('stock:' + s.id).value);
+        if (seeds.has(s.id)) {
+          const { min, max } = limits(sc, c, s);
+          check(n >= min && n <= max, '带入的数量超出限制');
+        }
+        balances.set(s.id, n);
       } catch (err) {
         balances.set(s.id, undefined);
         issues.push({ kind: 'ecStocks', id: s.id, reason: s.name + ' · ' + err.message });
@@ -22,7 +27,7 @@
     return { balances, issues };
   }
   // Compute both sides first. A rejected operation never writes an intermediate balance.
-  function transaction(sc, rule, c, balances) {
+  function transaction(sc, rule, c, balances, held, details = false) {
     const costs = new Map(),
       gains = new Map(),
       errors = [],
@@ -69,17 +74,30 @@
         adjustments.push({ stockId: to, kind: rule.overflow, amount: n });
       }
     }
-    let drained = false;
+    let drained = false,
+      paused = false;
     for (const [id, n] of costs) {
       const s = byId.get(id),
         { min } = limit(id),
-        missing = clean(n - (balances.get(id) - min));
+        missing = clean(n - (balances.get(id) - min - (held?.get(id) || 0)));
       if (missing <= 0) continue;
-      if (rule.shortage === 'drain') {
+      const policy = rule.shortage || s.deficit || sc.m.ecResources.get(s.resourceId).deficit;
+      if (policy === 'debt' || (policy === 'drain' && rule.kind === 'consume' && costs.size === 1)) {
         costs.set(id, Math.max(0, clean(n - missing)));
-        drained = true;
-        adjustments.push({ stockId: id, kind: 'short', amount: missing });
-      } else errors.push(s.name + ' 还差 ' + missing + ' ' + sc.stockUnit(s));
+        drained ||= policy !== 'debt';
+        adjustments.push({ stockId: id, kind: policy === 'debt' ? 'debt' : 'short', amount: missing });
+      } else {
+        paused ||= policy === 'pause';
+        errors.push(
+          (policy === 'pause' ? '暂停 · ' : '') +
+            s.name +
+            ' 还差 ' +
+            missing +
+            ' ' +
+            sc.stockUnit(s) +
+            (held?.get(id) ? '（已预留 ' + held.get(id) + '）' : '')
+        );
+      }
     }
     for (const id of gains.keys()) {
       const s = byId.get(id),
@@ -92,21 +110,22 @@
       } else errors.push(s.name + ' 超出容量 ' + n + ' ' + sc.stockUnit(s));
     }
     const changes = [];
-    if (!errors.length)
+    if (details || !errors.length)
       for (const id of new Set([...costs.keys(), ...gains.keys()])) {
         const before = balances.get(id),
           out = costs.get(id) || 0,
           income = gains.get(id) || 0;
         const after = checkCount(sc, byId.get(id), plus(before, clean(income - out)));
         const { min, max } = limit(id);
-        check(after >= min && after <= max, '库存结果超出限制');
+        if (!errors.length) check(after >= min && after <= max, '库存结果超出限制');
         if (income || out) changes.push({ stockId: id, before, after, out, income });
       }
     return {
       status: errors.length ? 'failed' : drained ? 'depleted' : 'done',
       reason: errors.join('，'),
       requested,
-      changes,
+      changes: errors.length ? [] : changes,
+      ...(details && errors.length ? { proposed: changes, paused } : {}),
       adjustments: errors.length ? [] : adjustments
     };
   }
@@ -173,16 +192,22 @@
     leave: '留在来源',
     partial: '未接收',
     redirect: '转入备用库存',
-    short: '未满足需求'
+    short: '未满足需求',
+    debt: '登记欠账'
   };
   function simulate(sc, options = {}) {
     const { model, m } = sc;
     check(model, '请先选择经济模型');
     const temporary = new Map(options.temporary);
     sc.limitReaders ??= limitReaders(sc);
-    const start = initial(sc, temporary),
-      balances = new Map(start.balances),
-      variables = new Map();
+    const variables = new Map(options.variables),
+      start = initial(sc, temporary, new Map(options.initial), variables),
+      balances = new Map(start.balances);
+    const o =
+      options.operations || options.steps || options.next || options.until !== undefined || E.advanced(sc)
+        ? E.operationState(sc, options, start, variables, temporary)
+        : null;
+    const initialVars = new Map(variables);
     const wallet = model.walletId,
       unit = wallet ? sc.stockUnit(m.ecStocks.get(wallet)) : '';
     const priced = sc.stocks.filter((s) => s.price !== undefined);
@@ -224,6 +249,22 @@
         wallet: balances.get(wallet)
       };
       if (wallet && e.wallet !== undefined) e.net = clean(income - expense);
+      if (o) {
+        e.round = o.round;
+        e.phase = o.phase;
+        e.settlement = o.settled;
+        if (o.bins.length) e.bins = o.measures;
+        if (o.jobs.length)
+          e.jobs = o.jobs.map(({ ruleId, recipeId, start, due, times }) => ({
+            ruleId,
+            recipeId,
+            start,
+            due,
+            times
+          }));
+        if (o.debts.size) e.debts = [...o.debts];
+        if (o.reserved.size) e.reserved = [...o.reserved];
+      }
       if (wallet && priced.length) {
         try {
           e.assets = assets();
@@ -240,9 +281,24 @@
           });
         }
       }
+      if (wallet && o) {
+        try {
+          e.cost = model.cost === undefined ? expense : E.positive(env(), model.cost, unit);
+          e.profit =
+            model.accounting === 'cost'
+              ? clean(income - e.cost)
+              : model.accounting === 'assets'
+                ? (e.estimated ?? (priced.length ? undefined : e.net))
+                : e.net;
+        } catch (err) {
+          e.valuationError = err.message;
+          issues.push({ kind: 'ecModels', id: model.id, reason: err.message, index: e.index });
+        }
+      }
       events.push(e);
       if (['failed', 'depleted', 'invalid', 'lost'].includes(e.status))
         issues.push({ kind: 'ecRules', id: e.id, reason: e.reason, index: e.index });
+      return e;
     }
     const startContext = env();
     for (const s of priced)
@@ -254,22 +310,35 @@
         }
       }
     push({ name: '出发前', status: 'start', changes: [], reason: '读取库存初值' });
-    function execute(r) {
-      const e = { id: r.id, name: r.name, kind: r.kind, changes: [], status: 'done', reason: '' };
+    function execute(r, extra = {}) {
+      const e = {
+        id: r.id,
+        name: r.name,
+        kind: r.kind,
+        changes: [],
+        status: 'done',
+        reason: '',
+        ...extra.meta
+      };
       const skip = (reason) => ({ ...e, status: 'skipped', reason });
-      if (ended) return skip(ended);
+      if (ended && !extra.internal) return skip(ended);
       if (r.draft) return { ...e, status: 'invalid', reason: '规则草稿，补全并保存后才会执行' };
       if (r.enabled === false) return skip('已停用');
-      if (r.when && r.when !== 'always' && r.when !== outcome) return skip('未满足阶段条件');
-      if (r.event && occurred.has(r.event)) return skip('该事件已经处理');
+      if (!extra.internal && r.when && r.when !== 'always' && r.when !== outcome)
+        return skip('未满足阶段条件');
+      if (!extra.internal && r.event && occurred.has(r.event)) return skip('该事件已经处理');
       const c = env();
       try {
-        const condition = r.condition == null || r.condition === '' || E.bool(c.formula(r.condition));
+        const condition =
+          extra.internal || r.condition == null || r.condition === '' || E.bool(c.formula(r.condition));
         if (!condition && r.kind !== 'exit') return skip('未满足触发条件');
-        const elapsed = c.number(r.duration ?? 0, '秒');
+        const elapsed = o ? 0 : c.number(r.duration ?? 0, '秒');
         check(elapsed >= 0, '持续时间不能为负');
         const nextTime = plus(time, elapsed);
-        if (r.event) occurred.add(r.event);
+        if (!extra.internal && r.event) occurred.add(r.event);
+        const x = o
+          ? { sc, o, options, r, c, balances, variables, temporary, time, outcome, forced, start, ...extra }
+          : null;
         if (r.kind === 'exit') {
           if (outcome !== 'running') return skip('已完成撤离判定');
           const success =
@@ -299,23 +368,30 @@
           e.variable = { id: def.id, value };
           e.reason = def.name + ' 设为 ' + value;
         } else {
-          Object.assign(e, transaction(sc, r, c, balances));
-          if (e.adjustments.length)
-            e.reason = e.adjustments
+          Object.assign(e, o ? E.operation(x) : transaction(sc, r, c, balances));
+        }
+        if (o && !['invalid', 'skipped'].includes(e.status)) E.inventoryCheck(x, e);
+        if (e.adjustments?.length)
+          e.reason = [
+            e.reason,
+            e.adjustments
               .map(
                 (a) => adjustments[a.kind] + ' ' + a.amount + ' ' + sc.stockUnit(m.ecStocks.get(a.stockId))
               )
-              .join('，');
-        }
-        if (e.status !== 'failed') checkNewLimits(sc, e, balances, variables, temporary);
-        if (e.status !== 'failed') {
+              .join('，')
+          ]
+            .filter(Boolean)
+            .join('，');
+        const accepted = () => !['failed', 'invalid', 'skipped'].includes(e.status);
+        if (accepted()) checkNewLimits(sc, e, balances, variables, temporary);
+        if (accepted()) {
           const payment = e.changes.find((a) => a.stockId === wallet);
-          const nextIncome = payment ? plus(income, payment.income) : income;
-          const nextExpense = payment ? plus(expense, payment.out) : expense;
+          const nextIncome = payment && !e.reset ? plus(income, payment.income) : income;
+          const nextExpense = payment && !e.reset ? plus(expense, payment.out) : expense;
           for (const s of priced) {
             const change = e.changes.find((q) => q.stockId === s.id);
             try {
-              if (s.priceAt === 'exit' && r.kind === 'exit') locked.set(s.id, quote(s, c));
+              if (s.priceAt === 'exit' && (r.kind === 'exit' || e.nextOutcome)) locked.set(s.id, quote(s, c));
               if (s.priceAt === 'receive' && change?.income) {
                 const old = Math.max(0, change.before - change.out);
                 const prior = old ? locked.get(s.id) : 0;
@@ -325,18 +401,30 @@
               locked.set(s.id, undefined);
             }
           }
+          if (o) {
+            e.applyStock?.();
+            e.apply?.();
+            if (e.nextOutcome) outcome = e.nextOutcome;
+            if (r.signal && !extra.internal) (e.signals ??= []).push(r.signal);
+            if (r.kind === 'result' && outcome === 'failure') e.status = 'lost';
+          }
           if (r.kind === 'exit') outcome = e.status === 'lost' ? 'failure' : 'success';
           income = nextIncome;
           expense = nextExpense;
           time = nextTime;
           if (e.variable) variables.set(e.variable.id, e.variable.value);
+          for (const a of e.effects || []) variables.set(a.id, a.value);
           for (const change of e.changes) balances.set(change.stockId, change.after);
         }
       } catch (err) {
-        e.status = 'invalid';
-        e.reason = err.message;
-        e.changes = [];
-        delete e.variable;
+        E.reject(e, err.message, 'invalid');
+      }
+      if (o) {
+        if (e.status === 'failed' || e.status === 'invalid') E.reject(e, '', e.status);
+        delete e.apply;
+        delete e.applyStock;
+        delete e.held;
+        if (e.job) e.job = structuredClone(e.job);
       }
       if (['failed', 'invalid', 'depleted'].includes(e.status)) {
         if (r.onFailure === 'stop') ended = '先前操作失败，本局已结束';
@@ -351,21 +439,64 @@
       }));
       return e;
     }
-    for (const r of sc.rules) {
-      if (forced && outcome === 'running' && r.kind !== 'exit')
-        push({ id: r.id, name: r.name, changes: [], status: 'skipped', reason: '未满足继续探索的条件' });
-      else push(execute(r));
-    }
+    if (o) {
+      const api = {
+        sc,
+        o,
+        options,
+        start,
+        balances,
+        variables,
+        temporary,
+        env,
+        push,
+        execute,
+        get time() {
+          return time;
+        },
+        set time(t) {
+          check(Number.isFinite(t) && t >= time, '时间不能倒退');
+          time = clean(t);
+        },
+        get ended() {
+          return ended;
+        },
+        stop(reason) {
+          ended = reason;
+        },
+        get outcome() {
+          return outcome;
+        },
+        get forced() {
+          return forced;
+        },
+        events,
+        issues
+      };
+      E.process(api);
+    } else
+      for (const r of sc.rules) {
+        if (forced && outcome === 'running' && r.kind !== 'exit')
+          push({ id: r.id, name: r.name, changes: [], status: 'skipped', reason: '未满足继续探索的条件' });
+        else push(execute(r));
+      }
     // The timeline is a journal, not an array of full project or inventory copies.
     function frame(index) {
       const balances = new Map(start.balances),
-        variables = new Map();
+        variables = new Map(initialVars);
+      const lots = new Map(o?.initialLots);
       for (const e of events) {
         if (e.index > index) break;
         for (const a of e.changes) balances.set(a.stockId, a.after);
         if (e.variable) variables.set(e.variable.id, e.variable.value);
+        for (const a of e.effects || []) variables.set(a.id, a.value);
+        for (const [id, rows] of e.lotChanges || []) lots.set(id, rows);
+        for (const id of e.reset || []) {
+          if (o?.initialLots.has(id)) lots.set(id, o.initialLots.get(id));
+          else lots.delete(id);
+        }
       }
-      return { balances, variables };
+      return { balances, variables, ...(o ? { lots } : {}) };
     }
     return {
       events,
@@ -376,6 +507,7 @@
       unit,
       frame,
       last: events.at(-1),
+      ...(o ? { state: o, reason: ended, settled: o.settled } : {}),
       outcome
     };
   }
