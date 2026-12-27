@@ -75,6 +75,7 @@
           btn('settings', '个人行为库', 'book', 'library') +
           (e.plan ? btn('lab', '独立推演', 'clock') : '') +
           btn('labSample', '异响与追踪示例', 'fish') +
+          btn('testSample', '巡游鱼验证示例', 'inspect') +
           btn('advanced', '两种巡游鱼示例', 'fish') +
           btn('sample', '沉船打捞示例', 'fish') +
           btn('combination', '沉船行为组合示例', 'layers') +

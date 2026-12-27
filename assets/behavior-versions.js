@@ -113,7 +113,7 @@
       const sets = new Map();
       for (const key of fields) {
         const group =
-          layout.has(key) && !B.sceneKinds.includes(c.k)
+          layout.has(key) && !B.sceneKinds.includes(c.k) && !B.testKinds.includes(c.k)
             ? '布局'
             : presentation.has(key)
               ? '说明'

@@ -260,6 +260,7 @@
       case 'forget':
         html += note('清除该对象当前记住的位置、目标及收到的报告。');
         break;
+      case 'timer':
       case 'answer': {
         const own = B.owners(d);
         const entries = [
@@ -268,7 +269,12 @@
           ['nodeId', 'behaviorNodes']
         ].flatMap(([field, k]) =>
           d[k]
-            .filter((a) => plans.has(own.plan(k, a)))
+            .filter(
+              (a) =>
+                plans.has(own.plan(k, a)) &&
+                (v.kind !== 'timer' ||
+                  (k === 'transitions' ? ['delay', 'timeout'].includes(a.trigger) : k === 'behaviorSteps'))
+            )
             .map((a) => [
               field + '|' + a.id,
               a.name ||
@@ -286,22 +292,24 @@
           selected?.startsWith('transitionId|') ||
           ['guard', 'condition'].includes(B.find(d.behaviorNodes, selected?.slice(7))?.nodeType);
         html +=
-          select('key', '判断或步骤', entries, selected) +
-          select(
-            'value',
-            '预设结果',
-            flag
-              ? [
-                  ['true', '成立'],
-                  ['false', '不成立']
-                ]
-              : [
-                  ['success', '成功'],
-                  ['failure', '失败'],
-                  ['running', '运行中']
-                ],
-            String(v.value)
-          );
+          select('key', v.kind === 'timer' ? '计时来源' : '判断或步骤', entries, selected) +
+          (v.kind === 'timer'
+            ? num('value', '剩余时间（秒）', v.value ?? 0)
+            : select(
+                'value',
+                '预设结果',
+                flag
+                  ? [
+                      ['true', '成立'],
+                      ['false', '不成立']
+                    ]
+                  : [
+                      ['success', '成功'],
+                      ['failure', '失败'],
+                      ['running', '运行中']
+                    ],
+                String(v.value)
+              ));
         break;
       }
     }
@@ -324,7 +332,8 @@
         note('发送只影响本次推演。加入序列后将从场景起点计时，常用操作由你手动发送。'),
       (v, cmd) => {
         if (v.kind === 'event' && v.payload) v.payload = B.properties(v.payload);
-        if (v.kind === 'answer') {
+        if (v.kind === 'answer' || v.kind === 'timer') {
+          if (!v.key) return '请选择判断或计时来源';
           const at = v.key.indexOf('|');
           v[v.key.slice(0, at)] = v.key.slice(at + 1);
           delete v.key;

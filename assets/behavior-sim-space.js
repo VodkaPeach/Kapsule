@@ -192,6 +192,16 @@
           before = !!r?.enabled;
           this.enable(o, a.solutionId, a.value);
           break;
+        case 'timer': {
+          const t = this.q.timers.find(
+            (t) =>
+              t.actor === o.id &&
+              (!a.solutionId || t.plan === a.solutionId) &&
+              (a.stepId ? t.stepId === a.stepId : t.edge === a.transitionId)
+          );
+          if (!t) return this.halt('未找到正在运行的计时器 · ' + a.name);
+          return this.changeTimer(t.uid, a.value, false);
+        }
         case 'answer': {
           const id = a.transitionId || a.nodeId || a.stepId;
           const scope = r || o.runs[0];

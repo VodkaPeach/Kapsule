@@ -58,6 +58,7 @@
           if (k === 'states') (c.arrange ??= new Set()).add(c.ref(k, r.id));
         }
       }
+      if(B.archiveKinds.includes(k)&&(r.data||r.identities))B.importIdentities(r,prev,(kind,id)=>c.m.resolve(kind,id));
       if (k === 'behaviorVersions' && r.data)
         r.data = B.mapVersion(r.data, (kind, id) => c.m.resolve(kind, id) || id);
       B.translate(k, r, (kind, key) => (kind === 'objects' ? key : c.ref(kind, key)));
@@ -261,7 +262,7 @@
           inputs.add(i.id);
           plans.add(i.planId);
         }
-    const wholePlan = all || scope === 'behaviorPlans' || scope === 'behaviorScenes';
+    const wholePlan = all || scope === 'behaviorPlans' || scope === 'behaviorScenes' || B.testScopes.includes(scope);
     const scopeData = { a, out, plans, machines, inputs, wholePlan, all, scope, keys, opt, s };
     for (const fn of B.scopedRows) fn(scopeData, 'before');
     for (const m of a.machines)
@@ -330,7 +331,7 @@
   }
   Object.assign(X, {
     behaviorLayout: layout,
-    behaviorPosition: (k,key) => B.collections.includes(k) && !B.sceneKinds.includes(k) && layout.includes(key),
+    behaviorPosition: (k,key) => B.collections.includes(k) && !B.sceneKinds.includes(k) && !B.testKinds.includes(k) && layout.includes(key),
     behaviorOptional: optional,
     prepareBehavior,
     checkBehaviorRow,

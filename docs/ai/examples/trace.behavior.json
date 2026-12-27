@@ -1,0 +1,580 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "behavior",
+  "source": "kapsule-patrol-record",
+  "name": "警戒调查 · 历史记录",
+  "behaviorPlans": [
+    {
+      "id": "警戒",
+      "name": "警戒巡逻",
+      "mainId": "主图"
+    }
+  ],
+  "machines": [
+    {
+      "id": "主图",
+      "planId": "警戒",
+      "name": "警戒状态",
+      "initialId": "巡逻"
+    }
+  ],
+  "behaviorInputs": [
+    {
+      "id": "声音",
+      "planId": "警戒",
+      "name": "听见异响",
+      "kind": "event"
+    }
+  ],
+  "states": [
+    {
+      "id": "巡逻",
+      "machineId": "主图",
+      "name": "巡逻",
+      "x": 0,
+      "y": 20
+    },
+    {
+      "id": "调查",
+      "machineId": "主图",
+      "name": "调查",
+      "x": 260,
+      "y": 20
+    }
+  ],
+  "transitions": [
+    {
+      "id": "前往调查",
+      "machineId": "主图",
+      "from": "巡逻",
+      "to": "调查",
+      "eventId": "声音"
+    }
+  ],
+  "behaviorScenes": [
+    {
+      "id": "值班",
+      "name": "值班",
+      "planId": "警戒",
+      "mode": "logic"
+    }
+  ],
+  "behaviorObjects": [
+    {
+      "id": "哨兵",
+      "sceneId": "值班",
+      "planId": "警戒",
+      "solutionId": "警戒",
+      "kind": "actor",
+      "name": "哨兵",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "behaviorSignals": [
+    {
+      "id": "异响",
+      "name": "投入石子",
+      "kind": "event",
+      "sceneId": "值班",
+      "planId": "警戒",
+      "receiverId": "哨兵",
+      "time": 2,
+      "eventId": "声音"
+    }
+  ],
+  "behaviorCases": [
+    {
+      "id": "是否调查",
+      "sceneId": "值班",
+      "planId": "警戒",
+      "name": "是否调查",
+      "duration": 3,
+      "seed": "7"
+    }
+  ],
+  "behaviorExpectations": [
+    {
+      "id": "进入调查",
+      "planId": "警戒",
+      "caseId": "是否调查",
+      "actorId": "哨兵",
+      "name": "应进入调查",
+      "kind": "at",
+      "stateId": "调查",
+      "time": 2
+    }
+  ],
+  "behaviorRecords": [
+    {
+      "id": "巡逻记录",
+      "planId": "警戒",
+      "name": "巡逻记录",
+      "notes": "",
+      "parent": "",
+      "created": 0,
+      "data": {
+        "root": "警戒",
+        "items": [],
+        "groups": [],
+        "behaviorPlans": [
+          {
+            "id": "警戒",
+            "name": "警戒巡逻",
+            "mainId": "主图"
+          }
+        ],
+        "machines": [
+          {
+            "id": "主图",
+            "planId": "警戒",
+            "name": "警戒状态",
+            "initialId": "巡逻"
+          }
+        ],
+        "behaviorInputs": [
+          {
+            "id": "声音",
+            "planId": "警戒",
+            "name": "听见异响",
+            "kind": "event"
+          }
+        ],
+        "states": [
+          {
+            "id": "巡逻",
+            "machineId": "主图",
+            "name": "巡逻",
+            "x": 0,
+            "y": 20
+          },
+          {
+            "id": "调查",
+            "machineId": "主图",
+            "name": "调查",
+            "x": 260,
+            "y": 20
+          }
+        ],
+        "transitions": [
+          {
+            "id": "前往调查",
+            "machineId": "主图",
+            "from": "巡逻",
+            "to": "调查",
+            "eventId": "声音"
+          }
+        ],
+        "behaviorSteps": [],
+        "behaviorMarks": [],
+        "behaviorNodes": [],
+        "behaviorColumns": [],
+        "behaviorRows": [],
+        "behaviorCells": [],
+        "behaviorActors": [],
+        "behaviorMessages": [],
+        "behaviorPorts": [],
+        "behaviorArgs": [],
+        "behaviorEventFields": [],
+        "behaviorConditions": [],
+        "behaviorSenses": [],
+        "behaviorTargets": [],
+        "behaviorChannels": [],
+        "behaviorTeams": [],
+        "behaviorRandoms": [],
+        "behaviorScenes": [
+          {
+            "id": "值班",
+            "name": "值班",
+            "planId": "警戒",
+            "mode": "logic",
+            "seed": "7",
+            "answers": "interactive"
+          }
+        ],
+        "behaviorObjects": [
+          {
+            "id": "哨兵",
+            "sceneId": "值班",
+            "planId": "警戒",
+            "solutionId": "警戒",
+            "kind": "actor",
+            "name": "哨兵",
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "behaviorSignals": [
+          {
+            "id": "异响",
+            "name": "投入石子",
+            "kind": "event",
+            "sceneId": "值班",
+            "planId": "警戒",
+            "receiverId": "哨兵",
+            "time": 2,
+            "eventId": "声音"
+          }
+        ],
+        "behaviorCases": [
+          {
+            "id": "是否调查",
+            "sceneId": "值班",
+            "planId": "警戒",
+            "name": "是否调查",
+            "duration": 3,
+            "seed": "7"
+          }
+        ],
+        "behaviorExpectations": [
+          {
+            "id": "进入调查",
+            "planId": "警戒",
+            "caseId": "是否调查",
+            "actorId": "哨兵",
+            "name": "应进入调查",
+            "kind": "at",
+            "stateId": "调查",
+            "time": 2
+          }
+        ],
+        "behaviorExperiments": [],
+        "behaviorBreaks": [],
+        "behaviorBindings": []
+      },
+      "history": {
+        "scene": "值班",
+        "op": 24,
+        "time": 3,
+        "cmd": 0,
+        "seed": "7",
+        "mode": "interactive",
+        "commands": [],
+        "events": [
+          {
+            "kind": "enter",
+            "text": "进入「巡逻」",
+            "time": 0,
+            "round": 1,
+            "op": 4,
+            "actor": "哨兵",
+            "plan": "警戒",
+            "state": "巡逻",
+            "machineId": "主图",
+            "initial": true
+          },
+          {
+            "kind": "decision",
+            "text": "第 1 轮决策结束",
+            "time": 0,
+            "round": 1,
+            "op": 7
+          },
+          {
+            "kind": "event",
+            "text": "哨兵 · 听见异响",
+            "time": 2,
+            "round": 2,
+            "op": 8,
+            "actor": "哨兵",
+            "plan": "警戒",
+            "manual": false,
+            "origin": "sequence",
+            "input": "异响",
+            "source": "哨兵",
+            "payload": {},
+            "id": "声音",
+            "eventId": "声音",
+            "receiver": "哨兵"
+          },
+          {
+            "kind": "condition",
+            "text": "听见异响 · 自动判断 · 无附加条件",
+            "time": 2,
+            "round": 2,
+            "op": 13,
+            "actor": "哨兵",
+            "plan": "警戒",
+            "edge": "前往调查",
+            "depth": 0,
+            "priority": 50,
+            "manual": false,
+            "tied": false,
+            "ok": true
+          },
+          {
+            "kind": "exit",
+            "text": "离开「巡逻」",
+            "time": 2,
+            "round": 2,
+            "op": 15,
+            "actor": "哨兵",
+            "plan": "警戒",
+            "state": "巡逻"
+          },
+          {
+            "kind": "enter",
+            "text": "进入「调查」",
+            "time": 2,
+            "round": 2,
+            "op": 16,
+            "actor": "哨兵",
+            "plan": "警戒",
+            "state": "调查",
+            "machineId": "主图",
+            "initial": false
+          },
+          {
+            "kind": "transition",
+            "text": "巡逻 → 调查",
+            "time": 2,
+            "round": 2,
+            "op": 17,
+            "actor": "哨兵",
+            "plan": "警戒",
+            "from": "巡逻",
+            "to": "调查",
+            "edge": "前往调查",
+            "priority": 50,
+            "why": "自动判断 · 无附加条件"
+          },
+          {
+            "kind": "decision",
+            "text": "第 2 轮决策结束",
+            "time": 2,
+            "round": 2,
+            "op": 18
+          },
+          {
+            "kind": "decision",
+            "text": "第 3 轮决策结束",
+            "time": 2,
+            "round": 3,
+            "op": 24
+          }
+        ]
+      },
+      "sceneId": "值班",
+      "caseId": "是否调查"
+    }
+  ],
+  "behaviorResults": [
+    {
+      "id": "巡逻结果",
+      "name": "巡逻结果",
+      "notes": "",
+      "planId": "警戒",
+      "created": 0,
+      "caseId": "是否调查",
+      "data": {
+        "root": "警戒",
+        "items": [],
+        "groups": [],
+        "behaviorPlans": [
+          {
+            "id": "警戒",
+            "name": "警戒巡逻",
+            "mainId": "主图"
+          }
+        ],
+        "machines": [
+          {
+            "id": "主图",
+            "planId": "警戒",
+            "name": "警戒状态",
+            "initialId": "巡逻"
+          }
+        ],
+        "behaviorInputs": [
+          {
+            "id": "声音",
+            "planId": "警戒",
+            "name": "听见异响",
+            "kind": "event"
+          }
+        ],
+        "states": [
+          {
+            "id": "巡逻",
+            "machineId": "主图",
+            "name": "巡逻",
+            "x": 0,
+            "y": 20
+          },
+          {
+            "id": "调查",
+            "machineId": "主图",
+            "name": "调查",
+            "x": 260,
+            "y": 20
+          }
+        ],
+        "transitions": [
+          {
+            "id": "前往调查",
+            "machineId": "主图",
+            "from": "巡逻",
+            "to": "调查",
+            "eventId": "声音"
+          }
+        ],
+        "behaviorSteps": [],
+        "behaviorMarks": [],
+        "behaviorNodes": [],
+        "behaviorColumns": [],
+        "behaviorRows": [],
+        "behaviorCells": [],
+        "behaviorActors": [],
+        "behaviorMessages": [],
+        "behaviorPorts": [],
+        "behaviorArgs": [],
+        "behaviorEventFields": [],
+        "behaviorConditions": [],
+        "behaviorSenses": [],
+        "behaviorTargets": [],
+        "behaviorChannels": [],
+        "behaviorTeams": [],
+        "behaviorRandoms": [],
+        "behaviorScenes": [
+          {
+            "id": "值班",
+            "name": "值班",
+            "planId": "警戒",
+            "mode": "logic"
+          }
+        ],
+        "behaviorObjects": [
+          {
+            "id": "哨兵",
+            "sceneId": "值班",
+            "planId": "警戒",
+            "solutionId": "警戒",
+            "kind": "actor",
+            "name": "哨兵",
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "behaviorSignals": [
+          {
+            "id": "异响",
+            "name": "投入石子",
+            "kind": "event",
+            "sceneId": "值班",
+            "planId": "警戒",
+            "receiverId": "哨兵",
+            "time": 2,
+            "eventId": "声音"
+          }
+        ],
+        "behaviorCases": [
+          {
+            "id": "是否调查",
+            "sceneId": "值班",
+            "planId": "警戒",
+            "name": "是否调查",
+            "duration": 3,
+            "seed": "7"
+          }
+        ],
+        "behaviorExpectations": [
+          {
+            "id": "进入调查",
+            "planId": "警戒",
+            "caseId": "是否调查",
+            "actorId": "哨兵",
+            "name": "应进入调查",
+            "kind": "at",
+            "stateId": "调查",
+            "time": 2
+          }
+        ],
+        "behaviorExperiments": [],
+        "behaviorBreaks": [],
+        "behaviorBindings": []
+      },
+      "report": {
+        "samples": [
+          {
+            "name": "是否调查",
+            "caseId": "是否调查",
+            "seed": "7",
+            "variation": {
+              "caseId": "是否调查",
+              "repeat": 1,
+              "params": []
+            },
+            "status": "pass",
+            "results": [
+              {
+                "id": "进入调查",
+                "name": "应进入调查",
+                "kind": "at",
+                "actor": "哨兵",
+                "status": "pass",
+                "time": 2,
+                "op": 24,
+                "reason": "调查",
+                "edge": "前往调查"
+              }
+            ],
+            "preset": false,
+            "elapsed": 3,
+            "covered": [
+              "[\"states\",\"巡逻\",\"\"]",
+              "[\"transitions\",\"前往调查\",\"true\"]",
+              "[\"states\",\"调查\",\"\"]",
+              "[\"transitions\",\"前往调查\",\"\"]"
+            ],
+            "metrics": {
+              "detected": false,
+              "returned": false,
+              "branches": [
+                [
+                  "前往调查",
+                  1
+                ]
+              ],
+              "errors": 0
+            }
+          }
+        ],
+        "total": 1,
+        "status": "complete",
+        "stats": {
+          "size": 1,
+          "executed": 1,
+          "pass": 1,
+          "fail": 0,
+          "pending": 0,
+          "unverified": 0,
+          "errors": 0,
+          "detected": 0,
+          "discovery": 0,
+          "answers": 0,
+          "response": null,
+          "tracks": 0,
+          "tracking": null,
+          "returned": 0,
+          "moved": 1,
+          "returnRate": 0,
+          "branches": [
+            [
+              "前往调查",
+              1
+            ]
+          ],
+          "reasons": []
+        },
+        "config": {
+          "planId": "警戒",
+          "caseIds": [
+            "是否调查"
+          ],
+          "name": "是否调查"
+        }
+      }
+    }
+  ]
+}

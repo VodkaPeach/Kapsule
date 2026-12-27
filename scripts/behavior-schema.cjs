@@ -37,6 +37,34 @@ const types = {
   ids: { ...list(id), uniqueItems: true },
   overrides: list(object({ inputId: id, value: ref('behaviorValue') }))
 };
+const open = (properties) => ({ ...object(properties), additionalProperties: true });
+const stamp = { op: types.whole, time: types.seconds };
+const status = { enum: Object.keys(B.verdicts) };
+Object.assign(types, {
+  identityMap: list(object({ kind: { enum: ['items', 'groups', ...B.blueprintKinds] }, key: id, id })),
+  path: list(id),
+  literals: list(types.value),
+  dimensions: list(object({ inputId: id, values: { ...list(types.value), minItems: 1 } })),
+  trace: open({
+    scene: id,
+    ...stamp,
+    seed: types.text,
+    commands: list(open({ ...stamp, kind: { enum: ['inject', 'answer', 'timer', 'walk'] } })),
+    events: list(open({ ...stamp, kind: id, text: types.text }))
+  }),
+  report: open({
+    config: open({ planId: id, caseIds: types.ids }),
+    samples: list(
+      open({
+        name: types.text,
+        status,
+        variation: { type: 'object' },
+        results: list(open({ status, reason: types.text }))
+      })
+    ),
+    stats: { type: 'object' }
+  })
+});
 s.$defs.behaviorValue = {
   anyOf: [{ type: ['number', 'boolean', 'string'] }, object({ x: number, y: number }), types.strings]
 };

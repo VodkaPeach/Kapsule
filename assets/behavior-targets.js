@@ -22,7 +22,13 @@
   };
   function draw(rule, choices, ctx = {}, previous = {}) {
     const state = { ...previous, ready: new Map(previous.ready), used: new Set(previous.used) };
-    const key = [ctx.seed ?? 1, ctx.objectId ?? '', rule.id, ctx.nodeId || '', previous.turn || 0];
+    const key = [
+      ctx.seed ?? 1,
+      ctx.streamId ?? ctx.objectId ?? '',
+      rule.id,
+      ctx.nodeId || '',
+      previous.turn || 0
+    ];
     const next = B.random(JSON.stringify(key)),
       time = ctx.time ?? 0;
     const result = { state, key, time, ruleId: rule.id };

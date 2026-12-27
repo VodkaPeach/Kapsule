@@ -23,6 +23,9 @@
 | `selection` | 选中的状态和内部转换、树分支、规则行或时序内容，连同所属步骤、必要输入、调用目标和参与者 | 否 |
 | `behaviorInputs` | 选定的事件或参数及其所属方案 | 否 |
 | `behaviorScenes` | 指定独立测试场景、模拟对象、输入和所需方案 | 否 |
+| `behaviorCases` | 验证用例、预期、初始布置和输入 | 否 |
+| `behaviorExperiments` | 实验配置和需要的用例 | 否 |
+| `behaviorRecords`、`behaviorResults` | 已保存的推演记录、实验结果和所需依赖 | 否 |
 
 默认 `mode` 为 `full`，可合并或新建工程。只有完整内容中上表允许的范围可替换。替换会移除范围内未列出的对象，应用前要核对删除清单。局部合并保留省略内容。
 
@@ -96,7 +99,7 @@
 | `behaviorScenes` | 每个场景用 `planId` 指向所属方案。`mode` 为 `logic` 或 `space`。空间尺寸 `width`、`height`、网格间距 `grid` 和模拟步长 `delta` 均为正数，单位文字用 `unit`。种子 `seed` 是文本。`answers` 可选交互询问 `interactive`、预设 `preset` 和严格自动 `strict` |
 | `behaviorObjects` | 场景内对象需 `name`、所属 `planId`、`sceneId`、`x`、`y` 与 `kind`。主体 `actor` 和玩家 `player` 复用 `capsuleId`，也可临时模拟。给 `solutionId` 指定一个方案，或通过 `plans` 列出实际组合。默认按胶囊绑定决定。可写 `initialId`、`values`、`angle`、`speed` 和 `routeId` |
 | 布置 | 墙 `wall`、障碍 `obstacle` 和触发范围 `zone` 使用中心坐标、`w`、`h` 和角度。墙与障碍的 `blockMove`、`blockSight` 分别控制移动和视线。区域用 `eventId` 和可选 `receiverId` 指定进入时的事件。路线 `route` 使用绝对坐标点列 `points`，至少两个点，`loop` 控制循环 |
-| `behaviorSignals` | 需 `planId`、`sceneId`、`name`、`kind`、`time`。指定 `receiverId`、`sourceId`、`subjectId` 对应本场景的接收方、来源和目标。`event` 用 `eventId`、`payload`，`sense` 用 `senseId`、目标和布尔 `value`，`value` 用 `inputId` 与同类型 `value`。其余可选 `position`、`state`、`target`、`forget`、`enable`、`answer`。预设判断用 `transitionId`、`nodeId` 或 `stepId` 指定位置 |
+| `behaviorSignals` | 需 `planId`、`sceneId`、`name`、`kind`、`time`。指定 `receiverId`、`sourceId`、`subjectId` 对应本场景的接收方、来源和目标。`event` 用 `eventId`、`payload`，`sense` 用 `senseId`、目标和布尔 `value`，`value` 用 `inputId` 与同类型 `value`。`timer` 用 `transitionId` 或 `stepId` 标明计时来源，用 `value` 写剩余秒数。其余可选 `position`、`state`、`target`、`forget`、`enable`、`answer`。预设判断用 `transitionId`、`nodeId` 或 `stepId` 指定位置 |
 
 所有时间以秒计。序列里的 `time` 从开始计时，临时发送时从当前时刻计时。重复发送时 `interval` 为正数，`count` 为含首次在内的正整数。`preset: true` 只把输入放入常用操作，点选或批量发送后才执行。单次注入和关闭前的临时改值不会保存，选择「写回初值」会列出涉及的模拟对象、参数、位置和初始状态。
 
@@ -139,3 +142,22 @@
 | 缺少初始状态 | 在图属性中指定本图状态，或在检查面板预览修复。未指定时仍可保存草稿 |
 | 实例待解析 | 导入同来源关卡，或在「引用位置」为该胶囊选择已有实例。不会凭名称创建关卡对象 |
 | 越界或任务不符 | 核对原任务、范围、字段和来源。需要更大范围时重新发起任务 |
+
+## 断点、验证用例与结果
+
+用[巡游鱼验证示例](examples/verification.behavior.json)对照普通型与胆小型。用[三秒钟的调查记录](examples/trace.behavior.json)检查历史证据和当前重跑的区别。将「前往调查」改成手动判断，旧记录里鱼仍在第 2 秒进入调查，重跑时需要重新回答。
+
+| 集合 | 写法 |
+| --- | --- |
+| `behaviorBreaks` | `kind` 取 `enter`、`exit`、`transition`、`emit`、`event`、`nodeStart`、`success`、`failure`、`write`、`condition`、`target`、`interrupt`、`time`、`conflict` 或 `stop`。`interrupt` 在实际让出通道前暂停。`time` 用秒数指定时刻。可限定 `sceneId`、`actorId`、`solutionId`、`expression` 和具体设计标识。`hits` 为命中间隔，`once` 表示只停一次 |
+| `behaviorCases` | `planId`、`name`、`sceneId`、`duration` 必填。场景保存对象和输入。`seed`、`answers` 可覆盖场景设置。`sequenceId` 标明预期从哪张时序图生成。转换为独立场景时保留主体的随机序列 `streamId` |
+| `behaviorExpectations` | 指定 `planId`、`caseId`、`name`、`kind`，用 `actorId` 指定观察对象。可用 `solutionId` 限制运行方案。时间窗口用 `start`、`end`，时间和数值容差分别为 `jitter`、`tolerance` |
+| `behaviorExperiments` | `caseIds`、`plans`、`seeds` 和参数的每个取值逐项组合，`repeats` 为重复次数。用 `inputId` 与 `values` 给第一组参数，`dimensions` 的每项包含另一对 `inputId` 和 `values`。同一参数只能指定一次。`trackId` 指定要统计追踪时长的状态。派生方案按继承关系对应输入和状态 |
+| `behaviorRecords` | 保存时写入 `created`、独立设计 `data` 和 `history`。后者包括场景、种子、结束时刻、操作序号、外部操作 `commands` 和当时证据 `events`。同刻有多步时按操作序号回看。原回答可用于回放，转用例时不作为预设 |
+| `behaviorResults` | 保存时写入当时设计、实验配置、每个样本的参数与判断、首次差异及统计。`report.samples` 每一项都带 `status`、`variation` 和 `results`，`report.stats` 只统计已完成的样本。取消后未运行的组合不计入样本量 |
+
+用 `at` 在 `time` 检查 `stateId`，用 `order` 按 `states` 逐项核对状态，允许重复。用 `never` 和 `forbid` 禁止进入指定状态或执行 `stepId`。`response` 从收到 `eventId` 计至进入指定状态，`time` 表示时限。`duration` 以 `time` 表示预计停留时长。`value` 比较 `inputId` 与 `value`。`event` 与 `emit` 区分收发。`target` 用 `targetId`，留空表示没有目标。`position` 比较 `x`、`y` 的直线距离。`parallel` 核对 `plans` 同时运行。`interrupt` 和 `resume` 分别核对中断与恢复。`node` 检查 `nodeId` 的结果，`rule` 检查 `rowId` 的命中。`manual` 由人填写验收依据。
+
+每条预期独立判断。`pass` 已通过，`fail` 有违反预期的证据，`pending` 需要人工判断，`unverified` 缺少配置或没有执行完毕。例如示例里缺坐标的预期需要补充 `x`、`y` 后再运行。使用预设答案时保留标记。实验的覆盖项可反查用例，未覆盖不能证明该路径不可达。
+
+保存记录与结果时不会把其他历史递归写入 `data`。跨工程导入时，`identities` 另记历史标识和当前对象的对应关系。默认 AI 上下文排除记录、结果、断点与私人备注。

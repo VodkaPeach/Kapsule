@@ -147,6 +147,7 @@
         events: o.inbox,
         payload: o.inbox[0]?.payload,
         objectId: o.id,
+        streamId: o.streamId || o.id,
         self: o,
         target: r.target.known,
         objects: q.actors,
@@ -177,6 +178,10 @@
         plan: task?.plan,
         ...data
       };
+      if (kind === 'stop' && data.kind) {
+        entry.stopKind = data.kind;
+        entry.kind = 'stop';
+      }
       this.log.push(entry);
       if (this.options.logLimit && this.log.length > this.options.logLimit)
         this.log.splice(0, this.log.length - this.options.logLimit);
@@ -202,7 +207,7 @@
       const r = this.run(this.actor(p.actor), p.plan);
       r.answers.set(p.key, value);
       delete q.pending;
-      this.commands.push({ kind: 'answer', op: q.op, time: q.time, value });
+      this.commands.push({ kind: 'answer', op: q.op, time: q.time, value, key: p.key });
       this.record('answer', p.question + ' · ' + B.valueText(value), {
         actor: p.actor,
         plan: p.plan,
@@ -246,7 +251,7 @@
       }
       this.commands.push({ kind: 'inject', op: q.op, time: q.time, rows: structuredClone(list), origin });
     }
-    changeTimer(uid, remaining) {
+    changeTimer(uid, remaining, manual = true) {
       if (!Number.isFinite(remaining) || remaining < 0) throw Error('请填写非负的剩余秒数');
       const t = this.q.timers.find((t) => t.uid === uid);
       if (!t) throw Error('该计时已结束');
@@ -259,12 +264,23 @@
           if (w.clock === uid) w.deadline = t.due;
           if (w.alarm === uid) w.until = t.due;
         }
-      this.commands.push({ kind: 'timer', op: this.q.op, time: this.q.time, uid, remaining });
+      if (manual)
+        this.commands.push({
+          kind: 'timer',
+          op: this.q.op,
+          time: this.q.time,
+          uid,
+          remaining,
+          actor: t.actor,
+          plan: t.plan,
+          edge: t.edge,
+          stepId: t.stepId
+        });
       this.record('edit', '计时剩余 ' + before + ' 秒 → ' + remaining + ' 秒', {
         uid,
         before,
         value: remaining,
-        manual: true
+        manual
       });
     }
     savePoint() {
@@ -357,12 +373,16 @@
       const q = this.q;
       if (q.pending || q.stop || this.paused) return false;
       const due = this.nextDue();
+      if (this.stopBefore?.(due, limit)) return false;
       if (due > limit || !Number.isFinite(due)) return false;
       this.savePoint();
       q.op++;
       if (!q.jobs.length) this.beginRound(due);
       const job = q.jobs.shift();
-      if (!job) return false;
+      if (!job) {
+        if (q.stop) this.afterOperation?.({ kind: 'stop' });
+        return false;
+      }
       this.current = job;
       const o = job.actor && this.actor(job.actor),
         r = job.plan && this.run(o, job.plan);

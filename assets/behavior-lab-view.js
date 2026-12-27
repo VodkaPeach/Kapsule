@@ -178,7 +178,7 @@
     }
     renderScene() {
       const { o, r } = this.active();
-      const space = this.draft.scene.mode === 'space';
+      const space = this.sim?.scene.mode === 'space';
       this.set(
         'scene',
         !this.sim ? note(this.error) : this.sceneView?.() || (space ? B.labMap(this) : B.labLogic(this, o, r))
@@ -200,6 +200,16 @@
       );
     }
     renderControls(tick) {
+      if (this.reportVisible?.()) {
+        this.set(
+          'controls',
+          heading(
+            '验证结果',
+            btn('verifyTab', '返回用例', 'left', 'cases') + btn('verifyTab', '批量实验', 'multi', 'batch')
+          )
+        );
+        return;
+      }
       const sim = this.sim;
       if (!sim) {
         this.set('controls', note('请修正右侧标出的场景输入。'));
@@ -272,7 +282,11 @@
             : '<small>纯逻辑 · 种子 ' + esc(sim.q.seed) + ' · 第 ' + sim.q.round + ' 轮</small>') +
             B.fill +
             btn('send', '注入事件', 'event');
-      this.set('caption', caption);
+      this.root.classList.toggle('sb-show-report', !!this.reportVisible?.());
+      this.set(
+        'caption',
+        (sim?.paused ? '<strong class="sb-paused">断点 · ' + esc(sim.paused.name) + '</strong>' : '') + caption
+      );
       this.renderLog();
       const nav = this.root.querySelector('aside nav'),
         tabs = Object.entries(this.tabs)
@@ -489,6 +503,7 @@
           this.render();
         });
       const respond = (value) => {
+        this.beforeEdit?.();
         this.sim.answer(value);
         this.sim.advance(0);
         this.render();
@@ -545,6 +560,7 @@
             t.name,
             num('seconds', '剩余时间（秒）', B.seconds(t.due - this.sim.q.time)),
             (v) => {
+              this.beforeEdit?.();
               this.sim.changeTimer(+id, +v.seconds);
               this.render();
             },
@@ -601,6 +617,7 @@
       e.lab = new Lab(e, key);
       return e.lab;
     };
+    e.actions.testSample = () => window.WorkspaceIO.openData(B.testSample());
     e.actions.labSample = () => window.WorkspaceIO.openData(B.labSample());
   }
   Object.assign(B, { Lab, labModules, labLine: line, labSolo: solo, labList: list });

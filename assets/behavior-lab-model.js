@@ -19,6 +19,7 @@
     sense: '提供感知结果',
     target: '指定目标',
     forget: '清除记忆',
+    timer: '调整计时器',
     answer: '指定判断或动作结果'
   };
   const sampling = {
@@ -70,6 +71,7 @@
       ...common,
       sceneId: 'id',
       kind: Object.keys(stageTypes),
+      streamId: 'id',
       capsuleId: 'ref',
       solutionId: 'ref',
       plans: 'ids',
@@ -267,6 +269,8 @@
       return '请核对输入类型与值';
     else if (a.kind === 'sense' && (!a.subjectId || !a.senseId || typeof a.value !== 'boolean'))
       return '请指定感知方式、目标和是否感知';
+    else if (a.kind === 'timer' && (!(a.stepId || a.transitionId) || !B.types.seconds(a.value)))
+      return '请选择计时来源并填写剩余秒数';
     else if (a.kind === 'state' && !a.stateId) return '请选择状态';
     else if (a.kind === 'enable' && (!a.solutionId || typeof a.value !== 'boolean')) return '请选择要启停的行为';
     else if (a.kind === 'answer' && (!(a.stepId || a.transitionId || a.nodeId) || a.value === undefined))
@@ -322,7 +326,7 @@
   function relatedPlans(d, part, include = () => true) {
     const own = B.owners(d),
       ids = new Set();
-    for (const k of ['behaviorPlans', 'behaviorSteps', ...sceneKinds.slice(1)])
+    for (const k of ['behaviorPlans', 'behaviorSteps', ...sceneKinds.slice(1), ...B.verifyKinds])
       for (const a of part[k] || []) {
         if (!include(k, a)) continue;
         for (const [f, t] of Object.entries(B.references[k]))
@@ -331,7 +335,9 @@
             if (row) ids.add(own.plan(t, row));
           }
         for (const id of a.plans || []) ids.add(id);
-        for (const v of a.values || []) ids.add(B.find(d.behaviorInputs, v.inputId)?.planId);
+        for (const v of a.dimensions || []) ids.add(B.find(d.behaviorInputs, v.inputId)?.planId);
+        if (k === 'behaviorObjects')
+          for (const v of a.values || []) ids.add(B.find(d.behaviorInputs, v.inputId)?.planId);
         if (k === 'behaviorObjects' && a.capsuleId && !a.solutionId && !a.plans)
           for (const b of d.behaviorBindings) if (b.capsuleId === a.capsuleId) ids.add(b.planId);
       }

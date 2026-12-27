@@ -26,6 +26,7 @@
     substate(o, r, m, values, previous, stack, trace) {
       const subject = {
         id: o.id,
+        streamId: o.streamId,
         name: o.name,
         kind: 'actor',
         solutionId: m.planId,
@@ -109,7 +110,7 @@
         runState: (m, values, prev, stack) => this.substate(o, r, m, values, prev, stack, trace),
         advance: q.dt,
         events: o.inbox.map((e) => e.id),
-        seed: JSON.stringify([q.seed, o.id, r.id, machineId, stepId, turn]),
+        seed: JSON.stringify([q.seed, o.streamId || o.id, r.id, machineId, stepId, turn]),
         trace,
         stack: root ? [machineId] : [...(this.options.stack || []), ...r.path.map((v) => v.machineId)]
       };

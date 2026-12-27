@@ -7,7 +7,7 @@
   const show = (v) => String(Number(v.toFixed(2)));
   function labMap(l) {
     const sim = l.sim,
-      scene = l.draft.scene,
+      scene = l.sim.scene,
       width = scene.width || 32,
       height = scene.height || 18;
     const m = Math.max(width / 32, height / 18),

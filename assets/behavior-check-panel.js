@@ -147,6 +147,15 @@
       },
       jumpCheck: (i) => {
         const a = filtered[i];
+        if (B.testKinds.includes(a.focusKind)) {
+          const r = B.find(e.d[a.focusKind], a.focusId);
+          const c = r.caseId ? B.find(e.d.behaviorCases, r.caseId) : r;
+          e.goto(a.planId, a.machineId, true);
+          const l = A.lab(c.sceneId);
+          l.caseId = c.id;
+          l.actions.tab(a.focusKind === 'behaviorBreaks' ? 'debug' : 'verify');
+          return;
+        }
         if (B.sceneKinds.includes(a.focusKind)) {
           const r = B.find(e.d[a.focusKind], a.focusId);
           e.goto(a.planId, a.machineId, true);

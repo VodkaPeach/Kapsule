@@ -35,7 +35,7 @@
     'behaviorSteps',
     'behaviorInputs',
     'behaviorMarks',
-    ...B.copyKinds
+    ...B.copyKinds.filter((k) => !B.privateCollections.includes(k))
   ];
   const privacy = new Set([
     'notes',
@@ -66,6 +66,7 @@
   function ownership(index, k, r) {
     const own = [index.plan(k, r), index.chart(k, r), r.stateId, r.transitionId];
     if (r.sceneId) own.push(r.sceneId);
+    if (r.caseId) own.push(r.caseId);
     if (B.chartRows.includes(k)) own.push(r.nodeId, r.stepId, r.portId, r.rowId, r.columnId, r.parentId);
     return fingerprint(own);
   }
@@ -134,12 +135,14 @@
           if (!selected) continue;
           const writable = Object.keys(B.fields[k]).filter(
             (f) =>
-              (B.sceneKinds.includes(k) && ['x', 'y', 'width', 'height', 'w', 'h'].includes(f)
+              ((B.sceneKinds.includes(k) || B.testKinds.includes(k)) &&
+              ['x', 'y', 'width', 'height', 'w', 'h'].includes(f)
                 ? allowedFields
                   ? allowed.has(f)
                   : categories.includes('rules')
                 : allowed.has(f)) &&
               f !== 'sceneId' &&
+              f !== 'caseId' &&
               !(k === 'machines' && f === 'kind') &&
               !(k === 'behaviorInputs' && f === 'kind') &&
               !(k === 'behaviorMarks' && f === 'kind')
@@ -273,12 +276,13 @@
               continue;
             }
             const ref = B.references[k]?.[f];
-            const nested =
-              f === 'plans'
-                ? v.some((id) => !task.references.behaviorPlans?.includes(id))
-                : f === 'values' &&
-                  Array.isArray(v) &&
-                  v.some((a) => !task.references.behaviorInputs?.includes(a.inputId));
+            const listKind = { plans: 'behaviorPlans', states: 'states', caseIds: 'behaviorCases' }[f];
+            const nested = listKind
+              ? v.some((id) => !task.references[listKind]?.includes(id))
+              : ((k === 'behaviorObjects' && f === 'values') ||
+                  (k === 'behaviorExperiments' && f === 'dimensions')) &&
+                Array.isArray(v) &&
+                v.some((a) => !task.references.behaviorInputs?.includes(a.inputId));
             if (!allowed.has(f) || nested || (v && ref && !task.references[ref]?.includes(v)))
               denied.push(title + ' · ' + f);
             else next[f] = v;

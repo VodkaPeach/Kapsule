@@ -111,6 +111,22 @@
         delete r.paused;
       }
     },
+    channelContest(o) {
+      const entries = o.runs
+        .filter((r) => r.enabled)
+        .map((r) => {
+          const p = this.map.behaviorPlans.get(r.id);
+          const restricted = p.interruptEventId || p.interruptPlanId;
+          const allowed =
+            o.inbox.some((e) => e.eventId === p.interruptEventId) ||
+            o.runs.some((a) => a.id === p.interruptPlanId && a.enabled);
+          const at = r.at || this.map.machines.get(r.main)?.initialId;
+          const protect = !!(r.locks.size || (restricted && !allowed));
+          return { id: r.id, at, protect };
+        });
+      const active = o.runs.filter((r) => r.active).map((r) => r.id);
+      return B.contend(this.d, entries, active);
+    },
     on_arbitrate() {
       const q = this.q;
       if (this.options.nested) {
@@ -120,20 +136,7 @@
       const cleanup = [];
       for (const o of q.actors) {
         if (!o.active) continue;
-        const entries = o.runs
-          .filter((r) => r.enabled)
-          .map((r) => {
-            const p = this.map.behaviorPlans.get(r.id);
-            const restricted = p.interruptEventId || p.interruptPlanId;
-            const allowed =
-              o.inbox.some((e) => e.eventId === p.interruptEventId) ||
-              o.runs.some((a) => a.id === p.interruptPlanId && a.enabled);
-            const at = r.at || this.map.machines.get(r.main)?.initialId;
-            const protect = !!(r.locks.size || (restricted && !allowed));
-            return { id: r.id, at, protect };
-          });
-        const active = o.runs.filter((r) => r.active).map((r) => r.id);
-        const contest = B.contend(this.d, entries, active);
+        const contest = this.channelContest(o);
         o.channels = contest.used;
         for (const loser of contest.losers) {
           const r = this.run(o, loser.id);
@@ -144,7 +147,7 @@
             this.record(
               'interrupt',
               this.map.behaviorPlans.get(r.id).name + ' · ' + reason + '，' + B.interrupts[action],
-              { ...this.actorState(o, r), ...loser, action }
+              { ...this.actorState(o, r), ...loser, action, interrupted: r.active }
             );
           r.blocked = reason;
           if (!r.active) continue;
@@ -167,7 +170,18 @@
     },
     write(o, r, i, value, external = false) {
       if (!B.accepts(i, value)) throw Error('「' + (i?.name || '输入') + '」类型不符');
-      if (!B.equal(r.values.get(i.id), value) && !external) this.q.soon = true;
+      const before = r.values.get(i.id);
+      if (!B.equal(before, value)) {
+        if (!external) this.q.soon = true;
+        this.record('write', i.name + ' · ' + B.fmt(before) + ' → ' + B.fmt(value), {
+          ...this.actorState(o, r),
+          inputId: i.id,
+          before,
+          value,
+          external,
+          stepId: this.current?.ids?.[0]
+        });
+      }
       r.values.set(i.id, value);
       if (!['shared', 'public'].includes(i.scope)) return;
       const key = i.sharedKey || i.name,

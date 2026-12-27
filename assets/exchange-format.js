@@ -15,7 +15,7 @@
     economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins'],
     graph: ['all', 'systems', 'selection'],
     progression: Object.keys(window.PG.exchangeScopes),
-    behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs', 'behaviorScenes'],
+    behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs', 'behaviorScenes', ...window.SB.testScopes],
     cycle: ['all', 'loops'],
     mapping: ['all', 'plans'],
     level: [
@@ -160,6 +160,7 @@
         'machines',
         'behaviorInputs',
         'behaviorScenes',
+        ...window.SB.testScopes,
         'loops',
         'systems',
         'plans',

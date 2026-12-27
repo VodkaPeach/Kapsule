@@ -694,7 +694,10 @@
       )
         return false;
       const entries = B.impact(current, p.id, next.behavior);
-      if (!entries[0]?.edits.length || entries.every((a) => a.edits.every((c) => B.sceneKinds.includes(c.k))))
+      if (
+        !entries[0]?.edits.length ||
+        entries.every((a) => a.edits.every((c) => B.sceneKinds.includes(c.k) || B.testKinds.includes(c.k)))
+      )
         return false;
       if (
         entries.every(
