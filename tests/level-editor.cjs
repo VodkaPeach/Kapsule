@@ -22,7 +22,7 @@ async function basic(browser) {
     done
   } = await open(browser);
   const initial = await state();
-  assert.equal(initial.version, 10);
+  assert.equal(initial.version, 11);
   await cmd('sample');
   await p.click('[data-io=close]');
   assert.deepEqual(await state(), initial);

@@ -137,6 +137,105 @@
         "minLength": 1
       }
     },
+    "sharedBookmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "group",
+          "target"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "area",
+              "kind",
+              "id"
+            ],
+            "properties": {
+              "area": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "position": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "view": {
+                "enum": [
+                  "overview",
+                  "touch",
+                  "keyboard",
+                  "gamepad"
+                ]
+              },
+              "game": {
+                "type": "string",
+                "minLength": 1
+              },
+              "plan": {
+                "type": "string",
+                "minLength": 1
+              },
+              "device": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rotated": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
     "baseline": {
       "type": "object"
     },
@@ -22289,6 +22388,34 @@
     }
   },
   "allOf": [
+    {
+      "if": {
+        "required": [
+          "sharedBookmarks"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "full"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "taskId"
+              ]
+            },
+            {
+              "required": [
+                "growthTaskId"
+              ]
+            }
+          ]
+        }
+      }
+    },
     {
       "if": {
         "type": "object",

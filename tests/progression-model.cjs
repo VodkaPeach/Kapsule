@@ -22,7 +22,7 @@ for (const v of [2, 3, 4, 5, 6, 7]) {
   assert.deepEqual(before, original);
   assert(!needsUpgrade(migrated));
   for (const version of [migrated, migrated.snapshots[0].data]) {
-    assert.equal(version.version, 10);
+    assert.equal(version.version, 11);
     assert.deepEqual(version.progression, G.empty());
     assert.deepEqual(version.items[0].attrs, before.items[0].attrs);
     if (v === 7) assert.deepEqual(version.levelDesign, before.levelDesign);

@@ -73,6 +73,47 @@
       try { localStorage.setItem(key(), JSON.stringify(marks)); }
       catch { toast('本机存储不可用，个人书签只在本次打开期间保留'); }
     }
+
+    const shared = () => getState().workbench?.bookmarks || [];
+    const combined = () => [...marks, ...shared().map(m => ({ ...m, shared: true }))];
+    function publish(bookmarks, local) {
+      const workbench = { version: 1, ...getState().workbench, bookmarks };
+      try { window.KapsuleWorkbench.validate(workbench); }
+      catch (error) { alert(error.message); return false; }
+      return host.editProject({ workbench }, local);
+    }
+    function move(m) {
+      const out = !m.shared;
+      if (!confirm(out ? `共享「${m.name}」？名称、分组和目标会随完整工程传递。` :
+        `将「${m.name}」改为个人书签？之后只保存在本机，已经导出的文件不受影响。`)) return;
+      const rows = shared().slice();
+      const copy = { ...m, id: K.uid() };
+      delete copy.shared;
+      const personal = out ? m : copy;
+      const position = out ? marks.indexOf(m) : marks.length;
+      if (out) rows.push(copy);
+      else rows.splice(rows.findIndex(r => r.id === m.id), 1);
+      // Subsequent personal edits are independent. An undo must not erase a renamed bookmark.
+      function insert() {
+        if (!marks.some(r => r.id === personal.id)) marks.splice(position, 0, personal);
+        save();
+      }
+      function remove() {
+        marks = marks.filter(r => r !== personal);
+        save();
+      }
+      publish(rows, out ? { undo: insert, redo: remove } : { undo: remove, redo: insert });
+      list();
+    }
+    function change(old, mutate) {
+      const rows = old?.shared ? shared().slice() : marks;
+      const index = old ? rows.findIndex(r => r.id === old.id) : rows.length;
+      if (index === -1) return list();
+      mutate(rows, index);
+      if (old?.shared) publish(rows);
+      else save();
+      list();
+    }
     function header(title) {
       $('#ia-heading').textContent = title;
       $('#ia-home').hidden = $('#ia-query').hidden = true;
@@ -99,7 +140,7 @@
         $('#ia-mark-list').onclick = list;
         return;
       }
-      const groups = [...new Set(marks.map(m => m.group).filter(Boolean))];
+      const groups = [...new Set(combined().map(m => m.group).filter(Boolean))];
       body.innerHTML = `<form id="ia-mark-form">
         ${choose ? `<label>书签目标<select id="ia-mark-type" class="field-input">${options.map(([k,v]) =>
           `<option value="${k}">${k === 'position' ? '记住视角' : '跟随对象'} · ${esc(v.title)}</option>`).join('')}</select></label>` : ''}
@@ -109,9 +150,9 @@
         <div class="ia-row"><button type="submit" id="ia-mark-save">保存书签</button><button type="button" id="ia-mark-cancel">取消</button></div>
       </form>`;
       const title = $('#ia-mark-name'), group = $('#ia-mark-group'), type = $('#ia-mark-type');
-      title.value = old?.name || options[0][1].title;
+      title.value = (old?.name || options[0][1].title).slice(0, 160);
       group.value = old?.group || '';
-      if (type && !old) type.onchange = () => { title.value = opts[type.value].title; };
+      if (type && !old) type.onchange = () => { title.value = opts[type.value].title.slice(0, 160); };
       title.focus();
       title.select();
       $('#ia-mark-cancel').onclick = list;
@@ -120,10 +161,8 @@
         if (!title.value.trim()) return title.focus();
         const { target, position } = choose ? opts[type.value] : old;
         const record = { id: old?.id || K.uid(), name: title.value.trim(), group: group.value.trim(), target, position };
-        if (old) marks[marks.indexOf(old)] = record;
-        else marks.push(record);
-        save();
-        list();
+        if (!position) delete record.position;
+        change(old, (rows, i) => { rows[i] = record; });
       };
     }
     function jump(m, t) {
@@ -134,7 +173,8 @@
     function list() {
       header('工程书签');
       const index = targets();
-      const all = [...marks, ...index.native];
+      const all = [...combined(), ...index.native];
+      const ordinal = new Map(all.map((m,i)=>[m,i]));
       const groups = new Map();
       for (const m of all) {
         const k = JSON.stringify([!!m.native, m.group]);
@@ -145,15 +185,15 @@
         return `<section><h3>${esc(rows[0].group || '未分组')}</h3>${rows.map((m, i) => {
           const t = index.get(m.target);
           const ctrl = (action, text, disabled = false) => `<button type="button" data-mark="${action}" ${disabled ? 'disabled' : ''}>${text}</button>`;
-          return `<div class="ia-row ia-mark" data-bookmark="${all.indexOf(m)}">
-            ${ctrl('open', `<span>${esc(m.name)}</span><small>${t ?
+          return `<div class="ia-row ia-mark" data-bookmark="${ordinal.get(m)}">
+            ${ctrl('open', `<span>${esc(m.name)}</span><small>${m.native?'':m.shared?'共享书签 · ':'个人书签 · '}${t ?
               `${name(t.area)} · ${esc(t.name)}${m.position ? ' · 观察位置' : ''}` : '目标已不存在'}</small>`, !t)}
-            ${m.native ? '' : `<div class="ia-row">${ctrl('edit', '编辑')}${ctrl('up', '上移', !i)}${ctrl('down','下移', i === rows.length - 1)}
-              ${!t ? ctrl('link', '重新关联') : ''}${ctrl('remove','移除')}</div>`}
+            ${m.native ? '' : `<div class="ia-row">${ctrl('edit', '编辑')}${ctrl('up', '上移', !i || rows[i - 1].shared !== m.shared)}${ctrl('down','下移', i === rows.length - 1 || rows[i + 1].shared !== m.shared)}
+              ${m.shared ? ctrl('personal', '改为个人') : ctrl('share', '改为共享')}${!t ? ctrl('link', '重新关联') : ''}${ctrl('remove','移除')}</div>`}
           </div>`;
         }).join('')}</section>`;
       }
-      body.innerHTML = `<div class="ia-row"><p class="ia-scope">个人书签仅保存在本机当前工程中。</p>
+      body.innerHTML = `<div class="ia-row"><p class="ia-scope">个人书签留在本机，完整工程包含共享书签。</p>
         <button id="ia-mark-create">添加书签</button></div>` +
         ([...groups.values()].map(groupRows).join('') || '<p class="ia-scope">还没有书签。</p>');
       $('#ia-mark-create').onclick = () => edit();
@@ -163,24 +203,23 @@
         if (!action) return;
         if (action === 'open') return jump(m, index.get(m.target));
         if (action === 'edit' || action === 'link') return edit(m, action === 'link');
-        const i = marks.indexOf(m);
-        if (i < 0) return;
+
+        if (action === 'share' || action === 'personal') return move(m);
         if (action === 'remove') {
-          if (!confirm(`移除个人书签「${m.name}」？`)) return;
-          marks.splice(i, 1);
-        } else {
-          const group = marks.filter(r => r.group === m.group);
-          const j = marks.indexOf(group[group.indexOf(m) + (action === 'up' ? -1 : 1)]);
-          if (j < 0) return;
-          [marks[i], marks[j]] = [marks[j], marks[i]];
+          if (!confirm(`移除${m.shared ? '共享' : '个人'}书签「${m.name}」？`)) return;
+          return change(m, (rows, i) => rows.splice(i, 1));
         }
-        save();
-        list();
+        change(m, (rows, i) => {
+          const group = rows.filter(r => r.group === m.group);
+          const j = rows.indexOf(group[group.indexOf(rows[i]) + (action === 'up' ? -1 : 1)]);
+          if (j >= 0) [rows[i], rows[j]] = [rows[j], rows[i]];
+        });
+
       };
     }
     function browse() {
       return `<section id="ia-mark-links" class="ia-row">
-        <button id="ia-bookmarks">工程书签</button>${marks.slice(0, 4).map((m,i) =>
+        <button id="ia-bookmarks">工程书签</button>${combined().slice(0, 4).map((m,i) =>
           `<button data-quick-bookmark="${i}">${esc(m.name)}</button>`).join('')}
         <button id="ia-mark-new">添加书签</button></section>`;
     }
@@ -189,10 +228,10 @@
       if (b?.id === 'ia-bookmarks') list();
       else if (b?.id === 'ia-mark-new') edit();
       else if (b?.hasAttribute('data-quick-bookmark')) {
-        const m = marks[b.dataset.quickBookmark];
+        const m = combined()[b.dataset.quickBookmark];
         if (m) jump(m, targets(m.target.area).get(m.target));
       }
     });
-    return { reset, browse, list, all: () => marks };
+    return { reset, browse, list, all: combined };
   };
 })();

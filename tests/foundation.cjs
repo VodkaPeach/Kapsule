@@ -108,7 +108,7 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 10);
+  assert.equal(original.version, 11);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
@@ -360,7 +360,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v10 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v11 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -390,9 +390,9 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 10],
-    ['save-1', 10],
-    ['save-2', 10]
+    ['save-1', 11],
+    ['save-1', 11],
+    ['save-2', 11]
   ]);
   await page.evaluate(() => {
     const { levelDesign, progression, economy, behavior, uiDesign, writing, ...v6 } = K.projectView.get();
@@ -411,9 +411,9 @@ async function fileTargets(page) {
   await page.click('[data-action=import-json]');
   await page.getByText(/old-v6.json/).waitFor();
   assert.equal(await page.inputValue(title), 'v6 旧文件');
-  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 10);
+  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 11);
   await page.keyboard.press('Control+s');
-  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 10]]);
+  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 11]]);
   for (const current of [7, 8, 9, 10]) {
     await page.evaluate((version) => {
       const { progression, economy, behavior, uiDesign, writing, snapshots, ...legacy } = K.projectView.get();
@@ -439,9 +439,9 @@ async function fileTargets(page) {
     await page.click('[data-action=import-json]');
     await page.getByText('已打开工程文件：old-' + current + '.json', {exact:false}).waitFor();
     await page.keyboard.press('Control+s');
-    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 10]);
+    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 11]);
   }
-  console.log('PASS legacy file protection including v7/v8/v9 snapshots and per-project target isolation (mock handles)');
+  console.log('PASS legacy file protection including v7/v8/v9/v10 snapshots and per-project target isolation (mock handles)');
 }
 
 async function writeFailures(page) {
@@ -608,8 +608,13 @@ async function installed(manifestId) {
     const hud = await app.evaluate(() => K.projectView.get().uiDesign);
     await saved(app);
     await app.close();
+    const failures = [];
+    context.on('requestfailed', request => {
+      if (/\.(js|css)$/.test(request.url())) failures.push(request.url());
+    });
     await context.setOffline(true);
     const reopened = await launch();
+    assert.deepEqual(failures, [], '断网页面应直接读取已安装的脚本和样式');
     assert.equal(await reopened.inputValue(title), '独立窗口');
     await reopened.click('#ia-search');
     await reopened.fill('#ia-query','jiabansousuo');
@@ -762,6 +767,41 @@ async function installed(manifestId) {
     await writeFailures(reopened);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
     console.log('PASS installed standalone PWA offline launch, edits, error states and recovery');
+
+    await reopened.click('#ia-search');
+    await reopened.click('#ia-mark-new');
+    await reopened.fill('#ia-mark-name','离线巡检');
+    await reopened.click('#ia-mark-save');
+    reopened.once('dialog',d=>d.accept());
+    await reopened.click('[data-mark=share]');
+    await reopened.click('#ia-close');
+    await reopened.click('#ia-project');
+    await reopened.click('[data-tool=media]');
+    const wait = reopened.waitForEvent('filechooser');
+    await reopened.click('#ia-image-upload');
+    const image = await reopened.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
+    await (await wait).setFiles({name:'离线图片.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
+    await reopened.waitForSelector('#ia-image-save');
+    await reopened.click('#ia-home');
+    await reopened.click('[data-tool=templates]');
+    await reopened.waitForSelector('#ia-template-results[data-ready=true]');
+    await reopened.locator('[data-template]').filter({hasText:'货舱掩体'}).first().click();
+    await reopened.waitForSelector('.ia-kit-preview svg');
+    await reopened.click('#ia-close');
+    await saved(reopened);
+    await reopened.close();
+    const again = await launch();
+    const check = await again.evaluate(()=>{
+      const w=K.projectView.get().workbench;
+      return [w.bookmarks[0].name,w.images[0].name];
+    });
+    assert.deepEqual(check,['离线巡检','离线图片.png']);
+    await again.click('#ia-search');
+    await again.fill('#ia-query','离线巡检');
+    await again.locator('[data-hit]').filter({hasText:'离线巡检'}).first().click();
+    await again.waitForSelector('#level-area:visible');
+    assert.deepEqual(failures, []);
+    console.log('PASS 断网时共享书签、上传图片和预览工程模板，关闭应用后再次断网启动并定位');
   } finally {
     try {
       await context.setOffline(false);

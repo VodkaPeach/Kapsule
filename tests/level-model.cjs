@@ -14,7 +14,7 @@ for (const v of [2, 3, 4, 5, 6]) {
     migrated = P.normalize(legacy);
   assert.deepEqual(legacy, original);
   for (const s of [migrated, migrated.snapshots[0].data]) {
-    assert.equal(s.version, 10);
+    assert.equal(s.version, 11);
     assert.deepEqual(s.levelDesign, L.empty());
     assert.deepEqual(s.items[0].attrs, legacy.items[0].attrs);
     const d = s.levelDesign;
@@ -32,7 +32,7 @@ for (const v of [2, 3, 4, 5, 6]) {
   }
 }
 assert.throws(() => P.normalize({ ...old(7) }), /关卡设计/);
-assert.throws(() => P.normalize(old(11)), /版本/);
+assert.throws(() => P.normalize(old(12)), /版本/);
 console.log('PASS v2–v6 projects and snapshots migrate on detached copies, unconfigured capsules work');
 for (const [name, file] of [
   ['full', L.ship()],

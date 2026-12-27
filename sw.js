@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v43';
+const CACHE_NAME = 'capsule-board-static-v44';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -171,6 +171,8 @@ const CORE_ASSETS = [
   './assets/writing-render.js',
   './assets/writing-dynamic.js',
   './assets/writing-scenarios.js',
+  './assets/workbench.js',
+  './assets/workbench-images.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -193,6 +195,8 @@ const CORE_ASSETS = [
   './assets/guide.js',
   './assets/cycle.js',
   './assets/navigation.css',
+  './assets/project-images.js',
+  './assets/project-templates.js',
   './assets/project-tools.js',
   './assets/local-drafts.js',
   './assets/navigation-history.js',
@@ -492,6 +496,9 @@ self.addEventListener('message', function (event) {
   }
 });
 
+// Keep the app shell consistent when a navigation fell back to the cache.
+// Retain only recent client IDs. A new navigation still checks for an update.
+const offlineClients = new Set();
 self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -499,8 +506,8 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Icons/images: cache-first with network fallback
-  if (req.destination === 'image') {
+  if (req.mode !== 'navigate' &&
+      (req.destination === 'image' || self.navigator.onLine === false || offlineClients.has(event.clientId))) {
     event.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;
@@ -531,6 +538,10 @@ self.addEventListener('fetch', function (event) {
         return res;
       })
       .catch(function () {
+        if (req.mode === 'navigate' && event.resultingClientId) {
+          offlineClients.add(event.resultingClientId);
+          if (offlineClients.size > 24) offlineClients.delete(offlineClients.values().next().value);
+        }
         return caches.match(req).then(function (cached) {
           if (cached) return cached;
           if (req.mode === 'navigate') {

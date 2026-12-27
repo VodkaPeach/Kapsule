@@ -176,6 +176,8 @@ require('../../assets/writing-variables.js');
 require('../../assets/writing-render.js');
 require('../../assets/writing-dynamic.js');
 require('../../assets/writing-scenarios.js');
+require('../../assets/workbench.js');
+require('../../assets/workbench-images.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

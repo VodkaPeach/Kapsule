@@ -14,6 +14,24 @@
   const token = (kind, key) => kind + '/' + key;
   const adapters = new Map();
   const hash = (row) => window.WorkspaceIO.fingerprint(row);
+  function bookmarkFilter(d) {
+    const rows = new Map();
+    for (const [k, values] of [
+      ['entries', d.entries],
+      ['usages', d.usages],
+      ['revisions', d.texts]
+    ])
+      rows.set(k, new Map(values.map((v) => [v.id, v])));
+    return ({ target: t, position }) => {
+      const v = rows.get(t.kind)?.get(t.id);
+      return (
+        !position &&
+        t.area === 'writing' &&
+        !!v &&
+        (t.kind === 'revisions' ? t.owner === v.entryId : !t.owner)
+      );
+    };
+  }
   function parseFile(d) {
     const keys = [
       'type',
@@ -32,6 +50,7 @@
       'taskId',
       'task',
       'feedback',
+      'sharedBookmarks',
       ...Object.keys(names)
     ];
     for (const k of Object.keys(d)) check(keys.includes(k), '不支持的交换范围 · ' + k);
@@ -74,6 +93,11 @@
           check(selected.has(k === 'entries' ? row.id : row.entryId), '内容超出所选条目范围');
       }
     }
+    if (d.sharedBookmarks !== undefined) {
+      check(d.mode === 'full' && !d.taskId && window.KapsuleWorkbench, '共享书签仅支持完整范围文件');
+      window.KapsuleWorkbench.validateBookmarks(d.sharedBookmarks);
+      check(d.sharedBookmarks.every(bookmarkFilter(d)), '共享书签超出文案范围');
+    }
     return d;
   }
   function exportFile(p, opt = {}) {
@@ -111,6 +135,10 @@
       baseline: {}
     };
     for (const k of Object.keys(names)) for (const row of d[k]) d.baseline[token(k, row.id)] = hash(row);
+    if (opt.sharedBookmarks && p.workbench?.bookmarks?.length) {
+      const marks = p.workbench.bookmarks.filter(bookmarkFilter(d));
+      if (marks.length) d.sharedBookmarks = marks;
+    }
     return structuredClone(d);
   }
   function deltaFile(p, opt) {
@@ -131,6 +159,7 @@
       }
     }
     file.mode = 'delta';
+    delete file.sharedBookmarks;
     file.delete = {};
     for (const k of Object.keys(names)) {
       const keep = new Set(file[k].map((v) => v.id));
@@ -319,6 +348,29 @@
           reason: '请在库内检查引用后手动处理。导入不会删除文案或历史'
         });
     G.acceptFeedback?.({ t, d, opt, add, ensureBatch });
+    const bookmarks = [];
+    if (d.sharedBookmarks?.length) {
+      const existing = new Map((p.workbench?.bookmarks || []).map((x) => [x.id, x]));
+      const ignored = new Set(rows.filter((v) => !v.selected).map((v) => v.key));
+      for (const mark of d.sharedBookmarks) {
+        const next = structuredClone(mark),
+          target = next.target;
+        const kind = target.kind === 'revisions' ? 'texts' : target.kind;
+        const skippedTarget = ignored.has(token(kind, target.id));
+        if (kind === 'texts') target.id = mapped.get(target.id);
+        const old = existing.get(mark.id);
+        if (old && X.canonical(old) === X.canonical(next)) continue;
+        const reason = old
+          ? '保留同一标识的本地书签'
+          : skippedTarget || !target.id || !idx[target.kind].has(target.id)
+            ? '对应目标未接收'
+            : '';
+        add('bookmarks', mark, old, next, () => bookmarks.push(next), {
+          label: '共享书签 · ' + mark.name,
+          reason
+        });
+      }
+    }
     const accepted = rows.filter((row) => row.selected);
     const counts = {
       接收: accepted.length,
@@ -334,6 +386,12 @@
         p.exchange || { source: opt.targetSource || X.uid(), links: [], pending: [], records: [] }
       )
     };
+    if (bookmarks.length)
+      result.workbench = {
+        version: 1,
+        ...p.workbench,
+        bookmarks: [...(p.workbench?.bookmarks || []), ...bookmarks]
+      };
     if (accepted.length) {
       G.validate(result);
       if (d.source) {
@@ -346,6 +404,7 @@
         const exported = exportFile(result);
         const materialRows = new Map(exported.materials.map((v) => [v.id, v]));
         for (const v of accepted) {
+          if (v.kind === 'bookmarks') continue;
           const key = v.kind === 'texts' ? mapped.get(v.id) : v.id;
           const digest = exported.baseline[token(v.kind, key)];
           if (!digest) continue;

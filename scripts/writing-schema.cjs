@@ -188,11 +188,12 @@ const fields = {
 };
 const keys = ['entries', 'usages', 'texts', 'materials'];
 if (!props.workspace.enum.includes('writing')) props.workspace.enum.push('writing');
-schema.allOf = schema.allOf.filter((c) => c.if.properties.workspace.const !== 'writing');
+schema.allOf = schema.allOf.filter((c) => c.if?.properties?.workspace?.const !== 'writing');
 for (const [key, def] of Object.entries(fields)) {
   props[key] = def;
   if (keys.includes(key)) props.delete.properties[key] = ids;
   for (const rule of schema.allOf) {
+    if (!rule.if?.properties?.workspace) continue;
     rule.then.properties[key] = false;
     if (keys.includes(key)) rule.then.properties.delete.properties[key] = false;
   }
@@ -213,6 +214,7 @@ const common = [
   'source',
   'delete',
   'baseline',
+  'sharedBookmarks',
   'taskId'
 ];
 schema.allOf.push({

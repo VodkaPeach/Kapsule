@@ -894,12 +894,15 @@
       instances: state.instances,
       edges: state.edges,
       progression: state.progression, economy: state.economy, behavior: state.behavior, uiDesign: state.uiDesign,
-      levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
+      workbench: state.workbench, levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
     }) };
   }
 
-  function pushHistory() {
-    history.past.push(snapshotData());
+  function pushHistory(local) {
+    const before = snapshotData();
+    // Local bookmark moves are reversible in this session only. Never serialize personal state.
+    if (local?.undo && local.redo) before.local = local;
+    history.past.push(before);
     if (history.past.length > MAX_HISTORY) history.past.shift();
     history.future = [];
     updateHistoryButtons();
@@ -922,6 +925,8 @@
     state.behavior = snap.behavior;
     state.uiDesign = snap.uiDesign;
     state.writing = snap.writing;
+    if (snap.workbench) state.workbench = snap.workbench;
+    else delete state.workbench;
     if (snap.exchange) state.exchange = snap.exchange;
     else delete state.exchange;
     clearClosureViolation();
@@ -933,16 +938,20 @@
   function undo() {
     if (historyPaused) return;
     if (history.past.length === 0) return;
-    history.future.push(snapshotData());
-    restoreSnapshot(history.past.pop());
+    const snap = history.past.pop();
+    history.future.push({ ...snapshotData(), local: snap.local });
+    snap.local?.undo();
+    restoreSnapshot(snap);
     showToast('已撤销');
   }
 
   function redo() {
     if (historyPaused) return;
     if (history.future.length === 0) return;
-    history.past.push(snapshotData());
-    restoreSnapshot(history.future.pop());
+    const snap = history.future.pop();
+    history.past.push({ ...snapshotData(), local: snap.local });
+    snap.local?.redo();
+    restoreSnapshot(snap);
     showToast('已重做');
   }
 
@@ -4398,6 +4407,18 @@
     'selectedNodeIds selectedEdgeId selectedSystemId activeTab collapsed locations snapToGrid activeRelationTypeId',
     'poolGroupFilter poolSearch canvasGroupFilter canvasRelationFilter');
   const workspace = window.createWorkspaces({
+    editProject(patch, local) {
+      if (historyPaused) {
+        alert('请先结束关卡走查，再修改工程。');
+        return false;
+      }
+      pushHistory(local);
+      Object.assign(state, patch);
+      local?.redo();
+      persistState();
+      renderAll();
+      return true;
+    },
     graph: {
       leave() {
         for (const cancel of cancelGraphGestures) cancel();

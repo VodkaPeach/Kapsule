@@ -22,10 +22,10 @@ async function run(root) {
     const p = await fresh();
     await upload(p, base);
     await p.getByText(/已打开工程文件/).waitFor();
-    const v10 = await download(p),
+    const v11 = await download(p),
       a = await load(zip);
-    assert.deepEqual(await download(a), v10);
-    const { uiDesign, ...rest } = v10;
+    assert.deepEqual(await download(a), v11);
+    const { uiDesign, ...rest } = v11;
     const plans = base.controls?.plans || [];
     assert.equal(uiDesign.uiPlans.length, plans.length);
     assert.equal(uiDesign.gameScenes.length, plans.reduce((total,p)=>total+p.scenes.length,0));
@@ -38,7 +38,7 @@ async function run(root) {
     }
     assert.deepEqual(rest, {
       ...base,
-      version: 10,
+      version: 11,
       writing: await p.evaluate(() => GW.empty()),
       progression: await p.evaluate(() => PG.empty()),
       economy: await p.evaluate(() => EC.empty()),
@@ -131,7 +131,7 @@ async function run(root) {
     assert.equal(changed.cycle.phases.length, 5);
     assert.equal(changed.cycle.loops[1].phases[0], changed.cycle.phases[2].id);
     for (const k of ['items', 'instances', 'edges', 'systems', 'relationTypes', 'controls'])
-      assert.deepEqual(changed[k], v10[k]);
+      assert.deepEqual(changed[k], v11[k]);
     await incoming(p, patch, true);
     assert.deepEqual(await download(p), changed);
     const zipEvent = p.waitForEvent('download');
@@ -150,7 +150,7 @@ async function run(root) {
       'PASS workspace v1 shared phase, manual layout, scoped export, delta, repeated input and offline recovery'
     );
     const owner = base.items.find((i) => base.instances.filter((n) => n.capsuleId === i.id).length > 1);
-    const data = structuredClone(v10),
+    const data = structuredClone(v11),
       c = data.cycle;
     c.phases = ['开始', '抉择', '回收', '成长', '中断'].map((name, i) => ({
       name,
@@ -246,7 +246,7 @@ async function run(root) {
     assert.match(await a.textContent('#cycle-tools'), /已完成一轮/);
     const updated = await download(a);
     assert.deepEqual(updated.cycle, c);
-    assert.deepEqual(updated.snapshots[0].data, v10);
+    assert.deepEqual(updated.snapshots[0].data, v11);
     const saved = await save('archive-as');
     await a.context().close();
     const b = await load(saved);

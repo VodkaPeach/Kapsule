@@ -122,7 +122,17 @@ async function run(p) {
   await p.fill('dialog[open] [name=alpha]', '62');
   await p.click(ok);
   assert.equal(await p.getAttribute('#ui-board > svg[opacity]', 'opacity'), '0.62');
+  // Independent uploads keep independent identities, even if byte-identical.
   await file(p, button('icon', '#ui-right'));
+  await p.waitForSelector(map + ' image');
+  assert.equal(Object.keys((await state(p)).controls.media).length, 3);
+  await p.click('#btn-undo');
+  await p.click('#ia-project');
+  await p.click('[data-tool=media]');
+  await p.locator('[data-image]').filter({hasText:'试排.png'}).click();
+  await p.click('[data-attach=selection]');
+  await p.waitForFunction(()=>document.querySelectorAll('[data-pic-visit]').length === 2);
+  await p.click('#ia-close');
   await p.waitForSelector(map + ' image');
   const active = await state(p),
     surface = active.uiDesign.uiPlans[0];

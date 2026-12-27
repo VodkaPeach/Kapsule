@@ -127,7 +127,7 @@ async function sample(p) {
   await nav(p);
   assert.equal((await summary(p)).net, 155);
   const exported = await download(p);
-  assert.equal(exported.version, 10);
+  assert.equal(exported.version, 11);
   assert.equal(exported.economy.ecModels.length, 1);
   assert.deepEqual(exported.economy.ecStocks, d.ecStocks);
   assert.deepEqual(exported.progression, s.progression);

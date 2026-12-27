@@ -131,8 +131,6 @@
           const req = role(r, d.groups);
           candidates = candidates.filter((a) => role(a, local.groups) === req);
         }
-        if (k === 'media' && !id && !opt.copy && r.data)
-          id = local.media.find((a) => a.data === r.data && !used.has(a.id))?.id;
         const selectable = [
           ...X.selectEconomy,
           'groups',
@@ -177,9 +175,7 @@
           id = selection === '@new' || !selection ? null : selection;
         }
         if (!id) {
-          if (k === 'levelMedia' && r.data && !opt.copy)
-            id = local[k].find((a) => a.data === r.data && !used.has(a.id))?.id;
-          id = id || opt.created?.[t] || uid();
+          id = opt.created?.[t] || uid();
           if (opt.created) opt.created[t] = id;
         }
         check(validId(id), '目标标识无效');
