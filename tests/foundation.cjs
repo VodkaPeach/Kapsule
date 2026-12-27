@@ -604,8 +604,13 @@ async function installed(manifestId) {
     const hud = await app.evaluate(() => K.projectView.get().uiDesign);
     await saved(app);
     await app.close();
+    const failures = [];
+    context.on('requestfailed', request => {
+      if (/\.(js|css)$/.test(request.url())) failures.push(request.url());
+    });
     await context.setOffline(true);
     const reopened = await launch();
+    assert.deepEqual(failures, [], '断网页面应直接读取已安装的脚本和样式');
     assert.equal(await reopened.inputValue(title), '独立窗口');
     await reopened.click('#ia-search');
     await reopened.fill('#ia-query','jiabansousuo');
@@ -758,6 +763,41 @@ async function installed(manifestId) {
     await writeFailures(reopened);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);
     console.log('PASS installed standalone PWA offline launch, edits, error states and recovery');
+
+    await reopened.click('#ia-search');
+    await reopened.click('#ia-mark-new');
+    await reopened.fill('#ia-mark-name','离线巡检');
+    await reopened.click('#ia-mark-save');
+    reopened.once('dialog',d=>d.accept());
+    await reopened.click('[data-mark=share]');
+    await reopened.click('#ia-close');
+    await reopened.click('#ia-project');
+    await reopened.click('[data-tool=media]');
+    const wait = reopened.waitForEvent('filechooser');
+    await reopened.click('#ia-image-upload');
+    const image = await reopened.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
+    await (await wait).setFiles({name:'离线图片.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
+    await reopened.waitForSelector('#ia-image-save');
+    await reopened.click('#ia-home');
+    await reopened.click('[data-tool=templates]');
+    await reopened.waitForSelector('#ia-template-results[data-ready=true]');
+    await reopened.locator('[data-template]').filter({hasText:'货舱掩体'}).first().click();
+    await reopened.waitForSelector('.ia-kit-preview svg');
+    await reopened.click('#ia-close');
+    await saved(reopened);
+    await reopened.close();
+    const again = await launch();
+    const check = await again.evaluate(()=>{
+      const w=K.projectView.get().workbench;
+      return [w.bookmarks[0].name,w.images[0].name];
+    });
+    assert.deepEqual(check,['离线巡检','离线图片.png']);
+    await again.click('#ia-search');
+    await again.fill('#ia-query','离线巡检');
+    await again.locator('[data-hit]').filter({hasText:'离线巡检'}).first().click();
+    await again.waitForSelector('#level-area:visible');
+    assert.deepEqual(failures, []);
+    console.log('PASS 断网时共享书签、上传图片和预览工程模板，关闭应用后再次断网启动并定位');
   } finally {
     try {
       await context.setOffline(false);
