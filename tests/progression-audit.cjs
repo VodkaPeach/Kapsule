@@ -156,7 +156,11 @@ function scene(opt = {}) {
   const edited = find('growthChecks', 'left');
   edited.compare = 'lt';
   const conflict = X.preview(s, delta);
-  assert(conflict.conflicts.some((v) => v.label.includes('compare')));
+  const targetField = X.token(X.token('growthChecks', 'left'), 'compare');
+  const mismatch = conflict.conflicts.find((v) => v.t === targetField);
+  assert.match(mismatch.label, /成长预期.*比较/);
+  assert.equal(mismatch.before, 'lt');
+  assert.equal(mismatch.after, 'gte');
   assert.throws(() => X.commitData(s, conflict), /确认/);
   const partial = { ...P.deltaSample(), growthCosts: [], delete: { growthPaths: ['rescue'] } };
   const lost = X.preview(s, partial);

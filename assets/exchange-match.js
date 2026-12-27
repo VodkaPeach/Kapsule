@@ -147,7 +147,7 @@
           'media'
         ].includes(k);
         const similar = candidates.filter((a) => name(a) === name(r) && !used.has(a.id));
-        if (selectable && !fixed && !opt.copy && !opt.behaviorTask && (!id || find(k, id))) {
+        if (selectable && !fixed && !opt.copy && !opt.behaviorTask && !opt.growthTask && (!id || find(k, id))) {
           const incompatible =
             k === 'items' && local.items.some((a) => name(a) === name(r) && !candidates.includes(a));
           let suggestion = id;

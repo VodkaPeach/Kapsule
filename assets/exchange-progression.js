@@ -7,6 +7,7 @@
   // A missing external target keeps the original reference, never a looser condition.
   function prepareProgression(d) {
     check(!d.delete?.items?.length && !d.delete?.groups?.length, '成长文件不能删除共享胶囊或分组');
+    P.prepareScope(d);
     const refs = new Set();
     if (d.growthRefs !== undefined) {
       check(Array.isArray(d.growthRefs), 'growthRefs 应为列表');
@@ -36,8 +37,7 @@
         }
     }
     if (d.mode === 'full') {
-      if (d.scope !== 'all' && d.scope !== 'selection')
-        check(d[d.scope].length, '请选择' + P.labels[d.scope]);
+      if (keys.includes(d.scope)) check(d[d.scope].length, '请选择' + P.labels[d.scope]);
       const paths = new Set(
         d.growthPaths.filter((p) => p.purpose !== 'active' && !p.at).map((p) => p.itemId)
       );
@@ -146,7 +146,7 @@
     const { out, d, included, opt } = c;
     if (!out.growthGraphs?.length && !out.growthItems?.length && !keys.some((k) => out[k].length)) return;
     if (d.workspace === 'progression' && opt.mode === 'replace' && d.scope === 'growthGraphs') {
-      const within = P.dependents(out, { growthGraphs: included.growthGraphs });
+      const within = P.dependents(out, { growthGraphs: P.replaceGraphs(c) });
       for (const k of keys) for (const id of within[k] || []) if (!included[k].has(id)) remove[k].add(id);
     }
     P.dependents(out, remove);
@@ -199,6 +199,7 @@
   function finishProgression(c) {
     if (c.d.workspace !== 'progression') return;
     const a = P.index(c.out);
+    const occupied = new Set(c.m.original.growthItems.map((n) => n.graphId));
     for (const g of c.out.growthGraphs) {
       const rows = a.nodes(g.id);
       const moving = new Set(
@@ -206,7 +207,12 @@
           .filter(
             (n) =>
               c.included.growthItems.has(n.id) &&
-              (c.opt.layout === 'reset' || !Number.isFinite(n.x) || !Number.isFinite(n.y))
+              ((c.opt.layout === 'reset' &&
+                (!c.growthReview?.focus || c.growthReview.focus.growthItems?.has(n.id))) ||
+                (!c.positions.growthItems.has(n.id) &&
+                  (c.opt.layout === 'new' || (occupied.has(g.id) && c.opt.layout !== 'file'))) ||
+                !Number.isFinite(n.x) ||
+                !Number.isFinite(n.y))
           )
           .map((n) => n.id)
       );
@@ -219,54 +225,7 @@
       }
     P.finishExtra?.(c);
   }
-  function exportProgression(a, scope, ids, opt, s) {
-    const out = {},
-      graphIds = new Set(ids);
-    const nodes = new Set(
-      scope === 'growthGraphs' ? a.growthItems.filter((n) => graphIds.has(n.graphId)).map((n) => n.id) : ids
-    );
-    const included = P.dependents(a, { growthItems: nodes });
-    if (scope !== 'growthGraphs') {
-      graphIds.clear();
-      for (const n of a.growthItems) if (nodes.has(n.id)) graphIds.add(n.graphId);
-    }
-    included.growthGraphs = graphIds;
-    if (scope === 'growthGraphs') P.dependents(a, included);
-    for (const k of keys) out[k] = a[k].filter((r) => scope === 'all' || included[k]?.has(r.id));
-    P.exportExtra?.(a, scope, ids, opt, s, out);
-    const index = P.index(a),
-      needed = new Set(),
-      hints = new Map();
-    const content = Object.fromEntries(keys.map((k) => [k, new Set(out[k].map((r) => r.id))]));
-    for (const k of keys)
-      for (const r of out[k]) {
-        if (k === 'growthEffects' && r.requirePathId && !content.growthPaths.has(r.requirePathId)) {
-          const key = r.requirePathId;
-          hints.set(token('growthPaths', key), {
-            kind: 'growthPaths',
-            id: key,
-            name: index.caption('growthPaths', key) || key
-          });
-        }
-        const t = P.target(k, r);
-        if (!t || !r[t[0]]) continue;
-        const [field, kind] = t,
-          key = r[field];
-        if (kind === 'items') needed.add(key);
-        else if (!content[kind]?.has(key))
-          hints.set(token(kind, key), { kind, id: key, name: index.caption(kind, key) || key });
-      }
-    for (const row of out.growthRuns || [])
-      for (const binding of row.bindings)
-        if (binding.kind === 'items' && index.items.has(binding.id)) needed.add(binding.id);
-    for (const key of needed)
-      for (const attr of index.items.get(key)?.attrs || [])
-        if (attr.type === 'capsule' && attr.value) needed.add(attr.value);
-    X.dependencies(out, a, needed, 'progression');
-    if (hints.size) out.growthRefs = [...hints.values()];
-    return out;
-  }
-  X.exporters.progression = exportProgression;
+  X.exporters.progression = P.exportScope;
   Object.assign(X, {
     prepareProgression,
     translateGrowth,

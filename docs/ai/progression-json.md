@@ -4,13 +4,13 @@
 
 ## 给 AI 的任务
 
-在「AI 规范」中复制生成要求。要引用当前胶囊时，勾选工程上下文，检查即将复制的标识和名称。文件由你转交，工作台不调用外部模型。以下任务可直接配合规范使用。
+需要限制改动时，在「AI 任务」里选操作、对象、字段与允许新增的集合，填写具体要求，复制文本或下载。需要通用规范时，在「AI 规范」中复制生成要求。要引用当前胶囊时，勾选工程上下文，检查即将复制的标识和名称。文件由你转交，工作台不调用外部模型。以下任务可直接配合规范使用。
 
 > 用现有的切割器、废金属胶囊画一张科技树。先研究基础工程学，再解锁图纸。制造切割器消耗 10 块废金属并取得装备。以获得装备为前置，开放深层货舱的探索资格。沿用我提供的来源和标识，保留手工布局。只输出工作区 JSON，缺少货舱时留下待解析的区域引用。
 
 ## 文件和身份
 
-沿用[工作区 JSON v1](workspace-json.md)，`type` 为 `kapsule-workspace`，`version` 为数字 1，`workspace` 为 `progression`。新设计选稳定的 `source`。完整内容用 `mode: "full"`，按 `scope` 交换全部 `all`、指定成长图 `growthGraphs`、成长项 `growthItems` 或选区 `selection`。对象在各自集合内按 `id` 唯一识别。跨图引用指向原成长项。两项即使用同一枚切割器胶囊也各有自己的 `id`。
+沿用[工作区 JSON v1](workspace-json.md)，`type` 为 `kapsule-workspace`，`version` 为数字 1，`workspace` 为 `progression`。新设计选稳定的 `source`。完整内容用 `mode: "full"`，按 `scope` 交换全部 `all`、指定成长图 `growthGraphs`、成长项 `growthItems`、选区 `selection` 或[其他局部范围](#按等级交换与审阅)。对象在各自集合内按 `id` 唯一识别。跨图引用指向原成长项。两项即使用同一枚切割器胶囊也各有自己的 `id`。
 
 | 集合 | 身份与内容 |
 | --- | --- |
@@ -125,3 +125,61 @@
 记录中的 `snapshotKeys` 表示同时保存了各步结果的身份对应关系。`growthReviews` 仅保存策划的处理选择，`stamp` 记录当时的检查依据，`status` 为 `confirmed` 或 `ignored`，`notes` 可写说明。恢复待处理时移除对应记录。生成设计增量时保留记录和处理决定，不凭空补写。
 
 搜索按起点、实际折扣和取得途径进行。默认不洗点、不假定收入。可以显式加入洗点规则以及一套从开局至结算的每局方案，中途只允许按规则取得、切换模拟对象、获得经验或升级。估算备款局数使用指定资源的启动资金除以每局收入并向上取整，每局收入不会记入余额。各资源分开计算，只有明确给出每种资源的换算权重才汇总消耗。最低启动资金按已验证的操作顺序衡量，逐种资源保持其他投入不变，计入余额前置、实付顺序与返还。
+
+## 按等级交换与审阅
+
+### 选定范围
+
+点「JSON」选择完整内容或比较基准。增量可以相对工程快照或上次同步的来源生成。默认后缀为 `.progression.json`。清单会列出所选对象、随附依赖和仅保留的引用。
+
+| `scope` | 选择方式 |
+| --- | --- |
+| `all` | 当前工程的成长工作区，包括工程模板、成长图快照和已保存的走查记录。个人模板和本机任务记录不随文件输出 |
+| `growthGraphs`、`growthBranches`、`growthZones` | 一张或多张成长图、从指定起点向下展开的分支、视觉分区 |
+| `selection`、`growthItems`、`growthLimits` | 当前选区、指定成长项、互斥组与成员 |
+| `growthRange` | 选择成长项、等级体系或曲线中的一种，起止等级都包含在内 |
+| `growthTracks`、`growthCurves`、`growthShared`、`growthStats` | 等级体系、曲线、共享规则、属性叠加规则 |
+| `growthRetentions`、`growthSettlements`、`growthRespecs`、`growthResets` | 保留、结算、洗点、重置规则 |
+| `growthProfiles`、`growthPlans`、`growthCases`、`growthRuns` | 走查起点、操作方案、验证用例、走查记录 |
+| `growthTemplates`、`growthVersions` | 成长模板和单张成长图的快照 |
+
+- `growthScope.focus` 以集合名为键，值是选中对象的标识数组。分支范围列出展开后的成长项，分区和互斥组同时列出成员。`growthRange` 只选择 `growthItems`、`growthTracks`、`growthCurves` 中的一种，另填整数 `from` 和 `to`。完整文件保留所属图、基础规则和计算所需的定义。导回已有对象时只默认接收区间内的改动。
+- `growthScope.dependencies` 默认 `necessary`，追溯必要的前置和计算依赖。`references` 尽量只带目标标识与名称，所属对象和运算必需的结构仍会随附。`extended` 带上前置所在的整张图。也可以手动添加其他图、成长项或共享定义。没有本地对应的外部目标保留原条件和待解析信息。
+- 已匹配的范围外依赖默认只读。完整工作区或指定的完整成长图可以选择替换，随附的前置图保留其他内容。增量只能合并。默认保留已有位置，把新增项放在空白处，也可采用文件排布或重新整理选中范围。删除须另行确认。
+
+### 一次只改一个等级
+
+先导入[沉船打捞](examples/full.progression.json)，再导入[逐级增量](examples/delta.edits.progression.json)。示例把氧气瓶第 4 级成本改为 9，潜水员第 25 级经验改为 910，在共享成本曲线第 5 级增加标记。每行有一个独立的修改位置。
+
+```json
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "mode": "delta",
+  "source": "kapsule-wreck-growth",
+  "growthEdits": [
+    { "kind": "growthCosts", "id": "bottle", "field": "overrides", "level": 4, "value": 9 }
+  ]
+}
+```
+
+- `growthEdits` 只用于增量。以 `kind`、`id`、`field`、`level` 定位，`level` 是实际等级。`growthCosts`、`growthEffects`、`growthTracks`、`growthRewards`、`growthCurves` 可修改 `overrides`。修改曲线本身还可以填写 `points` 的关键点数值、`values` 的表格值和 `markers` 的标记文字。
+- 移除单级覆盖、关键点或标记时写 `"clear": true` 并省略 `value`。表格必须保持连续，`values` 只能改已有等级。调整表格起点或长度时提供完整表格。同一列不能同时整列和逐级提交，同一格不能重复出现。
+- 其他单项用原集合和稳定的 `id` 修改。取得途径、条件、效果、结算规则、验证用例和单步预期均可独立提交。省略的对象和字段保持原样。局部数值覆盖写在使用方，改共享曲线前先核对全部使用方和已有覆盖。
+- 同步基准按字段和等级比较。本地改第 3 级、外部改第 5 级可合并。双方改同一格且值不同，或不能可靠判断原值，预览会要求确认。保留工作台生成的基准，不自行编造。
+
+### 本机任务
+
+1. 在沉船示例中选「AI 任务 → 调整逐级经验」，选择「潜水员等级」和 20–50 级。任务文本含要求、允许修改的字段、当前设计与返回结构。分析路线只接收文字报告。
+2. 自行把文本交给 AI。修改任务只返回一个 `mode: "delta"` 的工作区对象，原样保留 `source` 和 `growthTaskId`，沿用原标识。只调整经验时，逐级填写 `growthTracks` 的 `overrides`，数值必须为正。省略 `baseline`、`growthScope` 和未改字段。
+3. 回到生成任务的工程和浏览器，选原任务的「审阅回传」，粘贴或选择文件。工作台按本机保存的原范围和基准核对。普通导入遇到任务标识也会查找原记录。删除任务记录或清除该浏览器数据后，无法再核对该任务。
+4. 第 15 级、30 级奖励和共享曲线等越界改动单列并默认排除。可按级别、分支、改动类型和字段筛选，批量选择仅接收范围内的内容。扩大范围须逐项选择并确认。共享定义和删除另行核对。漏选新途径所需的前置、成本或所属对象时不能写入。
+5. 对照图、数值差额和曲线。先处理冲突并核对使用方，点「写入前验证」。可对照新增和解决的问题、路线、关键成本和原步骤用例，也可以在候选设计中走查。取消保留原工程，确认导入前自动保存工程快照，整次导入可一次撤销。
+
+### 模板与快照
+
+导入[研究图纸模板](examples/minimal.library.progression.json)，或先导入[完整示例](examples/full.library.progression.json)再试[更新模板说明与快照名](examples/delta.library.progression.json)。
+
+- `growthTemplates` 和 `growthVersions` 都使用 `id`、`name`、`description`、`created`、`file`、`bindings`。时间以毫秒记录。`file` 是工作台生成的无嵌套历史的完整范围文件，快照只保存一张完整图。每条身份对应的 `kind`、`key` 指向归档内的对象，`id` 对应当前工程，失去对应时可为空。只修改名称或说明时，省略保存的文件和对应关系。
+- 工程模板复用当前胶囊。个人模板只保存在当前浏览器，跨工程使用时须选择新建或明确对应。共享曲线、体系和规则可以沿用或复制。恢复成长图前自动保存本图备份，默认保留当前胶囊的属性。共享曲线等已变动时，恢复设计采用快照副本，避免覆盖其他图正在使用的定义。

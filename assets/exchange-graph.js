@@ -87,7 +87,7 @@
       }
     const source = s.exchange?.source || opt.source;
     const baseline = {};
-    for (const k of X.kinds) for (const r of part[k] || []) baseline[token(k, r.id)] = baseOf(r);
+    for (const k of X.kinds) for (const r of part[k] || []) baseline[token(k, r.id)] = baseOf(r, k);
     return {
       ...X.defaults,
       workspace: w,

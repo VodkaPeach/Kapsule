@@ -11,8 +11,7 @@
     machines: '指定状态图',
     behaviorInputs: '指定事件或参数',
     levels: '指定关卡',
-    growthGraphs: '指定成长图',
-    growthItems: '指定成长项',
+    ...window.PG.exchangeScopes,
     routes: '路线',
     generators: '生成器',
     triggers: '事件链',
@@ -81,7 +80,8 @@
         if (['all', 'levels'].includes(scope) && (a.versions.length || a.runs.length))
           fields += box('history', '包含关卡快照、历史胶囊定义和走查记录', opt.history);
       }
-      if (!['all', 'selection'].includes(scope))
+      if (w === 'progression') fields += window.PG.scopeOptions(a, opt);
+      else if (!['all', 'selection'].includes(scope))
         fields += a[scope].length
           ? list(a[scope], 'ids', opt.ids)
           : '<p>还没有可选的' + (X.labels[scope] || scopes[scope]) + '。</p>';
@@ -108,6 +108,7 @@
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
+        if (w === 'progression') fields += window.PG.scopeManifest(a, data, opt, state);
         if (w === 'behavior' && !basis) {
           const omitted = a.states.length - data.states.length;
           const offered = opt.excludeCapsules?.length ? X.exportData(state, w, {...opt, excludeCapsules: []}).items : data.items;
@@ -128,6 +129,7 @@
               '</div>';
         }
         const counts = X.kinds.filter((k) => data[k]?.length).map((k) => X.labels[k] + ' ' + data[k].length);
+        if (data.growthEdits?.length) counts.push('逐级修改 ' + data.growthEdits.length);
         if (basis) counts.push('删除 ' + Object.values(data.delete).flat().length);
         src = JSON.stringify(data, null, 2);
         message = counts.join(' · ') + '　' + bytes(src);
@@ -167,6 +169,7 @@
           s.w = el.value;
           return X.ui.export(s);
         }
+        if (w === 'progression' && window.PG.scopeChange(body, opt, el)) return render();
         if (w === 'level' && window.LD.scopeUI.change(opt, el)) return render();
         if (w === 'behavior' && key === 'capsules') {
           opt.expandCapsules = true;
@@ -175,6 +178,7 @@
         }
         if (key === 'scope') {
           if (w === 'behavior') opt.excludeCapsules = [];
+          if (w === 'progression') opt.extra = {};
           if (w === 'level') window.LD.scopeUI.clear(opt);
           opt.scope = el.value;
           opt.ids =
@@ -183,6 +187,8 @@
                 ? host.level().ids
                 : w === 'progression' ? host.progression().ids
                 : w === 'behavior' ? host.behavior().ids : host.selection()
+              : w === 'progression' && opt.scope === 'growthGraphs' && host.progression().id ? [host.progression().id]
+              : w === 'progression' && ['growthItems', 'growthBranches'].includes(opt.scope) ? host.progression().ids
               : w === 'behavior' && host.behavior()[opt.scope] ? [host.behavior()[opt.scope]]
               : w === 'level' && opt.scope === 'levels' && host.level().id
                 ? [host.level().id]

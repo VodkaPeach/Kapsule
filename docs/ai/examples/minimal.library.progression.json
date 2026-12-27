@@ -1,0 +1,126 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "source": "blueprint-example",
+  "workspace": "progression",
+  "scope": "growthTemplates",
+  "mode": "full",
+  "growthTemplates": [
+    {
+      "id": "blueprint",
+      "description": "先研究基础工程学，再解锁图纸",
+      "created": 1798329600000,
+      "name": "研究图纸",
+      "file": {
+        "type": "kapsule-workspace",
+        "version": 1,
+        "workspace": "progression",
+        "name": "潜水研究",
+        "scope": "growthGraphs",
+        "mode": "full",
+        "source": "growth-archive-example",
+        "growthScope": {
+          "focus": {
+            "growthGraphs": [
+              "tech"
+            ]
+          },
+          "dependencies": "necessary"
+        },
+        "growthGraphs": [
+          {
+            "id": "tech",
+            "description": "",
+            "tags": [],
+            "folder": "",
+            "status": "draft",
+            "favorite": false,
+            "updated": 0,
+            "name": "科技树"
+          }
+        ],
+        "growthItems": [
+          {
+            "id": "study",
+            "capsuleId": "",
+            "notes": "",
+            "locked": false,
+            "art": "basics",
+            "name": "基础工程学",
+            "graphId": "tech",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "plan",
+            "capsuleId": "",
+            "notes": "",
+            "locked": false,
+            "art": "",
+            "name": "切割器图纸",
+            "graphId": "tech",
+            "x": 264,
+            "y": 0
+          }
+        ],
+        "growthPaths": [
+          {
+            "id": "study",
+            "name": "默认途径",
+            "mode": "manual",
+            "notes": "",
+            "itemId": "study"
+          },
+          {
+            "id": "plan",
+            "name": "默认途径",
+            "mode": "manual",
+            "notes": "",
+            "itemId": "plan"
+          }
+        ],
+        "growthConditions": [
+          {
+            "id": "requires-study",
+            "kind": "item",
+            "amount": 1,
+            "pathId": "plan",
+            "targetId": "study"
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "kind": "growthGraphs",
+          "key": "tech",
+          "id": "tech"
+        },
+        {
+          "kind": "growthItems",
+          "key": "study",
+          "id": "study"
+        },
+        {
+          "kind": "growthItems",
+          "key": "plan",
+          "id": "plan"
+        },
+        {
+          "kind": "growthPaths",
+          "key": "study",
+          "id": "study"
+        },
+        {
+          "kind": "growthPaths",
+          "key": "plan",
+          "id": "plan"
+        },
+        {
+          "kind": "growthConditions",
+          "key": "requires-study",
+          "id": "requires-study"
+        }
+      ]
+    }
+  ]
+}

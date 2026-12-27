@@ -99,9 +99,6 @@ window.PG.module(function progressionRules() {
     rows.growthZones = d.growthZones.filter((r) => zones.has(r.id) || r.graphId === graphId);
     if (graphId) rows.growthBookmarks = d.growthBookmarks.filter((b) => b.graphId === graphId);
   }
-  P.exportExtra = (a, scope, ids, opt, s, out) => {
-    if (scope === 'selection' || scope === 'growthItems') sharedGroups(a, out);
-  };
   P.copyExtras = (d, rows, graphId) => {
     sharedGroups(d, rows, graphId);
     for (const k of ['growthLimits', 'growthZones', 'growthBookmarks']) rows[k] = structuredClone(rows[k]);

@@ -1,0 +1,30 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "kapsule-wreck-growth",
+  "mode": "delta",
+  "growthEdits": [
+    {
+      "kind": "growthCosts",
+      "id": "bottle",
+      "field": "overrides",
+      "level": 4,
+      "value": 9
+    },
+    {
+      "kind": "growthTracks",
+      "id": "diver",
+      "field": "overrides",
+      "level": 25,
+      "value": 910
+    },
+    {
+      "kind": "growthCurves",
+      "id": "metal-cost",
+      "field": "markers",
+      "level": 5,
+      "value": "耐压配件"
+    }
+  ]
+}

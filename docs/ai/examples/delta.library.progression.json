@@ -1,0 +1,20 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "progression",
+  "source": "growth-archive-example",
+  "mode": "delta",
+  "scope": "all",
+  "growthTemplates": [
+    {
+      "id": "blueprint",
+      "description": "用于制作切割器的前置研究"
+    }
+  ],
+  "growthVersions": [
+    {
+      "id": "initial",
+      "name": "初版制造路线"
+    }
+  ]
+}

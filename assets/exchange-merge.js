@@ -4,7 +4,7 @@
   const canUnset = (k) => X.level.includes(k) || X.progression.includes(k) || X.economy.includes(k) || X.behavior.includes(k);
   const { copy, uid, kinds, check, token, labels, name, canonical, fingerprint } = X;
   const nested = ['bindings', 'scenes', 'nodes', 'combos'];
-  function baseOf(r) {
+  function baseOf(r, kind) {
     const result = Object.fromEntries(
       Object.entries(r)
         .filter(([, v]) => v !== undefined)
@@ -16,6 +16,7 @@
         for (const [field, value] of Object.entries(a))
           if (value !== undefined) result[token([key, a.id], field)] = fingerprint(value);
       }
+    if (X.progression.includes(kind)) window.PG.markCells(result, kind, r);
     return result;
   }
   // Plan-local IDs let independent edits to different controls or bindings commute.
@@ -106,11 +107,13 @@
     let link = hit.link;
     const known = link && !hit.changed && !link.reference;
     const baseline = (m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
-    const title = labels[k] + ' · ' + (name(prev) || name(r)),
+    const title = labels[k] + ' · ' + (prev && X.progression.includes(k)
+      ? window.PG.rowTitle(ctx.growthIndex ??= window.PG.index(ctx.s), k, prev)
+      : name(prev) || name(r)),
       next = copy(prev || { id });
     const unset = canUnset(k) ? incoming.unset || [] : [];
     if (canUnset(k)) delete incoming.unset;
-    const stamp = baseOf(incoming);
+    const stamp = baseOf(incoming, k);
     for (const key of unset) stamp[key] = fingerprint(undefined);
     if (!prev && !hit.forked && (known || (m.same && ctx.d.baseline?.[t]))) {
       if (Object.keys(stamp).every((key) => baseline[key] === stamp[key])) {
@@ -155,12 +158,14 @@
         }
     }
     const previous = !!(known || (m.same && id === r.id));
+    if (X.progression.includes(k))
+      window.PG.mergeCells(ctx, k, r, incoming, prev, next, baseline, stamp, title);
     for (const [key, v] of Object.entries(incoming)) {
       if (key === 'id' || v === undefined) continue;
       if (prev) {
         if ((X.behavior.includes(k) && X.behaviorLayout.includes(key)) || (!X.level.includes(k) && ['x', 'y'].includes(key)) || (X.level.includes(k) && key === 'node')) {
           if (opt.layout !== 'file') continue;
-          if (!opt.behaviorTask) {
+          if (!opt.behaviorTask && !opt.growthTask) {
             next[key] = v;
             continue;
           }
@@ -187,7 +192,7 @@
         }
         if (
           (diverged || (!previous && !['groups', 'relationTypes', 'items', 'media'].includes(k))) &&
-          !conflict(ctx, token(t, key), title + ' · ' + (fields[key] || key), prev[key], v)
+          !conflict(ctx, token(t, key), title + ' · ' + (X.progression.includes(k) ? window.PG.fieldLabel(k, key) : fields[key] || key), prev[key], v)
         )
           continue;
       }
@@ -198,7 +203,7 @@
       if (!prev || !Object.hasOwn(prev, key) || baseline[key] === stamp[key]) continue;
       if (
         baseline[key] !== fingerprint(prev[key]) &&
-        !conflict(ctx, token(t, key), title + ' · ' + (fields[key] || key), prev[key], '移除覆盖')
+        !conflict(ctx, token(t, key), title + ' · ' + (X.progression.includes(k) ? window.PG.fieldLabel(k, key) : fields[key] || key), prev[key], '移除覆盖')
       )
         continue;
       delete next[key];
@@ -219,6 +224,7 @@
         (ctx.d.workspace === 'level' && k === 'items' && ctx.included.objects.size)
       )
         ctx.conflicts.at(-1).split = t;
+      if (ctx.growthReview) Object.assign(ctx.conflicts.at(-1), { sharedUsers: [...new Set(users)], title });
       X.economyConflict?.(ctx, k, prev, next);
       if (ctx.d.workspace === 'level' && k === 'items') {
         const f = ctx.conflicts.at(-1);
@@ -245,7 +251,7 @@
     delete link.reference;
     link.workspace = ctx.d.workspace;
     link.external ??= {};
-    for (const [key, hash] of Object.entries(baseOf(r)))
+    for (const [key, hash] of Object.entries(baseOf(r, k)))
       if (hash !== stamp[key]) link.external[key] = hash;
       else delete link.external[key];
     if (!prev) ctx.out[k].push(next);
@@ -272,14 +278,14 @@
               key,
               id,
               workspace: d.workspace,
-              base: baseOf(local),
-              synced: baseOf(local)
+              base: baseOf(local, k),
+              synced: baseOf(local, k)
             });
         }
         if (['level', 'progression', 'economy', 'behavior'].includes(d.workspace)) {
           const local = m.original[k].find((r) => r.id === id);
           const baseline = (m.same && d.baseline?.[token(k, key)]) || m.link(k, key)?.synced;
-          if (local && baseline && canonical(baseOf(local)) !== canonical(baseline)) {
+          if (local && baseline && canonical(baseOf(local, k)) !== canonical(baseline)) {
             ctx.owner = token(k, key);
             if (
               !conflict(
@@ -312,6 +318,7 @@
         for (const k of keys) for (const r of out[k]) if (!included[k].has(r.id)) remove[k].add(r.id);
       } else {
         for (const r of d[d.scope]) {
+          if (d.scope === 'growthGraphs' && d.growthScope && !d.growthScope.focus.growthGraphs.includes(r.id)) continue;
           const hit = m.hits.get(token(d.scope, r.id));
           if (!hit.local) ctx.problems.push('请选择要替换的' + labels[d.scope]);
         }
@@ -406,6 +413,12 @@
   }
   function preview(state, raw, opt = {}) {
     const d = X.parse(raw);
+    if (opt.growthTask || d.growthTaskId) window.PG.checkTask(state, d, opt);
+    if (d.workspace === 'progression' && (opt.growthReview || opt.growthTask || d.growthScope))
+      return window.PG.reviewGrowth(state, d, opt, (review) => compose(state, d, opt, raw, review));
+    return compose(state, d, opt, raw);
+  }
+  function compose(state, d, opt, raw, growthReview) {
     const blocked = d.taskId || opt.behaviorTask ? window.SB.restrict(state, d, opt) : null;
     if (d.placements?.length) {
       const settings = { ...opt, created: opt.created || {} };
@@ -426,10 +439,12 @@
     const m = X.match(s, d, opt),
       out = m.local;
     if (d.mode === 'delta' && opt.mode === 'replace') throw Error('增量只能合并到已有工程');
+    if (growthReview) window.PG.selectGrowth(growthReview, d, m, opt);
     const kept = opt.omit ? window.LD.omitRows(d, m, opt) : [];
     const external = d.workspace === 'level' ? window.LD.holdMissing(d, m, exchange, opt) : null;
     m.original = copy(out);
     const included = Object.fromEntries(kinds.map((k) => [k, new Set(d[k].map((r) => m.resolve(k, r.id)))]));
+    for (const [k, id] of growthReview?.keep || []) included[k].add(id);
     for (const [k, id] of kept) included[k].add(id);
     const ctx = {
       d,
@@ -439,6 +454,7 @@
       exchange,
       out,
       included,
+      growthReview,
       problems: m.problems,
       choices: m.choices,
       external,
@@ -523,7 +539,7 @@
         }
         const link = linksByKey.get(token(k, r.id));
         if (link) {
-          const fields = baseOf(row);
+          const fields = baseOf(row, k);
           if (['instances', 'edges'].includes(k))
             link.owners = normalized.systems
               .filter((s) => s.nodeIds.includes(k === 'instances' ? id : row.from))
@@ -534,6 +550,7 @@
           if (X.behavior.includes(k)) link.owners = X.behaviorOwners(k, row, currentById);
           if (X.level.includes(k)) link.owners = X.levelOwners(k, row, currentById);
           if (X.progression.includes(k)) link.owners = X.growthOwners(k, row, currentById);
+          if (link.synced && X.progression.includes(k)) window.PG.syncCells(k, old, row, link.synced);
           if (!link.synced) link.synced = fields;
           else
             for (const key of [...Object.keys(r), ...(canUnset(k) ? r.unset || [] : [])]) {

@@ -14,7 +14,7 @@
   const scopes = {
     economy: ['all', 'ecModels', 'ecDefinitions'],
     graph: ['all', 'systems', 'selection'],
-    progression: ['all', 'growthGraphs', 'growthItems', 'selection'],
+    progression: Object.keys(window.PG.exchangeScopes),
     behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs'],
     cycle: ['all', 'loops'],
     mapping: ['all', 'plans'],
@@ -142,13 +142,13 @@
           'refs',
           'baseline',
           'attachments',
-          ...(w === 'progression' ? ['growthRefs'] : []),
+          ...(w === 'progression' ? ['growthRefs', 'growthScope', 'growthEdits', 'growthTaskId'] : []),
           ...(w === 'behavior' ? ['taskId'] : []),
           ...(w === 'level' ? ['placements', 'scopeInfo'] : [])
         ].includes(k),
         '不支持的字段 ' + k
       );
-    const hasRows = allowed[w].some((k) => Object.hasOwn(d, k)) || (w === 'level' && d.placements?.length);
+    const hasRows = allowed[w].some((k) => Object.hasOwn(d, k)) || (w === 'level' && d.placements?.length) || (w === 'progression' && d.growthEdits?.length);
     check(hasRows || d.delete, '缺少工作区内容');
     if (
       d.mode === 'full' &&

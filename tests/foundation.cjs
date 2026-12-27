@@ -651,6 +651,7 @@ async function installed(manifestId) {
     await reopened.click('#btn-undo');
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);
     console.log('PASS installed PWA reopens, edits, walks and saves growth data without a connection');
+    await require('./support/progression-pwa.cjs')(reopened, growth);
     await reopened.click('[data-area=level]');
     await reopened.selectOption(floor, design.floors[1].id);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().levelDesign), design);

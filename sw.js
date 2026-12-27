@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v21';
+const CACHE_NAME = 'capsule-board-static-v22';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -32,6 +32,11 @@ const CORE_ASSETS = [
   './assets/progression-routes.js',
   './assets/progression-audit.js',
   './assets/progression-cases.js',
+  './assets/progression-scope.js',
+  './assets/progression-merge.js',
+  './assets/progression-task.js',
+  './assets/progression-review.js',
+  './assets/progression-library.js',
   './assets/economy-model.js',
   './assets/economy-formula.js',
   './assets/economy-values.js',
@@ -181,6 +186,11 @@ const CORE_ASSETS = [
   './assets/progression-audit-ui.js',
   './assets/progression-case-ui.js',
   './assets/progression-compare.js',
+  './assets/progression-scope-ui.js',
+  './assets/progression-library-ui.js',
+  './assets/progression-task-ui.js',
+  './assets/progression-review-ui.js',
+  './assets/progression-trial-ui.js',
   './assets/progression-input.js',
   './assets/exchange-economy.js',
   './assets/economy-view.js',

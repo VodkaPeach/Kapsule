@@ -67,7 +67,9 @@
     const index = new Map(links.map((l) => [token(l.kind, l.id), l]));
     const id = (k, key) => index.get(token(k, key))?.key || key;
     const old = snapshot
-      ? w === 'mapping' &&
+      ? w === 'progression' && current.growthScope
+        ? window.PG.scopeBaseline(snapshot, opt)
+        : w === 'mapping' &&
         (!snapshot.controls ||
           (opt.scope === 'plans' && !snapshot.controls.plans.some((p) => opt.ids.includes(p.id))))
         ? { baseline: {} }
@@ -93,7 +95,9 @@
         ? (current.objects || [])
             .filter((r) => r.kind === 'area' && current.scopeInfo?.focus.objects?.includes(r.id))
             .map((r) => r.id)
-        : (current[scope] || []).map((r) => r.id)
+        : current.growthScope
+          ? Object.values(current.growthScope.focus).flat()
+          : (current[scope] || []).map((r) => r.id)
     );
     for (const k of X.allowed[w]) {
       if (w === 'level' && window.LD.records[k]?.history && !opt.history && scope !== k) continue;
@@ -117,6 +121,13 @@
         if (base && optional) {
           const unset = optional.filter((key) => base[key] !== undefined && !(key in row));
           if (unset.length) changed.unset = unset;
+        }
+        if (base && X.progression.includes(k)) {
+          const edits = window.PG.deltaCells(k, id(k, row.id), row, changed, base, current.growthScope);
+          if (edits.length) {
+            (out.growthEdits ??= []).push(...edits);
+            out.baseline[token(k, id(k, row.id))] = old ? base : { ...link.base, ...link.external };
+          }
         }
         if (base && Object.keys(changed).length === 1) continue;
         if (X.progression.includes(k) && ('targetId' in changed || 'capsuleId' in changed) && row.kind) changed.kind = row.kind;
@@ -143,6 +154,7 @@
         }
       }
     }
+    if (current.growthScope) out.growthScope = window.PG.mapScope(current.growthScope, id);
     if (current.growthRefs) out.growthRefs = current.growthRefs.map(r => ({...r, id:id(r.kind,r.id)}));
     if (current.scopeInfo) out.scopeInfo = window.LD.translateInfo(current.scopeInfo, id);
     if (current.refs)

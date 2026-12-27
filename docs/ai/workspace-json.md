@@ -14,6 +14,8 @@
 | 成长与解锁 | [基础工程学与图纸](examples/minimal.progression.json) | [沉船打捞三张成长图](examples/full.progression.json) | [将制造成本改为 12](examples/delta.progression.json) |
 | 等级与成长曲线 | [潜水员训练](examples/minimal.levels.progression.json) | [装备强化与经验](examples/full.progression.json) | [调整曲线、升级与奖励](examples/delta.levels.progression.json) |
 | 成长途径与条件 | [两项潜水专精](examples/minimal.paths.progression.json) | [三种取得切割器的途径](examples/full.progression.json) | [前置下限与专精上限](examples/delta.paths.progression.json) |
+| 成长模板和快照 | [研究图纸模板](examples/minimal.library.progression.json) | [科技树、模板和原图快照](examples/full.library.progression.json) | [模板说明和快照名](examples/delta.library.progression.json) |
+| 成长记录和验证 | [走查起点与方案](examples/minimal.walk.progression.json) | [按原步骤验证](examples/minimal.case.progression.json) | [沉船示例的逐级修改](examples/delta.edits.progression.json) |
 | 数值推演 | [潜水耗氧](examples/minimal.economy.json) | [沉船打捞](examples/full.economy.json) | [改变成本和回收率](examples/delta.economy.json) |
 | 状态与行为 | [听见异响](examples/minimal.behavior.json) | [巡游鱼警戒巡逻](examples/full.behavior.json) | [调整调查时间与听觉范围](examples/delta.behavior.json) |
 | 关卡设计 | [码头一只巡游鱼](examples/minimal.level.json) | [两层沉船打捞](examples/full.level.json) | [只调整一只巡游鱼](examples/delta.level.json) |
@@ -31,7 +33,7 @@
 - 数值推演用 ecResources 复用胶囊，ecModels 下的 ecStocks 和 ecRules 分别定义初值与收支。参见[数值推演 JSON](economy-json.md)和[独立字段规范](economy.schema.json)。
 - 关卡设计用 levels、floors、layers 区分关卡、空间层和图层，objects 中的实例引用 items。坐标与朝向参与设计合并。用 cases 验证当下设计，runs 只保留走查时的事实。见[关卡 JSON 的字段、覆盖和示例](level-json.md)和[验证用例](examples/minimal.analysis.level.json)。
 
-- 成长与解锁用 growthGraphs、growthItems、growthPaths 表示成长图、成长项和取得途径。条件和成本属于途径，效果属于成长项。跨图和区域引用按身份解析。见[成长 JSON 指南](progression-json.md)。
+- 成长与解锁用 growthGraphs、growthItems、growthPaths 表示成长图、成长项和取得途径。条件和成本属于途径，效果属于成长项。跨图和区域引用按身份解析。用 growthScope 指明选区，growthEdits 增量指定等级。用 growthTaskId 回传本机生成的原任务。见[成长 JSON 指南](progression-json.md)。
 
 - 状态与行为用 behaviorPlans、machines、states、transitions 和 behaviorSteps 表示方案、图、状态、转换和步骤。通过 behaviorBindings 关联已有胶囊，behaviorOverrides 只存关卡实例差异。见[行为 JSON 与任务回传](behavior-json.md)。
 

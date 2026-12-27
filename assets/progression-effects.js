@@ -30,17 +30,6 @@ window.PG.module(function progressionEffects() {
     if (k === 'growthStats' && (r.capsuleId || r.pending)) return ['capsuleId', 'items'];
     return other(k, r);
   };
-  const existing = P.exportExtra;
-  P.exportExtra = (a, scope, ids, opt, s, out) => {
-    existing(a, scope, ids, opt, s, out);
-    if (scope === 'all') return;
-    const names = new Set(
-      [...out.growthEffects, ...out.growthConditions]
-        .filter((r) => ['stat', 'attribute'].includes(r.kind))
-        .map((r) => r.key)
-    );
-    out.growthStats = a.growthStats.filter((r) => names.has(r.name));
-  };
   P.optionalFields.growthEffects.push('statOp', 'priority', 'stack');
   P.optionalFields.growthStats = ['pending', 'min', 'max'];
   P.indexers.push((a) => {

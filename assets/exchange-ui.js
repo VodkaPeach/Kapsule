@@ -67,7 +67,7 @@
         tab,
         w: document.querySelector('[data-area][aria-pressed=true]').dataset.area
       };
-      dialog.classList.remove('ld-wide-review');
+      dialog.classList.remove('ld-wide-review', 'pg-wide-review');
       dialog.innerHTML =
         '<div class="modal-header"><strong>工作区 JSON</strong>' +
         button('close', '关闭') +
@@ -123,9 +123,10 @@
     document.querySelectorAll('[data-exchange]').forEach((b) => (b.onclick = () => open(b.dataset.exchange)));
   };
   function input(s, src = '') {
-    s.dialog.classList.remove('ld-wide-review');
+    s.dialog.classList.remove('ld-wide-review', 'pg-wide-review');
     const { page, $, at, error, notice } = s;
     page(
+      (s.options?.growthTask ? '<p>审阅成长任务 · ' + esc(s.options.growthTask.request) + '。越界改动默认排除。</p>' : '') +
       (s.options?.behaviorTask ? '<p>按原任务核对回传 · ' + esc(s.options.behaviorTask.goal) + '。任务范围外的改动将单列排除。</p>' : '') +
       (s.options?.guard
         ? '<p>本次回传受「' +
@@ -162,7 +163,7 @@
         picker.value = '';
       }
     };
-    at('check').onclick = () => {
+    at('check').onclick = async () => {
       const choices = blocks(field.value);
       if (choices.length > 1) {
         $('#io-blocks').innerHTML = select(
@@ -183,6 +184,11 @@
       if (choices.length) field.value = choices[0];
       try {
         const d = X.parse(field.value);
+        if (d.growthTaskId && !s.options?.growthTask) {
+          const raw = field.value, task = await window.PG.lookupTask(d.growthTaskId, s.host.source());
+          if (!field.isConnected || !s.dialog.open || field.value !== raw) return;
+          s.options = { ...s.options, growthTask: task };
+        }
         ui.preview(s, field.value, d, () => input(s, field.value));
       } catch (e) {
         const pos = e.message.match(/position (\d+)/);

@@ -53,28 +53,11 @@ window.PG.module(function progressionLevels() {
     if (k === 'growthTracks' && (r.overflowId || r.pending)) return ['overflowId', 'items'];
     return other(k, r);
   };
-  const trans = P.translateExtra,
-    exp = P.exportExtra;
+  const trans = P.translateExtra;
   P.translateExtra = (k, r, ref, full) => {
     trans(k, r, ref, full);
     if (k === 'growthItems' && r.ruleId) r.ruleId = ref('growthShared', r.ruleId);
     if (bindings.includes(k) && r.curveId) r.curveId = ref('growthCurves', r.curveId);
-  };
-  P.exportExtra = (a, scope, ids, opt, s, out) => {
-    exp(a, scope, ids, opt, s, out);
-    if (scope === 'all') return;
-    const rules = new Set(out.growthItems.map((n) => n.ruleId));
-    const tracks = new Set(
-      [
-        ...out.growthConditions.filter((c) => c.kind === 'rank'),
-        ...out.growthEffects.filter((r) => ['experience', 'advance'].includes(r.kind))
-      ].map((r) => r.targetId)
-    );
-    out.growthShared = a.growthShared.filter((r) => rules.has(r.id));
-    out.growthTracks = a.growthTracks.filter((r) => tracks.has(r.id));
-    out.growthRewards = a.growthRewards.filter((r) => tracks.has(r.trackId));
-    const curves = new Set(bindings.flatMap((k) => out[k].map((r) => r.curveId)));
-    out.growthCurves = a.growthCurves.filter((r) => curves.has(r.id));
   };
   P.optionalFields.growthItems.push('ruleId', ...configKeys.filter((k) => k !== 'retention'));
   P.optionalFields.growthTracks = ['pending'];

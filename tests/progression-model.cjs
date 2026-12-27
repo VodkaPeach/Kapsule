@@ -107,7 +107,11 @@ const omit = {
   growthCosts: [{ id: s.progression.growthCosts[0].id, amount: 99 }]
 };
 assert.equal(X.preview(s, omit).conflicts.length, 1, 'missing baseline requires a decision');
-const one = X.exportData(s, 'progression', { scope: 'selection', ids: [linked[1].id] });
+const one = X.exportData(s, 'progression', {
+  scope: 'selection',
+  ids: [linked[1].id],
+  dependencies: 'references'
+});
 assert(!X.canReplace(one));
 const local = X.preview(blank(), one);
 assert(local.result.progression.growthConditions.some((r) => r.pending));

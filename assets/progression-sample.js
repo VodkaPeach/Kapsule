@@ -457,7 +457,7 @@
     const a = P.index(s),
       out = { source };
     for (const k of ['groups', 'items', 'levels', 'objects', ...P.collections]) {
-      if (['growthRuns', 'growthReviews'].includes(k)) continue;
+      if (['growthRuns', 'growthReviews', 'growthTemplates', 'growthVersions'].includes(k)) continue;
       out[k] = [...a[k].values()].map((r) => {
         if (P.walkKinds.includes(k)) return structuredClone(r);
         const v = { id: r.id, name: a.caption(k, r.id) };
@@ -541,6 +541,9 @@
     'growthPlans 以 profileId 选择起点，growthSteps 按数组顺序执行。take 指向具体途径，switch 切换模拟对象，gainXp 和 advance 指向等级体系，均用 targetId。start 开局，end 指定 outcome。手动操作借用起点字段，operation 选 set、add 或 sub。',
     'growthItems 的 required 表示必须可达。growthCases 指定 name、graphId、category、planId 和 profileIds，growthChecks 用 caseId、kind、step、compare、value 定义原步骤的预期。step 为 0 表示起点，-1 表示最终。route 预期可用 pathId 限定必经途径。不要用手动授予证明可达，不替换既有用例的步骤。growthReviews 只由策划确认。',
     'growthOutcomes 新增命名结局。growthRetentions 按胶囊指定保留方式。growthSettlements 指定 outcome、source（brought、earned、spent）、target、mode（keep、drop、ratio、fixed、convert、effect）。growthRespecs 和 growthRefunds 管理洗点与分资源退款。growthResets 定义 scope、keepIds 和奖励。growthRuns 只由走查保存，保留当时的结果，不重写历史。',
+    '局部导出以 growthScope.focus 列出所选集合及标识，growthRange 区间含 from 和 to。保留随附依赖，不改选区外内容。成长任务按本机记录确定范围，保留 growthTaskId 和 source，只返回 mode 为 delta 的实际改动。',
+    '逐级增量在 growthEdits 中逐行写 kind、id、field、level 和 value。growthCosts、growthEffects、growthRewards、growthTracks、growthCurves 支持 overrides。growthCurves 另支持 points、values 和文字 markers。恢复继承或移除关键点时只写 clear 为 true，values 不能清除。不要同时改整列。',
+    '成长模板 growthTemplates 和单图快照 growthVersions 保存 name、description、created、file 与 bindings。file 由工作台生成，包含独立范围的完整成长文件，不嵌套历史。沿用绑定，修改名称或说明时省略 file、bindings。',
     '已有工程用同一 source 和稳定 id。只引用胶囊时无需返回 items。禁止删除共享胶囊。缺少外部目标保留来源和名称，等待手动解析。'
   ].join('\n');
 })();

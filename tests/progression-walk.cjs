@@ -206,7 +206,11 @@ console.log('PASS full/delta, missing optional collections, conflict protection 
     r.policy = 'condition';
     r.requirePathId = 'draft';
   });
-  const partial = X.exportData(s, 'progression', { scope: 'growthItems', ids: [item('salvage')] });
+  const partial = X.exportData(s, 'progression', {
+    scope: 'growthItems',
+    ids: [item('salvage')],
+    dependencies: 'references'
+  });
   const imp = X.preview(blank(), partial);
   assert(imp.warnings.some((text) => text.includes('再次领取前置待解析')));
   const grant = imp.result.progression.growthEffects.find((r) => r.policy === 'condition');

@@ -259,7 +259,11 @@ const subset = X.exportData(state, 'progression', { scope: 'growthItems', ids: [
 assert.equal(subset.growthCurves.length, 3);
 assert.equal(subset.growthTracks.length, 1);
 assert.equal(subset.growthRewards.length, 1);
-assert.equal(subset.growthStats.length, 1);
+assert.deepEqual(
+  new Set(subset.growthStats.map((r) => r.name)),
+  new Set(['氧气储量', '承压深度']),
+  'prerequisite research contributes a second stat'
+);
 assert.equal(subset.growthShared.length, 1);
 const whole = X.preview(blank(), subset);
 assert.deepEqual(whole.problems, []);

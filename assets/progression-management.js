@@ -246,6 +246,7 @@
         ];
         if (!folders.includes(folder)) folder = '';
         root.innerHTML = `<div class="pg-row pg-wrap">${btn('new', '新建成长图', 'add', '', 'pg-primary')}
+          ${btn('shelf', '模板与快照', 'book')}
           ${btn('view', tiles ? '列表' : '缩略图', tiles ? 'list' : 'tiles')}
           ${check('starred', '只看收藏', starred)}${btn('bulk', '批量操作')}</div>
           <div class="pg-row pg-wrap">${input('search', '搜索图名、标签或说明', q, 'search')}
@@ -285,6 +286,10 @@
         root,
         {
           new: () => settings(null, () => d.close()),
+          shelf: () => {
+            d.close();
+            actions.shelf();
+          },
           open: (id) => {
             d.close();
             e.open(id);

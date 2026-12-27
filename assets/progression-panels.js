@@ -37,7 +37,8 @@
         '<span class="pg-spacer"></span>' +
         btn('import', '导入', 'download') +
         (has ? btn('json', '导出本图', 'json', '', '', '导出当前成长图 JSON') : '') +
-        btn('ai', 'AI 规范', 'book') +
+        btn('task', 'AI 任务', 'list') +
+        ib('ai', 'AI 规范', 'book', '', 'pg-ai-doc') +
         btn('more', '更多', 'more', '', 'pg-mobile', '更多操作');
       const tool = (k, title, ic) => ib('tool', title, ic, k, '', `aria-pressed="${ui.tool === k}"`);
       e.empty.style.pointerEvents = ui.placing ? 'none' : '';
@@ -76,7 +77,10 @@
       const tabs = Object.entries(e.tabs);
       const list = ui.tab === 'capsules';
       e.left.innerHTML =
-        head('成长资源', ib('manage', '管理成长图', 'tiles')) +
+        head(
+          '成长资源',
+          btn('shelf', '模板与快照', '', '', 'pg-flat') + ib('manage', '管理成长图', 'tiles')
+        ) +
         `<div class="pg-tabs">${tabs.map(([k, v]) => tab('tab', k, v, ui.tab)).join('')}</div>
         <label class="pg-search">${icon('search')}<input type="search" placeholder="${list ? '搜索胶囊或分组' : ui.tab === 'levels' ? '搜索体系、曲线或规则' : '跨图搜索成长项'}" aria-label="搜索成长资源" value="${esc(ui.search)}"></label>
         <div id="pg-library"></div>`;
