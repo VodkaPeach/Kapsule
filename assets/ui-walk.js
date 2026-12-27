@@ -276,7 +276,7 @@
     logWalk(w, '执行 ' + title + ' · 等待游戏处理', 'game');
   }
   function inputOptions(c, w, platform, keys, rows, trigger) {
-    const mapping = rows || U.mappingFor?.(walkContext(c, w))?.rows || [];
+    const mapping = rows || (c.scheme && U.mappingFor?.(walkContext(c, w))?.rows) || [];
     const matches = mapping.filter(
       (r) => r.platform === platform && r.keys.length === keys.length && r.keys.every((k) => keys.includes(k))
     );

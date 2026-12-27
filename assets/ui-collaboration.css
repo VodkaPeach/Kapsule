@@ -1,0 +1,219 @@
+.map-dialog:has(.ui-rich-review, .ui-reading) {
+  width: min(1230px, 96vw);
+  max-height: 96dvh;
+}
+#exchange[open]:has(.ui-import-review) {
+  width: min(1230px, 96vw);
+  max-height: 96dvh;
+}
+.map-dialog:has(.ui-rich-review, .ui-reading, .ui-shelf) .modal-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui-rich-review,
+.ui-revision-pair,
+.ui-reading,
+.ui-shelf,
+.ui-import-review,
+.ui-compare-options,
+.ui-pair-stage,
+.ui-pair-frame,
+.ui-change-list,
+.ui-review-changes {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: start;
+}
+.ui-compare-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  align-items: end;
+}
+.ui-compare-options label {
+  max-width: 100%;
+  min-width: 0;
+}
+.ui-compare-options select {
+  max-width: 100%;
+}
+.ui-pair-stage {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.ui-revision-pair .ui-figure,
+#exchange .ui-revision-pair .ui-figure {
+  background: var(--bg-canvas);
+  min-width: 0;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+}
+#exchange .ui-figure > svg,
+.ui-pair-stage .ui-figure > svg,
+.ui-reading .ui-figure > svg {
+  height: auto;
+  width: 100%;
+  max-height: 51dvh;
+  display: block;
+  margin: 0;
+  background: transparent;
+}
+#exchange .ui-figure svg svg {
+  background: none;
+  height: revert-layer;
+  width: revert-layer;
+}
+.ui-reading .ui-figure {
+  touch-action: none;
+  cursor: pointer;
+}
+.ui-reading output,
+.ui-pair-frame span,
+.ui-change-list small {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ui-revision-pair.is-overlay .ui-pair-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui-revision-pair.is-overlay .ui-pair-frame {
+  display: contents;
+}
+.ui-revision-pair.is-overlay .ui-pair-frame > .ui-figure {
+  grid-column: 1;
+  grid-row: 3;
+}
+.ui-revision-pair.is-overlay .ui-pair-frame:last-child .ui-figure {
+  opacity: var(--ui-mix);
+}
+.ui-revision-pair .ui-language-actions .text-btn[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--bg-hover);
+}
+.ui-choice-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+.ui-change-list {
+  gap: 0;
+  overflow: auto;
+  max-height: min(23dvh, 230px);
+  border-block: 1px solid var(--border-subtle);
+  overscroll-behavior: contain;
+}
+.ui-change-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 5px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ui-change-row + .ui-change-row {
+  border-top: 1px solid var(--border-subtle);
+}
+.ui-change-row > label,
+.ui-change-row > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-change-row b {
+  font-weight: 500;
+}
+.ui-change-row small {
+  display: block;
+}
+.ui-change-row > span {
+  font-size: 12px;
+  color: var(--ink-muted);
+  flex: none;
+}
+.ui-shelf,
+.ui-reading {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.ui-shelf .ui-copy-form .ui-copy-slot {
+  align-items: start;
+}
+.ui-shelf .ui-copy-slot > div:last-child {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.ui-shelf details {
+  border: 0;
+}
+.ui-shelf :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.ui-shelf .ui-copy-form textarea {
+  min-height: 105px;
+}
+.ui-shelf [data-prompt] {
+  min-height: 36dvh;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+}
+.map-dialog:has(.ui-reading, .ui-rich-review, .ui-shelf) .modal-body {
+  min-height: 0;
+  max-height: calc(96dvh - 112px);
+}
+.ui-reading [hidden],
+.ui-shelf [hidden],
+.ui-revision-pair [hidden] {
+  display: none !important;
+}
+#exchange:has(.ui-import-review) section {
+  gap: 9px;
+}
+#exchange:has(.ui-import-review) section > details:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+#exchange .ui-import-review .text-btn,
+.map-dialog .ui-shelf .text-btn {
+  background: transparent;
+  color: var(--ink-primary);
+}
+#exchange .ui-import-review .text-btn:hover,
+.map-dialog .ui-shelf .text-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#exchange .ui-import-review .ui-figure > svg {
+  max-height: 38dvh;
+}
+.ui-shelf .ui-pickset {
+  max-height: 190px;
+  overflow: auto;
+}
+@media (max-width: 720px) {
+  .ui-pair-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-shelf .ui-copy-form .ui-copy-slot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-shelf .ui-copy-slot > div:last-child {
+    justify-content: flex-start;
+  }
+  .ui-change-row {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .ui-change-row > span {
+    max-width: 3.5em;
+  }
+  .ui-change-list {
+    max-height: 30dvh;
+  }
+}

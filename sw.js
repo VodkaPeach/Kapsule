@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v44';
+const CACHE_NAME = 'capsule-board-static-v45';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const CORE_ASSETS = [
   './assets/ui-flow.css',
   './assets/ui-timeline.css',
   './assets/ui-language.css',
+  './assets/ui-collaboration.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -178,6 +179,10 @@ const CORE_ASSETS = [
   './assets/ui-language.js',
   './assets/ui-glyphs.js',
   './assets/ui-checks.js',
+  './assets/ui-scope.js',
+  './assets/ui-differences.js',
+  './assets/ui-task.js',
+  './assets/ui-versions.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -420,6 +425,10 @@ const CORE_ASSETS = [
   './assets/ui-language-editor.js',
   './assets/ui-copy-editor.js',
   './assets/ui-check-editor.js',
+  './assets/ui-compare.js',
+  './assets/ui-review.js',
+  './assets/ui-shelf.js',
+  './assets/ui-task-editor.js',
   './assets/ui-gestures.js',
   './assets/ui-editor.js',
   './assets/behavior-editor.js',

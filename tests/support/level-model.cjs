@@ -181,6 +181,10 @@ require('../../assets/ui-copy.js');
 require('../../assets/ui-language.js');
 require('../../assets/ui-glyphs.js');
 require('../../assets/ui-checks.js');
+require('../../assets/ui-scope.js');
+require('../../assets/ui-differences.js');
+require('../../assets/ui-task.js');
+require('../../assets/ui-versions.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

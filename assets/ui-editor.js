@@ -367,7 +367,13 @@
         'zoom panX panY scope selected tab image input snap sections safe plan sheet game device rotated page flowId',
         'search masked'
       ),
-      selection: () => ({ uiPlans: [s.sheet].filter(Boolean) })
+      selection: () => ({
+        uiPlans: [s.sheet].filter(Boolean),
+        uiPages: [s.page].filter(Boolean),
+        uiFlows: [s.flowId].filter(Boolean),
+        uiFeedback: [s.feedbackId].filter(Boolean),
+        uiComponents: [main()?.componentId].filter(Boolean)
+      })
     };
   }
   U.createEditor = createEditor;

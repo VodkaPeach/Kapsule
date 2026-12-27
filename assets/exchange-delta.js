@@ -43,7 +43,10 @@
         if (n.icon) n.icon = id('media', n.icon);
         if (n.capsuleId) n.capsuleId = item(n.capsuleId);
       }
-      for (const b of Object.values(r.backgrounds || {})) b.id = id('media', b.id);
+      for (const b of Object.values(r.backgrounds || {})) {
+        b.id = id('media', b.id);
+        if(b.assetId) b.assetId = id('uiAssets',b.assetId);
+      }
       for (const group of r.combos || []) group.ids = group.ids.map(item);
       many('order', 'items');
       for (const key of ['frequency', 'requirements'])
@@ -64,6 +67,7 @@
     if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
     return r;
   }
+  X.translateRow = translate;
   X.delta = (s, w, opt) => {
     const current = X.exportData(s, w, opt);
     const snapshot = s.snapshots?.find((a) => a.id === opt.snapshot)?.data;
@@ -73,7 +77,8 @@
     const index = new Map(links.map((l) => [token(l.kind, l.id), l]));
     const id = (k, key) => index.get(token(k, key))?.key || key;
     const old = snapshot
-      ? current.ecScope ? window.EC.selectionBaseline(snapshot,opt)
+      ? current.uiScope ? window.UID.scopedBaseline(snapshot, opt)
+      : current.ecScope ? window.EC.selectionBaseline(snapshot,opt)
       : w === 'progression' && current.growthScope
         ? window.PG.scopeBaseline(snapshot, opt)
         : w === 'mapping' &&
@@ -102,6 +107,7 @@
         ? (current.objects || [])
             .filter((r) => r.kind === 'area' && current.scopeInfo?.focus.objects?.includes(r.id))
             .map((r) => r.id)
+        : current.uiScope ? current.uiScope.ids.map(key=>token(scope,key))
         : current.growthScope
           ? Object.values(current.growthScope.focus).flat()
           : (current[scope] || []).map((r) => r.id)
@@ -152,6 +158,7 @@
       const currentIds = new Set(rows[k].map((r) => r.id));
       for (const a of before) {
         if (currentIds.has(a.id) || (w === 'ui' && !X.uiKinds.includes(k))) continue;
+        if (current.uiScope && !(old ? window.UID.scopeOwners(k,a) : a.owners || []).some(key=>owners.has(key))) continue;
         if (inSelection ? !inSelection(k, a) : scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
         if (['level', 'progression', 'economy', 'behavior'].includes(w) && ['items', 'groups', 'levelMedia'].includes(k)) continue;
@@ -163,6 +170,7 @@
         }
       }
     }
+    if (current.uiScope) out.uiScope = {...current.uiScope, ids: current.uiScope.ids.map(key => id(scope,key))};
     if (current.ecTargets) out.ecTargets = current.ecTargets.map(key => id(scope, key));
     if (current.ecScope) out.ecScope = window.EC.mapSelection(current.ecScope, id);
     if (current.growthScope) out.growthScope = window.PG.mapScope(current.growthScope, id);

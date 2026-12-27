@@ -49,6 +49,7 @@
     if (full && k === 'uiPlans') check(r.sourceId || Array.isArray(r.nodes), '独立界面缺少 HUD 列表');
   };
   X.exporters.ui = (a, scope, selected, opt) => {
+    if (scope !== 'all') return U.scopedRows(a, scope, selected, opt);
     const out = Object.fromEntries(X.uiKinds.map((k) => [k, a[k]]));
     out.plans = a.plans;
     if (opt.light) out.uiFiles = out.uiFiles.map(({ data, ...ref }) => ref);
@@ -120,6 +121,11 @@
   for (const k of X.uiKinds)
     X.adapters[k] = (c, r, p) => {
       translate(k, r, c.ref);
+      if (k === 'gameScenes' && c.d.uiScope && p && r.links) {
+        const plans = new Set(r.links.map(l=>l.planId));
+        r.links = [...p.links.filter(l=>!plans.has(l.planId)), ...r.links];
+        r.links.sort((x,y)=>p.links.findIndex(l=>l.planId===x.planId)-p.links.findIndex(l=>l.planId===y.planId));
+      }
       if (['uiPlans', 'uiPages'].includes(k) && r.nodes) {
         for (const n of r.nodes) {
           check(n.hud !== false, '独立界面只能包含 HUD 元素');
@@ -144,6 +150,7 @@
   };
   X.interfaceImpact = (ctx, k, prev, next, users) => {
     const old = ctx.m.original;
+    U.scopeImpact(ctx,k,prev,next,users);
     if (k === 'items' && ctx.d.workspace !== 'ui') {
       if (U.dataUsage(old, new Set([prev.id])).length) users.push('界面设计 · 显示来源与组件');
       for (const p of [...old.uiPlans, ...old.plans]) {

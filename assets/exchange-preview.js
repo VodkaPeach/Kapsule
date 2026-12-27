@@ -234,6 +234,7 @@
     const opt = {
       ...s.options,
       review: d.workspace === 'level',
+      uiReview: d.workspace === 'ui',
       behaviorReview: d.workspace === 'behavior',
       growthReview: d.workspace === 'progression',
       mode: 'merge',
@@ -249,12 +250,13 @@
       modes = Object.entries(X.modes).filter(
         ([v]) =>
           v === 'merge' ||
-          (!d.ecScope && !opt.guard && !opt.behaviorTask && !opt.growthTask && ((v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))))
+          (!d.ecScope && !opt.guard && !opt.behaviorTask && !opt.growthTask && !opt.uiTask && d.uiScope?.include!=='only' && ((v === 'new' && d.mode !== 'delta') || (v === 'replace' && X.canReplace(d))))
       );
     const view = {};
     let generation = 0;
     async function render() {
       if ($('.ld-diff-rows')) view.scroll = $('.ld-diff-rows').scrollTop;
+      if(opt.uiReview&&$('.ui-import-review'))view.settings=$('details')?.open;
       const serial = ++generation,
         position = body.scrollTop;
       const isNew = opt.mode === 'new';
@@ -306,7 +308,9 @@
           opt.styles
         ) +
         '</div>';
-      if (opt.behaviorTask) {
+      if (opt.uiTask) {
+        fields = '<strong>'+esc(opt.uiTask.name)+' → '+esc(owner.meta.title)+'</strong><p>'+esc(opt.uiTask.goal)+'</p>';
+      } else if (opt.behaviorTask) {
         const task=opt.behaviorTask, scope=task.scope==='instance'?'仅此实例':task.kind==='new'?'新建独立方案':X.scopeNames[task.scope]||'按任务授权';
         fields='<strong>'+esc(task.goal)+'</strong><p>'+esc(scope+' · 仅合并任务授权的修改 · '+bytes(raw)+' → '+owner.meta.title)+'</p>';
         if(task.rights.some(r=>r.fields.some(k=>X.behaviorPosition(r.k,k))))
@@ -324,13 +328,16 @@
           : settings;
       if (d.workspace === 'level' && d.mode === 'full')
         fields += '<p>平面坐标按设计值合并，缺少位置的对象留待布置。</p>';
-      if (!d.ecScope && !opt.guard && !opt.behaviorTask && !opt.growthTask && d.mode === 'full' && opt.mode === 'merge')
+      if (!d.ecScope && !opt.guard && !opt.behaviorTask && !opt.growthTask && !opt.uiTask && d.uiScope?.include!=='only' && d.mode === 'full' && opt.mode === 'merge')
         fields += box('copy', '作为独立副本导入', opt.copy);
       if (d.attachments?.length)
         fields +=
           '<div class="io-list"><strong>同时写入关系画布</strong>' +
           d.systems.map((r) => box('attachments', r.name, opt.attachments.includes(r.id), r.id)).join('') +
           '</div>';
+      if(d.workspace==='ui'&&!opt.uiTask){
+        fields=details('导入设置 · '+X.scopeNames[d.scope]+' · '+(d.mode==='delta'?'增量':'完整内容')+' · '+X.modes[opt.mode],fields,!!view.settings);
+      }
       let c, failed;
       try {
         if (opt.behaviorTask && d.workspace !== 'behavior') throw Error('请提交原任务对应的行为文件');
@@ -370,6 +377,7 @@
         if (c.denied?.length)
           fields += details('已排除 ' + c.denied.length + ' 项越界改动', c.denied.map(esc).join('<br>'), true)
             + box('confirmScope', '仅接收任务范围内的改动');
+        if (c.uiReview) fields += window.UID.reviewPanel(c,view);
         if (c.taskChecks?.length)
           fields += details('回传后的行为检查 · ' + c.taskChecks.length,
             c.taskChecks.map(a => esc(a.level + ' · ' + a.message)).join('<br>'));
@@ -446,7 +454,7 @@
             button('backup', '先下载完整备份') +
             box('temporary', '临时会话关闭后会丢失修改，仍要继续') +
             '</div>';
-        const pictures = c.growthReview ? '' : c.review?.rows.length ? window.LD.previewExtra?.(c) || '' : figure(c);
+        const pictures = c.growthReview || c.uiReview?.rows.length ? '' : c.review?.rows.length ? window.LD.previewExtra?.(c) || '' : figure(c);
         fields += '<p id="io-space" class="io-warning"></p>' + pictures + details('逐项查看变更', changes(c));
         if (!c.changed && !c.problems.length && !isNew)
           fields += opt.reject?.length || c.growthReview?.rows.length ? '<strong>没有可应用的变更</strong>' : '<strong>内容已是最新</strong>';
@@ -472,7 +480,7 @@
         };
       const reviewScroll = $('.ld-diff-rows');
       if (reviewScroll && view.scroll) reviewScroll.scrollTop = view.scroll;
-      const reviewAction = c?.growthReview ? window.PG.bindReview(s, c, target, opt, view, render) : c?.review && window.LD.reviewUI.reviewActions(s, c, opt, view, render);
+      const reviewAction = c?.uiReview ? window.UID.bindReview(s,c,target,opt,view,render) : c?.growthReview ? window.PG.bindReview(s, c, target, opt, view, render) : c?.review && window.LD.reviewUI.reviewActions(s, c, opt, view, render);
       const behaviorAction = c && d.workspace === 'behavior' && window.SB.bindBehaviorReview(s,c,opt,render,()=>serial===generation&&dialog.open);
       at('edit').onclick = () => {
         generation++;
@@ -491,6 +499,7 @@
         if (behaviorAction && behaviorAction(el)) return;
         if(opt.behaviorReview)delete opt.behaviorDestination;
         if (reviewAction && reviewAction(el)) return;
+        if (opt.uiTask && key==='confirmScope') opt.confirmScope=el.checked;
         if (key.startsWith('confirm') || key === 'temporary') return ready();
         if (key.startsWith('match-')) {
           opt.matches[c.choices[+key.slice(6)].t] = el.value;
@@ -507,6 +516,7 @@
         if (key === 'mode') {
           opt.matches = {};
           opt.copy = false;
+          opt.uiChoices = {}; delete view.scene;
           opt.growthAllow = opt.growthReject = [];
           opt.reject = [];
           view.focus = null;
@@ -516,6 +526,10 @@
         render();
       };
       if (failed) {
+        if(opt.uiReview&&opt.uiChoices&&Object.keys(opt.uiChoices).length){
+          body.insertAdjacentHTML('beforeend','<p>所选内容缺少依赖，请一起接收引用的对象。</p>'+button('restoreUI','恢复默认选择'));
+          at('restoreUI').onclick=()=>{delete opt.uiChoices;render()};
+        }
         error(failed);
         return;
       }

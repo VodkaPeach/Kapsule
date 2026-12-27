@@ -3,6 +3,7 @@
   const X = window.WorkspaceIO;
   X.commitData = (state, ctx) => {
     X.check(!ctx.problems.length, ctx.problems[0]);
+    if (ctx.opt.uiTask && ctx.denied?.length) X.check(ctx.opt.confirmScope, '请确认仅接收界面任务范围内的修改');
     if (!ctx.changed && ctx.opt.mode !== 'new') return state;
     const result = X.copy(ctx.result),
       time = Date.now(),

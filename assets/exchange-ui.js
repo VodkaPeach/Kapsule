@@ -127,6 +127,7 @@
     s.dialog.classList.remove('ld-wide-review', 'pg-wide-review');
     const { page, $, at, error, notice } = s;
     page(
+      (s.options?.uiTask ? '<p>界面任务 · '+esc(s.options.uiTask.goal)+'。越界修改将单独列出，不会写入工程。</p>' : '') +
       (s.options?.growthTask ? '<p>审阅成长任务 · ' + esc(s.options.growthTask.request) + '。越界改动默认排除。</p>' : '') +
       (s.options?.behaviorTask ? '<p>按原任务核对回传 · ' + esc(s.options.behaviorTask.goal) + '。任务范围外的改动将单列排除。</p>' : '') +
       (s.options?.guard
@@ -185,6 +186,11 @@
       if (choices.length) field.value = choices[0];
       try {
         const d = X.parse(field.value);
+        if (d.uiTaskId && !s.options?.uiTask) {
+          const raw = field.value, task = await window.UID.lookupTask(d.uiTaskId, s.host.source());
+          if (!field.isConnected || !s.dialog.open || field.value !== raw) return;
+          s.options = { ...s.options, uiTask: task };
+        }
         if (d.growthTaskId && !s.options?.growthTask) {
           const raw = field.value, task = await window.PG.lookupTask(d.growthTaskId, s.host.source());
           if (!field.isConnected || !s.dialog.open || field.value !== raw) return;

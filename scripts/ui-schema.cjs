@@ -159,7 +159,8 @@ for (const file of [
   'copy',
   'language',
   'glyphs',
-  'checks'
+  'checks',
+  'scope'
 ])
   require('../assets/ui-' + file + '.js');
 const ref = (name) => ({ $ref: '#/$defs/' + name });
@@ -614,7 +615,21 @@ schema.allOf = schema.allOf.filter((c) => c.if.properties.workspace.const !== 'u
 const rule = structuredClone(schema.allOf.find((c) => c.if.properties.workspace.const === 'mapping'));
 rule.if.properties.workspace.const = 'ui';
 const body = rule.then;
-body.properties.scope = enumeration('all');
+const uiScopes = Object.keys(window.UID.exchangeScopes);
+body.properties.scope = enumeration(...uiScopes);
+props.scope.enum = [...new Set([...props.scope.enum, ...uiScopes])];
+props.uiScope = object(
+  {
+    ids: { ...list(id), minItems: 1, uniqueItems: true },
+    include: enumeration(...Object.keys(window.UID.packages))
+  },
+  ['ids']
+);
+props.uiTaskId = id;
+for (const k of ['uiScope', 'uiTaskId']) {
+  for (const c of schema.allOf) c.then.properties[k] = false;
+  delete body.properties[k];
+}
 body.then.anyOf = keys.map((k) => ({ required: [k] }));
 for (const k of ['items', 'groups', 'plans', 'media']) body.properties.delete.properties[k] = false;
 for (const [k, [fields, required]] of Object.entries(specs)) {

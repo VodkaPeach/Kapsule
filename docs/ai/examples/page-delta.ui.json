@@ -1,0 +1,22 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "name": "背包面板",
+  "source": "ui-bag-demo",
+  "scope": "uiPages",
+  "uiScope": {
+    "ids": [
+      "bag"
+    ],
+    "include": "linked"
+  },
+  "mode": "delta",
+  "uiPages": [
+    {
+      "id": "bag",
+      "priority": 20,
+      "under": "hide"
+    }
+  ]
+}

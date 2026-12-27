@@ -19,7 +19,7 @@
     behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs', 'behaviorScenes', ...window.SB.testScopes],
     cycle: ['all', 'loops'],
     mapping: ['all', 'plans'],
-    ui: ['all'],
+    ui: Object.keys(window.UID.exchangeScopes),
     level: [
       'all',
       'levels',
@@ -148,6 +148,7 @@
           'baseline',
           'attachments',
           ...(w === 'progression' ? ['growthRefs', 'growthScope', 'growthEdits', 'growthTaskId'] : []),
+          ...(w === 'ui' ? ['uiScope', 'uiTaskId'] : []),
           ...(w === 'behavior' ? ['taskId', 'behaviorPartial'] : []),
           ...(w === 'economy' ? ['ecScope', 'ecTargets'] : []),
           ...(w === 'level' ? ['placements', 'scopeInfo'] : [])
@@ -339,6 +340,7 @@
         check(owners.get(e.from) === owners.get(e.to), 'edges[' + e.id + '] 跨系统关系');
       }
     }
+    if (w === 'ui') window.UID.scopeManifest(d);
     if (w === 'economy') window.EC.selectionInfo(d);
     if (placeEconomy) d.ecNodes = window.EC.startLayout(d);
     return d;

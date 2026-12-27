@@ -33,6 +33,9 @@
       popup('方案搭配 · ' + sheet.name, [
         ['newSheet', 'plus', '新建空白界面'],
         ['copySheet', 'copy', '复制当前界面'],
+        ['versions', 'cases', '方案快照'],
+        ['templates', 'layers', '界面模板'],
+        ['uiTasks', 'json', 'AI 任务'],
         ['name', 'layers', '重命名界面', 'sheet'],
         !sheet.sourceId && design.uiPlans.length > 1 && ['deleteSheet', 'trash', '删除当前界面'],
         ['newControl', 'pad', '新建控制方案'],

@@ -1,0 +1,39 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "name": "背包面板",
+  "source": "ui-bag-demo",
+  "scope": "uiPages",
+  "uiScope": {
+    "ids": [
+      "bag"
+    ],
+    "include": "linked"
+  },
+  "mode": "full",
+  "uiPages": [
+    {
+      "id": "bag",
+      "name": "背包",
+      "kind": "panel",
+      "under": "dim",
+      "input": "block",
+      "time": "run",
+      "nodes": [
+        {
+          "id": "relic",
+          "type": "按钮",
+          "label": "丢弃遗物",
+          "w": 155,
+          "h": 45,
+          "x": 474,
+          "y": 211,
+          "interaction": {
+            "focus": true
+          }
+        }
+      ]
+    }
+  ]
+}

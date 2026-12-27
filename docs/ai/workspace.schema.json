@@ -86,7 +86,17 @@
         "behaviorResults",
         "ecBatches",
         "ecCases",
-        "ecStudies"
+        "ecStudies",
+        "uiPlans",
+        "uiPages",
+        "uiComponents",
+        "uiFlows",
+        "uiFeedback",
+        "uiMotions",
+        "uiLessons",
+        "uiCases",
+        "uiChecks",
+        "uiPreviews"
       ]
     },
     "mode": {
@@ -3460,6 +3470,35 @@
       "items": {
         "$ref": "#/$defs/uiChecks"
       }
+    },
+    "uiScope": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "include": {
+          "enum": [
+            "linked",
+            "related",
+            "only"
+          ]
+        }
+      },
+      "required": [
+        "ids"
+      ],
+      "additionalProperties": false
+    },
+    "uiTaskId": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [
@@ -25454,7 +25493,9 @@
           "uiLessons": false,
           "uiLanguages": false,
           "uiCopyLinks": false,
-          "uiChecks": false
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false
         },
         "anyOf": [
           {
@@ -25945,7 +25986,9 @@
           "uiLessons": false,
           "uiLanguages": false,
           "uiCopyLinks": false,
-          "uiChecks": false
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false
         },
         "anyOf": [
           {
@@ -26485,7 +26528,9 @@
           "uiLessons": false,
           "uiLanguages": false,
           "uiCopyLinks": false,
-          "uiChecks": false
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false
         },
         "anyOf": [
           {
@@ -26903,7 +26948,9 @@
           "uiLessons": false,
           "uiLanguages": false,
           "uiCopyLinks": false,
-          "uiChecks": false
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false
         },
         "anyOf": [
           {
@@ -27654,7 +27701,9 @@
           "uiLessons": false,
           "uiLanguages": false,
           "uiCopyLinks": false,
-          "uiChecks": false
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false
         },
         "anyOf": [
           {
@@ -28599,7 +28648,9 @@
           "uiLessons": false,
           "uiLanguages": false,
           "uiCopyLinks": false,
-          "uiChecks": false
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false
         },
         "anyOf": [
           {
@@ -30584,7 +30635,9 @@
           "uiLessons": false,
           "uiLanguages": false,
           "uiCopyLinks": false,
-          "uiChecks": false
+          "uiChecks": false,
+          "uiScope": false,
+          "uiTaskId": false
         },
         "anyOf": [
           {
@@ -31871,7 +31924,17 @@
           "loops": false,
           "scope": {
             "enum": [
-              "all"
+              "all",
+              "uiPlans",
+              "uiPages",
+              "uiComponents",
+              "uiFlows",
+              "uiFeedback",
+              "uiMotions",
+              "uiLessons",
+              "uiCases",
+              "uiChecks",
+              "uiPreviews"
             ]
           },
           "delete": {
