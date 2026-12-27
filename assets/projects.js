@@ -142,18 +142,18 @@
   }
 
   // Only upgrade a detached copy. A legacy name or id never confers a fixed role.
-  const version = 8;
-  const reserved = { behavior: '状态与行为', economy: '资源经济', progression: '成长与解锁' };
+  const version = 9;
+  const reserved = { uiDesign: '界面设计', behavior: '状态与行为', economy: '资源经济', progression: '成长与解锁' };
   function workspaces(data) {
     // A snapshot can need a newer editor even when the current design is empty.
-    const supported = { progression: window.PG, economy: window.EC, behavior: window.SB };
+    const supported = { uiDesign: window.UID, progression: window.PG, economy: window.EC, behavior: window.SB };
     for (const [field, name] of Object.entries(reserved)) {
       const model = supported[field];
       if (!model) {
         requireValid(!Object.hasOwn(data, field), '工程含有「' + name + '」数据，请用支持该工作区的版本打开。原件已保留');
         continue;
       }
-      if (!Object.hasOwn(data, field)) data[field] = model.empty();
+      if (!Object.hasOwn(data, field)) data[field] = model.migrate ? model.migrate(data) : model.empty();
       model.validate(data);
     }
   }
@@ -161,7 +161,7 @@
     return raw.version !== version || !!raw.snapshots?.some((entry) => entry.data?.version !== version);
   }
   function normalize(raw) {
-    requireValid(raw && [2, 3, 4, 5, 6, 7, version].includes(raw.version), '工程版本无效或暂不支持');
+    requireValid(raw && [2, 3, 4, 5, 6, 7, 8, version].includes(raw.version), '工程版本无效或暂不支持');
     const data = JSON.parse(JSON.stringify(raw));
     if (data.version === 2 && data.systems === undefined) data.systems = [];
     const groups = index(data.groups, '分组');
@@ -531,5 +531,5 @@
     };
   }
 
-  window.KapsuleProjects = { version, needsUpgrade, emptyCycle, openStore, normalize, validateMedia, parseTags, fixedGroups };
+  window.KapsuleProjects = { index, validateTouch, validateScreen, version, needsUpgrade, emptyCycle, openStore, normalize, validateMedia, parseTags, fixedGroups };
 })();

@@ -23,7 +23,7 @@
       r.platform === 'touch'
         ? r.keys.map((k) => {
             const n = K.touch.owner(c, k);
-            return n && K.touch.project(n, K.touch.screen(c));
+            return n && K.touch.project(n, K.touch.screen(c), false, c);
           })
         : null
     ]);

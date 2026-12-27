@@ -158,6 +158,9 @@ require('../../assets/behavior-cases.js');
 require('../../assets/behavior-experiment.js');
 require('../../assets/behavior-joint-sample.js');
 require('../../assets/behavior-sample.js');
+require('../../assets/ui-model.js');
+require('../../assets/ui-layout.js');
+require('../../assets/ui-relations.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [
@@ -169,6 +172,7 @@ for (const name of [
   'cycle',
   'mapping',
   'devices',
+  'interface',
   'delta',
   'level',
   'economy',

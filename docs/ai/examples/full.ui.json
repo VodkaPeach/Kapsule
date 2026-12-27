@@ -1,0 +1,199 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "name": "沉船打捞界面",
+  "source": "ui-dive",
+  "items": [
+    {
+      "id": "oxygen",
+      "title": "随身氧气"
+    },
+    {
+      "id": "bottle",
+      "title": "补氧瓶",
+      "groupId": "fixed-item"
+    }
+  ],
+  "plans": [
+    {
+      "id": "touch",
+      "name": "默认操作",
+      "scenes": [
+        {
+          "id": "dive",
+          "name": "探索"
+        },
+        {
+          "id": "work",
+          "name": "打捞"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "gauge",
+          "hud": true,
+          "type": "氧气条",
+          "x": 160,
+          "y": 60,
+          "w": 258,
+          "h": 46,
+          "sample": "85/120",
+          "capsuleId": "oxygen",
+          "anchor": 0
+        },
+        {
+          "id": "map",
+          "hud": true,
+          "type": "地图",
+          "x": 880,
+          "y": 88,
+          "w": 130,
+          "h": 130,
+          "anchor": 2
+        },
+        {
+          "id": "quick",
+          "type": "道具栏",
+          "sectors": 5,
+          "x": 485,
+          "y": 390,
+          "w": 330,
+          "h": 72,
+          "anchor": 7,
+          "noText": true
+        },
+        {
+          "id": "progress",
+          "type": "进度条",
+          "hud": true,
+          "x": 490,
+          "y": 286,
+          "w": 245,
+          "h": 54,
+          "sample": "46/100"
+        }
+      ],
+      "backgrounds": {
+        "": {
+          "id": "bg"
+        }
+      },
+      "bindings": [
+        {
+          "id": "use",
+          "platform": "touch",
+          "base": {
+            "keys": [
+              "quick/1"
+            ],
+            "targets": [
+              "bottle"
+            ],
+            "trigger": "单击"
+          },
+          "changes": {
+            "work": null
+          }
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "bg",
+      "name": "底色.png",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    }
+  ],
+  "gameScenes": [
+    {
+      "id": "explore",
+      "name": "探索",
+      "links": [
+        {
+          "planId": "touch",
+          "sceneId": "dive"
+        }
+      ]
+    },
+    {
+      "id": "salvage",
+      "name": "打捞",
+      "links": [
+        {
+          "planId": "touch",
+          "sceneId": "work"
+        }
+      ]
+    }
+  ],
+  "uiPlans": [
+    {
+      "id": "standard",
+      "name": "标准界面",
+      "sourceId": "touch",
+      "recommendedId": "touch"
+    }
+  ],
+  "uiDevices": [
+    {
+      "id": "phone",
+      "name": "长屏手机",
+      "w": 975,
+      "h": 450,
+      "left": 24,
+      "right": 18,
+      "top": 10,
+      "bottom": 14,
+      "cut": "开孔",
+      "round": 20
+    }
+  ],
+  "uiLayouts": [
+    {
+      "id": "map-width",
+      "kind": "hud",
+      "nodeId": "map",
+      "scope": "scene",
+      "gameId": "salvage",
+      "uiId": "standard",
+      "values": {
+        "w": 100,
+        "h": 100
+      }
+    },
+    {
+      "id": "only-work",
+      "kind": "hud",
+      "nodeId": "progress",
+      "scope": "scene",
+      "gameId": "salvage",
+      "uiId": "standard",
+      "created": true,
+      "values": {}
+    },
+    {
+      "id": "hide-quick",
+      "kind": "control",
+      "nodeId": "quick",
+      "scope": "scene",
+      "gameId": "salvage",
+      "planId": "touch",
+      "values": {
+        "hidden": true
+      }
+    },
+    {
+      "id": "phone-hud",
+      "kind": "hud",
+      "nodeId": "gauge",
+      "scope": "device",
+      "uiId": "standard",
+      "deviceId": "phone",
+      "values": {
+        "x": 183
+      }
+    }
+  ]
+}

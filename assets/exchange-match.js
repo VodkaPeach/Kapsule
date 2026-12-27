@@ -10,7 +10,7 @@
   function rows(s) {
     const c = s.controls || {},
       out = {};
-    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || s.progression?.[k] || s.economy?.[k] || s.behavior?.[k] || c[k] || []);
+    for (const k of kinds) out[k] = copy(s[k] || s.cycle?.[k] || s.levelDesign?.[k] || s.progression?.[k] || s.economy?.[k] || s.behavior?.[k] || s.uiDesign?.[k] || c[k] || []);
     for (const r of out.items) if (c.colors?.[r.id]) r.mappingColor = c.colors[r.id];
     for (const s of out.systems) delete s.edgeIds;
     for (const e of out.edges)
@@ -36,6 +36,7 @@
   function stateFrom(s, out) {
     for (const k of [...X.graph, ...X.common]) s[k] = out[k];
     for (const k of X.cycle) s.cycle[k] = out[k];
+    if (s.uiDesign) for (const k of X.uiKinds) s.uiDesign[k] = out[k];
     if (s.behavior) for (const k of X.behavior) s.behavior[k] = out[k];
     if (s.levelDesign) for (const k of X.level) s.levelDesign[k] = out[k];
     if (s.progression) for (const k of X.progression) s.progression[k] = out[k];
@@ -122,7 +123,7 @@
           else if (X.forkEconomy(k, r, opt, d)) id = null;
         }
         let candidates =
-          (X.level.includes(k) && k !== 'levels') || (X.progression.includes(k) && k !== 'growthGraphs') ||
+          k === 'uiLayouts' || (X.level.includes(k) && k !== 'levels') || (X.progression.includes(k) && k !== 'growthGraphs') ||
           (X.behavior.includes(k) && k !== 'behaviorPlans') || (numeric && !X.selectEconomy.includes(k))
             ? []
             : local[k].filter((a) => !a.fixedRole);
@@ -144,6 +145,7 @@
           'levels',
           'growthGraphs',
           'behaviorPlans',
+          'uiPlans', 'gameScenes', 'uiDevices',
           'media'
         ].includes(k);
         const similar = candidates.filter((a) => name(a) === name(r) && !used.has(a.id));

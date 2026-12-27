@@ -3,7 +3,8 @@
   const { ui, esc, uid, button, select, choice, number, field, update, redraw, rect, circle, text } = K;
   const types = ['圆形', '方形', '矩形', '自定义形状', '开关', '滑条'];
   const screen = { w: 975, h: 450, id: '19.5:9' };
-  const nodes = (c) => c.scheme.nodes || [];
+  const U = window.UID;
+  const nodes = c => c.layout ? U.visibleNodes(c.layout) : c.scheme.nodes || [];
   const T = (K.touch = {
     types,
     nodes,
@@ -56,11 +57,11 @@
     }
     n.ref = { ...T.screen(c) };
     update(() => {
-      (c.scheme.nodes ??= []).push(n);
+      U.add(c.layout, n, T.scope(c));
       if (type === '双摇杆') {
         n.x = w * 0.2;
         n.group = uid();
-        c.scheme.nodes.push({ ...n, id: uid(), x: w * 0.8 });
+        U.add(c.layout, { ...n, id: uid(), x: w * 0.8 }, T.scope(c));
       }
       if (id)
         c.scheme.bindings.push({
@@ -82,7 +83,8 @@
           .filter((n) => !n.hud)
           .flatMap(T.keys)
       : inputs(c, p);
-  const owner = (c, key) => nodes(c).find((n) => T.keys(n).includes(key));
+  const viewId = (c,n) => U.viewId(c.layout,n);
+  const owner = (c, key) => nodes(c).find((n) => n.hud ? viewId(c,n) === key : T.keys(n).includes(key));
   const name = (n, i) => n.label || n.type + ' ' + (i + 1);
   K.label = (c, p, k) => {
     if (p !== 'touch') return label(c, p, k);
@@ -102,7 +104,7 @@
   }
   function node(c, n) {
     if (n.hidden) return '';
-    const mapped = c.rows.filter((r) => r.platform === 'touch' && r.keys.includes(n.id));
+    const mapped = n.hud ? [] : c.rows.filter((r) => r.platform === 'touch' && r.keys.includes(n.id));
     const ink = n.color || (mapped.length ? K.color(c, mapped[0].targets[0]) : '#64748b');
     const title = n.label || (mapped.length ? K.describe(c, mapped[0]) : n.type);
     const limit = Math.max(1, Math.floor(n.w / n.font));
@@ -127,7 +129,8 @@
   }
   function draw(c, device = T.screen(c)) {
     const { w, h } = device;
-    const all = nodes(c).map((n) => T.project(n, device));
+    const all = nodes(c).map((n, i) => ({ ...T.project(n, device, false, c), order: i }))
+      .sort((a, b) => (a.z ?? a.order) - (b.z ?? b.order));
     return `<svg xmlns="http://www.w3.org/2000/svg" data-screen="1" viewBox="-6 -6 ${w + 12} ${h + 12}">
       ${rect(0, 0, w, h, device.round ?? 34, 'shell')}${T.background(c, device)}
       ${T.guides(c, device)}${all.map((n) => node(c, n)).join('')}
@@ -138,18 +141,19 @@
   }
   K.devices.touch = draw;
   function selected(c, n = owner(c, ui.key)) {
-    const ids = ui.multi?.includes(n?.id) ? ui.multi : [n?.id];
+    const key = viewId(c,n);
+    const ids = ui.multi?.includes(key) ? ui.multi : [key];
     const groups = new Set(
       nodes(c)
-        .filter((x) => ids.includes(x.id) && x.group)
+        .filter((x) => ids.includes(viewId(c,x)) && x.group)
         .map((x) => x.group)
     );
-    return nodes(c).filter((x) => ids.includes(x.id) || groups.has(x.group));
+    return nodes(c).filter((x) => ids.includes(viewId(c,x)) || groups.has(x.group));
   }
   function align(mode) {
     const c = K.ctx,
       device = T.screen(c);
-    const list = selected(c).filter((n) => !n.locked && !n.hidden);
+    const list = selected(c).filter(n => { const v = U.project(c.layout, n); return !v.locked && !v.hidden; });
     if (list.length < 2) return K.toast('请按 Shift 多选未锁定控件');
     if (mode.startsWith('space') && list.length < 3) return K.toast('等距排列需要至少三个未锁定的控件');
     const axis = mode.endsWith('X') ? 'x' : 'y';
@@ -181,11 +185,11 @@
     K.$('#map-bar').insertAdjacentHTML('beforeend', controls(c));
     const n = owner(c, ui.key);
     const d = K.$('#resource-detail');
-    const choices = nodes(c).map((x, i) => [
-      x.id,
+    const choices = nodes(c).map(n => U.project(c.layout, n)).map((x, i) => [
+      viewId(c,x),
       (x.locked ? '锁定 · ' : '') + (x.hidden ? '隐藏 · ' : '') + name(x, i)
     ]);
-    d.insertAdjacentHTML('afterbegin', select('node', [['', '选择控件…'], ...choices], n?.id, '图层'));
+    d.insertAdjacentHTML('afterbegin', select('node', [['', '选择控件…'], ...choices], viewId(c,n), '图层'));
     if (!n) return;
     const group = selected(c);
     const a = T.project(n, T.screen(c));
@@ -199,16 +203,16 @@
         size +
         '</output>' +
         '<button class="text-btn" data-do="ratio" aria-pressed="' +
-        !!n.ratio +
+        !!a.ratio +
         '" ' +
-        (n.locked ? 'disabled' : '') +
+        (a.locked ? 'disabled' : '') +
         '>锁定比例</button></div>' +
-        (n.locked
+        (a.locked
           ? '<p class="section-note">已锁定。解锁后可移动或调整大小。</p>'
           : '<p class="section-note">Shift 拖角等比例，Alt / ⌥ 从中心缩放。<br>Shift 拖动沿单轴移动，Esc 取消拖动。</p>') +
         button('style', '位置与样式') +
-        button('toggleNode', n.locked ? '解锁' : '锁定', 'locked') +
-        button('toggleNode', n.hidden ? '显示' : '隐藏', 'hidden') +
+        button('toggleNode', a.locked ? '解锁' : '锁定', 'locked') +
+        button('toggleNode', a.hidden ? '显示' : '隐藏', 'hidden') +
         button('order', '上移一层', '1') +
         button('order', '下移一层', '-1') +
         button('deleteNode', '删除控件', '', 'danger') +
@@ -239,15 +243,15 @@
     const c = K.ctx,
       n = owner(c, ui.key),
       device = T.screen(c),
-      a = T.project(n, device, !ui.deviceOverride);
-    if (n.locked) return K.toast('请先解锁');
+      a = T.project(n, device, T.scope(c) === 'base');
+    if (U.project(c.layout, n).locked) return K.toast('请先解锁');
     const fields = Object.entries(labels).filter(
       ([k]) => !n.hud || !['hitW', 'hitH', 'dx', 'dy'].includes(k)
     );
     const f = K.form(
-      '位置、样式与触控范围 · ' + (ui.deviceOverride ? '仅此设备' : '通用布局'),
-      choice('type', '类型', n.hud ? T.hudTypes : types, n.type) +
-        field('label', '显示名称', n.label) +
+      '位置、样式与触控范围 · ' + U.range[T.scope(c)],
+      choice('type', '类型', [...new Set([n.type, ...(n.hud ? T.hudTypes : types)])], n.type) +
+        field('label', '显示名称', a.label) +
         '<div class="form-grid">' +
         fields
           .map(([k, t]) =>
@@ -259,12 +263,12 @@
             )
           )
           .join('') +
-        `<label>填色<input type="color" name="color" value="${n.color || '#64748b'}"></label><label>描边<input type="color" name="line" value="${n.line}"></label></div>
-      <label><input type="checkbox" name="inherit" ${n.color ? '' : 'checked'}> 沿用映射配色</label>
-      <label><input type="checkbox" name="noText" ${n.noText ? 'checked' : ''}> 隐藏名称</label>
-      <label><input type="checkbox" name="ratio" ${n.ratio ? 'checked' : ''}> 保持宽高比</label>` +
+        `<label>填色<input type="color" name="color" value="${a.color || '#64748b'}"></label><label>描边<input type="color" name="line" value="${a.line}"></label></div>
+      <label><input type="checkbox" name="inherit" ${a.color ? '' : 'checked'}> 沿用映射配色</label>
+      <label><input type="checkbox" name="noText" ${a.noText ? 'checked' : ''}> 隐藏名称</label>
+      <label><input type="checkbox" name="ratio" ${a.ratio ? 'checked' : ''}> 保持宽高比</label>` +
         field('points', '自定义形状顶点（相对中心，以 80 为基准）', n.points) +
-        (T.extraFields?.(c, n) || ''),
+        (T.extraFields?.(c, a) || ''),
       (d) => {
         if (d.type === '自定义形状' && !/^(?:-?[\d.]+,-?[\d.]+\s*){3,}$/.test(d.points))
           return '请至少填写三个坐标点';
@@ -283,18 +287,20 @@
           if (sizeDriver === 'h') attrs.w = (attrs.h * a.w) / a.h;
           else attrs.h = (attrs.w * a.h) / a.w;
         }
+        const patch = {};
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value !== Math.round(a[key] * 100) / 100) patch[key] = value;
+        }
+        const style = { label: d.label, noText: !!d.noText, ratio: !!d.ratio, color: d.inherit ? '' : d.color, line: d.line };
+        if (n.hud) style.sample = d.sample;
+        for (const [key, value] of Object.entries(style))
+          if (value !== (a[key] ?? (typeof value === 'boolean' ? false : ''))) patch[key] = value;
+        if (T.scope(c) !== 'base' && (n.type !== d.type || (n.points || '') !== d.points))
+          return '控件类型和形状顶点由通用布局管理';
+        if (T.scope(c) !== 'base' && T.blocked(c, [n], Object.keys(patch))) return '请切换布局编辑范围后再调整';
         update(() => {
-          Object.assign(n, {
-            type: d.type,
-            label: d.label,
-            noText: !!d.noText,
-            ratio: !!d.ratio,
-            color: d.inherit ? '' : d.color,
-            line: d.line,
-            points: d.points
-          });
-          T.store(n, attrs, device, c);
-          T.afterStyle?.(c, n, d);
+          if (T.scope(c) === 'base') Object.assign(n, { type: d.type, points: d.points });
+          T.store(n, patch, device, c);
         });
       }
     );
@@ -322,14 +328,14 @@
   function deleteNode() {
     const c = K.ctx,
       n = owner(c, ui.key);
-    if (n.locked) return K.toast('请先解锁');
+    if (U.project(c.layout, n).locked) return K.toast('请先解锁');
     const ids = T.keys(n);
-    const affected = c.scheme.bindings.filter(
+    const affected = n.hud ? [] : c.scheme.bindings.filter(
       (b) => b.platform === 'touch' && K.variants(b).some((v) => v.keys.some((k) => ids.includes(k)))
     );
     if (!confirm('删除此控件及 ' + affected.length + ' 条关联映射和覆盖？')) return;
     update(() => {
-      c.scheme.nodes = nodes(c).filter((x) => x !== n);
+      U.remove(c.layout, n);
       c.scheme.bindings = c.scheme.bindings.filter((b) => !affected.includes(b));
       ui.key = '';
       ui.multi = [];
@@ -356,16 +362,15 @@
     },
     ratio() {
       const n = owner(K.ctx, ui.key);
-      if (n && !n.locked)
-        update(() => {
-          n.ratio = !n.ratio;
-        });
+      const c = K.ctx;
+      if (n && !U.project(c.layout, n).locked && !T.blocked(c, [n], ['ratio']))
+        update(() => T.store(n, { ratio: !U.project(c.layout, n).ratio }, T.screen(c), c));
     },
     toggleNode(k) {
       const n = owner(K.ctx, ui.key);
-      update(() => {
-        n[k] = !n[k];
-      });
+      const c = K.ctx;
+      if (T.blocked(c, [n], [k])) return;
+      update(() => T.store(n, { [k]: !U.project(c.layout, n)[k] }, T.screen(c), c));
     },
     group(on) {
       const group = on ? uid() : '';
@@ -373,9 +378,7 @@
     },
     order(dir) {
       update((c) => {
-        const list = nodes(c),
-          i = list.indexOf(owner(c, ui.key));
-        list.splice(clamp(i + Number(dir), list.length - 1), 0, ...list.splice(i, 1));
+        U.reorder(c.layout, owner(c, ui.key), Number(dir), T.scope(c));
       });
     }
   });
@@ -390,5 +393,5 @@
     add(role === 'action' ? '圆形' : '方形', coords(svg, e), id);
   });
   K.panels.push(toolbar);
-  Object.assign(T, { coords, owner, name, create, add, draw, node, shape, selected });
+  Object.assign(T, { coords, owner, viewId, name, create, add, draw, node, shape, selected });
 })();

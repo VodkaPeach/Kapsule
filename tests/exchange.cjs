@@ -135,6 +135,9 @@ require('../assets/behavior-cases.js');
 require('../assets/behavior-experiment.js');
 require('../assets/behavior-joint-sample.js');
 require('../assets/behavior-sample.js');
+require('../assets/ui-model.js');
+require('../assets/ui-layout.js');
+require('../assets/ui-relations.js');
 require('../assets/projects.js');
 require('../assets/exchange-format.js');
 require('../assets/exchange-match.js');
@@ -144,6 +147,7 @@ require('../assets/exchange-graph.js');
 require('../assets/exchange-cycle.js');
 require('../assets/exchange-mapping.js');
 require('../assets/exchange-devices.js');
+require('../assets/exchange-interface.js');
 require('../assets/exchange-delta.js');
 require('../assets/level-scope.js');
 require('../assets/exchange-behavior.js');
@@ -297,10 +301,10 @@ for (const w of Object.keys(X.names)) {
   const base = X.preview(empty(), example(w)).result;
   const next = structuredClone(base);
   next.snapshots = [{ id: 'baseline', data: base }];
-  const collection = { progression: 'growthGraphs', economy: 'ecModels', behavior: 'behaviorPlans', level: 'levels', cycle: 'phases', graph: 'items', mapping: 'plans' }[w];
+  const collection = { ui: 'uiPlans', progression: 'growthGraphs', economy: 'ecModels', behavior: 'behaviorPlans', level: 'levels', cycle: 'phases', graph: 'items', mapping: 'plans' }[w];
   const obj = (s) => X.rows(s)[collection][0];
   const key = w === 'graph' ? 'title' : 'name';
-  (next[collection] || next.cycle[collection] || next.levelDesign[collection] || next.economy[collection] || next.behavior[collection] || next.progression[collection] ||
+  (next[collection] || next.uiDesign[collection] || next.cycle[collection] || next.levelDesign[collection] || next.economy[collection] || next.behavior[collection] || next.progression[collection] ||
     next.controls[collection])[0][key] = '新名';
   for (const opt of [{ snapshot: 'baseline' }, { origin: example(w).source }]) {
     const patch = X.delta(next, w, opt);

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v35';
+const CACHE_NAME = 'capsule-board-static-v36';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   './assets/behavior-charts.css',
   './assets/behavior-lab.css',
   './assets/behavior-verify.css',
+  './assets/ui-design.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -150,6 +151,9 @@ const CORE_ASSETS = [
   './assets/behavior-experiment.js',
   './assets/behavior-joint-sample.js',
   './assets/behavior-sample.js',
+  './assets/ui-model.js',
+  './assets/ui-layout.js',
+  './assets/ui-relations.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -180,6 +184,7 @@ const CORE_ASSETS = [
   './assets/exchange-cycle.js',
   './assets/exchange-mapping.js',
   './assets/exchange-devices.js',
+  './assets/exchange-interface.js',
   './assets/exchange-delta.js',
   './assets/exchange-ui.js',
   './assets/exchange-export.js',
@@ -347,6 +352,15 @@ const CORE_ASSETS = [
   './assets/economy-map-tools.js',
   './assets/economy-wire-path.js',
   './assets/economy-editor.js',
+  './assets/ui-symbols.js',
+  './assets/ui-wreck.js',
+  './assets/ui-sample.js',
+  './assets/ui-artwork.js',
+  './assets/ui-panels.js',
+  './assets/ui-commands.js',
+  './assets/ui-management.js',
+  './assets/ui-gestures.js',
+  './assets/ui-editor.js',
   './assets/behavior-editor.js',
   './assets/behavior-geometry.js',
   './assets/behavior-graph.js',

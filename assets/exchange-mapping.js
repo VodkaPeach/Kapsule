@@ -13,6 +13,7 @@
   const planIds = (p) =>
     new Set([
       ...(p.bindings || []).flatMap(targets),
+      ...(p.nodes || []).map(n=>n.capsuleId).filter(Boolean),
       ...(p.combos || []).flatMap((c) => c.ids),
       ...Object.keys(p.frequency || {}),
       ...Object.keys(p.requirements || {}),
@@ -73,7 +74,10 @@
     if (r.order) r.order = r.order.map(item);
     for (const k of ['frequency', 'requirements'])
       if (r[k]) r[k] = Object.fromEntries(Object.entries(r[k]).map(([id, v]) => [item(id), v]));
-    for (const n of r.nodes || []) if (n.icon) n.icon = asset(n.icon);
+    for (const n of r.nodes || []) {
+      if (n.icon) n.icon = asset(n.icon);
+      if (n.capsuleId) n.capsuleId = item(n.capsuleId);
+    }
     for (const b of Object.values(r.backgrounds || {})) b.id = asset(b.id);
     for (const review of r.reviews || []) {
       const parts = review.parts;
@@ -128,6 +132,11 @@
       }
     }
     const needed = new Set(plans.flatMap((p) => [...mediaIds(p)]));
+    for (const p of c.out.uiPlans) {
+      for (const id of mediaIds(p)) needed.add(id);
+      for (const bg of Object.values(p.extra || {})) needed.add(bg.id);
+    }
+    for (const r of c.out.uiLayouts) if (r.values?.icon) needed.add(r.values.icon);
     c.out.media = c.out.media.filter(
       (r) => needed.has(r.id) || !c.m.original.plans.some((p) => mediaIds(p).has(r.id))
     );

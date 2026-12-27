@@ -72,6 +72,7 @@
       progression: window.PG.empty(),
       economy: window.EC.empty(),
       behavior: window.SB.empty(),
+      uiDesign: window.UID.empty(),
       levelDesign: window.LD.empty(),
       cycle: window.KapsuleProjects.emptyCycle(),
       meta: {
@@ -471,6 +472,11 @@
     for (const f of state.cycle.flows)
       inspect(f, 'media', owners, '流转 ' + name(f.from) + ' → ' + name(f.to) + ' ' + f.label);
     if (owners.size) {
+      const references = window.UID.usage(state, owners);
+      if (references.length) {
+        lines.push('界面引用 · ' + references.length + ' 处将解除胶囊关联，保留布局');
+        changes.push(() => references.forEach(n => { delete n.capsuleId; }));
+      }
       const impact = window.LD.removal(state, owners);
       lines.push(...impact.lines);
       changes.push(impact.apply);
@@ -872,7 +878,7 @@
       items: state.items,
       instances: state.instances,
       edges: state.edges,
-      progression: state.progression, economy: state.economy, behavior: state.behavior,
+      progression: state.progression, economy: state.economy, behavior: state.behavior, uiDesign: state.uiDesign,
       levelDesign: state.levelDesign, exchange: state.exchange, cycle: state.cycle, systems: state.systems, controls: state.controls
     });
   }
@@ -899,6 +905,7 @@
     state.progression = snap.progression;
     state.economy = snap.economy;
     state.behavior = snap.behavior;
+    state.uiDesign = snap.uiDesign;
     if (snap.exchange) state.exchange = snap.exchange;
     else delete state.exchange;
     clearClosureViolation();
@@ -4315,8 +4322,19 @@
     },
     importData: data => window.WorkspaceIO.openData(data)
   });
+  const interfaceEditor = window.UID.createEditor({
+    get: () => state,
+    toast: showToast, locate: locateCapsule,
+    reveal: side => workspace.reveal(side),
+    dismiss: () => workspace.dismiss(),
+    commit(change) {
+      pushHistory();
+      change(state);
+      persistState();
+    }
+  });
   const workspace = window.createWorkspaces({
-    cycle, level, progression, economy, behavior,
+    cycle, level, progression, economy, behavior, interfaceEditor,
     getState: () => state, escapeHtml,
     onSwitch() {
       ui.spacePressed = false;
@@ -4380,6 +4398,7 @@
     level: () => level.selection(),
     progression: () => progression.selection(),
     economy: () => economy.selection(),
+    ui: () => interfaceEditor.selection(),
     behavior: () => behavior.selection(),
     system: () => ui.selectedSystemId,
     temporary: () => !store,

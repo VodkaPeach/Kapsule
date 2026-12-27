@@ -180,22 +180,18 @@
     if (action !== 'new' && !current) return K.toast('通用操作不可删除或改名');
     if (action === 'delete') {
       if (plans && list.length === 1) return K.toast('至少保留一套方案');
-      const bindings = p.bindings.filter(
-        (b) => plans || b.scene === c.scene || Object.keys(b.changes).some((k) => k.split('|')[0] === c.scene)
-      );
+      const bindings = plans ? p.bindings : window.UID.sceneBindings(p,c.scene);
       if (!confirm('删除' + label + '「' + current.name + '」及其布局与下列记录？\n' + affected(p, bindings)))
         return;
       update(() => {
-        list.splice(list.indexOf(current), 1);
-        if (!plans) {
-          p.bindings = p.bindings.filter((b) => b.scene !== c.scene);
-          for (const b of p.bindings)
-            for (const k in b.changes) if (k.split('|')[0] === c.scene) delete b.changes[k];
-          for (const req of Object.values(p.requirements || {}))
-            req.scenes = req.scenes.filter((s) => s !== c.scene);
-          delete p.backgrounds?.[c.scene];
-        } else ui.plan = list[0].id;
-        ui.key = ui.scene = '';
+        if (plans) {
+          window.UID.detachPlan(c.state, p);
+          list.splice(list.indexOf(current), 1);
+          ui.plan = list[0].id;
+        } else window.UID.removeLocal(c.state, p, c.scene);
+        ui.key = ui.game = ui.scene = '';
+        ui.editScope = 'base';
+        ui.deviceOverride = false;
       });
       return;
     }
@@ -206,7 +202,8 @@
     if (!name) return;
     update(() => {
       if (action === 'rename') {
-        current.name = name;
+        if (!plans) window.UID.renameGame(c.state, window.UID.forLocal(c.state, p.id, c.scene), name);
+        else current.name = name;
         return;
       }
       const fresh =
@@ -217,10 +214,14 @@
             : { id: uid(), name };
       list.push(fresh);
       if (plans) {
+        if (action === 'copy') window.UID.copyPlan(c.state, p, fresh);
+        ui.sheet = '';
         ui.plan = fresh.id;
         if (action === 'new') ui.scene = '';
       } else ui.scene = fresh.id;
-      ui.key = '';
+      ui.editScope = ui.scene ? 'scene' : 'base';
+      ui.deviceOverride = false;
+      ui.game = ui.key = '';
     });
   }
   const menu = (type, items) =>
@@ -249,7 +250,14 @@
       // Copied plans share scene IDs. context() falls back to general for unrelated plans.
       if (type === 'plan') ui.compare = ui.compareScene = undefined;
       ui[type] = id;
-      ui.key = '';
+      if (type === 'plan') {
+        const plan = K.ctx.controls.plans.find(p => p.id === id);
+        const game = K.ctx.layout.game;
+        ui.scene = window.UID.localId(game, id) || plan?.scenes.find(s => s.id === ui.scene)?.id || '';
+      }
+      ui.editScope = ui.scene ? 'scene' : 'base';
+      ui.deviceOverride = false;
+      ui.game = ui.key = '';
       redraw();
     };
     K.changes[type + 'Command'] = (action, el) => {

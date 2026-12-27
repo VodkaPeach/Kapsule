@@ -1,6 +1,7 @@
 'use strict';
 (() => {
   const examples = {
+    ui: window.UID.minimal(),
     economy: window.EC.minimal(),
     behavior: window.SB.minimal(),
     level: window.LD.minimal(),
@@ -54,6 +55,7 @@
   };
   const X = window.WorkspaceIO;
   const rules = {
+    ui: 'scope 取 all。gameScenes 用 links 中的 planId 和 sceneId 明确关联操作场景，同名不能推断为同一场景。uiPlans 以 sourceId 沿用 plans 内 hud 为 true 的展示元素和底图，独立界面用自己的 nodes。共享控件和槽位只保留在 plans[].nodes，槽位输入为控件标识加 /1、/2 等。capsuleId 引用 items，不创建关系实例。x、y 是中心坐标，w、h 为正数。uiDevices 逐台指定宽高、四边安全边距、开孔和圆角。uiLayouts 每条指定 nodeId、kind 和 scope。hud 需要 uiId，control 需要 planId。scene 加 gameId，pair 需要 uiId 和 planId，device 加 deviceId，combo 四项都要。values 仅写明确覆盖的布局属性，created 为 true 表示仅在此范围新增。逐属性优先级为基础、场景、搭配、设备、完整组合。更新时 values 和 nodes 都要给出完整新值。隐藏用 hidden，不改操作绑定。界面文件不能删除工程胶囊、控制方案或素材。',
     progression: window.PG.aiRules,
     economy: window.EC.exchangeRules(),
     behavior: window.SB.rules,
@@ -71,6 +73,7 @@
   };
   X.levelRules = rules.level;
   function context(state, w, source) {
+    if (w === 'ui') return window.UID.aiContext(state, source);
     if (w === 'behavior') return { source, ...window.SB.context(state, { scope: 'all' }) };
     const rows = X.rows(state),
       out = { source };
@@ -175,8 +178,9 @@
         w +
         '。',
       '从零生成时用新的稳定 source。引用对象请写唯一的中英文 id。不要按名称替代标识。' +
-        (w === 'economy' ? '可省略整个 ecNodes 数组，由工作台排列展示。' : '可省略坐标和颜色，颜色格式为 #RRGGBB。'),
+        (w === 'ui' ? '给出游戏画面中元素的中心位置、宽度和高度。' : w === 'economy' ? '可省略整个 ecNodes 数组，由工作台排列展示。' : '可省略坐标和颜色，颜色格式为 #RRGGBB。'),
       rules[w],
+      ...(w === 'ui' ? ['完整示例（图片仅列名称）', JSON.stringify(window.UID.fullExample(), (k,v) => k === 'data' ? undefined : v), '打捞场景增量示例', JSON.stringify(window.UID.deltaExample())] : []),
       ...(w === 'progression' ? ['完整示例', JSON.stringify(window.PG.ship()), '增量示例', JSON.stringify(window.PG.deltaSample())] : []),
       ...(w === 'economy' ? [
         '完整示例 · 数值表、曲线、商店、配方、撤离、连续推演、独立实验和验证、参数实验沿用同一组标识',

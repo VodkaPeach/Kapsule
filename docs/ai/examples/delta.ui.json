@@ -1,0 +1,16 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "ui",
+  "mode": "delta",
+  "source": "ui-dive",
+  "uiLayouts": [
+    {
+      "id": "map-width",
+      "values": {
+        "w": 80,
+        "h": 80
+      }
+    }
+  ]
+}

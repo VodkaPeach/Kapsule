@@ -30,7 +30,7 @@ for (const v of [2, 3, 4, 5, 6, 7]) {
     s = P.normalize(raw);
   assert.deepEqual(raw, before);
   for (const copy of [s, s.snapshots[0].data]) {
-    assert.equal(copy.version, 8);
+    assert.equal(copy.version, 9);
     assert.deepEqual(copy.economy, E.empty());
     assert.deepEqual(copy.items[0].attrs, raw.items[0].attrs);
   }

@@ -26,14 +26,14 @@
     </g>`;
   }
   T.frames = (c, all, primary = T.owner(c, ui.key)) => {
-    const ids = new Set(T.selected(c, primary).map((n) => n.id));
+    const ids = new Set(T.selected(c, primary).map((n) => T.viewId(c,n)));
     const frames = all
       .filter((n) => !n.hidden && ids.has(n.id))
       .map(
         (n) =>
           `<g data-frame="${esc(n.id)}" transform="${transform(n)}">
         <rect x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" vector-effect="non-scaling-stroke" ${n.locked ? 'stroke-dasharray="4 3"' : ''}/>
-        ${n.id === primary?.id && !n.locked ? corners.map((pair) => handle(n, pair)).join('') : ''}
+        ${n.id === T.viewId(c,primary) && !n.locked ? corners.map((pair) => handle(n, pair)).join('') : ''}
       </g>`
       );
     return '<g class="touch-frames" fill="none" pointer-events="none">' + frames.join('') + '</g>';
@@ -80,7 +80,8 @@
     const id = el.dataset.node;
     if (e.shiftKey && ui.view === 'touch') {
       const current = T.owner(K.ctx, ui.key);
-      const list = new Set(ui.multi?.includes(current?.id) ? ui.multi : current ? [current.id] : []);
+      const key = T.viewId(K.ctx,current);
+      const list = new Set(ui.multi?.includes(key) ? ui.multi : current ? [key] : []);
       if (list.has(id)) list.delete(id);
       else list.add(id);
       ui.multi = [...list];
@@ -96,7 +97,10 @@
     return false;
   };
 
-  const editable = (n) => !n.hidden && !n.locked;
+  const editable = n => {
+    const a = T.project(n, T.screen(K.ctx));
+    return !a.hidden && !a.locked;
+  };
   function translate(a, delta, targets, snap, device) {
     const guides = [];
     const patch = {};
@@ -123,7 +127,7 @@
   }
   function moveBy(c, entries, offset) {
     const d = T.screen(c);
-    for (const [n, a] of entries) T.store(n, { x: a.x + offset.x, y: a.y + offset.y }, d, c);
+    for (const [n, a] of entries) T.store(n, window.UID.changed(a, { x: a.x + offset.x, y: a.y + offset.y }), d, c);
   }
 
   stage.addEventListener('pointerdown', (e) => {
@@ -148,7 +152,7 @@
     const targets = [
       { x: d.w / 2, y: d.h / 2 },
       ...T.nodes(c)
-        .filter((v) => !moving.includes(v) && !v.hidden)
+        .filter((v) => !moving.includes(v) && !T.project(v, d).hidden)
         .map((v) => T.project(v, d))
     ];
     const elements = new Map([...svg.querySelectorAll('[data-node]')].map((el) => [el.dataset.node, el]));
@@ -189,19 +193,19 @@
       const edited = new Map();
       for (const [v, b] of entries) {
         const value = corner ? { ...b, ...patch } : { ...b, x: b.x + patch.x, y: b.y + patch.y };
-        edited.set(v.id, value);
-        const g = elements.get(v.id);
+        edited.set(v, value);
+        const g = elements.get(b.id);
         if (!corner) g.setAttribute('transform', transform(value));
         else {
           // Render actual dimensions so the font and independent hit area do not stretch.
           g.outerHTML = T.node(c, value);
           elements.set(
-            v.id,
-            [...svg.querySelectorAll('[data-node]')].find((el) => el.dataset.node === v.id)
+            b.id,
+            [...svg.querySelectorAll('[data-node]')].find((el) => el.dataset.node === b.id)
           );
         }
       }
-      const all = T.nodes(c).map((v) => edited.get(v.id) || T.project(v, d));
+      const all = T.nodes(c).map((v) => edited.get(v) || T.project(v, d));
       svg.querySelector('.touch-frames').outerHTML = T.frames(c, all, n);
       svg.querySelector('[data-overlay]').innerHTML =
         T.overlay(c, all, d) +
@@ -227,10 +231,10 @@
       if (!started || K.ctx !== c || !svg.isConnected) return;
       ignoreClick = true;
       if (!commit || !changed) return redraw();
-      if (!ui.multi?.includes(n.id)) ui.multi = [n.id];
-      ui.key = n.id;
+      ui.key = T.viewId(c,n);
+      if (!ui.multi?.includes(ui.key)) ui.multi = [ui.key];
       update(() => {
-        if (corner) T.store(n, patch, d, c);
+        if (corner) T.store(n, window.UID.changed(a, patch), d, c);
         else moveBy(c, entries, patch);
       });
     }
@@ -316,7 +320,7 @@
     const [x, y] = arrows[e.key],
       step = e.shiftKey ? 10 : 1;
     const moving = T.selected(c).filter(editable);
-    if (T.blocked(c, moving, ['x', 'y'])) return;
+    if (T.blocked(c, moving, x ? ['x'] : ['y'])) return;
     const entries = moving.map((v) => [v, T.project(v, T.screen(c))]);
     update(() => moveBy(c, entries, { x: x * step, y: y * step }));
   }

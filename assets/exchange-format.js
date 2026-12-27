@@ -1,16 +1,17 @@
 'use strict';
 (() => {
   const X = (window.WorkspaceIO = {});
-  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', level: '关卡设计', progression: '成长与解锁', economy: '数值推演', behavior: '状态与行为' };
+  const names = { graph: '关系画布', cycle: '核心循环', mapping: '操作映射', ui: '界面设计', level: '关卡设计', progression: '成长与解锁', economy: '数值推演', behavior: '状态与行为' };
   const common = ['groups', 'items'],
     graph = ['relationTypes', 'instances', 'edges', 'systems'],
     cycle = ['phases', 'flows', 'loops'],
     mapping = ['media', 'plans'];
+  const uiKinds = window.UID.collections;
   const level = window.LD.collections;
   const behavior = window.SB.collections;
   const progression = window.PG.collections;
   const economy = window.EC.collections;
-  const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy, ...behavior];
+  const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy, ...behavior, ...uiKinds];
   const scopes = {
     economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases', 'ecStudies', 'selection'],
     graph: ['all', 'systems', 'selection'],
@@ -18,6 +19,7 @@
     behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs', 'behaviorScenes', ...window.SB.testScopes],
     cycle: ['all', 'loops'],
     mapping: ['all', 'plans'],
+    ui: ['all'],
     level: [
       'all',
       'levels',
@@ -39,6 +41,7 @@
     graph: [...common, ...graph],
     cycle: [...common, ...graph, ...cycle],
     mapping: [...common, ...mapping],
+    ui: [...common, ...mapping, ...uiKinds],
     behavior: [...common, ...behavior],
     progression: [...common, ...progression],
     economy: [...common, ...economy],
@@ -58,6 +61,7 @@
     flows: '流转',
     loops: '环路',
     plans: '控制方案',
+    gameScenes: '游戏场景', uiPlans: '界面方案', uiDevices: '设备预设', uiLayouts: '布局覆盖',
     media: '素材',
     areas: '区域',
     levels: '关卡',
@@ -185,6 +189,7 @@
           graph: ['instances', 'items'],
           behavior: ['behaviorPlans', 'machines', 'states', 'behaviorInputs'],
           mapping: ['plans'],
+          ui: uiKinds,
           progression,
           level: ['levels', 'objects']
         }[w].some((k) => Object.hasOwn(d, k)),
@@ -193,7 +198,7 @@
     if (d.delete !== undefined) {
       check(obj(d.delete), 'delete 应为对象');
       for (const [k, ids] of Object.entries(d.delete)) {
-        check(allowed[w].includes(k), '无法删除 ' + k);
+        check(allowed[w].includes(k) && (w !== 'ui' || uiKinds.includes(k)), '无法删除 ' + k);
         listIds(ids, 'delete.' + k);
       }
     }
@@ -254,6 +259,7 @@
         let p = k + '[' + r.id + ']';
         if (economy.includes(k)) window.EC.validateRow(k, r, d.mode === 'delta');
         if (behavior.includes(k)) X.checkBehaviorRow(d, k, r);
+        if (uiKinds.includes(k)) X.checkInterfaceRow(d, k, r);
         check(Object.keys(r).every(validId), p + ' 字段名无效');
         check(!d.delete?.[k]?.includes(r.id), p + ' 同时更新和删除');
         for (const key of ['name', 'title', 'label', 'notes', 'summary', 'roleTag'])
@@ -343,6 +349,7 @@
     graph,
     cycle,
     mapping,
+    uiKinds,
     level,
     progression,
     economy,

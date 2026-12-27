@@ -24,6 +24,7 @@
   const gesture = (n) => gestures.includes(n.type);
   const parts = (n) => Array.from({ length: n.sectors || 6 }, (_, i) => n.id + '/' + (i + 1));
   T.keys = (n) => [n.id, ...(wheel(n) ? parts(n) : [])];
+  window.UID.controlKeys = T.keys;
   const point = (angle, r) => [Math.cos(angle) * r, Math.sin(angle) * r];
   const path = (points) => points.map((p) => p.join(',')).join(' ');
   function sector(n, i) {
@@ -261,7 +262,7 @@
             );
             n.ref = { ...d };
             n.group = group;
-            (c.scheme.nodes ??= []).push(n);
+            window.UID.add(c.layout, n, T.scope(c));
             c.scheme.bindings.push({
               id: uid(),
               scene: c.scene,

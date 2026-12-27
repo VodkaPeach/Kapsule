@@ -12,6 +12,7 @@
       w = c.d.workspace;
     const svg = (bounds, html) =>
       '<svg role="img" aria-label="导入后布局" viewBox="' + bounds.join(' ') + '">' + html + '</svg>';
+    if (w === 'ui') return window.UID.previewFigure(c,svg);
     if (w === 'behavior') return window.SB.previewFigure(c,svg);
     if (w === 'level') return window.LD.previewFigure(c);
     if (w === 'progression') return window.PG.previewFigure(c);
@@ -281,7 +282,8 @@
       const settings =
         '<div class="io-grid">' +
         select('mode', '导入方式', modes, opt.mode) +
-        (['level', 'economy'].includes(d.workspace)
+        (d.workspace === 'ui' ? '<p>位置、尺寸和显隐属于玩家画面，随设计内容合并。</p>' :
+          ['level', 'economy'].includes(d.workspace)
           ? select(
               'layout',
               d.workspace === 'economy' ? '已有流向图节点' : '已有拓扑与事件节点',
@@ -383,7 +385,7 @@
             '<p>内嵌图片 ' +
             bytes([...new Set(d.media.map((a) => a.data).filter(Boolean))].join('')) +
             ' · 缺图 ' +
-            c.result.controls.plans
+            (c.result.controls?.plans || [])
               .filter((p) => c.included.plans.has(p.id))
               .flatMap((p) => [...X.mediaIds(p)])
               .filter((id) => c.result.controls.missing?.[id]).length +

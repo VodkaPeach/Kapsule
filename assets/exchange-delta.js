@@ -38,7 +38,10 @@
           v.targets = v.targets.map(item);
           if (v.refs) v.refs = v.refs.map(item);
         }
-      for (const n of r.nodes || []) if (n.icon) n.icon = id('media', n.icon);
+      for (const n of r.nodes || []) {
+        if (n.icon) n.icon = id('media', n.icon);
+        if (n.capsuleId) n.capsuleId = item(n.capsuleId);
+      }
       for (const b of Object.values(r.backgrounds || {})) b.id = id('media', b.id);
       for (const group of r.combos || []) group.ids = group.ids.map(item);
       many('order', 'items');
@@ -55,6 +58,7 @@
       X.translateEconomyContext(r, id);
       if (k === 'ecDeliveries') window.EC.translateDelivery(r, id);
     }
+    if (X.uiKinds.includes(k)) X.translateInterface(k, r, id);
     if (X.behavior.includes(k)) window.SB.translate(k, r, id);
     if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
     return r;
@@ -119,6 +123,7 @@
         const optional =
           w === 'level' ? window.LD.optionalFields[k] :
           w === 'progression' ? window.PG.optionalFields?.[k] :
+          w === 'ui' ? X.interfaceOptional[k] :
           w === 'behavior' ? X.behaviorOptional[k] :
           w === 'economy' ? window.EC.schema[k]?.optional : null;
         if (base && optional) {
@@ -145,13 +150,13 @@
       }
       const currentIds = new Set(rows[k].map((r) => r.id));
       for (const a of before) {
-        if (currentIds.has(a.id)) continue;
+        if (currentIds.has(a.id) || (w === 'ui' && !X.uiKinds.includes(k))) continue;
         if (inSelection ? !inSelection(k, a) : scope !== 'all' && !old && !a.owners?.some((owner) => owners.has(owner))) continue;
         if (scope !== 'all' && ['items', 'groups', 'relationTypes', 'media'].includes(k)) continue;
         if (['level', 'progression', 'economy', 'behavior'].includes(w) && ['items', 'groups', 'levelMedia'].includes(k)) continue;
         const key = id(k, a.id);
         (out.delete[k] ??= []).push(key);
-        if (['level', 'progression', 'economy', 'behavior'].includes(w)) {
+        if (['level', 'progression', 'economy', 'behavior', 'ui'].includes(w)) {
           const base = old ? old.baseline[token(k, a.id)] : a.external ? { ...a.base, ...a.external } : a.base;
           if (base) out.baseline[token(k, key)] = base;
         }

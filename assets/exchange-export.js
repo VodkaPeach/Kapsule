@@ -171,6 +171,9 @@
           ],
           opt.tree
         );
+      if (w === 'ui')
+        fields += box('light', '精简素材，保留名称、引用和布局，省略图片', opt.light) +
+          '<p>包含界面设计及搭配所用的控制方案、输入绑定和胶囊。仅携带引用到的素材。</p>';
       if (w === 'mapping')
         fields +=
           box('light', '精简素材，保留名称和位置，省略图片', opt.light) +

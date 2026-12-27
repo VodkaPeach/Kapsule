@@ -4,10 +4,20 @@
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const mod = mac ? '⌘' : 'Ctrl';
   const alt = mac ? 'Option' : 'Alt';
-  const labels = { common: '通用', level:'关卡设计', progression:'成长与解锁', economy:'数值推演', behavior:'状态与行为', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
+  const labels = { ui: '界面设计', common: '通用', level:'关卡设计', progression:'成长与解锁', economy:'数值推演', behavior:'状态与行为', graph: '关系画布', cycle: '核心循环', mapping: '操作映射', touch: '触屏' };
 
   // Each entry contains an action, the displayed gesture, instructions and optional search terms.
   const topics = {
+    ui: [
+      ['游戏界面', [
+        ['新建布局', '', '从组件或胶囊库拖入画面，也可点选后在画面中放置。试用沉船示例会新增两套方案，可整体撤销。'],
+        ['按场景调整', '', '在通用布局放置 HUD，再切换到打捞。单独修改地图宽度，点属性旁的恢复按钮可重新继承。'],
+        ['共享触屏控件', '', '在界面设计和操作映射中选择同一套界面、控制、游戏场景和设备。隐藏道具栏会保留每个槽的绑定。'],
+        ['多选与移动', 'Shift / 方向键', '按住 Shift 加选或框选，按方向键微调，Shift 加方向键移动 10。平板可打开多选，长按查看操作。'],
+        ['缩放与平移', '滚轮 / 空格', '滚轮或双指缩放。按住空格拖动画面，双指一起移动可平移。按 Esc 取消当前操作。'],
+        ['复制图层', mod + '+D', '复制当前选择。复制的触屏控件拥有独立身份，需重新绑定输入。']
+      ]]
+    ],
     common: [
       [
         '工作台',

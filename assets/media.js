@@ -15,11 +15,12 @@
     '图片',
     '几何占位'
   ];
-  const backdrop = (c) => c.scheme.backgrounds?.[c.scene];
+  const backdrop = c => window.UID.background(c.layout);
+  const current = (c, n) => n && T.project(n, T.screen(c), false, c);
   const image = (url, x, y, w, h) =>
     `<image href="${esc(url)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
   T.background = (c, d) => {
-    const b = backdrop(c);
+    const b = window.UID.background(c.layout, true);
     if (!b || b.hidden || c.settings.hideBackground) return '';
     if (!c.controls.media?.[b.id]) return text(d.w / 2, 28, '缺少底图 · ' + c.controls.missing[b.id], 16);
     const size = b.scale / 100;
@@ -67,16 +68,12 @@
       h: bars.includes(type) ? 44 : 100
     });
     update(() => {
-      (c.scheme.nodes ??= []).push(n);
+      window.UID.add(c.layout, n, T.scope(c));
     });
     K.show('touch', null, n.id);
   };
   function collect(c) {
-    const used = new Set();
-    for (const p of c.controls.plans) {
-      for (const b of Object.values(p.backgrounds || {})) used.add(b.id);
-      for (const n of T.nodes({ scheme: p })) if (n.icon) used.add(n.icon);
-    }
+    const used = window.UID.mediaIds(c.state);
     for (const key of ['media', 'missing', 'mediaNames'])
       for (const id in c.controls[key]) if (!used.has(id)) delete c.controls[key][id];
   }
@@ -84,7 +81,8 @@
     const c = K.ctx,
       n = icon && T.owner(c, ui.key);
     if (!file) return;
-    if (icon ? n?.locked : backdrop(c)?.locked) return K.toast('请先解锁');
+    if (icon && (!n || T.blocked(c, [n], ['icon']))) return;
+    if (icon ? current(c, n).locked : backdrop(c)?.locked) return K.toast('请先解锁');
     try {
       if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw Error('格式不支持');
       const data = await new Promise((resolve, reject) => {
@@ -97,16 +95,16 @@
       img.src = data;
       await img.decode();
       if (K.ctx !== c || K.$('#mapping-area').hidden) return K.toast('工作区已变化，请重新导入');
-      const previous = n ? n.icon : backdrop(c)?.id;
+      const previous = n ? current(c, n).icon : backdrop(c)?.id;
       const missing = c.controls.missing?.[previous];
       const id = missing ? previous : uid();
       update(() => {
         (c.controls.media ??= {})[id] = data;
         (c.controls.mediaNames ??= {})[id] = file.name || missing || id;
         delete c.controls.missing?.[id];
-        if (n) n.icon = id;
+        if (n) T.store(n, { icon: id }, T.screen(c), c);
         else if (!missing)
-          (c.scheme.backgrounds ??= {})[c.scene] = {
+          window.UID.setBackground(c.layout, {
             id,
             x: 0,
             y: 0,
@@ -116,7 +114,7 @@
             right: 0,
             top: 0,
             bottom: 0
-          };
+          });
         collect(c);
       });
     } catch (e) {
@@ -166,10 +164,11 @@
     const c = K.ctx,
       n = T.owner(c, ui.key),
       b = backdrop(c);
-    if (k === 'icon' ? n.locked : b.locked && k !== 'locked') return K.toast('请先解锁');
+    if (k === 'icon' && (!n || T.blocked(c, [n], ['icon']))) return;
+    if (k === 'icon' ? current(c, n).locked : b.locked && k !== 'locked') return K.toast('请先解锁');
     update(() => {
-      if (k === 'delete') delete c.scheme.backgrounds[c.scene];
-      else if (k === 'icon') delete n.icon;
+      if (k === 'delete') window.UID.setBackground(c.layout, null);
+      else if (k === 'icon') T.store(n, { icon: '' }, T.screen(c), c);
       else b[k] = !b[k];
       collect(c);
     });
@@ -208,7 +207,7 @@
         .querySelector('.node-tools')
         .insertAdjacentHTML(
           'beforeend',
-          button('picture', '图标 / 图片', 'icon') + (n.icon ? button('mediaToggle', '移除图片', 'icon') : '')
+          button('picture', '图标 / 图片', 'icon') + (current(c, n).icon ? button('mediaToggle', '移除图片', 'icon') : '')
         );
     if (b)
       detail.insertAdjacentHTML(

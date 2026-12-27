@@ -34,7 +34,7 @@
         for (const key of r.keys) {
           const slot = K.physical(p, key);
           const n = p === 'touch' ? T.owner(c, key) : null;
-          const pt = n ? T.project(n, T.screen(c)) : coords?.find((el) => el.key === slot);
+          const pt = n ? T.project(n, T.screen(c), false, c) : coords?.find((el) => el.key === slot);
           const name = finger(c, p, key);
           const home = coords?.find(
             (el) =>

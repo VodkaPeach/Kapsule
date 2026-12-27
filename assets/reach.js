@@ -91,7 +91,7 @@
     );
   }
   const label = (c, n) => K.label(c, 'touch', n.id);
-  function metrics(c, projected = T.nodes(c).map((n) => T.project(n, T.screen(c)))) {
+  function metrics(c, projected = T.nodes(c).map((n) => T.project(n, T.screen(c), false, c))) {
     const d = T.screen(c),
       g = grip(c),
       refs = hands(c);

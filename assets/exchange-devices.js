@@ -49,7 +49,7 @@
     }
   }
   X.prepareDevices = (c, r, p) => {
-    const layout = c.opt.layout || 'keep';
+    const layout = c.d.workspace === 'ui' ? 'file' : c.opt.layout || 'keep';
     if (layout === 'keep' && p)
       for (const key of ['labels', 'screen', 'devices']) if (p[key]) r[key] = X.copy(p[key]);
     if (layout === 'reset') r.labels = {};
@@ -73,11 +73,11 @@
       const old = p?.nodes?.find((a) => a.id === n.id);
       if (old) {
         for (const [key, v] of Object.entries(old))
-          if (!(key in n) || ((layout === 'keep' || old.locked) && placement.includes(key)))
+          if (c.d.workspace !== 'ui' && (!(key in n) || ((layout === 'keep' || old.locked) && placement.includes(key))))
             n[key] = X.copy(v);
       }
       const wide = ['矩形', '开关', '滑条'].includes(n.type);
-      if (!old) {
+      if (!old && c.d.workspace !== 'ui') {
         n.line ??= '#ffffff';
         n.label ??= '';
         n.group ??= '';

@@ -101,7 +101,7 @@ async function command(page, name, cmd) {
 
 async function migration(page) {
   const original = await download(page);
-  assert.equal(original.version, 8);
+  assert.equal(original.version, 9);
   assert.deepEqual(original.groups.slice(0, 3), legacy.groups);
   assert.deepEqual(
     original.items,
@@ -353,7 +353,7 @@ async function projects(page) {
   await library(page);
   assert.equal(await page.locator('.project-row').count(), 3);
   await page.keyboard.press('Escape');
-  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v8 files, pending save');
+  console.log('PASS project CRUD, recent order, search, copy isolation, v2/v9 files, pending save');
 }
 
 async function fileTargets(page) {
@@ -383,12 +383,12 @@ async function fileTargets(page) {
   await command(page, '旧工程 · 当前', 'copy');
   await page.keyboard.press('Control+s');
   assert.deepEqual(await page.evaluate(() => window.targets), [
-    ['save-1', 8],
-    ['save-1', 8],
-    ['save-2', 8]
+    ['save-1', 9],
+    ['save-1', 9],
+    ['save-2', 9]
   ]);
   await page.evaluate(() => {
-    const { levelDesign, progression, economy, behavior, ...v6 } = K.projectView.get();
+    const { levelDesign, progression, economy, behavior, uiDesign, ...v6 } = K.projectView.get();
     v6.version = 6;
     v6.meta.title = 'v6 旧文件';
     v6.snapshots = [{ id: 'old', name: '旧工程', time: Date.now(), data: structuredClone(v6) }];
@@ -404,16 +404,20 @@ async function fileTargets(page) {
   await page.click('[data-action=import-json]');
   await page.getByText(/old-v6.json/).waitFor();
   assert.equal(await page.inputValue(title), 'v6 旧文件');
-  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 8);
+  assert.equal(await page.evaluate(() => K.projectView.get().snapshots[0].data.version), 9);
   await page.keyboard.press('Control+s');
-  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 8]]);
-  for (const current of [7, 8]) {
+  assert.deepEqual(await page.evaluate(() => window.targets.slice(3)), [['save-3', 9]]);
+  for (const current of [7, 8, 9]) {
     await page.evaluate((version) => {
-      const { progression, economy, behavior, snapshots, ...legacy } = K.projectView.get();
+      const { progression, economy, behavior, uiDesign, snapshots, ...legacy } = K.projectView.get();
       legacy.version = 7;
       legacy.meta.title = '快照升级 ' + version;
       const raw = {...legacy, version, snapshots:[{id:'pg', name:'升级前', data:legacy}]};
-      if (version === 8) Object.assign(raw, { progression, economy, behavior });
+      if (version >= 8) Object.assign(raw, { progression, economy, behavior });
+      if (version === 9) {
+        raw.uiDesign = uiDesign;
+        Object.assign(legacy,{version:8,progression,economy,behavior});
+      }
       window.showOpenFilePicker = async () => [{
         name: 'old-' + version + '.json',
         getFile: async () => new File([JSON.stringify(raw)], 'old-' + version + '.json'),
@@ -424,9 +428,9 @@ async function fileTargets(page) {
     await page.click('[data-action=import-json]');
     await page.getByText('已打开工程文件：old-' + current + '.json', {exact:false}).waitFor();
     await page.keyboard.press('Control+s');
-    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 8]);
+    assert.deepEqual(await page.evaluate(() => window.targets.at(-1)), ['save-' + (current-3), 9]);
   }
-  console.log('PASS legacy file protection including v7 snapshots and per-project target isolation (mock handles)');
+  console.log('PASS legacy file protection including v7/v8 snapshots and per-project target isolation (mock handles)');
 }
 
 async function writeFailures(page) {
@@ -585,11 +589,25 @@ async function installed(manifestId) {
     await app.click(start);
     await app.click('#sb-bottom [data-sb=fire]');
     assert.match(await app.innerText('#sb-bottom .sb-record strong'), /调查/);
+    await app.click('[data-area=ui]');
+    await app.click('#ui-stage [data-ui=insert][data-id="血条"]');
+    await app.click('#ui-tools [data-ui=gameAdd]');
+    await app.fill('dialog[open] [name=name]', '甲板搜索');
+    await app.click('dialog[open] [value=ok]');
+    const hud = await app.evaluate(() => K.projectView.get().uiDesign);
     await saved(app);
     await app.close();
     await context.setOffline(true);
     const reopened = await launch();
     assert.equal(await reopened.inputValue(title), '独立窗口');
+    await reopened.click('[data-area=ui]');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().uiDesign), hud);
+    await reopened.selectOption('[data-ui-setting=game]', { label:'甲板搜索' });
+    await reopened.click('#ui-board [data-kind="血条"]');
+    await edit(reopened, '[data-ui-field=w]', '167');
+    assert.equal(await reopened.getAttribute('#ui-board [data-kind="血条"]', 'data-w'), '167');
+    await saved(reopened);
+    console.log('PASS installed PWA reopens the game scene and edits a HUD width offline');
     await reopened.click('[data-area=economy]');
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
     await reopened.click('#ec-bar [data-ec=run]');
@@ -770,6 +788,26 @@ async function offline(browser) {
     await page.click('#guide-close');
     await page.click('[data-area=mapping]');
     assert.equal(await page.locator('.device svg').count(), 3);
+    await page.click('[data-area=ui]');
+    await page.click('#ui-stage [data-ui=example]');
+    await page.waitForSelector('#ui-board [data-kind="地图"]');
+    const original = await download(page);
+    const archive = page.waitForEvent('download');
+    await page.click('#btn-io-menu');
+    await page.click('[data-action=archive-as]');
+    const buffer = await fs.readFile(await (await archive).path());
+    const other = await open(browser);
+    await other.context().setOffline(true);
+    await other.setInputFiles('#archive-file', { name:'沉船.kapsule', mimeType:'application/zip', buffer });
+    await other.getByText(/已打开工程文件/).waitFor();
+    await reload(other);
+    assert.deepEqual(await download(other), original);
+    await other.click('[data-area=ui]');
+    await other.selectOption('[data-ui-setting=game]', { label:'打捞' });
+    assert.equal(await other.locator('#ui-board [data-kind="道具栏"]').count(), 0);
+    await other.waitForSelector('#ui-board [data-kind="进度条"]');
+    await other.context().close();
+    console.log('PASS offline HUD, shared controls, media and scenes round-trip through a .kapsule archive');
     await edit(page, title, '断网修改');
     await reload(page);
     assert.equal(await page.inputValue(title), '断网修改');

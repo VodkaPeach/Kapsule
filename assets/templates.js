@@ -109,6 +109,16 @@
       delete p.order;
       refs.clear();
     }
+    const contents = new Set((p.nodes || []).map(n=>n.id));
+    for (const n of p.nodes || []) {
+      if (layout) delete n.capsuleId;
+      else if (n.capsuleId) refs.add(n.capsuleId);
+      if (n.parentId && !contents.has(n.parentId)) {
+        delete n.parentId;
+        delete n.parentRef;
+        n.relative = 'safe';
+      }
+    }
     for (const b of p.bindings)
       for (const v of K.variants(b)) for (const id of [...v.targets, ...(v.refs || [])]) refs.add(id);
     for (const g of p.combos || []) for (const id of g.ids) refs.add(id);
@@ -229,7 +239,11 @@
         p.id = uid();
         p.name = template.name;
         const assets = new Map(Object.keys(template.media || {}).map((id) => [id, uid()]));
-        for (const n of p.nodes || []) if (n.icon) n.icon = assets.get(n.icon);
+        for (const n of p.nodes || []) {
+          if (n.icon) n.icon = assets.get(n.icon);
+          if (layout) delete n.capsuleId;
+          else if (n.capsuleId) n.capsuleId = swap(n.capsuleId);
+        }
         for (const b of Object.values(p.backgrounds || {})) b.id = assets.get(b.id);
         update(() => {
           c.state.items.push(...additions);
@@ -238,7 +252,7 @@
             if (template.colors?.[old] && additions.some((n) => n.id === id))
               (c.controls.colors ??= {})[id] = template.colors[old];
           c.controls.plans.push(p);
-          Object.assign(ui, { plan: p.id, scene: '', key: '', multi: [] });
+          Object.assign(ui, { plan: p.id, sheet:'', game:'', scene: '', key: '', multi: [], editScope:'base', deviceOverride:false });
         });
         K.show('overview', null);
       }

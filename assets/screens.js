@@ -1,51 +1,66 @@
 'use strict';
 (() => {
   const { ui, choice, number, button, select, update, rect, circle, touch: T } = K;
-  const base = { w: 975, h: 450, id: '19.5:9', left: 0, right: 0, top: 0, bottom: 0, cut: '无', round: 32 };
-  const presets = {
-    '19.5:9': [975, 450],
-    '16:9': [800, 450],
-    '20:9': [1000, 450],
-    '4:3': [800, 600],
-    '16:10': [960, 600]
-  };
+  const U = window.UID;
+  const { base, presets, sizeKey: identity } = U;
   const anchors = ['左上', '中上', '右上', '左中', '中心', '右中', '左下', '中下', '右下'];
-  const screen = (c) => c.scheme.screen || base;
-  const anchor = (d, i) => [
-    d.left + ((d.w - d.left - d.right) * (i % 3)) / 2,
-    d.top + ((d.h - d.top - d.bottom) * Math.floor(i / 3)) / 2
-  ];
-  const dim = ['w', 'h', 'hitW', 'hitH', 'dx', 'dy', 'font', 'radius'];
-  const identity = (d) => d.w + 'x' + d.h;
-  function project(n, d, clean = false) {
-    const out = { ...n };
-    const i = n.anchor ?? 4;
-    const [x, y] = anchor(d, i),
-      ref = n.ref || base;
-    const [ox, oy] = anchor(ref, i);
-    const scale = n.scale ? Math.min(d.w / ref.w, d.h / ref.h) : 1;
-    out.x = x + (n.x - ox) * scale;
-    out.y = y + (n.y - oy) * scale;
-    for (const k of dim) out[k] = n[k] * scale;
-    if (!clean) Object.assign(out, n.overrides?.[identity(d)]);
-    return out;
+  const screen = c => U.screen(c.layout);
+  const anchor = (d, i) => U.anchor(U.viewport(d, {}), i);
+  function scope(c) {
+    const s = c.settings.deviceOverride ? 'device' : c.settings.editScope;
+    if (!s || (s === 'scene' || s === 'combo') && !c.layout.game) return 'base';
+    return s;
+  }
+  function project(n, d, clean = false, c = K.ctx) {
+    const result = U.project(c.layout, n, d, clean);
+    result.id = U.viewId(c.layout,n);
+    return result;
   }
   function store(n, data, d, c) {
-    if (c.settings.deviceOverride) {
-      Object.assign(((n.overrides ??= {})[identity(d)] ??= {}), data);
-      return;
-    }
-    const resolved = project(n, d, true);
-    for (const k of ['x', 'y', ...dim]) n[k] = resolved[k];
-    n.ref = { ...d };
-    Object.assign(n, data);
+    U.edit(c.layout, n, data, scope(c), d);
   }
-  const localLayout = (c, n) => n?.overrides?.[identity(screen(c))];
+  const localLayout = (c, n) => n && U.values(c.layout, n, 'device', screen(c));
   function blocked(c, nodes, keys) {
-    if (c.settings.deviceOverride) return false;
-    const masked = nodes.some((n) => keys.some((key) => localLayout(c, n)?.[key] != null));
-    if (masked) K.toast('选中控件有设备覆盖，请切换到「仅此设备」或恢复设备继承');
-    return masked;
+    for (const n of nodes) {
+      const masked = U.mask(c.layout, n, keys, scope(c));
+      if (!masked) continue;
+      K.toast('该属性由「' + U.range[masked] + '」覆盖，请切换编辑范围或恢复继承');
+      return true;
+    }
+    return false;
+  }
+  function setScope(value) {
+    ui.editScope = value;
+    ui.deviceOverride = value === 'device';
+  }
+  function preview(id) {
+    ui.device = id;
+    ui.rotated = false;
+    K.redraw();
+  }
+  Object.assign(K.changes, {
+    editScope(id) { setScope(id); K.redraw(); },
+    interfacePlan(id) { ui.sheet = id; ui.key = ''; K.redraw(); },
+    interfaceDevice: preview,
+    linkGame(id) {
+      if (!id) return;
+      update(c => {
+        ui.scene = U.link(c.state, U.find(c.state.uiDesign.gameScenes, id), c.scheme);
+        ui.game = '';
+        setScope('scene');
+      });
+    }
+  });
+  function interfaceOptions(c) {
+    const { sheet, design, game } = c.layout, s = scope(c);
+    const free = design.gameScenes.filter(g => !U.localId(g, c.scheme.id));
+    const opts = U.scopes.filter(k => game || !['combo', 'scene'].includes(k)).map(k => [k, U.range[k]]);
+    const list = rows => rows.map(r => [r.id, r.name]);
+    return (sheet ? select('interfacePlan', list(design.uiPlans), sheet.id, '界面方案') : '') +
+      (free.length ? select('linkGame', [['', '接入游戏场景…'], ...list(free)], '', '游戏场景') : '') +
+      (game && !c.scene ? '<p class="section-note">' + K.esc(game.name) + ' 尚未接入此方案，沿用通用操作。</p>' : '') +
+      select('interfaceDevice', [['', '控制方案屏幕'], ...list(design.uiDevices), ...Object.keys(U.presets)], ui.device, '预览设备') +
+      select('editScope', opts, s, '布局编辑范围');
   }
   function configure() {
     const c = K.ctx,
@@ -83,7 +98,7 @@
     const c = K.ctx,
       d = screen(c),
       n = T.owner(c, ui.key);
-    if (n.locked || ui.deviceOverride) return K.toast('请解锁并切回通用布局');
+    if (project(n, d).locked || scope(c) !== 'base') return K.toast('请解锁并切回通用布局');
     const a = project(n, d, true);
     const [x, y] = anchor(d, n.anchor ?? 4);
     const f = K.form(
@@ -96,9 +111,7 @@
         const i = anchors.indexOf(v.anchor);
         const [ax, ay] = anchor(d, i);
         update(() => {
-          store(n, { x: ax + Number(v.x), y: ay + Number(v.y) }, d, c);
-          n.anchor = i;
-          n.scale = v.scale === '比例缩放';
+          store(n, { anchor: i, scale: v.scale === '比例缩放', x: ax + Number(v.x), y: ay + Number(v.y) }, d, c);
         });
       }
     );
@@ -152,11 +165,15 @@
       '</g></g>'
     );
   }
-  Object.assign(T, { project, store, blocked, localLayout, screen, guides, base, identity, presets });
+  Object.assign(T, { scope, project, store, blocked, localLayout, screen, guides, base, identity, presets });
   Object.assign(K.actions, {
     configure,
     pin,
     turn() {
+      if (ui.device || ui.rotated) {
+        ui.rotated = !ui.rotated;
+        return K.redraw();
+      }
       update((c) => {
         const d = screen(c);
         c.scheme.screen = {
@@ -171,12 +188,14 @@
       });
     },
     toggleGuide(k) {
-      ui[k] = !ui[k];
+      if (k === 'deviceOverride') setScope(ui.deviceOverride ? 'base' : 'device');
+      else if (k === 'baseLayout') setScope('base');
+      else ui[k] = !ui[k];
       K.redraw();
     },
     restoreNode() {
       update((c) => {
-        delete T.owner(c, ui.key).overrides?.[identity(screen(c))];
+        U.clear(c.layout, T.owner(c, ui.key), 'device');
       });
     },
     compareScreen() {
@@ -190,7 +209,7 @@
               '<div><strong>' +
               id +
               '</strong>' +
-              T.draw({ ...c, settings: { ...ui, editing: false } }, { ...screen(c), id, w, h }) +
+              T.draw(K.context(c.state, { ...ui, device: id, rotated: false, editing: false }), { ...base, id, w, h }) +
               '</div>'
             );
           })
@@ -202,6 +221,8 @@
     }
   });
   K.changes.screen = (id) => {
+    ui.device = '';
+    ui.rotated = false;
     if (id === '自定义') {
       configure();
       return;
@@ -216,25 +237,27 @@
     const d = screen(c);
     const current = T.owner(c, ui.key);
     const local = localLayout(c, current);
-    K.$('.device small').textContent = d.id + ' · ' + d.w + ' × ' + d.h;
+    K.$('.device small').textContent = (c.layout.device?.name || d.id) + ' · ' + d.w + ' × ' + d.h;
     K.$('#resource-detail').insertAdjacentHTML(
       'afterbegin',
       '<section>' +
-        select('screen', [...Object.keys(presets), '自定义'], d.id, '预览屏幕') +
+        interfaceOptions(c) +
+        (ui.device ? '' : select('screen', [...Object.keys(presets), '自定义'], d.id, '方案屏幕')) +
         button('turn', '横竖切换') +
-        button('configure', '安全区与开孔') +
+        (ui.device ? '' : button('configure', '安全区与开孔')) +
         button('toggleGuide', '网格与中心线', 'guides') +
         button('compareScreen', '并排预览') +
         '<div class="touch-scope" role="group" aria-label="编辑范围">' +
         ['通用布局', '仅此设备']
           .map((label, i) => {
-            const active = Boolean(ui.deviceOverride) === Boolean(i);
-            const attrs = active ? 'disabled' : 'data-do="toggleGuide" data-value="deviceOverride"';
+            const active = scope(c) === (i ? 'device' : 'base');
+            const target = i || ui.deviceOverride ? 'deviceOverride' : 'baseLayout';
+            const attrs = active ? 'disabled' : 'data-do="toggleGuide" data-value="' + target + '"';
             return `<button class="text-btn" aria-pressed="${active}" ${attrs}>${label}</button>`;
           })
           .join('') +
         '</div>' +
-        (current && !ui.deviceOverride ? button('pin', '锚点适配') : '') +
+        (current && scope(c) === 'base' ? button('pin', '锚点适配') : '') +
         (local ? button('restoreNode', '恢复设备继承') : '') +
         (local && !ui.deviceOverride
           ? '<p class="section-note">此控件有设备覆盖。切到「仅此设备」可调整当前显示的布局。</p>'

@@ -65,10 +65,20 @@ const K = (() => {
       return it.title + (same.length > 1 ? ' · ' + (same.indexOf(it) + 1) : '');
     };
     const ctx = { state, controls, scheme, scene, items, item, title, settings };
+    ctx.layout = layoutContext(ctx);
     ctx.rows = api.resolve(ctx);
     return ctx;
   }
 
+  function layoutContext(c) {
+    const U = window.UID, { state, controls, scheme, scene, settings } = c;
+    const game = U.forLocal(state, scheme.id, scene)?.id || (!scene && settings.game);
+    const opts = { ...settings, plan: scheme.id, game };
+    const layout = U.context(state.controls ? state : { ...state, controls }, opts);
+    if (!layout.sheet && !layout.owner) layout.owner = scheme;
+    return layout;
+  }
+  api.layoutContext = layoutContext;
   api.label = (c, platform, key) => key;
   api.describe = (c, r) => r.targets.map(c.title).join('＋');
   api.position = (c, r) => r.keys.map((k) => api.label(c, r.platform, k)).join(' + ');
@@ -76,7 +86,10 @@ const K = (() => {
     host.commit((state) => {
       state.controls ||= api.ctx.controls;
       delete ui.draft;
+      window.UID.attach(state);
+      api.ctx.layout = layoutContext(api.ctx);
       fn(api.ctx);
+      window.UID.attach(state);
     });
   }
   function show(view, id, key = '') {

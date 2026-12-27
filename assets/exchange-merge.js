@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const X = window.WorkspaceIO;
-  const canUnset = (k) => X.level.includes(k) || X.progression.includes(k) || X.economy.includes(k) || X.behavior.includes(k);
+  const canUnset = (k) => X.level.includes(k) || X.progression.includes(k) || X.economy.includes(k) || X.behavior.includes(k) || X.uiKinds.includes(k);
   const { copy, uid, kinds, check, token, labels, name, canonical, fingerprint } = X;
   const nested = ['bindings', 'scenes', 'nodes', 'combos'];
   function baseOf(r, kind) {
@@ -83,11 +83,13 @@
     bindings: '操作映射',
     scenes: '操作场景',
     nodeIds: '系统成员',
+    values: '布局属性', gameId: '游戏场景', deviceId: '设备', links: '场景关联',
+    sourceId: '配套方案', recommendedId: '推荐控制方案', backgrounds: '底图',
     x: '横坐标',
     y: '纵坐标'
   };
   const canReplace = (d) =>
-    d.mode !== 'delta' &&
+    d.workspace !== 'ui' && d.mode !== 'delta' &&
     (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) :
       d.workspace === 'behavior' ? !d.behaviorPartial && ['all', 'behaviorPlans'].includes(d.scope) :
       d.workspace === 'progression' ? ['all', 'growthGraphs'].includes(d.scope) : d.scope !== 'selection') &&
@@ -110,7 +112,8 @@
     // A scoped override can deliberately leave the original shared value unchanged.
     const reviewed = m.same && known && link.economyReview && ctx.d.workspace === 'economy' &&
       link.economyReview === fingerprint([m.range, r, ctx.d.baseline?.[t]]);
-    const baseline = (!reviewed && m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
+    const baseline = X.interfaceBaseline(ctx, t, known && link) ||
+      (!reviewed && m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
     const title = labels[k] + ' · ' + (prev && X.progression.includes(k)
       ? window.PG.rowTitle(ctx.growthIndex ??= window.PG.index(ctx.s), k, prev)
       : prev && X.economy.includes(k) && window.EC.schema[k].display
@@ -191,10 +194,10 @@
         )
           continue;
         // A field absent from a saved baseline can have been added on both sides.
-        const addedOnBothSides = X.behavior.includes(k) && (known || (m.same && ctx.d.baseline?.[t]));
+        const addedOnBothSides = (X.behavior.includes(k) || X.uiKinds.includes(k) || ctx.d.workspace === 'ui' && k === 'plans') && (known || (m.same && ctx.d.baseline?.[t]));
         const diverged = baseline[key] !== undefined ? baseline[key] !== fingerprint(prev[key]) :
           (X.progression.includes(k) || X.economy.includes(k) || addedOnBothSides) && previous && prev[key] !== undefined;
-        if (diverged && k === 'plans' && nested.includes(key) && Array.isArray(prev[key])) {
+        if (diverged && (k === 'plans' || k === 'uiPlans') && nested.includes(key) && Array.isArray(prev[key])) {
           next[key] = mergeMembers(ctx, t, title, key, prev[key], v, baseline);
           continue;
         }
@@ -218,6 +221,7 @@
       delete next[key];
     }
     if (prev && canonical(next) !== canonical(prev)) {
+      X.interfaceImpact(ctx, k, prev, next, users);
       X.levelImpact?.(ctx, k, prev, next, users);
       X.behaviorImpact(ctx, k, prev, users);
       X.growthImpact?.(ctx, k, prev, users);
@@ -294,9 +298,11 @@
               synced: baseOf(local, k)
             });
         }
-        if (['level', 'progression', 'economy', 'behavior'].includes(d.workspace)) {
+        if (['level', 'progression', 'economy', 'behavior', 'ui'].includes(d.workspace)) {
           const local = m.original[k].find((r) => r.id === id);
-          const baseline = (m.same && d.baseline?.[token(k, key)]) || m.link(k, key)?.synced;
+          const link = m.link(k, key);
+          const baseline = X.interfaceBaseline(ctx,token(k,key),link) ||
+            (m.same && d.baseline?.[token(k, key)]) || link?.synced;
           if (local && baseline && canonical(baseOf(local, k)) !== canonical(baseline)) {
             ctx.owner = token(k, key);
             if (
@@ -415,6 +421,7 @@
           (refs.map(name).join('、') || '无其他引用')
       );
     }
+    X.cleanInterface(ctx, remove);
     X.cleanPlans?.(ctx, remove);
     check(
       (!ctx.m.original.plans.length && d.workspace !== 'mapping') || out.plans.length,
@@ -505,7 +512,7 @@
     X.finishEconomy?.(ctx);
     X.finishCycle?.(ctx);
     X.finishProgression?.(ctx);
-    if (!['level', 'economy', 'behavior'].includes(d.workspace)) X.layout?.(ctx);
+    if (!['level', 'economy', 'behavior', 'ui'].includes(d.workspace)) X.layout?.(ctx);
     X.finishBehavior(ctx);
     for (const e of out.edges) {
       const prev = state.edges.find((a) => a.id === e.id);
@@ -519,6 +526,7 @@
       }
     }
     X.stateFrom(s, out);
+    if (d.workspace === 'mapping' || d.workspace === 'ui') window.UID.attach(s, d.workspace === 'mapping');
     if (d.workspace === 'level') window.LD.reconcile?.(s);
     if (
       state.controls &&
