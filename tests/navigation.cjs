@@ -64,7 +64,7 @@ async function keyboard(p) {
   assert(await p.isHidden('#ia-panel'));
   await p.focus('#ia-search');
   await p.keyboard.press('/');
-  const box = p.getByRole('searchbox', { name: '搜索工作区和操作' });
+  const box = p.getByRole('searchbox', { name: '搜索工作区、对象和操作' });
   await box.fill('关卡');
   await p.keyboard.press('Escape');
   assert.equal(await box.inputValue(), '');

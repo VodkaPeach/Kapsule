@@ -191,6 +191,6 @@
         if (m) jump(m, targets(m.target.area).get(m.target));
       }
     });
-    return { reset, browse, list };
+    return { reset, browse, list, all: () => marks };
   };
 })();

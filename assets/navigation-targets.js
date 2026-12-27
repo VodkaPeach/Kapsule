@@ -27,7 +27,7 @@
       for (const r of s.instances) {
         const number = (counts.get(r.capsuleId) || 0) + 1;
         counts.set(r.capsuleId, number);
-        yield target('graph', 'instances', r, '画布实例', r.name || title(r.capsuleId),
+        yield target('graph', 'instances', r, '画布实例', r.roleTag || r.name || title(r.capsuleId),
           path(systems.get(r.id), `画布实例 ${number}`), [r.capsuleId]);
       }
       const endpoint = id => title(instances.get(id)?.capsuleId);

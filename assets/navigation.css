@@ -106,7 +106,6 @@
 #ia-query { min-width: 0; flex: 3; height: 36px; }
 #ia-panel header h2 { white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
 #ia-body .ia-results button {
-  width: 100%;
   justify-content: space-between;
   font-size: 13px;
   min-height: 42px;
@@ -211,4 +210,65 @@
 @media (max-width: 440px) {
   #ia-body [data-visit] { align-items: flex-start; flex-direction: column; padding-block: 7px; gap: 2px; }
   #ia-body [data-visit] small { margin: 0; text-align: left; }
+}
+
+/* Search filters stay in reach while inspecting long lists. */
+#ia-filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 2px 8px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+}
+#ia-body:has(#ia-filters) { padding-top: 0; }
+#ia-filters select { flex: 1 1 100px; min-width: 0; width: auto; height: 32px; font-size: 12px; }
+#ia-filters label, .ia-count-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.ia-count-line { width: 100%; padding: 0 4px; justify-content: space-between; }
+.ia-hint { color: var(--ink-muted); }
+.ia-hit { display: flex; align-items: center; gap: 4px; }
+#ia-body .ia-results [data-hit] {
+  flex: 1; min-width: 0; min-height: 52px; padding: 7px 10px;
+  scroll-margin-block: 85px 8px;
+}
+.ia-hit-copy { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.ia-hit-copy strong { font-weight: 550; }
+.ia-hit-label { color: var(--ink-secondary); font-size: 12px; flex: none; }
+.ia-excerpt { font-size: 12px; color: var(--ink-secondary); line-height: 1.5; }
+#ia-body [data-expand-hit], #ia-body #ia-more, #ia-body [data-show-refs] {
+  width: auto; flex: none; color: var(--accent); justify-content: center;
+}
+#ia-body #ia-more { margin: 4px auto; }
+.ia-hit-refs { padding-inline: 14px; margin: 2px 0 8px 8px; border-left: 2px solid var(--border-default); }
+.ia-hit-refs summary { color: var(--ink-secondary); padding-block: 9px; cursor: pointer; font-size: 13px; }
+.ia-hit-refs button { width: 100%; overflow-wrap: anywhere; }
+#ia-checks:not([hidden]) {
+  display: flex; align-items: center; flex: none; gap: 6px; padding: 3px 14px;
+  font-size: 12px; background: var(--bg-panel); border-bottom: 1px solid var(--border-subtle);
+}
+#ia-check-name { flex: 1; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+#ia-number { color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+#ia-return-hits { color: var(--accent); }
+#ia-checks .icon-btn { font-size: 19px; }
+@media (max-width: 620px) {
+  #ia-filters select { flex: 1 0 27%; height: 34px; padding-inline: 4px; }
+  #ia-filters label { min-height: 32px; }
+  .ia-count-line { flex: 1; justify-content: end; }
+  .ia-hint { display: none; }
+  #ia-checks:not([hidden]) { gap: 2px; padding: 2px 5px; }
+  #ia-checks .icon-btn { min-width: 34px; min-height: 34px; }
+  #ia-check-name { display: none; }
+  #ia-prev-hit { margin-left: auto; }
+  .ia-hit-refs { margin-left: 2px; padding-inline: 5px; }
+  #ia-body .ia-hit-refs [data-hit-ref] { flex-direction: column; align-items: flex-start; gap: 2px; padding-block: 6px; }
 }

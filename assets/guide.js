@@ -29,6 +29,9 @@
             '帮助 快捷键 指南 Shift+/'
           ],
           ['工作区导航器', '/', '点顶部当前工作区打开导航器。点星标收藏，拖动收藏或点箭头调整顺序。', '切换 收藏 工作区搜索', 'navigate'],
+          ['全工程搜索', '/', '输入「沉船 氧气」同时匹配路径和名称。用 #资源 查完整标签，用 “氧气瓶” 查完整名称。支持全拼和首字母。', '导航器 搜索 拼音 别名', 'navigate'],
+          ['搜索全部内容', '', '开启后可查已保存的备注、属性、条件和公式。草稿、历史版本和 AI 任务在各自的入口查看。', '正文 备注', 'navigate'],
+          ['连续检查', '', '点搜索结果定位。用结果旁的前后箭头逐项检查，点「返回搜索结果」继续看原列表。', '下一个匹配项 返回搜索结果', 'navigate'],
           ['后退与前进', '', '点工作区名称左侧的单箭头，逐步回到之前查看的对象和视角。已提交的修改会保留。', '返回 历史 定位'],
           ['临时查看', '', '沿引用查看对象后，点后退回到原处。要在新位置继续工作，点「留在此处」。', '留在此处 引用'],
           ['工程书签', '', '在导航器中点「添加书签」。跟随对象会找到改名或移动后的对象，记住视角会打开当时的画面位置。', '个人书签 观察位置', 'navigate'],
@@ -225,7 +228,7 @@
         ['聚焦','F','适应所选或整关。按空格拖动平移，滚轮或双指缩放。按 '+alt+' 暂停吸附，Shift 限制方向。'],
         ['复制关卡实例',mod+'+D','复制保留源胶囊。可用 '+mod+'+C / V 跨空间层粘贴。右键或长按可复制为新胶囊。Delete 只移除所选关卡内容。'],
         ['编组',mod+'+G','一起移动所选对象。按 '+mod+'+Shift+G 取消编组，保留区域归属。'],
-        ['局部覆盖','','在实例属性中修改单项，用恢复继承跟随胶囊当前值。设为默认前核对涉及关卡与数量。'],
+        ['局部覆盖与恢复继承','','先选中有局部覆盖的关卡实例，再点属性旁的「恢复继承」跟随胶囊。设为默认前核对涉及关卡与数量。'],
         ['底图校准','','选中底图，点校准，再点图上两点并填写两点间的实际距离。'],
         ['触控','','点底部的胶囊库、工具或属性。单指拖动，双指平移缩放。长按打开菜单。']
       ]],
@@ -605,8 +608,9 @@
               .split('+')
               .map((key) => '<kbd>' + esc(key) + '</kbd>')
               .join(' + ');
+            const destination = target || (id === 'touch' ? 'mapping' : id === 'common' ? '' : id);
             rows += `<li><div><strong>${esc(action)}</strong>${keys ? '<span>' + caps + '</span>' : ''}</div>
-              <p>${esc(description)}</p>${target ? `<button class="text-btn" data-guide-link="${target}">打开${labels[target] || (target === 'settings' ? '工作台设置' : action)}</button>` : ''}</li>`;
+              <p>${esc(description)}</p>${destination && (target || filtering && context !== destination) ? `<button class="text-btn" data-guide-link="${destination}">打开${labels[destination] || (destination === 'settings' ? '工作台设置' : action)}</button>` : ''}</li>`;
           }
           if (rows)
             html += `<section><h3>${filtering ? labels[id] + ' · ' : ''}${topic}</h3><ul>${rows}</ul></section>`;
@@ -694,7 +698,22 @@
       e.preventDefault();
       toggle();
     });
+    function show(id, action) {
+      if (panel.hidden) toggle();
+      category = id;
+      search.value = action;
+      render();
+      if (matchMedia('(pointer: fine)').matches) search.focus();
+      else $('#guide-close').focus();
+    }
+    const guides = Object.entries(topics).flatMap(([id, sections]) =>
+      sections.flatMap(([topic, entries]) => entries.map(([action, keys, description, aliases = '']) => ({
+        type: 'guide', name: action, area: id === 'touch' ? 'mapping' : id,
+        path: labels[id] + ' · ' + topic, keys, summary: description,
+        aliases: [aliases, keys, keys && '快捷键'], run: () => show(id, action)
+      }))));
     return {
+      guides,
       get side() {
         return panel.hidden ? null : side;
       },
