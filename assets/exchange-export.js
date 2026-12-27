@@ -14,6 +14,7 @@
     ecStrategies: '指定玩家策略',
     ecBatches: '指定独立实验',
     ecCases: '指定数值验证用例',
+    ecStudies: '指定参数实验',
     ecRecipes: '指定生产配方',
     ecStores: '指定商店',
     ecOffers: '指定商品',

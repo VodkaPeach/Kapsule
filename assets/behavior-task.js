@@ -213,7 +213,27 @@
       protected: []
     };
     const rows = fresh ? {} : context(s, { scope: 'behaviorPlans', ids: [planId], ...visibility });
-    const writable = new Set(rights.map((a) => token(a.k, a.id)));
+    // Tell collaborators about indirect restrictions before they start. Recompute them on return
+    // because new callers, derived plans or shared events might have appeared in the meantime.
+    const guard = B.taskGuard(d, record),
+      byKey = new Map(),
+      readOnly = [];
+    const scopes = rights
+      .map((a) => {
+        if (!byKey.has(a.k)) byKey.set(a.k, B.byId(d[a.k]));
+        const message = guard.check(a.k, byKey.get(a.k).get(a.id));
+        const permitted = a.fields.filter(
+          (f) => (!message || X.behaviorPosition(a.k, f)) && !guard.inherited(a.k, a.id, f)
+        );
+        if (permitted.length !== a.fields.length)
+          readOnly.push({ k: a.k, id: a.id, reason: message || '间接影响派生方案' });
+        return { ...a, fields: permitted };
+      })
+      .filter((a) => a.fields.length);
+    record.rights = scopes;
+    if (readOnly.length)
+      record.restrictions = Object.fromEntries(readOnly.map((a) => [token(a.k, a.id), a.reason]));
+    const writable = new Set(scopes.map((a) => token(a.k, a.id)));
     for (const [k, list] of Object.entries(rows)) {
       record.references[k] = list.map((r) => r.id);
       for (const r of list) if (!writable.has(token(k, r.id))) record.protected.push(token(k, r.id));
@@ -250,7 +270,10 @@
                 '。不接受新继承、跨方案挂接或删除。'
               : '不得新增、删除或改写依赖。') +
             '已有对象只能提交以下可改字段，省略字段保留原值。返回时保留 taskId 与 source。\n' +
-            JSON.stringify(rights),
+            JSON.stringify(scopes),
+      ...(readOnly.length
+        ? ['以下对象涉及其他使用方，除上方明确授权的字段外保持只读。\n' + JSON.stringify(readOnly)]
+        : []),
       ...(kind === 'analysis' ? [] : ['返回格式\n' + JSON.stringify(response)]),
       ...(fresh ? [] : ['当前方案及只读依赖\n' + JSON.stringify(rows)]),
       ...(kind === 'analysis' && options.evidence
@@ -264,7 +287,12 @@
             '当前行为检查\n' +
               JSON.stringify(
                 B.checks(s)
-                  .filter((c) => c.planId === planId)
+                  .filter(
+                    (c) =>
+                      c.planId === planId &&
+                      (!c.focusKind || !hidden(c.focusKind, visibility)) &&
+                      (!c.focusId || record.references[c.focusKind]?.includes(c.focusId))
+                  )
                   .map(({ rule, message, stateId, transitionId }) => ({ rule, message, stateId, transitionId }))
               )
           ]
@@ -355,7 +383,8 @@
         }
         const allowed = rights.get(t);
         if (!allowed || !original) {
-          denied.push(title + (allowed ? ' · 本地已删除' : ''));
+          const reason = task.restrictions?.[t];
+          denied.push(title + (allowed ? ' · 本地已删除' : reason ? ' · ' + reason : ''));
           continue;
         }
         if (task.owners[t] !== ownership(own, k, original)) {

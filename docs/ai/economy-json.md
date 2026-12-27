@@ -141,3 +141,29 @@
 | ecCases 指标 | 钱包 wallet、累计净收益 profit、每局净收益 growth、余额 balance、最低量 minimum、累计消耗 consumed、经营中止 interrupted、确认死局 risk、末局成功 exitSuccess、逐局撤离率 exitRate。完整枚举见 Schema。比例写小数，10% 对应 0.1。统计目标按每次独立实验取读数 |
 
 独立实验和数值验证用例可选范围导出、增量合并。改动涉及范围外已使用的方案或规则时先核对冲突。设计交换不接受实验流水、本机进度或外部验证结论。下载的 `kapsule-economy-history` 是复查资料，包含启动时的工程设计和所选流水，分享前核对隐私。
+
+## 参数实验
+
+- [最小设计](examples/studies-minimal.economy.json)只需每秒 1.2 点耗氧、90 秒探索和 30 秒返程。最低氧气容量 144 点。模拟探索后还有 36 点，正好返程。
+- [完整设计](examples/studies-full.economy.json)复用沉船示例。困难方案按 75% 回收，单件遗物值 300 金币，固定补给费用 100 金币。目标净收益 150 金币，首个可行整数百分比是 84%。第二个实验将氧气容量、战利品倍率与出航费做 36 种组合，每种试 100 个相同编号的样本。
+- [增量](examples/studies-delta.economy.json)把目标改到 160 金币，搜索上界扩大到 95%，最低可行回收率变为 87%。在示例文件上改动时保留原标识。在 AI 任务中以任务内的本地标识为准。
+
+| 数组 | 内容 |
+| --- | --- |
+| ecStudies | name、mode 必填。grid 遍历，single 逐项变动，sample 以 seed 抽取 limit 组，solve 按目标排序。可设 batchId、planId、constraint、limit、budgetTime 秒、budgetMB MiB。不指定批量实验时只计算公式 |
+| ecAxes | studyId 和一个 definitionId、bindingId、cellId、stockId 或 pointId。field 指定字段，例如 value、initial、amount。选择逗号分隔的 values，或 lower、upper、step。连续抽样可省略步长。locked 锁定当前值。调参项的范围、步长、联动仍有效 |
+| ecGoals | studyId、name、direction。definitionId 和 metric 二选一。方向 ge、le、eq 需填 target，可带非负 tolerance。min、max 表示偏好。priority 从 1 开始，weight 为正数。measure 选 mean、p10、p50、p90、p95、min、max、lower 或 upper |
+
+仅在指定有限网格全部算完且无未验证项时，才能判断网格内无解。抽样或受预算限制的搜索只评价已试组合。目标先看约束是否全满足，再按优先级比较，每一级先合计加权偏差、再合计加权偏好。偏差扣除容差后除以目标绝对值与 1 中的较大值。多项偏好量纲不同时请按业务取舍调整权重。
+
+`scope` 选 `ecStudies` 可合并指定实验、参数和目标。工作区数据只包含设计，导入预览给出上限，不会启动计算。独立实验与候选试算按同一份启动条件和样本序号执行。中断可从最近完成的组合继续，未完成的一组重新计算。
+
+## 数值 AI 任务
+
+通过「参数实验 → AI 任务」生成 `kapsule-economy-task`。它包含授权范围、所选任务依赖和必要的当前取值。补充材料可选推演摘要、指定样本和检查。完整流水要明确指定样本序号。私人备注、图像、其他工作区设计和历史默认排除。完整任务归档包含本地设计，请检查后再分享。
+
+1. 纯分析任务直接返回文字。修改任务沿用资料中的 `response` 作为增量外壳，行写原标识和需要改变的字段。也可按[回填规范](economy-reply.schema.json)包装为 `kapsule-economy-reply`。外层 `source` 是建议来源，`taskId` 取原任务 id，`patch.source` 必须等于 `response.source`。增量字段见[数值工作区规范](economy.schema.json)。参考[整表生成](economy-reply.example.json)时替换两个占位标识，先开放新增表、列、行、单元格的权限。
+2. 回填窗口只按本地保存的权限检查实际改动。引用用稳定标识，如 `[def:cost]`。拒绝越界项、手改某个值、按类别选入，或显式扩大可读对象的权限后重查。受保护项和不在读取范围的对象不能临时放行。部分采纳仍需满足依赖。不要发送工程快照、脚本或自拟权限。
+3. `generate` 按顺序展开在独立配置表上。`rows` 用 prefix 和序号构造行 id，默认 first 为 1。其余规则指定 tableId 和 columnId，默认按业务顺序，可列 rowIds，也可设从 0 开始的 offset 和 count。`values` 提供数值数组，`fill` 提供公式，`series` 的第 i 项为 `(start + step * i) * growth^i * multiplier^floor(i / every)`，i 从 0 开始。step 默认 0，growth 默认 1，multiplier 和 every 成对出现。可用 digits 取 0 到 10 位小数。每次最多 1,000 条规则、50,000 项变更，超出请按新任务读取最新设计后分批回填。
+4. 例如第 6 项为 `100 × 1.08⁵ × 1.1 ≈ 161.63`，同一行保底为 `[col:price] * 0.8`，得 129.304 金币。若返回除零错误，复制 `kapsule-economy-errors`，沿用原表、行、列标识，修正公式后重新提交整份建议。格式错误先改正，计算错误只能明确选择作为未验证草稿保留。
+5. 任务生成后费用等相关输入有变动时，即使回收率没有字段冲突，也须重新验证。可在本地试算结果中发起下一轮，复用本轮摘要并读取当前设计。外部说明按文本保留，不参与通过判定。采纳会写入整次撤销和采纳前快照，计算与任务记录单独存于浏览器。

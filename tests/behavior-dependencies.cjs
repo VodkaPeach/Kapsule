@@ -63,6 +63,8 @@ const B = window.SB;
   const limited = send('behaviorPlans', plan.id, { excludeCases: [d.behaviorCases[0].id] });
   assert.equal(limited.behaviorPartial, true);
   assert(!X.canReplace(limited));
+  for (const invalid of [{ scope: 'all' }, { scope: 'machines' }, { mode: 'delta' }, { behaviorPartial: false }])
+    assert.throws(() => X.preview(s, { ...limited, ...invalid }), /局部方案/);
   assert.throws(() => X.preview(s, limited, { mode: 'replace' }), /不支持替换/);
   assert.equal(limited.behaviorCases.length, d.behaviorCases.length - 1);
   assert.equal(limited.behaviorExperiments.length, 0);

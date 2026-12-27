@@ -74,6 +74,7 @@
             : '') +
           btn('settings', '个人行为库', 'book', 'library') +
           (e.plan ? btn('lab', '独立推演', 'clock') : '') +
+          (e.plan ? btn('deliver', '交付行为设计', 'download') : '') +
           btn('labSample', '异响与追踪示例', 'fish') +
           btn('salvage', '沉船打捞验收', 'route') +
           btn('testSample', '巡游鱼验证示例', 'inspect') +
@@ -82,7 +83,6 @@
           btn('sample', '沉船打捞示例', 'fish') +
           btn('combination', '沉船行为组合示例', 'layers') +
           '<hr>' +
-          (e.plan ? btn('deliver', '交付行为设计', 'download') : '') +
           btn('import', '导入 JSON', 'json') +
           btn('export', '导出 JSON', 'download') +
           btn('task', 'AI 任务', 'book') +

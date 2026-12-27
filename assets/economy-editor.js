@@ -273,6 +273,10 @@
       const added = !!v.edit;
       host.commit((project) => {
         if (settings.level) project.levelDesign = s.levelDesign;
+        if (settings.exchange) {
+          project.exchange = s.exchange;
+          project.snapshots = s.snapshots;
+        }
         project.items = s.items;
         project.economy = s.economy;
       });

@@ -306,7 +306,7 @@
         '</div>';
       if (opt.behaviorTask) {
         const task=opt.behaviorTask, scope=task.scope==='instance'?'仅此实例':task.kind==='new'?'新建独立方案':X.scopeNames[task.scope]||'按任务授权';
-        fields='<strong>'+esc(task.goal)+'</strong><p>'+esc(scope+' · '+bytes(raw)+' → '+owner.meta.title)+'</p>';
+        fields='<strong>'+esc(task.goal)+'</strong><p>'+esc(scope+' · 仅合并任务授权的修改 · '+bytes(raw)+' → '+owner.meta.title)+'</p>';
         if(task.rights.some(r=>r.fields.some(k=>X.behaviorPosition(r.k,k))))
           fields+=select('layout','已有内容的布局',[['keep','保留本地位置'],['file','采用任务授权的位置']],opt.layout);
       } else if (opt.growthTask) {

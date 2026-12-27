@@ -98,6 +98,10 @@ const block = s.allOf.filter((c) => c.then !== behavior);
 s.properties.behaviorPartial = { const: true };
 for (const c of block) c.then.properties.behaviorPartial = false;
 behavior.else.properties.behaviorPartial = false;
+(behavior.then.dependentSchemas ??= {}).behaviorPartial = {
+  required: ['scope'],
+  properties: { scope: { const: 'behaviorPlans' } }
+};
 behavior.properties.scope.enum = X.scopes.behavior;
 s.properties.scope.enum = [...new Set([...s.properties.scope.enum, ...X.scopes.behavior])];
 for (const k of B.collections) {

@@ -17,6 +17,7 @@
     d.behaviorReviews.push(entry);
   }
   function category(rule) {
+    if (rule.startsWith('late-timer-') || rule === 'preempted-time') return '感知与时间';
     if (rule.startsWith('ref-')) return '引用';
     if (rule.startsWith('step-')) return '执行步骤';
     if (['event', 'compare', 'impossible', 'manual'].includes(rule)) return '事件与条件';
@@ -55,6 +56,52 @@
           .filter(([k]) => !omit.has(k))
           .map(([k, v]) => [k, caption(k, v)])
       );
+  }
+  // Identify a concrete two-way wait in parallel entry chains. Timed waits have an escape.
+  function checkWaits(s, sc, add) {
+    const d = s.behavior;
+    const read = (chart) => {
+      const actions = chart.actions(chart.machine.initialId, 'enter').filter((r) => !r.draft);
+      const index = actions.findIndex((a) => a.kind === 'waitEvent');
+      const wait = actions[index];
+      if (!wait || wait.deadline != null || actions[index - 1]?.kind === 'timeout') return;
+      const input = chart.inputMap.get(wait.waitEventId);
+      if (!input?.sharedKey?.trim()) return;
+      const sent = actions
+        .slice(index + 1)
+        .filter((a) => a.kind === 'emit' && (!a.receiver || ['self', 'all'].includes(a.receiver)))
+        .map((a) => chart.inputMap.get(a.inputId)?.sharedKey?.trim())
+        .filter(Boolean);
+      return sent.length ? { key: input.sharedKey.trim(), name: input.name, sent } : null;
+    };
+    const a = read(sc);
+    if (!a) return;
+    const seen = new Set();
+    for (const b of d.behaviorBindings) {
+      if (b.planId !== sc.plan.id || !b.capsuleId) continue;
+      const plans = B.activePlans(s, { capsuleId: b.capsuleId });
+      if (!plans.some((p) => p.id === b.planId)) continue;
+      for (const p of plans) {
+        if (!p.mainId || p.id === b.planId || seen.has(p.id)) continue;
+        seen.add(p.id);
+        const other = B.scene(d, p.mainId);
+        if (!other.machine?.initialId) continue;
+        const v = read(other);
+        if (!v || !a.sent.includes(v.key) || !v.sent.includes(a.key)) continue;
+        const issue = add(
+          'wait-pair-' + seen.size,
+          '与「' +
+            p.name +
+            '」相互等待。双方都要先收到对方的事件才会发送，若没有外部输入将一直等待。可改成先发送，或为等待设置时限。',
+          sc.stateMap.get(sc.machine.initialId),
+          null,
+          '警告',
+          '指定配置',
+          [a, v, p.name]
+        );
+        issue.category = '并行与中断';
+      }
+    }
   }
   function checks(s, machineId, scene) {
     const d = s.behavior,
@@ -96,6 +143,7 @@
         return c;
       };
       for (const fn of B.diagnostics) fn(s, sc, add, result);
+      if (B.chartType(m) === 'state' && sc.plan.mainId === m.id && m.initialId) checkWaits(s, sc, add);
       if (B.chartType(m) === 'state' && !m.initialId)
         add('initial', '选择一个初始状态后即可推演。', null, null, '错误');
       function missing(r, n, t) {
@@ -142,8 +190,61 @@
         if (n.final && edges.length)
           add('final', '结束状态不会执行后续转换。', n, null, '警告', '已确认', edges.map(logic));
         if (n.draft) add('draft', '此状态的设计待完善。', n, null, '提示');
+        if (
+          !n.final &&
+          !n.draft &&
+          !n.linkId &&
+          !edges.length &&
+          sc.incoming.has(n.id) &&
+          !sc.actions(n.id, 'during').length &&
+          !sc.actions(n.id, 'enter').length
+        )
+          add(
+            'end-check',
+            '进入后没有后续步骤或转换。若这是结束状态，可标为结束。',
+            n,
+            null,
+            '提示',
+            '需人工判断'
+          );
+        const fixed = edges
+          .filter(
+            (t) =>
+              t.trigger === 'timeout' &&
+              !t.secondsId &&
+              !t.draft &&
+              !t.held &&
+              !t.cooldown &&
+              (t.chance ?? 1) === 1 &&
+              (!t.condition || t.condition === 'always') &&
+              t.to !== t.from
+          )
+          .sort((a, b) => (a.seconds || 0) - (b.seconds || 0))[0];
         const seen = new Map();
         for (const t of edges) {
+          if (
+            !n.final &&
+            fixed &&
+            !t.draft &&
+            t.trigger === 'timeout' &&
+            !t.secondsId &&
+            (t.seconds || 0) > (fixed.seconds || 0)
+          )
+            add(
+              'preempted-time',
+              '第 ' +
+                (fixed.seconds || 0) +
+                ' 秒会先转到「' +
+                sc.stateMap.get(fixed.to)?.name +
+                '」，本次停留等不到第 ' +
+                t.seconds +
+                ' 秒。请核对等待时间或为较早的转换加条件。',
+              n,
+              t,
+              '警告',
+              '指定配置',
+              [logic(fixed)]
+            );
           missing(t, n, t);
           const warn = (key, msg, level = '警告') => add(key, msg, n, t, level);
           if (t.draft || t.condition === 'draft') warn('draft', '转换待完善，推演时跳过。', '提示');

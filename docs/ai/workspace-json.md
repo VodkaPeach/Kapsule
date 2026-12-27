@@ -19,9 +19,10 @@
 | 库存与经营 | [免费补氧](examples/operations-minimal.economy.json) | [打捞与维修](examples/operations-full.economy.json) | [维修费与掉落](examples/operations-delta.economy.json) |
 | 连续推演 | [三局耗氧](examples/simulation-minimal.economy.json) | [多局经营](examples/simulation-full.economy.json) | [延长经营并调整返程耗氧](examples/simulation-delta.economy.json) |
 | 批量实验 | [四次独立准备](examples/experiments-minimal.economy.json) | [经营风险与增产反例](examples/experiments-full.economy.json) | [追加样本量](examples/experiments-delta.economy.json) |
+| 参数实验 | [返程氧气](examples/studies-minimal.economy.json) | [回收率与参数组合](examples/studies-full.economy.json) | [增加收益目标](examples/studies-delta.economy.json) |
 | 数值表与曲线 | [单列水深](examples/tables-minimal.economy.json) | [水深与装备](examples/tables-full.economy.json) | [调整耗氧与回收率](examples/tables-delta.economy.json) |
 | 数值推演 | [潜水耗氧](examples/minimal.economy.json) | [沉船打捞](examples/full.economy.json) | [改变成本和回收率](examples/delta.economy.json) |
-| 状态与行为 | [听见异响](examples/minimal.behavior.json) | [巡游鱼警戒巡逻](examples/full.behavior.json)、[多图组合](examples/combination.behavior.json)、[两种巡游鱼](examples/advanced.behavior.json)、[独立推演](examples/lab.behavior.json) | [调整调查时间与听觉范围](examples/delta.behavior.json) |
+| 状态与行为 | [听见异响](examples/minimal.behavior.json) | [巡游鱼警戒巡逻](examples/full.behavior.json)、[多图组合](examples/combination.behavior.json)、[两种巡游鱼](examples/advanced.behavior.json)、[独立推演](examples/lab.behavior.json)、[验证用例](examples/verification.behavior.json)、[货舱警报与多对象验收](examples/salvage.behavior.json) | [调整调查时间与听觉范围](examples/delta.behavior.json) |
 | 关卡设计 | [码头一只巡游鱼](examples/minimal.level.json) | [两层沉船打捞](examples/full.level.json) | [只调整一只巡游鱼](examples/delta.level.json) |
 | 区域与批量布置 | [码头通路](examples/minimal.structure.level.json) | [沉船通路与组合模板](examples/full.level.json) | [局部移速与通行成本](examples/delta.structure.level.json) |
 | 感知、巡逻与生成 | [栈桥哨兵](examples/minimal.dynamics.level.json) | [交替巡逻与货舱补给](examples/full.level.json) | [快进、视野和数量](examples/delta.dynamics.level.json) |
@@ -39,7 +40,7 @@
 
 - 成长与解锁用 growthGraphs、growthItems、growthPaths 表示成长图、成长项和取得途径。条件和成本属于途径，效果属于成长项。跨图和区域引用按身份解析。用 growthScope 指明选区，growthEdits 增量指定等级。用 growthTaskId 回传本机生成的原任务。见[成长 JSON 指南](progression-json.md)。
 
-- 状态与行为用 behaviorPlans、machines、states、transitions 和 behaviorSteps 表示方案、图、状态、转换和步骤。通过 behaviorBindings 关联已有胶囊，behaviorOverrides 只存关卡实例差异。见[行为 JSON 与任务回传](behavior-json.md)。
+- 状态与行为用 behaviorPlans、machines、states、transitions 和 behaviorSteps 表示方案、图、状态、转换和步骤。通过 behaviorBindings 关联已有胶囊，behaviorOverrides 只存关卡实例差异。见[行为 JSON 与任务回传](behavior-json.md)。继续编辑应选 `.behavior.json`。交给开发的 `.behavior-data.json` 和只读 HTML 见[行为交付](behavior-json.md#选择交付文件)。
 
 ## 修改已有设计
 

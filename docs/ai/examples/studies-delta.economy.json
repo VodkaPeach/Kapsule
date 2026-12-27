@@ -1,0 +1,25 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "kapsule-economy-wreck",
+  "mode": "delta",
+  "ecAxes": [
+    {
+      "id": "priceAxis",
+      "upper": 95
+    }
+  ],
+  "ecGoals": [
+    {
+      "id": "targetNet",
+      "target": 160,
+      "name": "单件净收益至少 160 金币"
+    },
+    {
+      "id": "targetCash",
+      "target": 160,
+      "name": "实际入账至少赚 160 金币"
+    }
+  ]
+}

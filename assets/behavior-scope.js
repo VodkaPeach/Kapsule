@@ -52,6 +52,17 @@
     const graph = usageGraph(d),
       cache = new Map(),
       p = task.planId;
+    const children = new Map();
+    if (task.scope !== 'instance')
+      for (const k of B.inheritedKinds)
+        for (const r of d[k]) {
+          if (!r.baseId) continue;
+          const key = window.WorkspaceIO.token(k, r.baseId);
+          if (!children.has(key)) children.set(key, []);
+          children.get(key).push(r);
+        }
+    const inherited = (k, id, f) =>
+      children.get(window.WorkspaceIO.token(k, id))?.some((r) => !r.ownFields?.includes(f));
     function check(k, r) {
       if (!r || !B.inheritedKinds.includes(k) || task.scope === 'instance') return;
       if (graph.listeners(k, r).length) return '公共事件或变量由其他方案使用';
@@ -74,7 +85,7 @@
       }
       return cache.get(chart);
     }
-    return { check };
+    return { check, inherited };
   }
   Object.assign(B, { usageGraph, taskGuard });
 })();

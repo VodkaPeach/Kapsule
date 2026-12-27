@@ -12,7 +12,7 @@
   const economy = window.EC.collections;
   const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy, ...behavior];
   const scopes = {
-    economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases'],
+    economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases', 'ecStudies'],
     graph: ['all', 'systems', 'selection'],
     progression: Object.keys(window.PG.exchangeScopes),
     behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs', 'behaviorScenes', ...window.SB.testScopes],
@@ -143,7 +143,7 @@
           'baseline',
           'attachments',
           ...(w === 'progression' ? ['growthRefs', 'growthScope', 'growthEdits', 'growthTaskId'] : []),
-          ...(w === 'behavior' ? ['taskId','behaviorPartial'] : []),
+          ...(w === 'behavior' ? ['taskId', 'behaviorPartial'] : []),
           ...(w === 'level' ? ['placements', 'scopeInfo'] : [])
         ].includes(k),
         '不支持的字段 ' + k
@@ -155,7 +155,7 @@
       [
         'ecModels',
         'ecDefinitions',
-        'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases',
+        'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects', 'ecRecipes', 'ecStores', 'ecOffers', 'ecDrops', 'ecEndings', 'ecBins', 'ecScenarios', 'ecStrategies', 'ecBatches', 'ecCases', 'ecStudies',
         'behaviorPlans',
         'machines',
         'behaviorInputs',

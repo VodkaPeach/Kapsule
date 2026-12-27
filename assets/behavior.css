@@ -706,6 +706,21 @@
     max-height: 62%;
   }
 }
+@media (min-width: 961px) and (max-width: 1200px) {
+  #sb-controls {
+    flex-wrap: wrap;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  #sb-controls > [data-sb='lab'] {
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 380px) {
+  #sb-controls > :is([data-sb='add'], [data-sb='lab']) .ld-icon {
+    display: none;
+  }
+}
 /* Keep the view switch and overflow menu within reach when drawers are closed. */
 @media (max-width: 820px) {
   #behavior-tools {
@@ -727,7 +742,7 @@
   #behavior-tools {
     gap: 1px;
   }
-  #behavior-tools :is([data-sb='search'], [data-sb='view'].is-on),
+  #behavior-tools :is([data-sb='search'], [data-sb='deliver'], [data-sb='view'].is-on),
   #behavior-tools [data-sb='view'] svg {
     display: none;
   }

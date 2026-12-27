@@ -226,6 +226,13 @@ suite(async (browser) => {
     await intact();
     await show('hold', body);
     await tab('live');
+    for (let i = 0; i < 5; i++) await page.tap('#step');
+    await page.selectOption('#actor', { label: '潜水员' });
+    await page.selectOption('#solution', { label: '开箱' });
+    assert.equal(await page.innerText('#state'), '已停用');
+    assert.match(await page.innerText('#decisions'), /中断/);
+    await page.selectOption('#solution', { label: '照明' });
+    assert.equal(await page.innerText('#state'), '警戒闪烁');
     await page.tap('#testBox summary');
     await page.tap('#tests');
     await page.waitForSelector('#results article[data-status=pass]');

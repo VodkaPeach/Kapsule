@@ -427,9 +427,15 @@ window.SB.readBehavior = function () {
   function render() {
     if (!sim) return;
     const { q } = sim,
-      { actor, run } = active();
+      { run } = active();
     const names = run?.path.map((row) => label(d.states, row.at)).filter(Boolean) || [];
-    $('state').textContent = names.join(' → ') || actor?.state || '等待决策';
+    $('state').textContent = !run
+      ? '未配置行为'
+      : !run.enabled
+        ? '已停用'
+        : !run.active
+          ? run.blocked || '等待通道'
+          : names.join(' → ') || '等待决策';
     $('clock').textContent = B.seconds(q.time) + ' 秒 · 第 ' + q.op + ' 步 · 种子 ' + q.seed;
     $('vars').replaceChildren();
     for (const [id, v] of run?.values || []) {
@@ -509,6 +515,7 @@ window.SB.readBehavior = function () {
   async function cases() {
     const out = $('results');
     if (testing) {
+      $('tests').disabled = true;
       testing = false;
       return;
     }
@@ -539,6 +546,7 @@ window.SB.readBehavior = function () {
       notify(e);
     } finally {
       testing = false;
+      $('tests').disabled = false;
       $('tests').textContent = '运行随附用例';
     }
   }

@@ -29,6 +29,25 @@ assert(request.text.includes('调查时长') && !request.text.includes(first.id)
 function reply(r, extra) {
   return { ...X.defaults, workspace: 'behavior', mode: 'delta', source: r.source, taskId: r.id, ...extra };
 }
+{
+  const only = JSON.parse(JSON.stringify(B.task(s, { ...options, inputIds: [duration.id] }).record));
+  const reopened = P.normalize(JSON.parse(JSON.stringify(s)));
+  const search = d.behaviorSteps.find((row) => row.stateId === get(d.states, '搜索').id && row.speed);
+  const file = reply(only, {
+    behaviorOverrides: [{ id: only.rights[0].id, values: [{ inputId: duration.id, value: 8 }] }],
+    behaviorSteps: [{ id: search.id, speed: 999 }]
+  });
+  assert.equal(B.effective(reopened, fish).values.get(duration.id), 5);
+  const accepted = X.preview(reopened, file, { behaviorTask: only });
+  assert.equal(accepted.denied.length, 1);
+  assert.deepEqual(accepted.problems, []);
+  assert.equal(B.effective(accepted.result, fish).values.get(duration.id), 8);
+  assert.equal(B.effective(accepted.result, first).values.get(duration.id), 5);
+  assert.deepEqual(accepted.result.behavior.behaviorSteps, d.behaviorSteps);
+  assert.deepEqual(accepted.result.behavior.behaviorInputs, inputs);
+  assert.equal(X.preview(accepted.result, file, { behaviorTask: only }).changed, false);
+  console.log('PASS restored task allows the 5 to 8 second change for 02 alone, never edits shared search');
+}
 const response = reply(task, {
   behaviorOverrides: [
     {

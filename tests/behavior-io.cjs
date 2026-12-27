@@ -82,7 +82,22 @@ suite(async (browser) => {
   await provide(proposed);
   await p.waitForSelector('#exchange [name=conflict-0]');
   assert.match(await p.innerText('#exchange'), /已排除 3 项/);
-  assert.equal(await p.locator('#exchange [name=mode] option').count(), 1);
+  assert.match(await p.innerText('#exchange'), /仅合并任务授权的修改/);
+  assert.equal(
+    await p.locator('#exchange [name=mode],#exchange [name=layout],#exchange [name=styles]').count(),
+    0
+  );
+  await assert.rejects(
+    p.evaluate(
+      (file) =>
+        WorkspaceIO.preview(K.projectView.get(), file, {
+          behaviorTask: SB.records(sb.host.project())[0],
+          mode: 'replace'
+        }),
+      proposed
+    ),
+    /AI 回传不能改为替换/
+  );
   await p.selectOption('#exchange [name=conflict-0]', 'remote');
   assert(await io('apply').isDisabled());
   await p.check('#exchange [name=confirmScope]');

@@ -1,6 +1,6 @@
 # 状态与行为设计规格
 
-[父规格 #79](https://github.com/VodkaPeach/Kapsule/issues/79) 经八轮确认，涵盖 Q1–Q112。Q1–Q103 约定产品能力，Q104–Q112 约定分期与验收。用户已通过 [SB-00 交互原型](../verification/state-behavior-sb00.md)评审。[SB-01](../verification/state-behavior-sb01.md) 先交付状态机、基础单步和工作区交换。[SB-02](../verification/state-behavior-sb02.md) 增加行为树、条件规则表、时序图、嵌套调用与分屏。[SB-03](../verification/state-behavior-sb03.md) 增加派生、感知与通道。[SB-04](../verification/state-behavior-sb04.md) 和 [SB-05](../verification/state-behavior-sb05.md) 支持独立推演与验证。[SB-06](../verification/state-behavior-sb06.md) 接入关卡走查。术语见[领域术语表](../../GLOSSARY.md#状态与行为)，方案与实例的归属见 [ADR 0037](../adr/0037-behavior-plans.md)。
+[父规格 #79](https://github.com/VodkaPeach/Kapsule/issues/79) 经八轮确认，涵盖 Q1–Q112。Q1–Q103 约定产品能力，Q104–Q112 约定分期与验收。用户已通过 [SB-00 交互原型](../verification/state-behavior-sb00.md)评审。[SB-01](../verification/state-behavior-sb01.md) 先交付状态机、基础单步和工作区交换。[SB-02](../verification/state-behavior-sb02.md) 增加行为树、条件规则表、时序图、嵌套调用与分屏。[SB-03](../verification/state-behavior-sb03.md) 增加派生、感知与通道。[SB-04](../verification/state-behavior-sb04.md) 和 [SB-05](../verification/state-behavior-sb05.md) 支持独立推演与验证。[SB-06](../verification/state-behavior-sb06.md) 接入关卡走查。[SB-07](../verification/state-behavior-sb07.md) 完成跨方案交换、受限回传、开发交付与全流程复验。术语见[领域术语表](../../GLOSSARY.md#状态与行为)，方案与实例的归属见 [ADR 0037](../adr/0037-behavior-plans.md)。
 
 ## 第一轮　领域对象、复用与工作区边界
 

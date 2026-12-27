@@ -273,13 +273,19 @@
         r,
         r.name,
         r.kind === 'event'
-          ? join('事件', B.topics?.[r.topic] || r.topic, r.receiver, r.execution)
+          ? join(
+              '事件',
+              B.topics?.[r.topic] || r.topic,
+              r.sharedKey && '公共事件标识 ' + r.sharedKey,
+              r.capsuleId && cap(r.capsuleId)
+            )
           : join(
               B.scopes[r.scope || 'parameter'],
               B.valueKinds[r.kind],
               r.value !== undefined ? '默认值 ' + value(r.value) : '',
               r.unit,
               r.attrKey && '属性 ' + cap(r.capsuleId) + ' / ' + r.attrKey,
+              r.sharedKey && '共享名称 ' + r.sharedKey,
               r.choices
             )
       );

@@ -96,12 +96,14 @@
       )
     );
   }
-  const taskActions = (m, compact = false) => {
+  const taskActions = (m, compact = false, scope = 'batch') => {
     const busy = ['running', 'queued'].includes(m.state);
     const continuing = ['paused', 'interrupted', 'budget', 'failed'].includes(m.state);
-    const cmd = (k, title) => button('batch-command', title, m.id, '', 'data-command="' + k + '"');
+    const cmd = (k, title) => button(scope + '-command', title, m.id, '', 'data-command="' + k + '"');
     return line(
-      (m.done ? button('batch-result', busy ? '查看已有结果' : '查看结果', m.id, 'ec-primary') : '') +
+      (m.done && (m.engine !== 'comparisons' || m.done === m.total)
+        ? button(scope + '-result', busy ? '查看已有结果' : '查看结果', m.id, 'ec-primary')
+        : '') +
         (busy ? cmd('pause', '暂停') : '') +
         (continuing ? cmd('resume', m.state === 'budget' ? '增加一份预算并继续' : '继续') : '') +
         (busy || continuing ? cmd('cancel', '取消任务') : '') +
@@ -113,7 +115,8 @@
             cmd('delete', '删除'))
     );
   };
-  function task(m, current) {
+  function task(m, current, scope = 'batch') {
+    const unit = m.engine === 'studies' ? ' 组' : m.engine === 'comparisons' ? ' 对' : ' 次';
     const complete = m.state === 'done';
     return (
       '<article class="ec-batch-task' +
@@ -134,11 +137,13 @@
       fmt(m.done) +
       ' / ' +
       fmt(m.total) +
-      ' 次 · ' +
+      unit +
+      ' · ' +
       fmt(m.totals.rounds) +
       ' 局 · 有效 ' +
       fmt(m.totals.valid) +
-      ' 次</span><span>' +
+      unit +
+      '</span><span>' +
       time(m.ms / 1000) +
       ' · ' +
       size(m.bytes) +
@@ -150,7 +155,7 @@
           (!['running', 'queued'].includes(m.state) ? ' · 预计归档 ' + size(m.bytes) : '')
       ) +
       (m.reason ? '<div class="ec-warn">' + esc(m.reason) + '</div>' : '') +
-      taskActions(m) +
+      taskActions(m, false, scope) +
       '</article>'
     );
   }

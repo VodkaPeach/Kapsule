@@ -580,7 +580,7 @@
           action: current ? '更新' : '删除'
         });
       }
-    if (d.workspace === 'behavior') window.SB.collectAdditions(ctx,originalById,currentById,changed);
+    if (d.workspace === 'behavior') window.SB.collectAdditions(ctx, originalById, currentById, changed);
     ctx.counts = Object.fromEntries(
       ['新增', '更新', '复用', '删除'].map((a) => [a, ctx.changes.filter((c) => c.action === a).length])
     );
@@ -592,7 +592,7 @@
     if (opt.guard) window.LD.guardResult(state, ctx, opt.guard);
     if (blocked) window.SB.verify(state, ctx, blocked);
     else if (opt.behaviorReview && d.workspace === 'behavior' && opt.mode !== 'new')
-      window.SB.reviewDestination(state,ctx);
+      window.SB.reviewDestination(state, ctx);
     return ctx;
   }
   Object.assign(X, { baseOf, conflict, preview, canReplace });

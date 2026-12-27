@@ -1,0 +1,20 @@
+{
+  "type":"kapsule-economy-reply",
+  "version":1,
+  "taskId":"replace-with-task-id",
+  "source":"定价第 1 稿",
+  "analysis":"每级提高 8%，每满五级再乘 1.1，保底价为回收价的八成。请核对上限。",
+  "patch":{
+    "type":"kapsule-workspace","version":1,"workspace":"economy","mode":"delta","source":"replace-with-task-source",
+    "ecTables":[{"id":"harbor","name":"港口回收","mode":"config"}],
+    "ecColumns":[
+      {"id":"price","name":"回收价","tableId":"harbor","type":"number","unit":"金币","min":0},
+      {"id":"floor","name":"保底","tableId":"harbor","type":"number","unit":"金币"}
+    ]
+  },
+  "generate":[
+    {"kind":"rows","tableId":"harbor","prefix":"arrival","count":10},
+    {"kind":"series","tableId":"harbor","columnId":"price","start":100,"growth":1.08,"multiplier":1.1,"every":5,"digits":2},
+    {"kind":"fill","tableId":"harbor","columnId":"floor","formula":"[col:price] * 0.8"}
+  ]
+}

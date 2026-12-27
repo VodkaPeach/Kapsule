@@ -78,8 +78,12 @@
   async function submit(project, engine, design, spec, attributes = {}) {
     check(project && Object.hasOwn(E.taskEngines, engine), '无法识别任务或工程');
     check(
-      Number.isSafeInteger(spec.runs) && spec.runs > 0 && spec.runs <= 100000,
-      '独立实验次数应在 1 到 100000 之间'
+      Number.isSafeInteger(spec.runs) &&
+        spec.runs > 0 &&
+        spec.runs <= (engine === 'comparisons' ? detail - 1 : 100000),
+      engine === 'comparisons'
+        ? '同批验证超过 999,999 个样本，请分开运行'
+        : '独立实验次数应在 1 到 100000 之间'
     );
     const payload = {
       version: 1,

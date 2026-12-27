@@ -13,23 +13,14 @@
       picks = [],
       denied = [],
       conflicts = [],
-      problems = [],
-      children = new Map();
+      problems = [];
     const task = opt.behaviorTask;
     const guards = B.taskGuard(s.behavior, task);
     const maps = new Map();
-    if (task.scope !== 'instance')
-      for (const k of B.inheritedKinds)
-        for (const r of s.behavior[k]) {
-          if (!r.baseId) continue;
-          const t = token(k, r.baseId);
-          if (!children.has(t)) children.set(t, []);
-          children.get(t).push(r);
-        }
     function pick(k, id, f, name, before, value) {
       const key = JSON.stringify([k, id, f]);
       if (canonical(before) === canonical(value)) return false;
-      if (children.get(token(k, id))?.some((r) => !r.ownFields?.includes(f))) {
+      if (guards.inherited(k, id, f)) {
         denied.push(name + ' · 会间接改动受保护的派生方案');
         return false;
       }

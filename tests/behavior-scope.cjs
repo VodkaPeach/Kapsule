@@ -86,14 +86,32 @@ const context = task(parent.id, {
 });
 for (const term of ['舱室钥匙', '遗物宝箱', '游泳', '封锁命令', '货舱 · 取得遗物'])
   assert(!context.text.includes(term), term);
-const active = B.find(bd.states, parent.mainId) || root.states[0];
+const active = root.states[0];
 const nested = get(root.machines, '搜索附近');
 const holder = root.behaviorSteps.find((r) => r.targetId === nested.id);
 bd.behaviorSteps.push({ ...holder, id: B.id(), stateId: active.id, order: 20 });
 B.independent(bd, child.id);
 const request = task(parent.id, { scope: 'machines', machineId: nested.id });
+assert(request.text.includes('共享子行为有多个调用位置'));
+assert(!request.record.rights.some((r) => r.k === 'behaviorNodes' && r.id === root.behaviorNodes[0].id));
 assert.throws(
   () => response(request.record, { behaviorNodes: [{ id: root.behaviorNodes[0].id, name: '越界' }] }),
+  /共享子行为/
+);
+const extraCaller = bd.behaviorSteps.pop();
+assert.throws(
+  () =>
+    response(JSON.parse(JSON.stringify(request.record)), {
+      behaviorNodes: [{ id: root.behaviorNodes[0].id, name: '旧任务不扩权' }]
+    }),
+  /共享子行为/
+);
+const singleUse = task(parent.id, { scope: 'machines', machineId: nested.id });
+assert(singleUse.record.rights.some((r) => r.k === 'behaviorNodes'));
+bd.behaviorSteps.push(extraCaller);
+assert.throws(
+  () =>
+    response(singleUse.record, { behaviorNodes: [{ id: root.behaviorNodes[0].id, name: '新增调用方后再接收' }] }),
   /共享子行为/
 );
 const explicit = task(parent.id);

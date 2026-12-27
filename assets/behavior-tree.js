@@ -148,7 +148,32 @@ window.SB.readerModule(() => {
       if (n.nodeType === 'event' && !n.eventId) warn(n, 'event', '请选择等候的事件');
       if (['guard', 'condition'].includes(n.nodeType) && !n.inputId && !n.test && !n.ruleId)
         warn(n, 'test', '请填写条件');
-      if (n.nodeType === 'weighted' && count && t.below(n.id).every((r) => r.weight === 0))
+      if (['selector', 'sequence', 'weighted'].includes(n.nodeType) && count) {
+        let blocked;
+        for (const child of t.below(n.id)) {
+          if (n.nodeType === 'weighted' && child.weight === 0 && !child.weightExpr && !n.randomId)
+            warn(child, 'zero-weight', '权重为零，不会被选中。若要启用，请设置正权重。');
+          if (blocked)
+            warn(
+              child,
+              'shadowed-branch',
+              '前面的「' + blocked.name + '」会结束本次判断，此分支不会执行。请核对顺序。'
+            );
+          if (
+            !child.draft &&
+            t.below(child.id).length === 1 &&
+            ((n.nodeType === 'selector' && child.nodeType === 'succeed') ||
+              (n.nodeType === 'sequence' && child.nodeType === 'fail'))
+          )
+            blocked = child;
+        }
+      }
+      if (
+        n.nodeType === 'weighted' &&
+        count &&
+        !n.randomId &&
+        t.below(n.id).every((r) => r.weight === 0 && !r.weightExpr)
+      )
         warn(n, 'weight', '没有可选权重');
       if (n.nodeType === 'parallel' && n.mode === 'count' && n.threshold > count)
         warn(n, 'threshold', '要求的成功数量超过分支数');

@@ -11,6 +11,11 @@ suite(async (browser) => {
     right = '#sb-right';
   await sample();
   const base = await behavior();
+  await tap('more', null, tools);
+  await tap('deliver', null, '.sb-menu');
+  await p.waitForSelector('.sb-delivery[open]');
+  assert(await p.isVisible('.sb-delivery [data-sb=download]'));
+  await p.tap('.sb-delivery [data-ld=close]');
   assert(await p.isHidden('#sb-left'));
   assert(await p.isHidden(right));
   await tap('left', null, bar);
@@ -124,7 +129,7 @@ suite(async (browser) => {
     assert(await p.isVisible('#sb-board'));
     assert.equal(await p.isVisible('#sb-right'), width > 960);
     const overflow = await p.evaluate(() =>
-      ['#behavior-tools', '#sb-status'].filter((q) => {
+      ['#behavior-tools', '#sb-controls', '#sb-status'].filter((q) => {
         const el = document.querySelector(q);
         return el.scrollWidth > el.clientWidth + 1;
       })
