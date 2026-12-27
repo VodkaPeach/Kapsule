@@ -28,6 +28,10 @@
             '在输入框外按问号。指南可移到另一侧，方便对照操作。',
             '帮助 快捷键 指南 Shift+/'
           ],
+          ['工作区导航器', '/', '点顶部当前工作区打开导航器。点星标收藏，拖动收藏或点箭头调整顺序。', '切换 收藏 工作区搜索', 'navigate'],
+          ['上一个工作区', '', '点当前工作区左侧的双箭头往返。可在工作台设置中更换快捷键。', '切换 往返', 'settings'],
+          ['工程管理面板', '', '点工程名称旁的箭头，查找本工程的胶囊、图片、模板、版本与文件。工程库可新建和切换工程。', '素材库 胶囊库 导出', 'project'],
+          ['引用已有胶囊', '', '在核心循环中先选中阶段或流转，再从胶囊库选择胶囊。流转最多引用两枚媒介。', '媒介', 'cycle'],
           ['撤销', mod + '+Z', '撤销上一步编辑。输入文字时使用文本框自己的撤销。'],
           ['重做', mod + '+Shift+Z', '也可以按 ' + mod + ' + Y。'],
           ['展开工作区', '', '点「专注」收起两栏，再点一次恢复。点两侧栏图标可单独展开。'],
@@ -587,7 +591,7 @@
       for (const id of sections) {
         for (const [topic, entries] of topics[id]) {
           let rows = '';
-          for (const [action, keys, description, aliases = ''] of entries) {
+          for (const [action, keys, description, aliases = '', target] of entries) {
             const terms = normalize(
               [labels[id], topic, action, keys, description, aliases, keys && '快捷键'].join(' ')
             );
@@ -597,7 +601,7 @@
               .map((key) => '<kbd>' + esc(key) + '</kbd>')
               .join(' + ');
             rows += `<li><div><strong>${esc(action)}</strong>${keys ? '<span>' + caps + '</span>' : ''}</div>
-              <p>${esc(description)}</p></li>`;
+              <p>${esc(description)}</p>${target ? `<button class="text-btn" data-guide-link="${target}">打开${labels[target] || (target === 'settings' ? '工作台设置' : action)}</button>` : ''}</li>`;
           }
           if (rows)
             html += `<section><h3>${filtering ? labels[id] + ' · ' : ''}${topic}</h3><ul>${rows}</ul></section>`;
@@ -635,6 +639,16 @@
     $('#guide-close').onclick = close;
     swap.onclick = () => setSide(side === 'left' ? 'right' : 'left');
     search.oninput = render;
+    results.onclick = e => {
+      const id = e.target.closest('[data-guide-link]')?.dataset.guideLink;
+      if (!id) return;
+      if (matchMedia('(max-width: 960px)').matches) close();
+      if (id === 'settings') return $('#btn-settings').click();
+      if (id === 'project') return $('#ia-project').click();
+      if (id === 'navigate') return $('#ia-search').click();
+      const next = document.querySelector('[data-area="' + id + '"]');
+      if (next?.getAttribute('aria-pressed') === 'false') next.click();
+    };
     tabs.onclick = (e) => {
       if (!e.target.dataset.guide) return;
       category = e.target.dataset.guide;

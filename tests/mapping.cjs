@@ -2,6 +2,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const {
   open,
+  activate,
   ready,
   saved,
   reload,
@@ -22,7 +23,7 @@ async function create(p, title, role = 'action') {
   return p.getAttribute('[data-capsule][aria-pressed=true]', 'data-capsule');
 }
 const view = async (p, v) => {
-  await p.click('[data-area=mapping]');
+  await activate(p, 'mapping');
   await p.click('[data-view=' + v + ']');
 };
 const capsule = (id) => '[data-capsule="' + id + '"]';

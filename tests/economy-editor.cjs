@@ -1,7 +1,7 @@
 'use strict';
 const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
-const { open, saved, reload, download, upload, errors } = require('./foundation.cjs');
+const { activate, open, saved, reload, download, upload, errors } = require('./foundation.cjs');
 const fs = require('node:fs/promises');
 const browserEngine = process.env.LD_WEBKIT ? webkit : chromium;
 const data = (p) => p.evaluate(() => K.projectView.get());
@@ -16,7 +16,7 @@ const btn = (act, k = '') => '[data-ec="' + act + '"]' + (k ? '[data-k="' + k + 
 const field = (k) => '#ec-form [name="' + k + '"]';
 const view = (p, id) => p.click('#ec-bar [data-ec=view][data-id=' + id + ']');
 const top = (p, k) => p.click('#economy-tools ' + btn('new', k));
-const nav = (p) => p.click('[data-area=economy]');
+const nav = (p) => activate(p, 'economy');
 const stock = (p, name) => p.locator('.ec-node[data-node]').filter({ hasText: name }).first();
 async function commit(p) {
   await p.click('#ec-form button[type=submit]');
