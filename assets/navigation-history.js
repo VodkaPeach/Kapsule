@@ -32,7 +32,7 @@
     };
   };
 
-  K.createTrail = ({ active, switchTo, areas, panes, editors, toast }) => {
+  K.createTrail = ({ active, switchTo, areas, panes, editors, toast, inspection }) => {
     const back = $('#ia-back'), forward = $('#ia-forward'), stay = $('#ia-stay');
     const past = [], future = [];
     const stored = new WeakSet();
@@ -50,6 +50,7 @@
         scroll: list.filter(el => el.scrollTop || el.scrollLeft || el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth).map(el => [
           el.id || (el.classList.contains('sidebar-left') ? ':left' : ':right'), el.scrollLeft, el.scrollTop
         ]),
+        inspection: !forDisk && id === active() ? inspection() : undefined,
         scene: editors[id].capture(forDisk)
       };
     }

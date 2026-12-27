@@ -139,6 +139,14 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h8m4 0h6M3 17h4m4 0h10"/><circle cx="13" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></svg>
         </button>
     </header>
+    <nav id="ia-checks" aria-label="连续检查搜索结果" hidden>
+      <button id="ia-return-hits" type="button" class="text-btn">返回搜索结果</button>
+      <span id="ia-check-name"></span>
+      <button id="ia-prev-hit" type="button" class="icon-btn" aria-label="上一个匹配项" title="上一个匹配项">‹</button>
+      <span id="ia-number" aria-live="polite"></span>
+      <button id="ia-next-hit" type="button" class="icon-btn" aria-label="下一个匹配项" title="下一个匹配项">›</button>
+      <button id="ia-stop-check" type="button" class="icon-btn" aria-label="结束连续检查" title="结束连续检查">×</button>
+    </nav>
     <div class="subbar">
       <button type="button" id="ia-stay" class="text-btn" title="将临时查看的位置设为工作区的编辑位置" hidden>留在此处</button>
       <button id="btn-toggle-pool" class="icon-btn" type="button" title="折叠/展开胶囊库" aria-label="折叠或展开胶囊库">
@@ -746,7 +754,7 @@
   <script src="./assets/cycle.js"></script>
   <dialog id="ia-panel" aria-labelledby="ia-heading">
     <header><button type="button" id="ia-home" class="icon-btn" aria-label="回到工程管理面板" hidden>‹</button><h2 id="ia-heading">工作区导航器</h2>
-      <input type="search" aria-label="搜索工作区和操作" placeholder="搜索工作区和操作" class="field-input" id="ia-query" autocomplete="off">
+      <input type="search" aria-label="搜索工作区、对象和操作" placeholder="搜索工作区、对象和操作" class="field-input" id="ia-query" autocomplete="off">
       <button type="button" id="ia-close" class="icon-btn" aria-label="关闭">×</button></header>
     <div id="ia-body"></div>
   </dialog>
@@ -755,6 +763,10 @@
   <script src="./assets/navigation-history.js"></script>
   <script src="./assets/navigation-targets.js"></script>
   <script src="./assets/navigation-bookmarks.js"></script>
+  <script src="./assets/navigation-pinyin.js"></script>
+  <script src="./assets/navigation-match.js"></script>
+  <script src="./assets/navigation-catalog.js"></script>
+  <script src="./assets/navigation-search.js"></script>
   <script src="./assets/navigation.js"></script>
   <script src="./assets/workspace.js"></script>
   <script src="./assets/exchange-format.js"></script>

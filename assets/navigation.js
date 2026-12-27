@@ -67,6 +67,7 @@
       }
     }
     function reset() {
+      search.reset();
       bookmarks.reset();
       const record = read(key());
       pins = valid(record?.pins ?? read(defaults));
@@ -125,14 +126,17 @@
       <section id="ia-recent" class="ia-row"><h3>最近使用</h3>${recent.map(id =>
         `<button data-go="${id}" aria-label="最近使用 · ${name(id)}">${name(id)}</button>`).join('')}</section>`;
     }
-    function menu() {
+    function menu(trigger) {
+      search.clear();
+      // Safari does not focus a clicked button. Set a return point for the native dialog.
+      trigger?.focus({ preventScroll: true });
       $('#ia-heading').textContent = '工作区导航器';
       $('#ia-home').hidden = true;
       input.hidden = false;
       input.value = '';
       browse();
       panel.showModal();
-      if (matchMedia('(pointer: fine)').matches) input.focus();
+      if (!trigger || matchMedia('(pointer: fine)').matches) input.focus();
       else $('#ia-close').focus();
     }
     function changePins(id, move) {
@@ -173,10 +177,10 @@
       entries.get(active()).button.focus({ preventScroll: true });
     }
     for (const [id, { button }] of entries)
-      button.onclick = () => id === active() ? menu() : go(id);
+      button.onclick = () => id === active() ? menu(button) : go(id);
 
     previous.onclick = () => go(recent[1]);
-    $('#ia-search').onclick = menu;
+    $('#ia-search').onclick = e => menu(e.currentTarget);
     function execute(action) {
       const button = [...document.querySelectorAll('#io-menu [data-action]')].find(b => b.dataset.action === action);
       if (button && !button.disabled) {
@@ -192,32 +196,45 @@
         if (!item.dataset.action || item.disabled) continue;
         const detail = item.dataset.exchange ? `工作区数据 · ${name(active())}` :
           item.dataset.action === 'clear-board' ? '关系画布' : scope;
-        result.push({ title: item.textContent, scope: detail, action: item.dataset.action });
+        const action = item.dataset.action;
+        const area = item.dataset.exchange ? active() : action === 'cycle-svg' ? 'cycle' :
+          ['origin-svg','export-svg','clear-board'].includes(action) ? 'graph' : '';
+        const keys = action === 'export-json' ? (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + '+S' : '';
+        const aliases = action === 'clear-board' ? '删除全部实例' : action === 'snapshots' ? '恢复历史版本' : '';
+        result.push({ title: item.textContent, scope: detail, action, area, keys, aliases, local: !!item.dataset.exchange });
       }
       return result;
     }
-    let cursor = 0;
-    function query() {
-      const words = input.value.trim().normalize('NFKC').toLowerCase().split(/\s+/);
-      if (!words[0]) return browse();
-      const match = text => words.every(w => text.normalize('NFKC').toLowerCase().includes(w));
-      const areas = [...entries.keys()].filter(id => match(name(id))).map(id =>
-        `<button data-go="${id}">${name(id)}<small>工作区</small></button>`);
-      const actions = commands().filter(c => match(c.title + ' ' + c.scope)).map(c =>
-        `<button data-run="${c.action}">${esc(c.title)}<small>${esc(c.scope)}</small></button>`);
-      const rows = [...areas, ...actions];
-      body.innerHTML = `<div class="ia-results">${rows.join('') || '<p role="status">未找到匹配项</p>'}</div>`;
-      cursor = 0;
-      highlight();
+
+    function toolsAndGuide() {
+      const shortcuts = [];
+      const add = (name, run, path = '工程', area = '', keys = '') =>
+        shortcuts.push({ name, type: 'command', path, area, keys, run, local: !!area });
+      for (const [id, label] of Object.entries(tools.titles))
+        add(label, () => { search.clear(); tools.open(id); });
+      for (const [label, id] of [['工程库', 'btn-projects'], ['工作台设置','btn-settings']])
+        add(label, () => { panel.close(); $('#' + id).click(); });
+      add('工程书签', () => { search.clear(); bookmarks.list(); });
+      const local = {
+        graph: [['按系统整理', '#layout-systems'], ['按分组整理','#btn-auto-layout']],
+        cycle: [['按环路整理', '#cycle-tools [data-cmd=arrange]']],
+        behavior: [['整理图表','#behavior-tools [data-sb=layout]']],
+        progression: [['整理成长图','#progression-tools [data-pg=layout]']],
+        economy: [['整理流向图','#economy-area [data-ec=arrange]']]
+      };
+      for (const [title, selector] of local[active()] || []) {
+        const el = $(selector);
+        if (el && !el.disabled && el.getClientRects().length)
+          add(title, () => { panel.close(); el.click(); }, name(active()), active());
+      }
+      for (const topic of host.guide.guides) shortcuts.push({
+        ...topic, run: () => { panel.close(); topic.run(); }
+      });
+      return shortcuts;
     }
-    function highlight(direction = 0) {
-      const rows = body.querySelectorAll('.ia-results button');
-      if (!rows.length) return;
-      cursor = (cursor + direction + rows.length) % rows.length;
-      rows.forEach((row, i) => row.classList.toggle('ia-point', i === cursor));
-      rows[cursor].scrollIntoView({ block: 'nearest' });
-    }
-    input.oninput = query;
+    const search = K.createWorkspaceSearch({
+      ...host, name, entries, panel, body, input, browse, commands, execute, go, bookmarks, toolsAndGuide
+    });
     panel.addEventListener('keydown', e => {
       if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape') {
@@ -225,12 +242,11 @@
         e.stopPropagation();
         if (input.hidden || !input.value) return panel.close();
         input.value = '';
-        query();
+        search.query();
         input.focus();
       } else if (e.target === input && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
         e.preventDefault();
-        if (e.key === 'Enter') body.querySelector('.ia-point')?.click();
-        else highlight(e.key === 'ArrowUp' ? -1 : 1);
+        search.keyboard(e.key);
       }
     });
     document.addEventListener('keydown', e => {
@@ -266,6 +282,7 @@
       if (button.id === 'ia-defaults' && save(defaults, pins)) button.textContent = '已保存默认收藏';
 
     };
-    return { sync, reset, references: tools.references };
+    return { sync, reset, references: tools.references, remember: search.remember,
+      inspection: search.inspection, restoreInspection: search.restoreInspection };
   };
 })();

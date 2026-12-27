@@ -1129,7 +1129,15 @@
           pick(t.kind, t.id);
           if (t.position) { graph.restore(t.position); graph.render(); }
         }
-        else if (E.schema[t.kind]?.extended) lab.locate(t.kind, t.id);
+        else if (t.kind === 'ecOverrides') {
+          // Overrides are inspected on the value in its owning model. Opening the edit form creates a draft.
+          const { definitionId, bindingId } = t.row;
+          v.view = 'values';
+          pick(definitionId ? 'ecDefinitions' : 'ecBindings', definitionId || bindingId);
+        } else if (E.schema[t.kind]?.extended) {
+          const modal = ['ecQueries', 'ecTemplates', 'ecSubjects'].includes(t.kind);
+          lab.locate(t.kind, t.id, modal);
+        }
         else {
           const node = v.d.ecNodes.find(n => n.ruleId === t.id || n.stockId === t.id);
           v.view = node ? 'flow' : 'values';

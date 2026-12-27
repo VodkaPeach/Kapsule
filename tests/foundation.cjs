@@ -612,6 +612,15 @@ async function installed(manifestId) {
     const reopened = await launch();
     assert.equal(await reopened.inputValue(title), '独立窗口');
     await reopened.click('#ia-search');
+    await reopened.fill('#ia-query','jiabansousuo');
+    await reopened.waitForSelector('#ia-count[data-complete=true]');
+    await reopened.locator('[data-hit][data-kind=gameScenes]').filter({hasText:'甲板搜索'}).click();
+    assert(await reopened.isVisible('#ui-area'));
+    await reopened.click('#ia-back');
+    await reopened.click('#ia-stop-check');
+    assert.deepEqual(await reopened.evaluate(() => K.projectView.get().uiDesign), hud);
+    console.log('PASS installed PWA finds a committed scene using offline pinyin and returns without changes');
+    await reopened.click('#ia-search');
     await reopened.click('#ia-panel [data-go=ui][aria-current]');
     assert(await reopened.isVisible('#ui-area'));
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().uiDesign), hud);

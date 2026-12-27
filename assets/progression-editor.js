@@ -308,6 +308,7 @@
         ui.view = 'graph';
         ui.search = '';
         ui.filter = null;
+        if (t.kind === 'growthCurves') return actions.curveView(t.id);
         if (t.kind === 'growthBookmarks') {
           ui.poses.set(t.graphId, { ...t.row.pose });
           ui.filter = { ...t.row.filter, capsuleId: t.row.capsuleId || '' };
@@ -317,7 +318,7 @@
         open(t.graphId || ui.graphId, t.itemId ? [t.itemId] : [], !!t.itemId);
         if (t.itemId) host.reveal('right');
       },
-      ...K.scene(ui, 'graphId view tab selected poses pathId density snap folded', 'search filter revealed'),
+      ...K.scene(ui, 'graphId view tab selected poses pathId density snap folded curve curvePage', 'search filter revealed curveQuery overlay benefit income'),
       lost: point => point.selected?.some(id => !ui.selected.has(id)),
       selection: () => ({ id: ui.graphId, ids: [...ui.selected] })
     };

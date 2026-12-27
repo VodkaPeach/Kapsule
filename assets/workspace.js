@@ -5,7 +5,7 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, escapeHtml, project, toast, graph, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor, writingEditor }) {
+  window.createWorkspaces = function ({ getState, revision, escapeHtml, project, toast, graph, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor, writingEditor }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
@@ -280,16 +280,18 @@
       }
     };
     const editors = { graph, cycle, mapping, writing: writingEditor, ui: interfaceEditor, level, behavior, economy, progression };
-    const trail = K.createTrail({ active: () => active, switchTo, areas, panes, editors, toast });
+    const trail = K.createTrail({ active: () => active, switchTo, areas, panes, editors, toast, inspection: () => navigation.inspection() });
     function navigate(t, options = {}) {
       if (!t || !Object.hasOwn(editors, t.area)) return toast('目标已不存在');
       const from = active;
-      return switchTo(t.area, {
+      const ok = switchTo(t.area, {
         temporary: true, ...options, after: () => editors[t.area].locate(t, from)
       });
+      if (ok) navigation.remember(t);
+      return ok;
     }
     const navigation = K.createNavigation({
-      project, getState, toast, switchTo, navigate, capture: trail.capture, active: () => active, reveal
+      project, getState, revision, guide, toast, switchTo, navigate, capture: trail.capture, active: () => active, reveal
     });
     function switchTo(area, options = {}) {
       if (!Object.hasOwn(areas, area)) return false;
@@ -312,6 +314,7 @@
         onSwitch();
       });
       trail.finish(restored === false ? null : entry);
+      if (options.entry) navigation.restoreInspection(options.entry.inspection);
       options.after?.();
       return true;
     }

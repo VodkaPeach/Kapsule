@@ -29,6 +29,12 @@ async function verify(p) {
   const raw = await download(p);
   assert.equal(raw.economy.ecDefinitions.length, 1);
   assert(!JSON.stringify(raw).includes('耗氧量'));
+  await p.click('#ia-search');
+  await p.fill('#ia-query','"耗氧量"');
+  await p.check('#ia-full');
+  await p.waitForSelector('#ia-count[data-complete=true]');
+  assert.equal(await p.getAttribute('#ia-count', 'data-total'), '0');
+  await p.click('#ia-close');
   await p.click('#ia-prev');
   assert.equal(await field('formula').inputValue(), '[潜水时长] * (');
   assert.match(await p.textContent('#ia-drafts'), /1/);
