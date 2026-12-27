@@ -232,3 +232,39 @@ console.log('PASS UI-01 projects v2–v11, shared scenes, inheritance, legacy de
   assert(U.visibleNodes(c).some((n) => n.id === 'map'));
 }
 console.log('PASS mixed plan copy and scoped parent visibility, migration links and device IDs');
+
+{
+  const X = window.WorkspaceIO;
+  const s = P.normalize(legacy(8));
+  const sh = s.uiDesign.uiPlans[0], plan = s.controls.plans[0], game = s.uiDesign.gameScenes[0];
+  const mark = (id,name,area,kind,owner,key) => ({id,group:'',name,target:{area,kind,owner,id:key}});
+  s.workbench = {version:1,bookmarks:[
+    mark('1','独立地图','ui','hud',sh.id,'map'),
+    mark('2','独立栏位','mapping','controls',plan.id,'bar'),
+    {id:'3',group:'',name:'画布位置',target:{area:'ui',kind:'uiPlans',id:sh.id},
+      position:{x:21,y:37,z:0.5,game:game.id,plan:plan.id}},
+    mark('4','配套控件','ui','control',plan.id,'bar'),
+    mark('5','按键','mapping','bindings',plan.id,'slot')
+  ]};
+  s.items[0].groupId = s.groups.find(g=>g.fixedRole==='item').id;
+  const sample = P.normalize(s);
+  for (const w of ['mapping','ui']) {
+    const data = X.exportData(sample,w,{sharedBookmarks:true,source:'workbench-tests'});
+    const check = X.preview(blank(),data);
+    assert.deepEqual(check.problems,[]);
+    const dest = check.result, marks = dest.workbench.bookmarks;
+    const sheet = dest.uiDesign.uiPlans[0], firstPlan = dest.controls.plans[0];
+    if (w === 'ui') {
+      assert.equal(marks.length,3);
+      assert.equal(marks[0].target.owner,sheet.id);
+      assert.equal(marks[1].position.game,dest.uiDesign.gameScenes[0].id);
+      assert.equal(marks[1].position.plan,firstPlan.id);
+      assert.equal(marks[2].target.owner,firstPlan.id);
+    } else {
+      assert.equal(marks.length,2);
+      assert(marks.every(m=>m.target.owner===firstPlan.id));
+    }
+    assert(!X.preview(dest,data).changed);
+  }
+}
+console.log('PASS 共享 HUD、操作和视角书签按方案身份重定位');
