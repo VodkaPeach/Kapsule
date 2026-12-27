@@ -39,8 +39,41 @@ async function measure(page, size) {
       if (i >= 4) times.push(performance.now() - start);
       document.querySelector('#ia-close').click();
     }
-    times.sort((a,b) => a-b);
-    return { size, samples: times.length, openP95: +times[Math.ceil(times.length * 0.95)-1].toFixed(1) };
+
+    const visits = [], backs = [], lists = [];
+    const click = selector => document.querySelector(selector).click();
+    const elapsed = async start => {
+      await frame();
+      return performance.now() - start;
+    };
+    for (let i = 0; i < 24; i++) {
+      click('#ia-project');
+      click('[data-tool=capsules]');
+      await frame();
+      let start = performance.now();
+      click(`#ia-capsules [data-item="resource${i % 5}"] [data-references]`);
+      const list = await elapsed(start);
+      const row = document.querySelectorAll('[data-references-in=level] [data-visit]')[i];
+      if (!row) throw Error('缺少补给点');
+      start = performance.now();
+      row.click();
+      const visit = await elapsed(start);
+      if (document.querySelector('#level-area').hidden || menu.open) throw Error('未定位');
+      start = performance.now();
+      click('#ia-back');
+      const back = await elapsed(start);
+      if (document.querySelector('#graph-area').hidden) throw Error('未返回');
+      if (i >= 4) {
+        visits.push(visit);
+        backs.push(back);
+        lists.push(list);
+      }
+    }
+    const p95 = values => +values.sort((a,b) => a-b)[Math.ceil(values.length * 0.95)-1].toFixed(1);
+    return {
+      size, samples: times.length, openP95: p95(times), referenceListP95: p95(lists),
+      locateP95: p95(visits), returnP95: p95(backs)
+    };
   }, size);
 }
 
@@ -53,6 +86,8 @@ async function main() {
       const result = await measure(page, size);
       console.log(b.version(), result);
       assert(result.openP95 <= (size === 10000 ? 100 : 150));
+      assert(result.locateP95 <= (size === 10000 ? 300 : 500));
+      assert(result.returnP95 <= (size === 10000 ? 200 : 400));
       await page.context().close();
     }
     assert.deepEqual(errors, []);

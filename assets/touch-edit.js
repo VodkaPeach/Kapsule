@@ -289,7 +289,8 @@
     );
   });
 
-  K.panels.push(() => drag?.cancel());
+  T.cancelGesture = () => drag?.cancel();
+  K.panels.push(T.cancelGesture);
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   function key(e) {
     if (drag) {

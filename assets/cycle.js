@@ -688,6 +688,22 @@ K.createCycle = function ({ getState, commit, locate, toast }) {
     paint();
   };
   return {
+    ...K.scene(() => u, 'loop phase flow edit focus x y z', 'walk'),
+    leave() {
+      board.onpointercancel?.();
+      $('#cycle-draft')?.remove();
+    },
+    locate(t) {
+      u.loop = t.loop || current()?.id;
+      u.focus = false;
+      u.edit = true;
+      u.walk = null;
+      choose(t.kind === 'phases' ? t.id : '', t.kind === 'flows' ? t.id : '');
+      if (t.position) Object.assign(u, { x: t.position.x, y: t.position.y, z: t.position.z });
+      draw();
+      if (!t.position) fit();
+    },
+    lost: point => (point.phase && !phase()) || (point.flow && !flow()),
     draw,
     reset() {
       u = initial();

@@ -587,6 +587,11 @@
       render,
       scale,
       center,
+      capture: () => pose && { ...pose },
+      restore(point) {
+        cancel();
+        pose = point ? { ...point } : null;
+      },
       refreshTools() {
         if (data) {
           E.drawMap(v, data, stage);

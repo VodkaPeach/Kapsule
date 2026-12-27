@@ -97,7 +97,7 @@ async function reports(b) {
   assert.match(compare, /3\.9 秒/);
   await shot(p, 'ld05-retry');
   await reload(p);
-  await p.click('[data-area=level]');
+  assert(await p.isVisible('#level-area'));
   await cmd('walk');
   await cmd('openDock', 'cases', '#ld-bottom');
   await cmd('reports', null, '#ld-bottom');

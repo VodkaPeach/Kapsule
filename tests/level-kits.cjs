@@ -52,7 +52,7 @@ async function main(b) {
   assert.equal((await d()).kits.length, 3);
   await p.keyboard.press('Escape');
   await reload(p);
-  await p.click('[data-area=level]');
+  assert(await p.isVisible('#level-area'));
   await cmd('tab', 'kits');
   await cmd('kitTab', 'local');
   await p.locator('[data-ld=usePersonal]').first().waitFor();

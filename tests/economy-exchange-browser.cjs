@@ -55,7 +55,7 @@ async function check(p) {
   await apply(p);
   assert.deepEqual(await inspect(), { pending: 1, definitions: ['本次出售件数'], value: null });
   await reload(p);
-  await p.click('[data-area=economy]');
+  assert(await p.isVisible('#economy-area'));
   await start(inputs.rest);
   await apply(p);
   assert.equal((await inspect()).pending, 1);

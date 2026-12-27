@@ -5,7 +5,7 @@
   const names = { keyboard: '键鼠', gamepad: '手柄', touch: '触屏' };
   const layouts = { keyboard: '104 键 · 五键鼠标', gamepad: 'Xbox · 标准布局', touch: '横屏 · 19.5 ∶ 9' };
 
-  window.createWorkspaces = function ({ getState, escapeHtml, project, toast, manageCapsule, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor }) {
+  window.createWorkspaces = function ({ getState, escapeHtml, project, toast, graph, onSwitch, cycle, level, progression, economy, behavior, interfaceEditor }) {
     const narrow = matchMedia('(max-width: 960px)');
     const theme = $('#theme');
     const stage = $('#device-drawing');
@@ -249,26 +249,64 @@
       if (narrow.matches) panes[active].drawer = side;
       applyPanels();
     }
+
+    const mappingView = K.scene(K.ui, 'plan scene sheet game device rotated model layer key multi editScope deviceOverride', 'search filter');
+    const mapping = {
+      leave() {
+        K.touch.cancelGesture?.();
+        viewport.onpointermove = null;
+      },
+      capture: disk => ({ view, resource, selected, poses: structuredClone(poses), settings: mappingView.capture(disk) }),
+      locate(t) {
+        view = t.position?.view || t.device || 'overview';
+        if (t.position) poses[view] = { x: t.position.x, y: t.position.y, zoom: t.position.z };
+        resource = 'capsules';
+        selected = t.refs[0] || null;
+        Object.assign(K.ui, {
+          plan: t.plan, scene: t.kind === 'scenes' ? t.id : '', game: '', sheet: '', key: t.key || '', multi: [], search: ''
+        });
+        draw();
+      },
+      restore(point) {
+        ({ view, resource, selected, poses } = structuredClone(point));
+        mappingView.restore(point.settings);
+      }
+    };
+    const editors = { graph, cycle, mapping, ui: interfaceEditor, level, behavior, economy, progression };
+    const trail = K.createTrail({ active: () => active, switchTo, areas, panes, editors, toast });
+    function navigate(t, options = {}) {
+      if (!t || !Object.hasOwn(editors, t.area)) return toast('目标已不存在');
+      const from = active;
+      return switchTo(t.area, {
+        temporary: true, ...options, after: () => editors[t.area].locate(t, from)
+      });
+    }
     const navigation = K.createNavigation({
-      project, getState, toast, switchTo, manageCapsule, active: () => active, reveal
+      project, getState, toast, switchTo, navigate, capture: trail.capture, active: () => active, reveal
     });
-    function switchTo(area) {
-      if (active === 'economy' && (area === active || !economy.leave())) return;
-      if (active === 'behavior' && area !== active) behavior.leave();
-      if (active === 'level' && area !== active) level.leave();
-      if (active === 'progression' && area !== active) progression.leave();
-      if (active === 'ui' && area !== active) interfaceEditor.leave();
-      if (active === 'mapping' && area === 'ui') interfaceEditor.fromMapping(K.ctx);
+    function switchTo(area, options = {}) {
+      if (!Object.hasOwn(areas, area)) return false;
+      if (active === 'economy' && (area !== active || options.after || options.entry) && !options.reset && !economy.leave()) return false;
+      const entry = trail.begin(area, options);
+      if (active !== 'economy' && (area !== active || options.after || options.entry)) editors[active].leave?.();
+      if (!entry && !options.reset && !options.after && active === 'mapping' && area === 'ui') interfaceEditor.fromMapping(K.ctx);
       active = area;
       for (const [id, elem] of Object.entries(areas)) {
         elem.hidden = id !== active;
         $('#' + id + '-tools').hidden = elem.hidden;
         $('[data-area="' + id + '"]').setAttribute('aria-pressed', String(!elem.hidden));
       }
-      applyPanels();
-      navigation.sync();
-      draw();
-      onSwitch();
+      const restored = trail.restore(entry, () => {
+        options.visit?.();
+        if (options.reveal) reveal(options.reveal);
+        else applyPanels();
+        navigation.sync();
+        draw();
+        onSwitch();
+      });
+      trail.finish(restored === false ? null : entry);
+      options.after?.();
+      return true;
     }
     $('#mapping-tools').onclick = (e) => {
       if (e.target.dataset.view) {
@@ -326,6 +364,11 @@
     return {
       draw,
       switchTo,
+      backReference: trail.back,
+      references: navigation.references,
+      navigate,
+      remember: trail.remember,
+      checkpoint: trail.checkpoint,
       isGraph: () => active === 'graph',
       reveal,
       dismiss() {
@@ -340,13 +383,23 @@
         switchTo('graph');
       },
       show(platform, id) {
-        resource = 'capsules';
-        selected = id;
-        view = platform;
-        switchTo('mapping');
+        if (active === 'mapping') {
+          resource = 'capsules';
+          selected = id;
+          view = platform;
+          draw();
+        } else switchTo('mapping', {
+          temporary: true,
+          visit() {
+            resource = 'capsules';
+            selected = id;
+            view = platform;
+          }
+        });
       },
-      reset() {
+      reset(previous) {
         navigation.reset();
+        const saved = trail.reset(project(), previous);
         interfaceEditor.reset();
         economy.reset();
         behavior.reset();
@@ -358,7 +411,7 @@
         poses = {};
         resource = 'capsules';
         view = 'overview';
-        switchTo('graph');
+        switchTo(saved.id, { reset: true, saved });
       }
     };
   };

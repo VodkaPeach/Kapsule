@@ -1,0 +1,82 @@
+'use strict';
+const { chromium, webkit } = require('playwright');
+const assert = require('node:assert/strict');
+const { open, activate, reload, download, errors } = require('./foundation.cjs');
+
+async function verify(p) {
+  const field = id => p.locator('#ec-form [name=' + id + ']');
+  const submit = () => p.click('#ec-form button[type=submit]');
+  const add = async title => {
+    await p.click('#economy-tools [data-ec=new][data-k=ecDefinitions]');
+    await field('name').fill(title);
+  };
+  await activate(p, 'economy');
+  await add('潜水时长');
+  await field('value').fill('90');
+  await submit();
+  await add('耗氧量');
+  await field('role').selectOption('result');
+  await field('method').selectOption('formula');
+  await field('formula').fill('[潜水时长] * (');
+  const messages = [];
+  p.on('dialog', d => {
+    messages.push(d.message());
+    d.dismiss();
+  });
+  await p.click('[data-area=level]');
+  assert(await p.isVisible('#level-area'));
+  assert.deepEqual(messages, []);
+  const raw = await download(p);
+  assert.equal(raw.economy.ecDefinitions.length, 1);
+  assert(!JSON.stringify(raw).includes('耗氧量'));
+  await p.click('#ia-prev');
+  assert.equal(await field('formula').inputValue(), '[潜水时长] * (');
+  assert.match(await p.textContent('#ia-drafts'), /1/);
+  await activate(p, 'cycle');
+  await reload(p);
+  assert(await p.isVisible('#cycle-area'));
+  await p.click('#ia-drafts');
+  assert.match(await p.innerText('#ia-panel'), /耗氧量/);
+  await p.getByRole('button', { name: '继续编辑' }).click();
+  assert.equal(await field('formula').inputValue(), '[潜水时长] * (');
+  assert(await field('formula').evaluate(el => document.activeElement === el && el.selectionStart === el.value.length));
+  await field('formula').fill('[潜水时长] * 2');
+  await submit();
+  assert(await p.isHidden('#ia-drafts'));
+  const done = await download(p);
+  assert.equal(done.economy.ecDefinitions.length, 2);
+  assert.equal(done.economy.ecDefinitions[1].formula, '[def:' + done.economy.ecDefinitions[0].id + '] * 2');
+  assert.deepEqual(errors, []);
+  console.log('PASS 公式草稿切换与重开、留在本机、恢复后校验并提交');
+  await field('formula').fill('[潜水时长] * 3');
+  await activate(p, 'level');
+  await reload(p);
+  await activate(p, 'economy');
+  assert.equal(await field('formula').inputValue(), '[潜水时长] * 2');
+  await field('formula').fill('[潜水时长] * 4');
+  assert.deepEqual(messages, []);
+  assert.match(await p.textContent('#ia-drafts'), /2/);
+  await submit();
+  await p.click('#ia-drafts');
+  const panel = p.locator('#ia-panel');
+  assert.match(await panel.innerText(), /原对象已有修改/);
+  assert.equal(await panel.locator('[data-draft=resume]').count(), 0);
+  assert.match(await panel.locator('textarea').inputValue(), /\* 3/);
+  await p.click('#ia-close');
+  await p.click('#btn-undo');
+  await p.click('#ia-drafts');
+  await p.click('[data-draft=resume]');
+  assert.equal(await field('formula').inputValue(), '[潜水时长] * 3');
+  await p.click('#ia-drafts');
+  p.removeAllListeners('dialog');
+  p.once('dialog', d => d.accept());
+  await p.click('[data-draft=discard]');
+  assert(await p.isHidden('#ia-drafts'));
+  assert.equal(await field('formula').inputValue(), '[潜水时长] * 2');
+  assert.deepEqual(errors, []);
+  console.log('PASS 重开另写独立草稿、冲突防覆盖、撤销后按身份恢复、放弃草稿');
+}
+(async () => {
+  const b = await (process.env.LD_WEBKIT ? webkit.launch() : chromium.launch({ channel: 'chrome' }));
+  try { await verify(await open(b)); } finally { await b.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

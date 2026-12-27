@@ -87,6 +87,7 @@
         list.innerHTML = records.map(item =>
           `<div class="ia-row" data-item="${esc(item.id)}">
             <button data-edit-item><span>${esc(item.title)}</span><small>${esc(groups.get(item.groupId) || '未分组')}</small></button>
+            <button data-references>引用位置</button>
             ${available.has(item.id) ? `<button data-use-capsule>${action}</button>` : ''}
           </div>`).join('') || `<p>${state.items.length ? '未找到匹配的胶囊' : '胶囊库为空'}</p>`;
       }
@@ -100,8 +101,9 @@
           if (select.value === id) select.dispatchEvent(new Event('change', { bubbles: true }));
           return;
         }
-        go('graph');
-        if (active() === 'graph') host.manageCapsule(id);
+        if (e.target.closest('[data-references]')) return references(id);
+        panel.close();
+        host.navigate({ area: 'graph', kind: 'items', id });
       };
       filter.oninput = group.onchange = render;
       render();
@@ -129,6 +131,62 @@
       if (tab) tab.click();
       else host.toast('请先选择或新建关卡');
     });
-    return { links, open };
+
+    function references(id) {
+      const state = getState();
+      const item = state.items.find(row => row.id === id);
+      if (!item) return host.toast('胶囊已删除');
+      const list = [], groups = new Map();
+      for (const t of K.eachTarget(state)) {
+        if (!t.refs.includes(id)) continue;
+        if (!groups.has(t.area)) groups.set(t.area, []);
+        groups.get(t.area).push(list.length);
+        list.push(t);
+      }
+      $('#ia-heading').textContent = '引用位置 · ' + item.title;
+      $('#ia-query').hidden = true;
+      $('#ia-home').hidden = false;
+      body.innerHTML = `<p class="ia-scope">直接引用 ${list.length} 处　·　画布实例 ${list.filter(t => t.kind === 'instances').length} 个</p>` +
+        ([...groups].map(([area, buttons]) => `<section data-references-in="${area}"><h3>${name(area)} · ${buttons.length} 处</h3>
+          <div class="ia-results"></div><button data-next-refs hidden>查看更多位置</button></section>`).join('') || '<p>没有直接引用</p>') +
+        `<button id="ia-reference-source">查看胶囊</button>`;
+
+      for (const section of body.querySelectorAll('[data-references-in]')) {
+        const indices = groups.get(section.dataset.referencesIn);
+        const more = section.querySelector('[data-next-refs]');
+        const entries = section.querySelector('.ia-results');
+        let offset = 0;
+        const render = () => {
+          const page = indices.slice(offset, offset + 50);
+          entries.insertAdjacentHTML('beforeend', page.map(i => {
+            const t = list[i];
+            return `<button data-visit="${i}"><span>${esc(t.name)}</span><small>${esc(t.path)} · ${esc(t.label)}</small></button>`;
+          }).join(''));
+          offset += page.length;
+          more.hidden = offset >= indices.length;
+          more.textContent = `查看更多位置（还剩 ${indices.length - offset} 处）`;
+        };
+        more.onclick = () => {
+          const i = offset;
+          render();
+          entries.children[i].focus({ preventScroll: true });
+        };
+        entries.onclick = e => {
+          const button = e.target.closest('[data-visit]');
+          if (!button) return;
+          panel.close();
+          host.navigate(list[button.dataset.visit]);
+        };
+        render();
+      }
+      $('#ia-reference-source').onclick = () => {
+        panel.close();
+        host.navigate({ area: 'graph', kind: 'items', id });
+      };
+      body.scrollTop = 0;
+      if (!panel.open) panel.showModal();
+      body.querySelector('button').focus({ preventScroll: true });
+    }
+    return { links, open, references };
   };
 })();

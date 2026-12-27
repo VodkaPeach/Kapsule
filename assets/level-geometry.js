@@ -169,7 +169,7 @@ window.LD.readerModule(() => {
         .map((i) => this.rows[i]);
     }
   }
-  function scene(s, levelId, floorId) {
+  function scene(s, levelId, floorId, peekId) {
     const d = s.levelDesign,
       level = d.levels.find((l) => l.id === levelId) || d.levels[0];
     const items = L.byId(s.items),
@@ -187,7 +187,7 @@ window.LD.readerModule(() => {
         return L.effective(o, item, groups.get(item?.groupId)?.color);
       };
     const rows = all.map(data).sort((a, b) => layerIndex.get(b.layerId) - layerIndex.get(a.layerId));
-    const visible = rows.filter((o) => L.placed(o) && !o.hidden && !layerMap.get(o.layerId)?.hidden);
+    const visible = rows.filter((o) => L.placed(o) && (o.id === peekId || (!o.hidden && !layerMap.get(o.layerId)?.hidden)));
     const index = new Index(visible, Math.max(0.001, level?.grid || 1) * 12);
     return {
       s,

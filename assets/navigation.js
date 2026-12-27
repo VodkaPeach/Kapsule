@@ -31,6 +31,7 @@
       button.dataset.area, { button, name: button.textContent }
     ]));
     const name = id => entries.get(id).name;
+    const bookmarks = K.createBookmarks({ ...host, name, panel, body });
     const tools = K.createProjectTools({ ...host, name, panel, body, commands, go });
     $('#ia-project').onclick = () => tools.open('project');
 
@@ -65,6 +66,7 @@
       }
     }
     function reset() {
+      bookmarks.reset();
       const record = read(key());
       pins = valid(record?.pins ?? read(defaults));
       recent = valid(record?.recent);
@@ -118,6 +120,7 @@
       <div class="ia-domains">${domains.map(([label, ids]) =>
         `<section><h3>${label}</h3>${ids.filter(id => entries.has(id)).map(row).join('')}</section>`
       ).join('')}${tools.links()}</div>
+      ${bookmarks.browse()}
       <section id="ia-recent" class="ia-row"><h3>最近使用</h3>${recent.map(id =>
         `<button data-go="${id}" aria-label="最近使用 · ${name(id)}">${name(id)}</button>`).join('')}</section>`;
     }
@@ -262,6 +265,6 @@
       if (button.id === 'ia-defaults' && save(defaults, pins)) button.textContent = '已保存默认收藏';
 
     };
-    return { sync, reset };
+    return { sync, reset, references: tools.references };
   };
 })();

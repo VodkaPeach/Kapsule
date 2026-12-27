@@ -22,7 +22,7 @@ async function open(browser, settings = {}) {
   await context.addInitScript(observe);
   const ld = await level(browser, settings, undefined, context),
     p = ld.page;
-  const tab = () => p.click('[data-area=behavior]');
+  const tab = () => require('../foundation.cjs').activate(p, 'behavior');
   await tab();
   const locator = (cmd, v, root = '#behavior-area') =>
     p

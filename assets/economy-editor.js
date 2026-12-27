@@ -31,6 +31,7 @@
       expression: null,
       pending: null,
       dirty: false,
+      draftId: null,
       afterCreate: null,
       playing: false,
       limits: new Map(),
@@ -76,7 +77,9 @@
       clearTimeout(timer);
       v.playing = false;
     }
-    function clearEdit() {
+    function clearEdit(keepDraft = false) {
+      if (v.draftId && !keepDraft) host.drafts.remove(v.draftId);
+      v.draftId = null;
       F.closeSuggestions(v);
       v.edit = null;
       v.pending = null;
@@ -97,16 +100,89 @@
       lab.reset();
     }
     let previewTrial;
+
+    function original(k, id) {
+      const s = host.get();
+      return (k === 'items' ? s.items : s.economy[k])?.find(r => r.id === id);
+    }
+    function conflict(draft) {
+      const { k, id, base, edit, modelId } = draft;
+      if (typeof id !== 'string' || (k !== 'items' && !Array.isArray(host.get().economy[k])) ||
+          (edit ? edit.row?.id !== id : draft.sel?.id !== id)) return '无法识别原编辑对象';
+      if (modelId && !original('ecModels', modelId)) return '原经济模型已删除';
+      const current = original(k, id);
+      if (!edit && !current) return '原对象已删除';
+      if (JSON.stringify(current) !== base) return '原对象已有修改';
+      return '';
+    }
+    function saveDraft() {
+      const form = at('ec-form');
+      if (!form || !v.dirty || (!v.edit && !v.sel)) return false;
+      const { k } = F.current(v);
+      const id = v.edit?.row.id || v.sel.id;
+      const key = v.draftId || uid();
+      const existing = host.drafts.get(key);
+      const pending = F.collect(v, form);
+      if (typeof pending.options === 'string') pending.options = pending.options.split(/[,，]/);
+      const title = pending.title || pending.name || E.labels[k] || '数值编辑';
+      const base = existing ? existing.base : JSON.stringify(original(k, id));
+      v.draftId = key;
+      const field = document.activeElement;
+      const caret = field?.form === form && field.name && typeof field.selectionStart === 'number'
+        ? { name: field.name, start: field.selectionStart, end: field.selectionEnd }
+        : existing?.caret;
+      host.drafts.put({
+        key, caret, area: 'economy', kind: E.labels[k], title, k, id, base,
+        edit: v.edit, sel: v.sel, view: v.view, modelId: v.modelId, afterCreate: v.afterCreate, pending
+      });
+      return true;
+    }
+    function resume(draft) {
+      if (v.dirty && v.draftId !== draft.key && !saveDraft()) return;
+      host.resume(() => {
+        clearEdit(true);
+        v.modelId = draft.modelId;
+        v.view = draft.view;
+        v.edit = structuredClone(draft.edit);
+        v.pending = structuredClone(draft.pending);
+        v.afterCreate = draft.afterCreate;
+        v.sel = draft.sel;
+        v.draftId = draft.key;
+        v.dirty = true;
+      });
+      const caret = draft.caret;
+      const field = caret && at('ec-form')?.elements.namedItem(caret.name);
+      if (field && typeof field.selectionStart === 'number') {
+        field.focus();
+        field.setSelectionRange(caret.start, caret.end);
+      }
+    }
+    host.drafts.register('economy', {
+      name: '数值推演', conflict, resume,
+      discard(draft) {
+        if (v.draftId !== draft.key) return;
+        clearEdit();
+        if (!area.hidden) render();
+      }
+    });
     function leave() {
-      if (!discard()) return false;
-      previewTrial=v.run && {run:v.run,temporary:new Map(v.temporary),modelId:v.modelId,state:v.s};
+      if (!lab.canLeave()) return false;
+      if (v.dirty) {
+        if (!saveDraft()) {
+          if (!discard()) return false;
+        } else {
+          v.pending = structuredClone(host.drafts.get(v.draftId).pending);
+          host.drafts.flush();
+        }
+      }
+      previewTrial = v.run && { run: v.run, temporary: new Map(v.temporary), modelId: v.modelId, state: v.s };
       pause();
+      F.closeSuggestions(v);
       v.connect = null;
-      v.temporary.clear();
-      v.idx = 0;
       lab.suspend();
       return true;
     }
+
     function calculate() {
       v.s = host.get();
       v.d = v.s.economy;
@@ -138,6 +214,8 @@
       const pos = scroll ? 0 : right.scrollTop;
       v.expression = null;
       right.innerHTML = lab.inspector() ?? F.inspector(v);
+      const expression = right.querySelector('#ec-form [data-expression]');
+      if (v.dirty && expression) F.formulaFeedback(v, expression, expression.form);
       right.scrollTop = pos;
     }
     function showLibrary() {
@@ -203,8 +281,14 @@
     function draw() {
       if (area.hidden) return;
       pause();
+      const draft = host.drafts.get(v.draftId);
+      if (draft && v.dirty) v.pending = structuredClone(draft.pending);
+      if (draft && conflict(draft)) {
+        clearEdit(true);
+        host.toast('原对象已有变化。可在本地编辑草稿中核对输入');
+      }
       if (v.d && v.d !== host.get().economy) {
-        clearEdit();
+        if (!v.dirty) clearEdit();
         lab.invalidate();
         v.temporary.clear();
         v.idx = 0;
@@ -267,6 +351,8 @@
     }
     // Validate a detached edit before taking the single project undo step.
     function save(change, selection = v.sel, settings = {}) {
+      const draft = host.drafts.get(v.draftId);
+      if (draft && conflict(draft)) throw Error('原对象已有变化，请打开本地编辑草稿核对');
       pause();
       const s = { ...v.s, items: structuredClone(v.s.items), economy: structuredClone(v.d) };
       if (settings.level) s.levelDesign = structuredClone(v.s.levelDesign);
@@ -680,6 +766,7 @@
         case 'drop-leg':
           F.update(v, at('ec-form'), el.dataset.ec, { k: el.dataset.ec === 'add-leg' ? id : k, id });
           v.dirty = true;
+          saveDraft();
           return;
       }
       if (!discard()) return;
@@ -886,6 +973,8 @@
         ['type', 'kind', 'method', 'capsuleId', 'key', 'definitionId', 'overflow'].includes(target.name)
       ) {
         F.update(v, form, target.name);
+        v.dirty = true;
+        saveDraft();
       }
     }
     for (const root of [area, tools]) {
@@ -937,6 +1026,7 @@
         return;
       }
       v.dirty = true;
+      saveDraft();
       f.querySelector('.ec-error').textContent = '';
       if (e.target.dataset.expression) {
         F.formulaFeedback(v, e.target, f);
@@ -1007,6 +1097,49 @@
         play();
       }
     });
-    return { draw, reset, leave, imported, selection: lab.selection, trial:id=>previewTrial?.state===host.get() && previewTrial.modelId===id ? previewTrial:null };
+
+    const location = K.scene(v, 'modelId view library sel speed mapView', 'query filters idx tableLimit temporary draftId');
+    return {
+      draw, reset, leave, imported, selection: lab.selection,
+      trial: id => previewTrial?.state === host.get() && previewTrial.modelId === id ? previewTrial : null,
+      capture(disk) {
+        return { ...location.capture(disk), camera: graph.capture(), lab: lab.capture(disk) };
+      },
+      restore(point) {
+        clearEdit(true);
+        location.restore(point);
+        if (point.lab) lab.restore(point.lab);
+        graph.restore(point.camera);
+        const draft = host.drafts.get(v.draftId);
+        if (draft && !conflict(draft)) {
+          v.edit = structuredClone(draft.edit);
+          v.pending = structuredClone(draft.pending);
+          v.afterCreate = draft.afterCreate;
+          v.dirty = true;
+        } else v.draftId = null;
+      },
+      locate(t) {
+        clearEdit(true);
+        v.filters = {};
+        v.query = '';
+        if (t.modelId && t.modelId !== v.modelId) {
+          setModel(t.modelId);
+          calculate();
+        }
+        if (t.kind === 'ecNodes') {
+          const { stockId, ruleId } = t.row;
+          pick(stockId ? 'ecStocks' : 'ecRules', stockId || ruleId, t.id, true);
+        } else if (t.kind === 'ecModels') {
+          pick(t.kind, t.id);
+          if (t.position) { graph.restore(t.position); graph.render(); }
+        }
+        else if (E.schema[t.kind]?.extended) lab.locate(t.kind, t.id);
+        else {
+          const node = v.d.ecNodes.find(n => n.ruleId === t.id || n.stockId === t.id);
+          v.view = node ? 'flow' : 'values';
+          pick(t.kind, t.id, node?.id, true);
+        }
+      }
+    };
   };
 })();
