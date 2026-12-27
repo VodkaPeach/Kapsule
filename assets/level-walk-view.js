@@ -111,7 +111,7 @@
       board.setAttribute('aria-label', '关卡走查');
     }
     e.restoreWalk = previous => {
-      previous.changed = JSON.stringify(basis(previous.w.s)) !== JSON.stringify(basis(e.host.get()));
+      previous.changed = e.runChanged(previous.w.s);
       e.sync(previous.w.s);
       previous.source = e.sc;
       previous.playing = false;
@@ -141,6 +141,7 @@
         e.sync(w.s);
         session = ui.walk = {
           source: e.sc,
+          changed: !!params.walk && e.runChanged(w.s),
           w,
           mode: w.journey || mode !== 'route' ? mode : 'free',
           pose: { x, y, z },

@@ -164,7 +164,11 @@
       if (targets.length) next.z = Math.min(next.z, Math.max(28 / scene.level.grid, c.z));
       setPose(next);
     }
-    const runBasis = ({ levelDesign, behavior, groups, items }) => ({ levelDesign, behavior, groups, items });
+    // Saved reports are outputs. Recording a run must not mark its own inputs out of date.
+    const runBasis = ({ levelDesign, behavior, groups, items }) => ({
+      levelDesign: { ...levelDesign, runs: [] }, behavior, groups, items
+    });
+    const runChanged = snapshot => JSON.stringify(runBasis(snapshot)) !== JSON.stringify(runBasis(host.get()));
     function sync(snapshot) {
       const state = snapshot ? { ...host.get(), ...snapshot } : host.get();
       scene = e.sc = L.scene(state, ui.levelId, ui.floorId, ui.navigationPeek);
@@ -312,7 +316,7 @@
     function draw() {
       const run = ui.walk || ui.preview;
       if (run) {
-        const changed = JSON.stringify(runBasis(scene.s)) !== JSON.stringify(runBasis(host.get()));
+        const changed = runChanged(scene.s);
         if (!!run.changed !== changed) {
           run.changed = changed;
           e.renderDock();
@@ -351,6 +355,7 @@
       select,
       picked,
       runBasis,
+      runChanged,
       editable,
       fit,
       sync,

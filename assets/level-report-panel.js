@@ -65,7 +65,8 @@
       show(r, {
         id: r.id,
         updated: e.sc.level.updated,
-        source: e.sc.s,
+        // The walk owns a snapshot. The resume guard tracks the project that opened it.
+        source: e.host.get(),
         w,
         mode,
         view: p.view,

@@ -21,9 +21,10 @@
 | 位置与焦点 | [双侧历史](../../tests/workbench-paired-history.cjs)、[按实例跟随](../../tests/workbench-follow.cjs)和[多目标选择](../../tests/workbench-follow-choices.cjs)检查后退、前进、留在此处、固定和无明确引用时的行为。[键盘](../../tests/workbench-focus-keys.cjs)和 [Guide](../../tests/workbench-guide.cjs)检查焦点侧、输入法组合期间抑制命令、公共面板及关闭后的选区。 |
 | 跨区使用 | [画布与关卡](../../tests/workbench-cross-pane.cjs)验证实际落点、只读来源与目标、触屏替代及保留原位置。[成长、循环、数值](../../tests/workbench-reuse.cjs)核对多用途选择及无重复定义。[行为、操作、界面](../../tests/workbench-transfer-targets.cjs)核对关联动作、键位绑定、展示形式选择、确认框焦点和单步撤销。 |
 | 编辑保护 | [只读参考](../../tests/workbench-readonly.cjs)、[顺序撤销](../../tests/workbench-paired-edits.cjs)、[双向接续与重开](../../tests/workbench-shared-drafts.cjs)和[字段冲突](../../tests/workbench-shared-conflicts.cjs)检查基础属性与实例别名、分字段提交、原值更改、整数校验、枚举接续失败、重做解锁、只读侧同步和草稿排除。 |
-| 运行现场 | [播放互斥](../../tests/workbench-playback.cjs)、[关卡走查](../../tests/workbench-playback-changes.cjs)、[成长走查](../../tests/workbench-growth-run.cjs)、[界面走查](../../tests/workbench-interface-run.cjs)、[单局](../../tests/workbench-economy-run.cjs)、[多局](../../tests/workbench-simulation-run.cjs)和[界面取值](../../tests/workbench-interface-trial.cjs)检查原版本、撤销重做、重新计算和走查时拒收拖放。 |
+| 运行现场 | [播放互斥](../../tests/workbench-playback.cjs)、[关卡走查](../../tests/workbench-playback-changes.cjs)、[从报告返回](../../tests/workbench-report-return.cjs)、[成长走查](../../tests/workbench-growth-run.cjs)、[界面走查](../../tests/workbench-interface-run.cjs)、[单局](../../tests/workbench-economy-run.cjs)、[多局](../../tests/workbench-simulation-run.cjs)和[界面取值](../../tests/workbench-interface-trial.cjs)检查原版本、撤销重做、重新计算和走查时拒收拖放。 |
 | 小屏与内部视图 | [对照视图](../../tests/workbench-subviews.cjs)和[触屏工具](../../tests/workbench-compact-actions.cjs)检查内部标签、最大化与互换。每侧宽度不超过 960 像素时使用抽屉。容器宽度小于 860 像素或上下排列时窗口高度小于 670 像素，折叠为单侧并保留另一侧。 |
-| 实际渲染 | `$unslop` 评为 Light。检查 320、390、820、930、1440 像素及更宽的深浅主题。先明确空画布、原版本重跑、解除只读和 Guide 的动作，再调整窄屏工具、撤销预告、走查选择框、胶囊图例和草稿按钮。换用「玻璃浮标」「后舱巡游鱼」「远海沉箱」「蓝瓷瓶」复看同一路径。 |
+| 安装版升级 | 在隔离的 Chrome 资料中分别从 IA-05 的 `6cab99a` 和 UI-08 的 `f911314` 升级。等待新版 Service Worker 接管，核对缓存 v50 的 503 项资源，停止本机测试服务器后从已安装应用重开。v11 样本的 28 枚胶囊、98 个关卡对象、行为、成长、数值和交换记录逐项相同，整个工程与 v12 升级结果一致。原 v12 样本数据不变。两个来源都能找回原任务、打开受限回传并恢复只读布局。 |
+| 实际渲染 | `$unslop` 评为 Light。检查 320、390、820、930、1440 像素及更宽的深浅主题。先明确空画布、原版本重跑、解除只读和 Guide 的动作，再调整窄屏工具、撤销预告、走查选择框、胶囊图例和草稿按钮。换用「玻璃浮标」「后舱巡游鱼」「远海沉箱」「蓝瓷瓶」复看同一路径。修复报告返回后，在 1460 和 390 像素复看「夜航巡游路线」和「水母群」，按钮与版本提示可读。 |
 
 ## 兼容与限制
 
@@ -31,4 +32,4 @@
 
 [导航性能脚本](../../tests/navigation-performance.cjs)设置 `KAPSULE_NAV_PERF=1` 和 `KAPSULE_SPLIT_PERF=1` 后可分别测量 1 万、5 万对象的搜索和定位，以及宽屏焦点切换和手机互换。两侧切换单列耗时，Q49 的门槛沿用原定义。
 
-提交后的完整回归、性能、安装版断网重开、分支、自动工作流与线上核对结果在任务中分别记录。开发期间 WebKit 的数值编辑器曾在并行加载时超时，原样单独复跑两次通过。触控和中文输入法组合事件用浏览器模拟，旧版 v5 归档由样本构造。未使用真机、系统中文候选窗、原生文件选择器或外部 AI 服务。
+提交后的完整回归、性能、安装版断网重开、分支、自动工作流与线上核对结果在任务中分别记录。开发期间 WebKit 的数值编辑器曾在并行加载时超时，原样单独复跑两次通过。全量回归发现保存关卡报告后「返回走查」消失。改用当前工程核对报告归属，继续从快照恢复原进度，保存报告本身不标为设计变化。原有[关卡报告](../../tests/level-reports.cjs)和新增并排用例在两种浏览器均通过。触控和中文输入法组合事件用浏览器模拟，旧版 v5 归档由样本构造。未使用真机、系统中文候选窗、原生文件选择器或外部 AI 服务。
