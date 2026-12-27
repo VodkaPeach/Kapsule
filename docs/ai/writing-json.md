@@ -44,3 +44,5 @@
 变量、条件分支、表达版本和设备用例见[动态文案说明](writing-dynamic.md)与[随身氧气示例](examples/dynamic.writing.json)。
 
 完整模式可勾选「附带范围内的共享书签」。只交换所含条目、位置和具体稿件的共享书签。未接收的目标会跳过，同标识书签有冲突时保留本地内容。
+
+角色、术语、剧透和授权资料见[写作规范与专项审校](writing-standards.md)。[第一章示例](examples/lore.writing.json)展示如何分别接收剧情语境和待核对规范。

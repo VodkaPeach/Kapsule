@@ -59,6 +59,14 @@ const texts = list(
     ['id', 'entryId', 'text']
   )
 );
+const { blank, X } = require('../tests/support/level-model.cjs');
+const G = window.GW;
+const ruleFields = Object.fromEntries(
+  Object.entries(G.parseStandard({ id: 'sample', name: '写作规范' })).map(([key, value]) => [
+    key,
+    Array.isArray(value) ? ids : typeof value === 'boolean' ? flag : string
+  ])
+);
 const materialKinds = [
   'manuscripts',
   'destinations',
@@ -66,7 +74,9 @@ const materialKinds = [
   'scans',
   'variables',
   'variants',
-  'previewCases'
+  'previewCases',
+  'writingContexts',
+  'standards'
 ];
 const materials = list(
   object(
@@ -93,6 +103,41 @@ const materialValue = (kind, properties, required) => ({
   }
 });
 materials.items.allOf = [
+  materialValue(
+    'writingContexts',
+    {
+      stage: string,
+      scene: string,
+      condition: string,
+      emotion: string,
+      intent: { enum: Object.keys(G.intentions) },
+      links: ids
+    },
+    []
+  ),
+  {
+    if: { properties: { kind: { const: 'standards' } } },
+    then: {
+      properties: {
+        entryId: { const: '' },
+        value: object(
+          {
+            ...ruleFields,
+            id,
+            name: id,
+            kind: { enum: Object.keys(G.standardKinds) },
+            status: { enum: Object.keys(G.standardStates) },
+            limit: { type: 'integer', minimum: 0 },
+            disclosure: list(
+              object({ stage: string, scene: string, condition: string, public: string, reveal: flag }, [])
+            ),
+            knowledge: list(object({ speaker: id, stage: string, belief: string, knows: flag }, ['speaker']))
+          },
+          ['id', 'name', 'kind']
+        )
+      }
+    }
+  },
   materialValue(
     'variables',
     {
@@ -231,8 +276,6 @@ schema.allOf.push({
   }
 });
 fs.writeFileSync(path, JSON.stringify(schema, null, 2) + '\n');
-const { blank, X } = require('../tests/support/level-model.cjs');
-const G = window.GW;
 const sample = G.sample();
 const delta = {
   ...sample,
@@ -263,6 +306,54 @@ for (const [k, d] of Object.entries({
     texts: [{ id: 'v1', entryId: 'door', text: '打开舱门' }]
   },
   full: sample,
+  lore: {
+    ...sample,
+    name: '七号站 · 第一章无线电',
+    source: 'chapter-one',
+    entries: [{ id: 'crew', title: '普通船员 · 电台记录', category: '角色与对话', speaker: '普通船员' }],
+    usages: [{ id: 'first-radio', entryId: 'crew', name: '无线电', condition: '第一次下潜' }],
+    texts: [{ id: 'crew-1', entryId: 'crew', text: '听说是设备故障。', source: 'ai' }],
+    materials: [
+      {
+        kind: 'writingContexts',
+        id: 'writingContexts/crew',
+        entryId: 'crew',
+        value: {
+          id: 'crew',
+          entryId: 'crew',
+          stage: '第一章',
+          scene: '沉船',
+          intent: 'honest',
+          links: ['accident']
+        }
+      },
+      {
+        kind: 'standards',
+        id: 'standards/voice',
+        value: {
+          id: 'voice',
+          name: '老潜水员',
+          kind: 'voice',
+          phrases: ['赶紧上去'],
+          traits: '遇到危险时常用短句'
+        }
+      },
+      {
+        kind: 'standards',
+        id: 'standards/accident',
+        value: {
+          id: 'accident',
+          name: '七号站事故',
+          kind: 'world',
+          status: 'confirmed',
+          secret: '事故由人引发',
+          clues: ['人为事故'],
+          disclosure: [{ stage: '第一章', public: '研究站曾发生事故。' }],
+          knowledge: [{ speaker: '普通船员', stage: '第一章', belief: '设备故障', knows: false }]
+        }
+      }
+    ]
+  },
   dynamic: {
     ...sample,
     name: '沉船打捞 · 氧气读数与条件文案',

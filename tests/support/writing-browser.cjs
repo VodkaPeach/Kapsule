@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const sel = (action, k) => '[data-gw="' + action + '"]' + (k != null ? '[data-key="' + k + '"]' : '');
 const viewName = '#writing-tools ';
-const pop = '.gw-dialog[open] ';
+const pop = '.gw-dialog[open]:not([inert]) ';
 const book = (p) => p.evaluate(() => K.projectView.get().writing);
 const official = (p, id, lang, variant) =>
   p.evaluate(([id, l, v]) => GW.index(K.projectView.get().writing).formal(id, l, v), [id, lang, variant]);

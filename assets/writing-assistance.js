@@ -82,7 +82,7 @@
     for (const k of entries) {
       const e = idx.entries.get(k);
       check(e, '引用条目不存在');
-      include(e, idx.newest(k, request.sourceLang || w.language));
+      include(e, idx.newest(k, request.sourceLang || w.language, request.variant || 'default'));
     }
     for (const k of usages) {
       const u = idx.usages.get(k);

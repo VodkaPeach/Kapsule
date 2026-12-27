@@ -43,14 +43,20 @@
       '任务授权未保存，请腾出本机存储空间再试'
     );
   }
-  function preview(c, request) {
+  function preview(c, request, editor) {
     const { grant, packet } = G.prepare(c.p, c.host.project(), request);
-    taskPacket(c, packet, grant);
+    taskPacket(c, packet, grant, editor);
   }
-  function taskPacket(c, packet, grant) {
+  function taskPacket(c, packet, grant, editor) {
     const raw = JSON.stringify(packet, null, 2);
     dialog({
       title: '核对外发资料 · ' + grant.name,
+      close(result) {
+        if (editor) {
+          editor.inert = false;
+          if (result === 'saved') editor.close('saved');
+        }
+      },
       wide: true,
       content:
         `<p>共 ${grant.paths?.length ?? grant.rights.length} 个目标。以下是复制或下载时的完整内容。工作台不会自动发送给 AI。</p>` +
@@ -60,6 +66,7 @@
       cancel: '返回',
       explicit: true,
       setup(form, el, fail) {
+        if (editor) editor.inert = true;
         const field = form.elements.packet;
         field.oncopy = (ev) => {
           try {
@@ -74,7 +81,7 @@
             remember(grant);
             try {
               await navigator.clipboard.writeText(raw);
-              el.close();
+              el.close('saved');
               c.toast('已复制任务并在本机登记范围');
             } catch {
               field.focus();
@@ -113,7 +120,7 @@
       ['filtered', '文案表当前筛选 · ' + G.entries(c).length],
       ['missing', '待撰写位置 · ' + blanks.length]
     ];
-    const refs = G.referenceOptions?.(c, rows, type) || [];
+    let refs = [];
     const languageOptions = G.taskLanguages?.(c) || [];
     const screens = Object.entries(G.taskTypes).filter(
       ([id]) => id !== 'translate' || languageOptions.length
@@ -144,9 +151,7 @@
         (blanks.length
           ? `<details><summary>选择待撰写位置</summary><div class="gw-options">${blanks.map((u) => box('usages', u.name, u.id, !s.usage || u.id === s.usage)).join('')}</div></details>`
           : '') +
-        (refs.length
-          ? `<fieldset><legend>只读参考资料</legend><div class="gw-options">${refs.map((r, i) => box('refs', r.name, i, r.selected)).join('')}</div></fieldset>`
-          : '') +
+        '<div data-rule-options></div>' +
         '<p>授权只留在此设备的当前工程。先核对外发资料，再复制或下载。</p>',
       submit: '预览实际内容',
       other: btn('grants', '已发任务'),
@@ -160,7 +165,30 @@
         function sync() {
           grant.disabled = kind.value !== 'inspect';
           if (grant.disabled) grant.checked = false;
+          const scope = form.elements.scope.value;
+          const current =
+            scope === 'review'
+              ? rows
+              : scope === 'missing'
+                ? []
+                : (scope === 'filtered' ? G.entries(c).map((e) => e.id) : chosen)
+                    .map((k) => c.idx.newest(k, c.lang, c.s.variant))
+                    .filter(Boolean);
+          refs = G.referenceOptions?.(c, current, kind.value) || [];
+          const restricted = refs.some((v) => v.restricted);
+          form.querySelector('[data-rule-options]').innerHTML =
+            (kind.value === 'inspect'
+              ? '<fieldset><legend>审校方向 · 留空做综合审校</legend><div class="gw-options">' +
+                Object.entries(G.topics)
+                  .map(([k, n]) => box('topics', n, k, c.s.checkTopic === k))
+                  .join('') +
+                '</div></fieldset>'
+              : '') +
+            (refs.length
+              ? `<fieldset><legend>只读参考资料</legend><div class="gw-options">${refs.map((r, i) => box('refs', r.name, i, r.selected, r.restricted ? 'data-reading-secret' : '')).join('')}</div>${restricted ? box('allowSecrets', '授权本次审校读取勾选的内部真相') : ' '}</fieldset>`
+              : '');
         }
+        form.elements.scope.onchange = sync;
         kind.onchange = sync;
         sync();
       },
@@ -169,6 +197,10 @@
         const request = {
           ...data,
           includeContext: !!data.includeContext,
+          allowSecrets: !!data.allowSecrets,
+          topics: values(form, 'topics'),
+          sourceLang: c.lang,
+          variant: c.s.variant,
           allowText: !!data.allowText,
           references: reference.map((v) => v.value),
           referenceNames: reference.map((v) => v.name)
@@ -180,7 +212,8 @@
             .filter((e) => !e.archived)
             .map((e) => e.id);
         if (data.scope === 'chosen') request.entries = chosen;
-        preview(c, request);
+        preview(c, request, form.closest('dialog'));
+        return false;
       }
     });
   }
@@ -250,6 +283,7 @@
     setup(c) {
       c.prepareTask = (type, revisions) => taskForm(c, type, revisions);
       Object.assign(c.handlers, {
+        'inspect-task': () => taskForm(c, 'inspect', G.inspectionRows(c)),
         'ai-task': () => taskForm(c, c.s.view === 'usage' ? 'draft' : 'rewrite'),
         'ai-history': () => history(c)
       });

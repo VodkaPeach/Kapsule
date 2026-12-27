@@ -91,6 +91,10 @@
       },
       { once: true }
     );
+    form.addEventListener('input', () => {
+      error.hidden = true;
+      error.textContent = '';
+    });
     let busy = false;
     async function commit() {
       if (busy || !submit || !form.reportValidity()) return;

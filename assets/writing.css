@@ -1243,3 +1243,116 @@ body:has(#writing-area:not([hidden])) #toast {
   overflow-wrap: normal;
   text-shadow: 0 1px 3px #152127;
 }
+
+.gw-rule-list {
+  display: grid;
+  align-content: start;
+}
+#writing-area .gw-rule-list button {
+  display: grid;
+  grid-template-columns: minmax(135px, 30%) 1fr;
+  align-items: start;
+  gap: 18px;
+  padding: 18px 20px;
+  text-align: left;
+  white-space: normal;
+  border-bottom: 1px solid var(--gw-line);
+  border-radius: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-primary);
+  line-height: 1.6;
+}
+.gw-rule-list small,
+.gw-rule-text small,
+.gw-collection small {
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.gw-rule-list small {
+  display: block;
+  margin-top: 4px;
+}
+#writing-area .gw-rule-list button[aria-current='true'] {
+  background: var(--gw-active);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.gw-definition {
+  margin: 12px 0;
+}
+.gw-definition p,
+.gw-rule-text h3 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 3px 0;
+}
+.gw-rule-text .gw-definition p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-primary);
+}
+.gw-collection {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 14px 24px 80px;
+}
+.gw-collection h2 {
+  font-size: 16px;
+}
+.gw-collection mark {
+  color: inherit;
+  background: #dd9e2438;
+  border-bottom: 1px solid #dd9e24;
+}
+.gw-pinned nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+}
+.gw-pinned nav [data-gw] {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#writing-area .gw-photo {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.gw-photo img,
+.gw-large-photo {
+  max-width: 100%;
+  max-height: 68vh;
+}
+.gw-dialog [data-rule-impact] {
+  padding: 12px;
+  background: var(--gw-active);
+  overflow-wrap: anywhere;
+}
+.gw-dialog [data-rule-extra],
+.gw-dialog [data-rule-options] {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gw-dialog [data-rule-extra] > button {
+  justify-self: start;
+}
+#writing-area [name='ruleQuery'] {
+  width: 260px;
+}
+#writing-area [data-gw='rule-tab'] {
+  flex-shrink: 0;
+}
+@media (max-width: 700px) {
+  #writing-area .gw-rule-list button {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 14px;
+  }
+  .gw-collection {
+    padding: 10px 14px 44px;
+  }
+  #writing-area [name='ruleQuery'] {
+    width: 168px;
+  }
+}

@@ -184,7 +184,10 @@
         opt.origin = basis.startsWith('o') ? basis.slice(1) : undefined;
         opt.snapshot = basis.startsWith('s') ? basis.slice(1) : undefined;
         data = basis ? X.delta(state, w, opt) : X.exportData(state, w, opt);
-        if (w === 'writing') fields += '<p>正文、使用位置和语境供协作使用。接收方须重新审核，胶囊只传标识。</p>';
+        if (w === 'writing') {
+          fields += '<p>稿件需要接收方重新审核。规范先进入建议列表。胶囊只传标识。</p>';
+          if (scope === 'all' && state.writing.standards?.length) fields += box('privateStandards', '包含内部设定、揭露范围与规范私注', opt.privateStandards);
+        }
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
         if (w === 'economy') fields += economyLists(data);
         if (w === 'progression') fields += window.PG.scopeManifest(a, data, opt, state);

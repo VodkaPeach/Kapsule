@@ -368,7 +368,7 @@
               `<div><b>${esc(G.actions[d.action])}</b>　${esc(d.by)}<small>${esc(when(d.at))}</small>${d.note ? `<p>${esc(d.note)}</p>` : ''}${d.positions
                 .filter((u) => u.confirmed)
                 .map((u) => badge(u.name))
-                .join('')}</div>`
+                .join('')}${G.decisionHistory?.(c, d) || ''}</div>`
           )
           .join('')}
         ${e.archived ? '' : actions(btn('restore-draft', '另建草稿', r.id), c.idx.status(r) === 'approved' ? btn('withdraw', '撤销批准', r.id, 'gw-danger') : '', c.idx.status(r) === 'approved' && c.idx.official.get(G.track(r)) !== r ? btn('restore', '恢复正式稿', r.id) : '')}</article>`;
@@ -393,6 +393,7 @@
       <small>${esc([e.folder, e.category, ...e.tags.map((v) => '#' + v)].filter(Boolean).join(' · '))}</small>
       ${e.archived ? btn('unarchive', '恢复条目', e.id) : actions(btn('edit', '编辑', e.id), r ? btn('review', '审阅 ' + stamp(r), r.id, 'gw-primary') : '', btn('copy', '复制', e.id))}
       </div><nav class="gw-tabs">${tabs('detail', { context: '详情', history: '版本 ' + idx.all(e.id).length, checks: '检查', preview: '预览' }, s.detail)}</nav>`;
+    if (s.detail === 'references' && G.referencePanel) return out + G.referencePanel(c);
     if (s.detail === 'preview' && G.livePanel) return out + G.livePanel(c);
     if (s.detail === 'history') return out + history(c, e);
     if (s.detail === 'checks')

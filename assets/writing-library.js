@@ -217,6 +217,15 @@
       e.folder = folder(e.folder);
       check(!e.archived || !idx.positions(e.id).length, '请先替换或解除这些位置的关联');
       G.validateEntry(e, project);
+      // Changing the speaker or intent can change the rules for an already approved line.
+      if (
+        old &&
+        ['speaker', 'listener', 'tone', 'category', 'purpose', 'context', 'limit', 'duration'].some(
+          (k) => old[k] !== e[k]
+        )
+      ) {
+        for (const u of [...idx.positions(e.id)]) usage({ id: u.id });
+      }
       return write('entries', e);
     }
     function usage(raw) {

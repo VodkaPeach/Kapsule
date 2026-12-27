@@ -124,7 +124,9 @@
     function choose(k, revision = '', usage = '') {
       if (k !== s.id) {
         right.scrollTop = 0;
-        if (s.detail !== 'preview' || !s.previewPin) s.detail = 'context';
+        if (!(s.detail === 'references' && s.pins?.length) && (s.detail !== 'preview' || !s.previewPin))
+          s.detail = 'context';
+        s.previewRevision = '';
       }
       if (
         k !== s.id &&
@@ -227,7 +229,7 @@
       const result = view.render(c);
       nodes.actions.innerHTML = result.toolbar || '';
       stage.innerHTML = result.body;
-      left.innerHTML = G.sidebar(c);
+      left.innerHTML = view.sidebar?.(c) || G.sidebar(c);
       right.innerHTML = G.inspector(c);
       bottom.innerHTML = result.bottom || '';
       bottom.hidden = !result.bottom;

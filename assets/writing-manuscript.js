@@ -309,7 +309,7 @@
               : ''
           }
         ${m ? btn('insert-line', dialogue ? '＋ 下一句' : '＋ 新章节', current.entryId) : ''}${btn('replace-page', '查找替换')}${btn('send-page', '送审当前稿')}
-        ${btn('ai-task', 'AI 任务')}${G.pluginTools?.(c) || ''}</div>`
+        ${btn('ai-task', 'AI 任务')}${G.pluginTools?.(c) || ''}${G.plugins.map((p) => p.writeTools?.(c) || '').join('')}</div>`
         : '');
     if (!chosen.length)
       return {
