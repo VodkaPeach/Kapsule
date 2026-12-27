@@ -148,7 +148,10 @@ for (const file of [
   'pages',
   'focus',
   'walk',
-  'input'
+  'input',
+  'motion',
+  'feedback',
+  'teaching'
 ])
   require('../assets/ui-' + file + '.js');
 const ref = (name) => ({ $ref: '#/$defs/' + name });
@@ -199,7 +202,162 @@ const states = list(
   )
 );
 const point = { type: 'array', items: number, minItems: 2, maxItems: 2 };
+const known = (k) => enumeration(...Object.keys(window.UID[k]));
+const fraction = { ...offset, maximum: 1 },
+  scale = { ...number, minimum: 0.3, maximum: 3 };
+const access = object({
+  contrast: flag,
+  reduced: flag,
+  noShake: flag,
+  noFlash: flag,
+  gentle: flag,
+  muted: flag,
+  captions: flag,
+  direction: flag,
+  visualSound: flag,
+  noHaptic: flag,
+  scale,
+  fontScale: scale,
+  vibration: fraction,
+  vision: enumeration('normal', 'red', 'green', 'blue', 'mono')
+});
+const tint = { type: 'string', pattern: '^#[a-fA-F0-9]{6}$' };
+const target = object({
+  pageId: id,
+  nodeId: id,
+  componentId: id,
+  capsuleId: id,
+  displayId: id,
+  sheetRef: id,
+  planRef: id,
+  slot: offset
+});
+const loops = { type: 'integer', minimum: 1, maximum: 10000 };
+const frameValues = object({
+  x: number,
+  y: number,
+  alpha: values.alpha,
+  angle: number,
+  number,
+  scale: { ...positive, maximum: 100 },
+  fill: fraction,
+  mask: fraction,
+  color: tint
+});
+const tracks = list(
+  object(
+    {
+      id,
+      name: text,
+      channel: known('feedbackChannels'),
+      clock: known('feedbackClocks'),
+      policy: known('policies'),
+      priority: number,
+      group: text,
+      delay: offset,
+      duration: positive,
+      strength: fraction,
+      interval: offset,
+      loops,
+      alternate: flag,
+      cooldown: offset,
+      ttl: offset,
+      until: text,
+      important: flag,
+      disabled: flag,
+      interrupt: known('interruptModes'),
+      motionId: id,
+      preset: known('motionNames'),
+      targets: list(target),
+      ease: known('easing'),
+      step: offset,
+      timing: known('orderModes'),
+      text,
+      copyId: id,
+      color: tint,
+      effect: enumeration(...Object.keys({ ...window.UID.visuals, ...window.UID.movements })),
+      dx: number,
+      dy: number,
+      wave: known('waves'),
+      assetId: id,
+      trim: offset,
+      direction: text,
+      loopAudio: flag
+    },
+    ['id', 'name', 'channel', 'duration']
+  )
+);
 const extra = {
+  uiMotions: {
+    frames: {
+      ...list(
+        object({ at: fraction, ease: known('easing'), values: { ...frameValues, minProperties: 1 } }, [
+          'at',
+          'values'
+        ])
+      ),
+      minItems: 1
+    },
+    duration: positive,
+    ease: known('easing'),
+    alternate: flag,
+    loops,
+    interrupt: known('interruptModes')
+  },
+  uiFeedback: {
+    trigger: known('effectTriggers'),
+    tracks,
+    event: text,
+    pageId: text,
+    routeId: id,
+    displayId: id,
+    stateId: id,
+    phase: enumeration('enter', 'leave'),
+    capsuleId: id,
+    important: flag,
+    description: text,
+    exit: flag,
+    group: text,
+    priority: number,
+    disabled: flag,
+    repeat: offset,
+    clock: known('feedbackClocks'),
+    access,
+    copyId: id
+  },
+  uiLessons: {
+    steps: list(
+      object(
+        {
+          id,
+          name: id,
+          complete: known('goals'),
+          text,
+          copyId: id,
+          target,
+          mask: flag,
+          arrow: flag,
+          skip: flag,
+          only: flag,
+          independent: flag,
+          capsuleId: id,
+          event: text,
+          triggerId: id,
+          displayId: id,
+          stateId: id,
+          request: id
+        },
+        ['id', 'name', 'complete']
+      )
+    ),
+    repeat: known('recurrence'),
+    interrupt: known('interruption'),
+    event: text,
+    flowId: text,
+    startPageId: text,
+    description: text,
+    disabled: flag
+  },
   uiPages: {
     kind: enumeration(...Object.keys(window.UID.pageKinds)),
     nodes: list(ref('uiNode')),
@@ -298,7 +456,7 @@ const extra = {
     stack: list(anyObject),
     language: text,
     themeId: id,
-    access: anyObject,
+    access,
     input: text,
     scenario: text
   },

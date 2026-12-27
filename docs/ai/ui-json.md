@@ -93,3 +93,12 @@
 - `under` 设置底层画面，`time` 决定游戏时间。`priority` 高者在上，`passive` 页不夺取焦点。`group` 与 `policy` 用于互斥、替换、排队或打断。`interaction.directions` 中的目标为同页图层局部标识。`navigation` 可把内置确认、返回、方向与标签页操作关联到已存在的动作胶囊。没有关联时仍可直接走查。
 - `uiFlows.nodes` 仅保存流程图坐标。`startPageId` 为空表示游戏画面。`uiRoutes` 的 `flowId` 指定流程，`fromPageId` 指定来源页，`originPageId` 可限定从哪个入口打开，`anyPage` 可用于全局告警。`trigger` 与 `effect` 分别表示触发方式和响应，`when` 沿用状态条件。请求使用 `request` 标识，`result` 分为 `waiting`、`success` 和 `failure`。响应仅用于走查，不能直接扣除库存。
 - `uiCases` 保存上下文、初始预览、步骤和预期结果。`type` 为 `nav` 的步骤使用 `nav` 字段，`input` 使用 `platform` 与 `keys`，`event` 使用 `event`，`tick` 使用 `seconds`。执行时会重建每层页面的焦点、标签页、筛选和滚动状态。跨工程改写胶囊、页面与方案的标识时，图层局部标识和操作槽位保持不变。
+
+## 动效、反馈与分步教学
+
+[压舱阀告警和检查教学](examples/feedback.ui.json)将一次进水事件关联到三个反馈渠道与一个教学步骤。音频暂缺，切换到「仅看字幕」仍可核对声音方向与字幕。
+
+- `uiMotions.frames` 使用 0 至 1 的相对时刻 `at`，按时间递增，`values` 只设置本帧参与插值的属性。水平和垂直移动是偏移量。`alpha` 使用 0 到 100，`fill` 与 `mask` 使用 0 到 1。每一段按起始帧的缓动、轨道缓动或预设缓动计算。
+- `uiFeedback.tracks` 各自设置 `channel`、`delay`、`duration`、`strength` 和 `clock`。时间使用秒，`ui` 表示界面时间，`game` 随游戏减速和暂停。`targets` 使用界面方案、控制方案或页面引用和局部图层标识。音频用 `assetId` 关联真实本地素材。没有文件时保留时长、字幕和设计说明。
+- 轨道按渠道与 `group` 处理同组冲突。`policy` 可取 `parallel`、`merge`、`queue`、`drop`、`preempt`、`replace` 或 `cancel`。`ttl` 限制排队时间，`cooldown` 控制再次播放，`until` 指定中断事件。`uiPreviews.access` 可保存缩放、色觉、静音、字幕和减弱刺激的预览选择。
+- `uiLessons.steps` 的 `complete` 决定完成条件。`independent` 需要收起提示再成功。`interrupt` 可设置紧急告警后的恢复方式。`uiCases` 可以包含教学操作与外部响应。不得把示例、字幕、波形或模拟手柄响应标记为玩家已经操作或设备实测。

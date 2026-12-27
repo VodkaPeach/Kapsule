@@ -3,6 +3,9 @@
   const U = window.UID;
   const { walkFrame, walkContext, pageOf, pageName, check } = U;
   const signals = [];
+  const accepted = (c, w, cmd) => {
+    for (const fn of signals) fn(c, w, cmd);
+  };
   const frame = (pageId = '', originPageId = '', opened = 0) => ({
     pageId,
     originPageId,
@@ -229,7 +232,7 @@
   function navigation(c, w, cmd) {
     const f = walkFrame(c, w),
       nav = cmd.nav;
-    if (!Object.hasOwn(U.navNames, nav)) return;
+    if (!Object.hasOwn(U.navNames, nav) || (U.lessonAllows && !U.lessonAllows(c, w, cmd))) return;
     logWalk(w, U.navNames[nav], 'nav');
     if (fire(c, w, cmd, f)) return;
     if (nav === 'back') goBack(c, w);
@@ -242,6 +245,7 @@
     } else U.focus(c, w, nav);
   }
   function action(c, w, cmd) {
+    if (U.lessonAllows && !U.lessonAllows(c, w, cmd)) return;
     const title = U.find(c.state.items, cmd.capsuleId)?.title || '未指定动作';
     for (const f of U.openFrames(walkContext(c, w)).reverse()) {
       const p = pageOf(c, f.pageId);
@@ -253,15 +257,22 @@
             command: { type: 'nav', nav: o.nav }
           }));
           logWalk(w, '请选择导航操作', 'choose');
-        } else navigation(c, w, { type: 'nav', nav: links[0].nav });
+        } else {
+          accepted(c, w, cmd);
+          navigation(c, w, { type: 'nav', nav: links[0].nav });
+        }
         return;
       }
-      if (fire(c, w, cmd, f)) return;
+      if (fire(c, w, cmd, f)) {
+        if (!w.candidates.length) accepted(c, w, cmd);
+        return;
+      }
       if (!U.canPass(p, cmd.capsuleId)) {
         logWalk(w, p.name + ' 阻断了' + title, 'block');
         return;
       }
     }
+    accepted(c, w, cmd);
     logWalk(w, '执行 ' + title + ' · 等待游戏处理', 'game');
   }
   function inputOptions(c, w, platform, keys, rows, trigger) {
@@ -303,6 +314,7 @@
       return;
     }
     const { n, a } = row;
+    if (U.lessonAllows && !U.lessonAllows(c, w, { ...cmd, control: !n.hud })) return;
     const f = w.stack.find((o) => o.pageId === id);
     const block = U.blocked(c, w, id, n.hud ? a.interaction?.actionId : '');
     if (w.pending?.pageId === id && !a.interaction?.cancel) {
@@ -325,6 +337,7 @@
       logWalk(w, block.name + ' 阻断了底层操作', 'block');
       return;
     }
+    accepted(c, w, cmd);
     if (f === walkFrame(c, w) && !cmd.viaNav) U.focus(c, w, '', cmd.nodeId);
     if (!fire(c, w, cmd, f)) {
       if (a.interaction?.cancel) goBack(c, w);
@@ -414,7 +427,7 @@
     if (cmd.type !== 'tick') w.notice = '';
     w.candidates = [];
     const f = walkFrame(c, w);
-    for (const fn of signals) fn(c, w, cmd);
+    if (!['action', 'click', 'hold', 'swipe', 'result'].includes(cmd.type)) accepted(c, w, cmd);
     switch (cmd.type) {
       case 'nav':
         navigation(c, w, cmd);
@@ -449,6 +462,7 @@
         w.gameTime += dt * timeScale(c, w);
         w.elapsed += dt;
         w.preview.elapsed = (w.preview.elapsed || 0) + dt;
+        U.advanceFeedback?.(c, w);
         for (const item of w.stack.slice().reverse())
           if (w.stack.includes(item) && !item.suspended) fire(c, w, { type: 'timer' }, item);
         break;
@@ -459,6 +473,7 @@
           logWalk(w, '没有等待中的请求', 'missing');
           break;
         }
+        accepted(c, w, { ...cmd, request: pending.request });
         if (cmd.result !== 'waiting') w.pending = null;
         const message = { waiting: '等待', failure: '失败', success: '成功' }[cmd.result] || cmd.result;
         logWalk(w, pending.request + ' · ' + message, 'result');
@@ -484,6 +499,19 @@
   function outcome(c, w) {
     return {
       stack: w.stack.map((f) => U.keep(f, ['pageId', 'focus', 'tab', 'filter', 'originPageId'])),
+      ...(w.lesson
+        ? {
+            lesson: U.keep(w.lesson, [
+              'lessonId',
+              'index',
+              'seen',
+              'assisted',
+              'independent',
+              'skipped',
+              'finished'
+            ])
+          }
+        : {}),
       gameTime: w.gameTime,
       elapsed: w.elapsed,
       queue: w.queue.map((f) => ({ pageId: f.pageId })),

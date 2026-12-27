@@ -27,6 +27,7 @@
     const frame = () => U.walkFrame(E.c, walk());
     const topPage = () => U.pageOf(E.c, frame().pageId);
     const stop = () => {
+      E.dispatch('audioStop');
       clearInterval(timer);
       timer = null;
       lastTimed = null;
@@ -110,6 +111,7 @@
       draw();
     }
     E.walkCommand = step;
+    E.startWalk = (startPageId, preview) => start(startPageId, preview);
     E.addView('walk', '界面走查', 'walk', 2.5, {
       parent: 'flow',
       hideTabs: true,
@@ -155,6 +157,8 @@
       if (!gamepad) gamepad = requestAnimationFrame(pollPad);
     });
     E.on('stop', pause);
+    E.on('freeze', stop);
+    E.walkPlaying = () => !!timer;
     E.on('pointer', (e) => {
       if (!walk() || e.target.closest('button,select,input') || ![0, 1, 2].includes(e.button)) return false;
       e.preventDefault();

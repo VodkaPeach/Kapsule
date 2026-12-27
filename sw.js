@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v40';
+const CACHE_NAME = 'capsule-board-static-v41';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const CORE_ASSETS = [
   './assets/ui-design.css',
   './assets/ui-preview.css',
   './assets/ui-flow.css',
+  './assets/ui-timeline.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -167,6 +168,9 @@ const CORE_ASSETS = [
   './assets/ui-focus.js',
   './assets/ui-walk.js',
   './assets/ui-input.js',
+  './assets/ui-motion.js',
+  './assets/ui-feedback.js',
+  './assets/ui-teaching.js',
   './assets/projects.js',
   './assets/mapping.js',
   './assets/rules.js',
@@ -374,7 +378,10 @@ const CORE_ASSETS = [
   './assets/ui-wreck.js',
   './assets/ui-sample.js',
   './assets/ui-dive.js',
+  './assets/ui-dive-feedback.js',
   './assets/ui-artwork.js',
+  './assets/ui-effects.js',
+  './assets/ui-output.js',
   './assets/ui-panels.js',
   './assets/ui-commands.js',
   './assets/ui-management.js',
@@ -389,6 +396,10 @@ const CORE_ASSETS = [
   './assets/ui-flow-editor.js',
   './assets/ui-route-editor.js',
   './assets/ui-walk-editor.js',
+  './assets/ui-access.js',
+  './assets/ui-motion-editor.js',
+  './assets/ui-timeline.js',
+  './assets/ui-lesson-editor.js',
   './assets/ui-gestures.js',
   './assets/ui-editor.js',
   './assets/behavior-editor.js',

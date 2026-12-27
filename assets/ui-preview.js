@@ -198,7 +198,7 @@
       () =>
         '<div class="ui-clock">' +
         B('stepTime', 'back', '', '-0.1', '回退 0.1 秒') +
-        '<span>' +
+        '<span id="ui-live-clock">' +
         elapsed().toFixed(2) +
         ' 秒</span>' +
         B('stepTime', 'arrow', '', '0.1', '前进 0.1 秒') +

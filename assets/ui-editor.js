@@ -281,14 +281,15 @@
         a,
         'ui-clip-' + i,
         `<g data-ui-node="${esc(E.key(n))}" data-kind="${esc(n.type)}" data-w="${a.w}" transform="translate(${a.x} ${a.y}) rotate(${a.angle})"
-        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''} opacity="${opacity}" ${a.blurred ? 'filter="url(#ui-blur)"' : ''} ${a.focused ? 'data-focused="true"' : ''}>${U.graphic(a, mapping, i, s.wire && !s.player)}${hit}${ring}</g>`
+        aria-label="${esc(a.label || mapping.item(a.capsuleId)?.title || a.type)}" ${a.locked ? 'class="ui-locked"' : ''} opacity="${opacity}" ${a.blurred ? 'filter="url(#ui-blur)"' : ''} ${a.focused ? 'data-focused="true"' : ''}>${U.masked(a, i, U.graphic(a, mapping, i, s.wire && !s.player))}${hit}${ring}</g>`
       );
     }
     function paint() {
       const b = U.background(c, true);
       const liveImage = (s.player || s.image === 'game') && b && !b.hidden;
       const pages = U.openPages(c);
-      const picture = liveImage && !pages.some((p) => p.under === 'hide') ? T.background(mapping, d) : '';
+      const picture =
+        liveImage && !pages.some((p) => p.under === 'hide') ? U.backdrop(c, d, T.background(mapping, d)) : '';
       const shade = liveImage && picture ? `<rect width="100%" height="100%" fill="url(#shade)"/>` : '';
       const safe =
         s.safe && !s.player
@@ -301,19 +302,27 @@
       board.innerHTML =
         U.art.defs() +
         '<defs><filter id="ui-blur"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
-        (pages.some((p) => p.under === 'blur') ? '<g filter="url(#ui-blur)">' + picture + '</g>' : picture) +
-        (pages.some((p) => p.under === 'dim') ? '<rect width="100%" height="100%" fill="#0213218c"/>' : '') +
-        shade +
-        rows
-          .map(
-            (r) =>
-              renderNode(r) +
-              (r.a.copies || [])
-                .map((copy, i) => renderNode({ ...r, a: { ...r.a, ...copy }, i: r.i + '-' + i }))
-                .join('')
-          )
-          .join('') +
-        E.section('overlay') +
+        U.accessibleScene(
+          c,
+          (pages.some((p) => p.under === 'blur')
+            ? '<g filter="url(#ui-blur)">' + picture + '</g>'
+            : picture) +
+            (pages.some((p) => p.under === 'dim')
+              ? '<rect width="100%" height="100%" fill="#0213218c"/>'
+              : '') +
+            shade +
+            rows
+              .map(
+                (r) =>
+                  renderNode(r) +
+                  (r.a.copies || [])
+                    .map((copy, i) => renderNode({ ...r, a: { ...r.a, ...copy }, i: r.i + '-' + i }))
+                    .join('')
+              )
+              .join('') +
+            U.visualFeedback(c, d, rows) +
+            E.section('overlay')
+        ) +
         cut +
         safe +
         '<g id="ui-lines"></g><g id="ui-outlines"></g>';

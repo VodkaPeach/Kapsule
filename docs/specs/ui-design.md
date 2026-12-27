@@ -2,7 +2,7 @@
 
 八轮已确认 Q1–Q71。本文记录产品需求、交付顺序和验收目标。UI-00 已通过用户评审，UI-01 已接入正式工作区。各阶段交付情况以对应验收记录为准。术语见[游戏场景与界面设计](../../GLOSSARY.md#游戏场景与界面设计)和[玩家操作](../../GLOSSARY.md#玩家操作)。
 
-[UI-01 使用与验收](../verification/ui-design-ui01.md) · [UI-02](../verification/ui-design-ui02.md) · [UI-03](../verification/ui-design-ui03.md) · [打开沉船打捞原型](../prototypes/ui-design.html) · [评审步骤、实测结果与模拟范围](../verification/ui-design-ui00.md)
+[UI-01 使用与验收](../verification/ui-design-ui01.md) · [UI-02](../verification/ui-design-ui02.md) · [UI-03](../verification/ui-design-ui03.md) · [UI-04](../verification/ui-design-ui04.md) · [UI-05](../verification/ui-design-ui05.md) · [打开沉船打捞原型](../prototypes/ui-design.html) · [评审步骤、实测结果与模拟范围](../verification/ui-design-ui00.md)
 
 ## 第一轮　游戏场景、方案与共享控件
 

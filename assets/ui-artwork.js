@@ -86,7 +86,10 @@
     const c = n.color || teal;
     const [current = '0', total = '100'] = String(n.sample || '0').split('/');
     const ratio = cap(
-      n.display?.renderRatio ?? n.display?.ratio ?? (parseFloat(current) || 0) / (parseFloat(total) || 100),
+      n.fillRatio ??
+        n.display?.renderRatio ??
+        n.display?.ratio ??
+        (parseFloat(current) || 0) / (parseFloat(total) || 100),
       0,
       1
     );

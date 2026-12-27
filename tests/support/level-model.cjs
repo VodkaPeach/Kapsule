@@ -172,6 +172,9 @@ require('../../assets/ui-pages.js');
 require('../../assets/ui-focus.js');
 require('../../assets/ui-walk.js');
 require('../../assets/ui-input.js');
+require('../../assets/ui-motion.js');
+require('../../assets/ui-feedback.js');
+require('../../assets/ui-teaching.js');
 require('../../assets/projects.js');
 require('../../assets/level-sample.js');
 for (const name of [

@@ -48,7 +48,9 @@
     const duration = await new Promise((resolve, reject) => {
       audio.onloadedmetadata = () => resolve(audio.duration);
       audio.onerror = () => reject(Error('无法读取声音文件，请检查格式'));
+      audio.preload = 'metadata';
       audio.src = data;
+      audio.load();
     });
     return { ...options, kind: '音效', ...(Number.isFinite(duration) ? { duration } : {}) };
   }
