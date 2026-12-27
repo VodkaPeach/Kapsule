@@ -778,6 +778,7 @@
             } else {
               await store.remove(record, current.id);
             }
+            drafts.forget(record.id);
             await refreshProjects();
           }
         }

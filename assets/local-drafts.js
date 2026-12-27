@@ -3,40 +3,50 @@
   const { $, esc } = K;
   K.createDrafts = ({ toast }) => {
     const badge = $('#ia-drafts'), panel = $('#ia-panel'), body = $('#ia-body');
-    const records = new Map(), providers = new Map(), changes = new Set();
+
+    const records = new Map(), providers = new Map();
+    // Keep failed writes, including deletions, separate for each local project.
+    const writes = new Map();
+    const storageKey = id => 'kapsule.drafts.v1.' + id;
     let key, timer, persisted = true;
     function status() {
       badge.hidden = !records.size;
       badge.textContent = (persisted ? '草稿 ' : '临时草稿 ') + records.size;
       badge.title = persisted ? '查看本地编辑草稿' : '无法写入本机存储。关闭前请复制或提交草稿';
     }
+    function queue(id, value) {
+      if (!writes.has(key)) writes.set(key, new Map());
+      writes.get(key).set(id, value);
+    }
+    function overlay(target, changes) {
+      for (const [id, record] of changes || []) {
+        if (record) target.set(id, record);
+        else target.delete(id);
+      }
+    }
     function flush() {
       clearTimeout(timer);
-      timer = null;
-      if (!key || !changes.size) return;
-      try {
-        // Only apply this page's changes, so an idle tab cannot replace newer drafts.
-        const saved = JSON.parse(localStorage.getItem(key)) || [];
-        const next = new Map(saved.map(r => [r.key, r]));
-        for (const id of changes) {
-          if (records.has(id)) next.set(id, records.get(id));
-          else next.delete(id);
+      for (const [projectKey, changes] of writes) {
+        try {
+          // Re-read before merging. An idle tab must not replace unrelated drafts.
+          const saved = JSON.parse(localStorage.getItem(projectKey)) || [];
+          const next = new Map(saved.map(r => [r.key, r]));
+          overlay(next, changes);
+          if (next.size) localStorage.setItem(projectKey, JSON.stringify([...next.values()]));
+          else localStorage.removeItem(projectKey);
+          writes.delete(projectKey);
+        } catch {
+          if (projectKey === key && persisted && records.size)
+            toast('本地编辑草稿未能写入本机，请在关闭页面前提交或复制');
         }
-        if (next.size) localStorage.setItem(key, JSON.stringify([...next.values()]));
-        else localStorage.removeItem(key);
-        changes.clear();
-        persisted = true;
-      } catch {
-        if (persisted && records.size) toast('本地编辑草稿未能写入本机，请在关闭页面前提交或复制');
-        persisted = false;
       }
+      persisted = !writes.has(key);
       status();
     }
     function open(project) {
       clearTimeout(timer);
-      key = 'kapsule.drafts.v1.' + project;
+      key = storageKey(project);
       records.clear();
-      changes.clear();
       try {
         const data = JSON.parse(localStorage.getItem(key));
         if (Array.isArray(data)) for (const record of data) {
@@ -44,22 +54,30 @@
             records.set(record.key, record);
         }
       } catch {}
-      persisted = true;
+      overlay(records, writes.get(key));
+      persisted = !writes.has(key);
       status();
-      if (records.size) badge.textContent = '恢复草稿 ' + records.size;
+      if (persisted && records.size) badge.textContent = '恢复草稿 ' + records.size;
+    }
+    function forget(project) {
+      const old = storageKey(project);
+      writes.delete(old);
+      try { localStorage.removeItem(old); } catch {}
     }
     function put(record) {
-      changes.add(record.key);
-      records.set(record.key, structuredClone(record));
+      const copy = structuredClone(record);
+      queue(record.key, copy);
+      records.set(record.key, copy);
       status();
       clearTimeout(timer);
       timer = setTimeout(flush, 200);
     }
     function remove(id) {
       if (!records.delete(id)) return;
-      changes.add(id);
+      queue(id, null);
       flush();
     }
+
     function show() {
       $('#ia-home').hidden = $('#ia-query').hidden = true;
       $('#ia-heading').textContent = '本地编辑草稿';
@@ -109,13 +127,13 @@
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', e => {
       flush();
-      if (!persisted && records.size) {
+      if (writes.size) {
         e.preventDefault();
         e.returnValue = '';
       }
     });
     return {
-      open, put, remove, flush, show, get: id => records.get(id),
+      open, put, remove, flush, show, forget, get: id => records.get(id),
       register: (id, provider) => providers.set(id, provider)
     };
   };
