@@ -22,6 +22,7 @@
 | `machines` | 所选图及必要输入、标记和处理记录 | 否 |
 | `selection` | 选中的状态和内部转换、树分支、规则行或时序内容，连同所属步骤、必要输入、调用目标和参与者 | 否 |
 | `behaviorInputs` | 选定的事件或参数及其所属方案 | 否 |
+| `behaviorScenes` | 指定独立测试场景、模拟对象、输入和所需方案 | 否 |
 
 默认 `mode` 为 `full`，可合并或新建工程。只有完整内容中上表允许的范围可替换。替换会移除范围内未列出的对象，应用前要核对删除清单。局部合并保留省略内容。
 
@@ -85,6 +86,27 @@
 方案绑定的 `combination` 取 `choice` 时按 `slot` 择一，`parallel` 单独启停。实例用 `plans` 显式选择启用的组合。派生方案及每条继承记录以 `baseId` 指向直接父方案中同一集合的来源，`ownFields` 只列主动覆盖的字段。导出指定方案时默认带父方案，可勾选合并生效内容为独立方案。父方案变化先核对直接和间接影响。个人行为库留在本机。
 
 执行步骤用 `ruleId` 指定前提，`completionId` 指定完成条件，`execution` 指定立即、持续、人工或外部处理，`deadline` 为超时秒数。支持变量增减与清空、事件、计时、等待、转换、启停、移动、转向、查找和切换目标、交互、动作及子行为。步骤按所属状态或转换的 `order` 排列。动作胶囊和游戏侧逻辑需要明确指定如何完成。
+
+## 独立推演
+
+从「更多操作」导入[异响与追踪](examples/lab.behavior.json)，选普通型巡游鱼，点「独立推演」。选择「异响之后」可以只看决策。切换到「断桅遮挡」，方向键控制玩家，拖动可直接调试对象位置。按步长推进时，时钟会先处理期间到期的事件。相同种子和输入可以重现选择。
+
+| 集合 | 主要字段及约束 |
+| --- | --- |
+| `behaviorScenes` | 每个场景用 `planId` 指向所属方案。`mode` 为 `logic` 或 `space`。空间尺寸 `width`、`height`、网格间距 `grid` 和模拟步长 `delta` 均为正数，单位文字用 `unit`。种子 `seed` 是文本。`answers` 可选交互询问 `interactive`、预设 `preset` 和严格自动 `strict` |
+| `behaviorObjects` | 场景内对象需 `name`、所属 `planId`、`sceneId`、`x`、`y` 与 `kind`。主体 `actor` 和玩家 `player` 复用 `capsuleId`，也可临时模拟。给 `solutionId` 指定一个方案，或通过 `plans` 列出实际组合。默认按胶囊绑定决定。可写 `initialId`、`values`、`angle`、`speed` 和 `routeId` |
+| 布置 | 墙 `wall`、障碍 `obstacle` 和触发范围 `zone` 使用中心坐标、`w`、`h` 和角度。墙与障碍的 `blockMove`、`blockSight` 分别控制移动和视线。区域用 `eventId` 和可选 `receiverId` 指定进入时的事件。路线 `route` 使用绝对坐标点列 `points`，至少两个点，`loop` 控制循环 |
+| `behaviorSignals` | 需 `planId`、`sceneId`、`name`、`kind`、`time`。指定 `receiverId`、`sourceId`、`subjectId` 对应本场景的接收方、来源和目标。`event` 用 `eventId`、`payload`，`sense` 用 `senseId`、目标和布尔 `value`，`value` 用 `inputId` 与同类型 `value`。其余可选 `position`、`state`、`target`、`forget`、`enable`、`answer`。预设判断用 `transitionId`、`nodeId` 或 `stepId` 指定位置 |
+
+所有时间以秒计。序列里的 `time` 从开始计时，临时发送时从当前时刻计时。重复发送时 `interval` 为正数，`count` 为含首次在内的正整数。`preset: true` 只把输入放入常用操作，点选或批量发送后才执行。单次注入和关闭前的临时改值不会保存，选择「写回初值」会列出涉及的模拟对象、参数、位置和初始状态。
+
+### 执行顺序与恢复
+
+- 先运算空间位置和同刻输入，再判断感知、目标和通道。每个状态机按优先级降序、子状态优先、`order` 升序选择转换。离开、转换步骤、进入依次执行。新发出的事件进入下一轮，时间可以不变。单步能在事件、条件、转换和子行为边界停下。连续 64 轮没有推进时间时暂停，保留路径。
+- 转换的 `held` 表示条件需连续成立的时长。超时转换可加 `interval` 重复检查。步骤的 `timerPolicy` 默认 `cancel`，离开取消。选择 `keep` 跨状态保留，`pause` 在重入时继续，`restart` 重入时重计，`object` 可保留到行为停止之后。`deadline` 限定执行时长。步骤 `when: "interrupt"` 在抢占时执行清理。
+- 方案的 `interruptPlanId` 和 `interruptEventId` 限定允许抢占的行为或事件。步骤和树节点的 `protected` 可保护执行进度。恢复方式 `resume` 取 `decide`、`continue`、`restart` 或 `follow`。最后一种用 `followId` 指向后续方案。恢复前检查目标和 `resumeRuleId` 指定的条件。
+- 行为树和规则表的 `sampling` 可选 `reactive`、`event`、`interval` 和 `continuous`。固定更新间隔用 `interval`，单位为秒。动作结果和条件不确定时可以暂停补答，严格自动模式会报告缺少依据的位置。
+- 场景保存与方案副本和快照一起处理。新派生方案可独立安排测试。场景坐标、尺寸和路线点都是执行输入，合并时不受图表布局偏好影响。跨场景引用会被拒绝。
 
 ## 一次单步
 

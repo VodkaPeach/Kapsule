@@ -69,7 +69,8 @@
         "ecPlans",
         "ecTemplates",
         "ecQueries",
-        "ecSubjects"
+        "ecSubjects",
+        "behaviorScenes"
       ]
     },
     "mode": {
@@ -869,6 +870,15 @@
           "$ref": "#/$defs/behaviorIdList"
         },
         "behaviorVersions": {
+          "$ref": "#/$defs/behaviorIdList"
+        },
+        "behaviorScenes": {
+          "$ref": "#/$defs/behaviorIdList"
+        },
+        "behaviorObjects": {
+          "$ref": "#/$defs/behaviorIdList"
+        },
+        "behaviorSignals": {
           "$ref": "#/$defs/behaviorIdList"
         }
       },
@@ -2105,6 +2115,24 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/behaviorVersions"
+      }
+    },
+    "behaviorScenes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/behaviorScenes"
+      }
+    },
+    "behaviorObjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/behaviorObjects"
+      }
+    },
+    "behaviorSignals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/behaviorSignals"
       }
     }
   },
@@ -7979,6 +8007,26 @@
           },
           "uniqueItems": true
         },
+        "resume": {
+          "enum": [
+            "decide",
+            "continue",
+            "restart",
+            "follow"
+          ]
+        },
+        "followId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "interruptPlanId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "interruptEventId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "resumeRuleId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -7991,7 +8039,12 @@
               "interrupt",
               "folder",
               "baseId",
-              "ownFields"
+              "ownFields",
+              "resume",
+              "followId",
+              "interruptPlanId",
+              "interruptEventId",
+              "resumeRuleId"
             ]
           },
           "uniqueItems": true
@@ -8103,6 +8156,18 @@
           },
           "uniqueItems": true
         },
+        "sampling": {
+          "enum": [
+            "reactive",
+            "event",
+            "interval",
+            "continuous"
+          ]
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -8118,7 +8183,9 @@
               "policy",
               "timing",
               "baseId",
-              "ownFields"
+              "ownFields",
+              "sampling",
+              "interval"
             ]
           },
           "uniqueItems": true
@@ -8618,6 +8685,14 @@
           },
           "uniqueItems": true
         },
+        "held": {
+          "type": "number",
+          "minimum": 0
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -8649,7 +8724,9 @@
               "weight",
               "randomId",
               "baseId",
-              "ownFields"
+              "ownFields",
+              "held",
+              "interval"
             ]
           },
           "uniqueItems": true
@@ -8684,7 +8761,8 @@
             "enter",
             "during",
             "exit",
-            "effect"
+            "effect",
+            "interrupt"
           ]
         },
         "stateId": {
@@ -8882,6 +8960,26 @@
           },
           "uniqueItems": true
         },
+        "timerPolicy": {
+          "enum": [
+            "cancel",
+            "keep",
+            "pause",
+            "restart",
+            "object"
+          ]
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "protected": {
+          "type": "boolean"
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -8923,7 +9021,11 @@
               "survive",
               "interrupt",
               "baseId",
-              "ownFields"
+              "ownFields",
+              "timerPolicy",
+              "interval",
+              "count",
+              "protected"
             ]
           },
           "uniqueItems": true
@@ -11530,6 +11632,9 @@
           },
           "uniqueItems": true
         },
+        "protected": {
+          "type": "boolean"
+        },
         "unset": {
           "type": "array",
           "items": {
@@ -11560,7 +11665,8 @@
               "weightExpr",
               "cooldown",
               "baseId",
-              "ownFields"
+              "ownFields",
+              "protected"
             ]
           },
           "uniqueItems": true
@@ -13248,6 +13354,24 @@
             "$ref": "#/$defs/behaviorRandoms"
           }
         },
+        "behaviorScenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behaviorScenes"
+          }
+        },
+        "behaviorObjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behaviorObjects"
+          }
+        },
+        "behaviorSignals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behaviorSignals"
+          }
+        },
         "behaviorBindings": {
           "type": "array",
           "items": {
@@ -14053,6 +14177,439 @@
         }
       },
       "additionalProperties": false
+    },
+    "behaviorScenes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "planId": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "order": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "logic",
+            "space"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string"
+        },
+        "delta": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "seed": {
+          "type": "string"
+        },
+        "answers": {
+          "enum": [
+            "interactive",
+            "preset",
+            "strict"
+          ]
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "order",
+              "notes",
+              "width",
+              "height",
+              "grid",
+              "unit",
+              "delta",
+              "seed",
+              "answers"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "behaviorObjects": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "planId": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "order": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "sceneId": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "kind": {
+          "enum": [
+            "actor",
+            "player",
+            "wall",
+            "obstacle",
+            "zone",
+            "route"
+          ]
+        },
+        "capsuleId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "solutionId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behaviorId"
+          },
+          "uniqueItems": true
+        },
+        "initialId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "inputId": {
+                "$ref": "#/$defs/behaviorId"
+              },
+              "value": {
+                "$ref": "#/$defs/behaviorValue"
+              }
+            },
+            "required": [
+              "inputId",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "routeId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "eventId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "receiverId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "angle": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "blockSight": {
+          "type": "boolean"
+        },
+        "blockMove": {
+          "type": "boolean"
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "faction": {
+          "type": "string"
+        },
+        "threat": {
+          "type": "number"
+        },
+        "health": {
+          "type": "number"
+        },
+        "metrics": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/behaviorId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/behaviorValue"
+          }
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "capsuleRef": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/behaviorId"
+            },
+            "key": {
+              "$ref": "#/$defs/behaviorId"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "source",
+            "key",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "order",
+              "notes",
+              "capsuleId",
+              "solutionId",
+              "plans",
+              "initialId",
+              "values",
+              "routeId",
+              "eventId",
+              "receiverId",
+              "w",
+              "h",
+              "angle",
+              "speed",
+              "points",
+              "blockSight",
+              "blockMove",
+              "loop",
+              "tags",
+              "faction",
+              "threat",
+              "health",
+              "metrics",
+              "enabled",
+              "capsuleRef"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "capsuleRef"
+            ]
+          },
+          "then": {
+            "properties": {
+              "capsuleId": {
+                "const": ""
+              }
+            }
+          }
+        }
+      ]
+    },
+    "behaviorSignals": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "planId": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "order": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "sceneId": {
+          "$ref": "#/$defs/behaviorId"
+        },
+        "kind": {
+          "enum": [
+            "event",
+            "value",
+            "position",
+            "state",
+            "enable",
+            "sense",
+            "target",
+            "forget",
+            "answer"
+          ]
+        },
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "preset": {
+          "type": "boolean"
+        },
+        "receiverId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "sourceId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "subjectId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "solutionId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "eventId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "inputId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "stateId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "stepId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "transitionId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "senseId": {
+          "$ref": "#/$defs/behaviorRef"
+        },
+        "value": {
+          "$ref": "#/$defs/behaviorValue"
+        },
+        "payload": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/behaviorId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/behaviorValue"
+          }
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "angle": {
+          "type": "number"
+        },
+        "unset": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "order",
+              "notes",
+              "interval",
+              "count",
+              "preset",
+              "receiverId",
+              "sourceId",
+              "subjectId",
+              "solutionId",
+              "eventId",
+              "inputId",
+              "stateId",
+              "stepId",
+              "transitionId",
+              "nodeId",
+              "senseId",
+              "value",
+              "payload",
+              "x",
+              "y",
+              "speed",
+              "angle"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -14190,7 +14747,10 @@
               "behaviorChannels": false,
               "behaviorTeams": false,
               "behaviorRandoms": false,
-              "behaviorVersions": false
+              "behaviorVersions": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false
             }
           },
           "attachments": false,
@@ -14312,7 +14872,10 @@
           "behaviorChannels": false,
           "behaviorTeams": false,
           "behaviorRandoms": false,
-          "behaviorVersions": false
+          "behaviorVersions": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false
         },
         "anyOf": [
           {
@@ -14558,7 +15121,10 @@
               "behaviorChannels": false,
               "behaviorTeams": false,
               "behaviorRandoms": false,
-              "behaviorVersions": false
+              "behaviorVersions": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false
             }
           },
           "levels": false,
@@ -14678,7 +15244,10 @@
           "behaviorChannels": false,
           "behaviorTeams": false,
           "behaviorRandoms": false,
-          "behaviorVersions": false
+          "behaviorVersions": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false
         },
         "anyOf": [
           {
@@ -14971,7 +15540,10 @@
               "behaviorChannels": false,
               "behaviorTeams": false,
               "behaviorRandoms": false,
-              "behaviorVersions": false
+              "behaviorVersions": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false
             }
           },
           "attachments": false,
@@ -15093,7 +15665,10 @@
           "behaviorChannels": false,
           "behaviorTeams": false,
           "behaviorRandoms": false,
-          "behaviorVersions": false
+          "behaviorVersions": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false
         },
         "anyOf": [
           {
@@ -15298,7 +15873,10 @@
               "behaviorChannels": false,
               "behaviorTeams": false,
               "behaviorRandoms": false,
-              "behaviorVersions": false
+              "behaviorVersions": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false
             }
           },
           "growthRefs": false,
@@ -15386,7 +15964,10 @@
           "behaviorChannels": false,
           "behaviorTeams": false,
           "behaviorRandoms": false,
-          "behaviorVersions": false
+          "behaviorVersions": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false
         },
         "anyOf": [
           {
@@ -15980,7 +16561,10 @@
               "behaviorChannels": false,
               "behaviorTeams": false,
               "behaviorRandoms": false,
-              "behaviorVersions": false
+              "behaviorVersions": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false
             }
           },
           "taskId": false,
@@ -16012,7 +16596,10 @@
           "behaviorChannels": false,
           "behaviorTeams": false,
           "behaviorRandoms": false,
-          "behaviorVersions": false
+          "behaviorVersions": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false
         },
         "anyOf": [
           {
@@ -16822,7 +17409,10 @@
               "behaviorChannels": false,
               "behaviorTeams": false,
               "behaviorRandoms": false,
-              "behaviorVersions": false
+              "behaviorVersions": false,
+              "behaviorScenes": false,
+              "behaviorObjects": false,
+              "behaviorSignals": false
             }
           },
           "taskId": false,
@@ -16878,7 +17468,10 @@
           "behaviorChannels": false,
           "behaviorTeams": false,
           "behaviorRandoms": false,
-          "behaviorVersions": false
+          "behaviorVersions": false,
+          "behaviorScenes": false,
+          "behaviorObjects": false,
+          "behaviorSignals": false
         },
         "anyOf": [
           {
@@ -17634,7 +18227,8 @@
               "behaviorPlans",
               "machines",
               "selection",
-              "behaviorInputs"
+              "behaviorInputs",
+              "behaviorScenes"
             ]
           },
           "refs": false,
@@ -17970,6 +18564,21 @@
           {
             "required": [
               "behaviorVersions"
+            ]
+          },
+          {
+            "required": [
+              "behaviorScenes"
+            ]
+          },
+          {
+            "required": [
+              "behaviorObjects"
+            ]
+          },
+          {
+            "required": [
+              "behaviorSignals"
             ]
           }
         ],
@@ -18544,6 +19153,47 @@
                   "data"
                 ]
               }
+            },
+            "behaviorScenes": {
+              "items": {
+                "properties": {
+                  "unset": false
+                },
+                "required": [
+                  "name",
+                  "planId",
+                  "mode"
+                ]
+              }
+            },
+            "behaviorObjects": {
+              "items": {
+                "properties": {
+                  "unset": false
+                },
+                "required": [
+                  "name",
+                  "planId",
+                  "sceneId",
+                  "kind",
+                  "x",
+                  "y"
+                ]
+              }
+            },
+            "behaviorSignals": {
+              "items": {
+                "properties": {
+                  "unset": false
+                },
+                "required": [
+                  "name",
+                  "planId",
+                  "sceneId",
+                  "kind",
+                  "time"
+                ]
+              }
             }
           },
           "allOf": [
@@ -18815,6 +19465,27 @@
               }
             },
             "behaviorVersions": {
+              "items": {
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "behaviorScenes": {
+              "items": {
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "behaviorObjects": {
+              "items": {
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "behaviorSignals": {
               "items": {
                 "required": [
                   "id"

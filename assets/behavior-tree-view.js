@@ -302,6 +302,7 @@
           field('chart-name', '名称', n.name) +
             select('treeType', '节点类型', types, type) +
             props +
+            check('chart-protected', '执行中不可抢占', n.protected) +
             check('chart-draft', '待完善', n.draft)
         ) +
         section(

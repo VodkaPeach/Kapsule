@@ -202,6 +202,7 @@
       const head =
         '<div class="sb-grip" role="separator" tabindex="0" aria-label="调整调试栏高度"></div><div class="sb-bottom-header"><div class="sb-tabs">' +
         tabsMarkup +
+        btn('lab', '独立推演', 'clock', '', 'sb-plain') +
         '</div>' +
         (['run', 'log', 'inputs'].includes(ui.bottom)
           ? ib(e.view ? 'resetView' : 'restart', 'reset', '重新开始')

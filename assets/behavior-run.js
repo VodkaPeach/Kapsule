@@ -62,7 +62,7 @@
         (ok ? ' 成立' : ' 不成立')
     };
   }
-  const phases = { enter: '进入', during: '持续', exit: '离开', effect: '转换' };
+  const phases = { enter: '进入', during: '持续', exit: '离开', effect: '转换', interrupt: '中断' };
   function execute(sc, r, id, when, notes, cmd = {}) {
     for (const a of sc.actions(id, when)) {
       const input = sc.inputMap.get(a.inputId);

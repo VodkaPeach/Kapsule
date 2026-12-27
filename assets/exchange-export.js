@@ -16,6 +16,7 @@
     behaviorPlans: '指定行为方案',
     machines: '指定状态图',
     behaviorInputs: '指定事件或参数',
+    behaviorScenes: '指定测试场景',
     levels: '指定关卡',
     ...window.PG.exchangeScopes,
     routes: '路线',

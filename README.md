@@ -113,6 +113,8 @@
 
 在「更多操作」中预览[两种巡游鱼](docs/ai/examples/advanced.behavior.json)。普通型与胆小型共用调查过程。打开「行为设置」可以调整警戒程度、目标、协作、行为组合与通道。在「版本与派生」对照父方案和本次覆盖，或在修改前保存一份方案快照。通过个人行为库引入其他工程时可以复用现有胶囊。
 
+想试一次完整的追踪，导入[异响与追踪示例](docs/ai/examples/lab.behavior.json)后点「独立推演」。第 2 秒听见异响，第 4 秒发现玩家。推进到第 5 秒，调查计时已经取消。切换到「断桅遮挡」可拖动潜水员，查看视野、遮挡和最后看到的位置。「输入序列」能保存定时事件和常用操作，写回前可先看哪些初值会改变。
+
 点「更多操作」里的「沉船行为组合示例」导入多张相互调用的图。试试这三个操作。
 
 - 在「搜索附近」把「沿路线返回」移到「核对声源」前，再点单步。改为横向、整理图表后再运行，执行顺序保持不变。选中分支可提取为共享子行为，或复制成独立图。
@@ -155,7 +157,7 @@
 
 [数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)。
 
-状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)、[SB-02 多种行为表达](docs/verification/state-behavior-sb02.md)、[SB-03 高级行为与复用](docs/verification/state-behavior-sb03.md)。
+状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)、[SB-02 多种行为表达](docs/verification/state-behavior-sb02.md)、[SB-03 高级行为与复用](docs/verification/state-behavior-sb03.md)、[SB-04 独立推演](docs/verification/state-behavior-sb04.md)。
 
 成长与解锁的阶段记录见 [PG-00 独立原型](docs/verification/progression-pg00.md)、[PG-01 编辑器与工程 v8](docs/verification/progression-pg01.md)、[PG-02 条件与数据表](docs/verification/progression-pg02.md)、[PG-03 等级、经验与成长曲线](docs/verification/progression-pg03.md)、[PG-04 走查与结算](docs/verification/progression-pg04.md)、[PG-05 可达性与验证](docs/verification/progression-pg05.md)、[PG-06 模板、快照与回传](docs/verification/progression-pg06.md)、[PG-07 离线交付与完整回归](docs/verification/progression-pg07.md)。
 

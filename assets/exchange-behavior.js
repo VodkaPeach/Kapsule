@@ -46,7 +46,7 @@
     B.validateRow(k, v, true);
     if (d.mode === 'full')
       for (const key of B.needs[k])
-        if (!['x', 'y'].includes(key)) check(key in r, k + '[' + r.id + '] 缺少 ' + key);
+        if (B.sceneKinds.includes(k) || !['x', 'y'].includes(key)) check(key in r, k + '[' + r.id + '] 缺少 ' + key);
   }
 
   for (const k of B.collections)
@@ -261,7 +261,7 @@
           inputs.add(i.id);
           plans.add(i.planId);
         }
-    const wholePlan = all || scope === 'behaviorPlans';
+    const wholePlan = all || scope === 'behaviorPlans' || scope === 'behaviorScenes';
     const scopeData = { a, out, plans, machines, inputs, wholePlan, all, scope, keys, opt, s };
     for (const fn of B.scopedRows) fn(scopeData, 'before');
     for (const m of a.machines)
@@ -330,6 +330,7 @@
   }
   Object.assign(X, {
     behaviorLayout: layout,
+    behaviorPosition: (k,key) => B.collections.includes(k) && !B.sceneKinds.includes(k) && layout.includes(key),
     behaviorOptional: optional,
     prepareBehavior,
     checkBehaviorRow,

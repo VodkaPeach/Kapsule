@@ -26,6 +26,17 @@ async function offline(page, before) {
   assert.equal((await behavior()).behaviorVersions.at(-1).name, '离线存档');
   await page.click('#btn-undo');
   assert.deepEqual(await behavior(), before);
+  await page.click('#behavior-tools [data-sb=more]');
+  await page.click('.sb-menu [data-sb=lab]');
+  await page.click('.sb-lab [data-sb=send]');
+  await page.click('.map-dialog.sb-dialog[open] button[value=send]');
+  assert.match(await page.innerText('.sb-lab-side'),/调查/);
+  await page.click('.sb-lab [data-sb=saveScene]');
+  assert.equal((await behavior()).behaviorScenes.length,1);
+  await page.click('.sb-lab [data-ld=close]');
+  await page.click('#btn-undo');
+  assert.deepEqual(await behavior(),before);
+  console.log('PASS offline event injection, independent simulation, scene save and undo');
   console.log('PASS offline plan version, device library, independent import and undo in installed PWA');
 }
 module.exports = { offline };

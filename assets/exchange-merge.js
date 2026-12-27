@@ -167,7 +167,7 @@
       if (payload?.includes(key)) continue;
       if (key === 'id' || v === undefined) continue;
       if (prev) {
-        if ((X.behavior.includes(k) && X.behaviorLayout.includes(key)) || (!X.level.includes(k) && ['x', 'y'].includes(key)) || (X.level.includes(k) && key === 'node')) {
+        if (X.behaviorPosition(k,key) || (!X.level.includes(k) && !X.behavior.includes(k) && ['x', 'y'].includes(key)) || (X.level.includes(k) && key === 'node')) {
           if (opt.layout !== 'file') continue;
           if (!opt.behaviorTask && !opt.growthTask) {
             next[key] = v;
@@ -204,7 +204,7 @@
     }
     for (const key of unset) {
       if (payload?.includes(key)) continue;
-      if ((key === 'node' || (X.behavior.includes(k) && X.behaviorLayout.includes(key))) && opt.layout !== 'file') continue;
+      if ((key === 'node' || X.behaviorPosition(k,key)) && opt.layout !== 'file') continue;
       if (!prev || !Object.hasOwn(prev, key) || baseline[key] === stamp[key]) continue;
       if (
         baseline[key] !== fingerprint(prev[key]) &&

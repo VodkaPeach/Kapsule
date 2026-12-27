@@ -234,6 +234,12 @@
             (e.view
               ? e.view.options()
               : select('initialId', '初始状态', [['', '未设置'], ...states()], m.initialId)) +
+            (['tree', 'rules'].includes(m.kind)
+              ? select('sampling', '更新方式', Object.entries(B.sampling), m.sampling || 'reactive') +
+                (m.sampling === 'interval'
+                  ? field('interval', '每隔（秒）', m.interval ?? 1, 'number', '', 'min="0.000001"')
+                  : '')
+              : '') +
             (e.plan.mainId === m.id ? note('这是方案的主要入口。') : btn('setMain', '设为主要入口', 'pin')) +
             row(btn('reorder', '前移', 'up', '-1'), btn('reorder', '后移', 'down', '1')) +
             notes(m)
@@ -307,7 +313,7 @@
           '转换 · ' + (sc.outgoing.get(n.id)?.length || 0),
           next + row(btn('connectFrom', '添加转换', 'line', n.id), btn('timer', '超时转换', 'clock', n.id))
         ) +
-        ['enter', 'during', 'exit'].map((when) => e.steps(n.id, when)).join('') +
+        ['enter', 'during', 'exit', 'interrupt'].map((when) => e.steps(n.id, when)).join('') +
         e.nested(n) +
         section(
           '显示与引用',
@@ -534,6 +540,8 @@
       'capsuleId',
       'initialId',
       'mainId',
+      'sampling',
+      'interval',
       'linkId',
       'child',
       'entryId',

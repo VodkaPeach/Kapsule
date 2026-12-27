@@ -659,6 +659,7 @@
       'capsuleId',
       'result',
       'draft',
+      'protected',
       'seconds',
       'count',
       'weight',

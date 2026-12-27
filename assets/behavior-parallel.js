@@ -58,7 +58,8 @@
         const priority =
           a.priority ?? Math.max(p.priority ?? 50, ...requested.map((c) => c.priority ?? -Infinity));
         const protect =
-          old.has(p.id) && (p.interrupt === 'protect' || requested.some((r) => r.interrupt === 'protect'));
+          old.has(p.id) &&
+          (a.protect || p.interrupt === 'protect' || requested.some((r) => r.interrupt === 'protect'));
         return { id: p.id, p, requested, priority, protect };
       })
       .sort((a, b) => Number(b.protect) - Number(a.protect) || byPriority(a, b));

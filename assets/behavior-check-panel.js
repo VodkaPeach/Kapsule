@@ -147,6 +147,13 @@
       },
       jumpCheck: (i) => {
         const a = filtered[i];
+        if (B.sceneKinds.includes(a.focusKind)) {
+          const r = B.find(e.d[a.focusKind], a.focusId);
+          e.goto(a.planId, a.machineId, true);
+          const l = A.lab(r.sceneId || r.id);
+          l.actions.tab(a.focusKind === 'behaviorSignals' ? 'inputs' : 'objects');
+          return;
+        }
         if (B.configKinds.includes(a.focusKind) || a.focusKind === 'behaviorInputs') {
           e.goto(a.planId, a.machineId, true);
           return e.openConfig(a.focusKind, a.focusId);

@@ -90,7 +90,14 @@
             k === 'emit' ? v.inputId : v.waitEventId
           )
         : note('请先新建一个行为事件。');
-      if (k === 'timer') main += duration('seconds', '到期秒数') + random;
+      if (k === 'timer')
+        main +=
+          duration('seconds', '到期秒数') +
+          random +
+          row(
+            num('interval', '重复间隔（秒）', v.interval ?? '', 0.000001),
+            num('count', '次数（留空持续重复）', v.count ?? '', 1)
+          );
       main +=
         route() +
         area(
@@ -127,7 +134,8 @@
         ) +
         row(num('delay', '延迟秒数', v.delay ?? 0), num('deadline', '超时秒数', v.deadline ?? '')) +
         choose('interrupt', '遇到中断', B.interrupts, v.interrupt || e.plan.interrupt || 'cancel') +
-        check('survive', '离开当前状态后仍保留本步骤', v.survive),
+        choose('timerPolicy', '计时归属', B.timerPolicies, v.timerPolicy || (v.survive ? 'keep' : 'cancel')) +
+        check('protected', '完成本步骤前不可抢占', v.protected),
       !!(
         v.ruleId ||
         v.completionId ||
@@ -155,6 +163,7 @@
       a || { kind: 'describe' },
       (v, changed) => stepFields(e, v, changed),
       (v, cmd) => {
+        if (v.count && (!Number.isSafeInteger(v.count) || !v.interval)) return '请填写正整数次数和重复间隔';
         if (!v.draft) {
           if (v.kind === 'call' && !v.targetId) return '请选择要调用的子行为';
           if ([...B.variableOps, 'emit'].includes(v.kind) && !v.inputId)
@@ -213,16 +222,23 @@
             ),
             t.randomId || ''
           ) +
-          num('weight', '抽取权重', t.weight ?? 1),
+          num('weight', '抽取权重', t.weight ?? 1) +
+          (t.trigger === 'condition' ? num('held', '连续成立秒数', t.held ?? 0) : '') +
+          (t.trigger === 'timeout'
+            ? num('interval', '重复间隔（秒，留空只计一次）', t.interval ?? '', 0.000001)
+            : ''),
         (v) => {
-          e.edit((d) =>
+          e.edit((d) => {
+            if (!v.interval) delete B.find(d.transitions, id).interval;
             Object.assign(B.find(d.transitions, id), {
               chance: +v.chance,
               cooldown: +v.cooldown,
               randomId: v.randomId,
+              ...(v.held != null ? { held: +v.held } : {}),
+              ...(v.interval ? { interval: +v.interval } : {}),
               weight: +v.weight
-            })
-          );
+            });
+          });
         },
         '保存'
       );

@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const B = window.SB;
-  const blueprintKinds = [...B.inheritedKinds, 'behaviorBindings'];
+  const blueprintKinds = [...B.historyKinds, 'behaviorBindings'];
   // A version is a closed document with its own identifiers. It contains no other versions or project history.
   function blueprint(s, id) {
     const d = s.behavior;
@@ -12,7 +12,7 @@
     for (const p of ids) {
       const part = B.family(d, p, blueprintKinds);
       for (const k of blueprintKinds) rows[k].push(...structuredClone(part[k]));
-      for (const step of part.behaviorSteps) if (step.runPlanId) ids.add(step.runPlanId);
+      for (const related of B.relatedPlans(d, part)) ids.add(related);
     }
     const items = new Set();
     for (const k of blueprintKinds) {
@@ -112,17 +112,18 @@
       const fields = [...c.fields, ...['baseId', 'ownFields'].filter((k) => !B.equal(c.from[k], c.to[k]))];
       const sets = new Map();
       for (const key of fields) {
-        const group = layout.has(key)
-          ? '布局'
-          : presentation.has(key)
-            ? '说明'
-            : key === 'order'
-              ? '执行顺序'
-              : key === 'baseId' || key === 'ownFields'
-                ? '继承与覆盖'
-                : B.references[c.k]?.[key]
-                  ? '引用'
-                  : '逻辑';
+        const group =
+          layout.has(key) && !B.sceneKinds.includes(c.k)
+            ? '布局'
+            : presentation.has(key)
+              ? '说明'
+              : key === 'order'
+                ? '执行顺序'
+                : key === 'baseId' || key === 'ownFields'
+                  ? '继承与覆盖'
+                  : B.references[c.k]?.[key]
+                    ? '引用'
+                    : '逻辑';
         if (!sets.has(group)) sets.set(group, []);
         sets.get(group).push(key);
       }
@@ -133,7 +134,10 @@
   function versionDiff(s, v) {
     const past = expandBlueprint(v.data);
     return {
-      changes: differenceGroups(B.family(past, past.root), B.family(s.behavior, v.planId)),
+      changes: differenceGroups(
+        B.family(past, past.root, B.historyKinds),
+        B.family(s.behavior, v.planId, B.historyKinds)
+      ),
       dependencies: dependenciesOf(s, past)
     };
   }
@@ -209,13 +213,13 @@
     const data = expandBlueprint(v.data);
     const backup = saveVersion(s, p.id, '恢复前 · ' + p.name, '恢复自「' + v.name + '」', true);
     const map = mapCapsules(s, data, opt.links || new Map(), true);
-    const current = B.family(d, p.id),
-      history = B.family(data, data.root);
-    const ids = Object.fromEntries(B.inheritedKinds.map((k) => [k, new Map()]));
+    const current = B.family(d, p.id, B.historyKinds),
+      history = B.family(data, data.root, B.historyKinds);
+    const ids = Object.fromEntries(B.historyKinds.map((k) => [k, new Map()]));
     const removed = {};
     const related = B.find(d.behaviorPlans, history.behaviorPlans[0].baseId);
     const parent = related && !opt.independent ? B.family(d, related.id) : null;
-    for (const k of B.inheritedKinds) {
+    for (const k of B.historyKinds) {
       const keep = new Set(current[k].map((r) => r.id)),
         occupied = new Set(d[k].filter((r) => !keep.has(r.id)).map((r) => r.id));
       for (const r of history[k])
@@ -224,7 +228,7 @@
     }
     const resolve = (k, id, field) =>
       field === 'baseId' ? id : k === 'items' ? map.get(id) || id : ids[k]?.get(id) || id;
-    for (const k of B.inheritedKinds) {
+    for (const k of B.historyKinds) {
       const before = new Set(current[k].map((r) => r.id));
       d[k] = d[k].filter((r) => !before.has(r.id));
       for (const a of history[k]) {

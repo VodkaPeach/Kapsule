@@ -235,7 +235,7 @@
       review: d.workspace === 'level',
       growthReview: d.workspace === 'progression',
       mode: 'merge',
-      layout: s.options?.growthTask?.rights.some(r => r.fields.some(f => ['x','y'].includes(f))) || s.options?.behaviorTask?.rights.some(r => r.fields.some(k => X.behaviorLayout.includes(k))) ? 'file' : 'keep',
+      layout: s.options?.growthTask?.rights.some(r => r.fields.some(f => ['x','y'].includes(f))) || s.options?.behaviorTask?.rights.some(r => r.fields.some(k => X.behaviorPosition(r.k,k))) ? 'file' : 'keep',
       styles: 'local',
       matches: {},
       decisions: {},

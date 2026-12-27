@@ -18,6 +18,15 @@
     for (const i of inputs) if (!values.has(i.id)) values.set(i.id, i.value);
 
     const rand = cmd.random || B.random(String(cmd.seed ?? 1) + '/' + (prev.turn || 0));
+    const protectedPath = new Set();
+    for (const id of mem.keys()) {
+      let n = tree.map.get(id);
+      if (!n?.protected) continue;
+      while (n && !protectedPath.has(n.id)) {
+        protectedPath.add(n.id);
+        n = tree.map.get(n.parentId);
+      }
+    }
     const emitted = [],
       draws = new Map(prev.draws);
     let custom, reason;
@@ -26,6 +35,7 @@
         reason = '树结构不完整或嵌套过深';
         return 'unknown';
       }
+      cmd.trace?.('nodeStart', m, { nodeId: n.id, name: n.name });
       const children = tree.below(n.id),
         state = mem.get(n.id) || { start: now, index: 0 };
       const next = (a) => visit(a, depth + 1),
@@ -33,7 +43,16 @@
       const finish = (status, explain) => {
         if (status === 'running' || status === 'unknown' || n.nodeType === 'cooldown') mem.set(n.id, state);
         else mem.delete(n.id);
-        log.push({ nodeId: n.id, name: n.name, status, reason: explain || reason });
+        const entry = {
+          nodeId: n.id,
+          name: n.name,
+          status,
+          index: state.index,
+          ready: state.ready,
+          reason: explain || reason
+        };
+        log.push(entry);
+        cmd.trace?.('node', m, entry);
         return status;
       };
       const fail = (msg) => {
@@ -46,12 +65,13 @@
       switch (n.nodeType) {
         case 'condition':
         case 'guard': {
-          const v = n.ruleId
-            ? B.evaluateCondition(d, n.ruleId, { ...cmd, values, time: now }).value
+          let v = n.ruleId
+            ? B.evaluateCondition(d, n.ruleId, { ...cmd, events: cmd.inbox || events, values, time: now }).value
             : n.test
               ? B.formula(n.test, lookup(values, inputs)).value
               : B.compare(values.get(n.inputId), n.op, n.literal);
-          if (typeof v !== 'boolean') return fail('条件缺少参数或不能判断');
+          if (typeof v !== 'boolean' && !cmd.answers?.has(n.id)) return fail('条件缺少参数或不能判断');
+          if (typeof v !== 'boolean') v = cmd.answers.get(n.id);
           return finish(
             v ? (n.nodeType === 'guard' ? first() : 'success') : 'failure',
             v ? '条件成立' : '条件不成立'
@@ -60,7 +80,7 @@
         case 'selector':
         case 'sequence': {
           const mode = n.nodeType === 'selector' ? 'failure' : 'success';
-          let i = n.mode === 'memory' ? state.index : 0;
+          let i = n.mode === 'memory' || protectedPath.has(n.id) ? state.index : 0;
           for (; i < children.length; i++) {
             const status = next(children[i]);
             state.index = i;
@@ -219,10 +239,12 @@
       }
     }
     const stack = [...(cmd.stack || []), target.id];
+    cmd.trace?.('call', target, { caller: caller.id, values: new Map(values) });
     let r;
     switch (B.chartType(target)) {
       case 'rules': {
         const decision = B.decide(d, target.id, values, cmd);
+        cmd.trace?.('rules', target, { decision });
         if (decision.error) return stop(decision.error);
         for (const match of decision.results)
           for (const v of match.outputs) if (v.inputId && v.value !== undefined) values.set(v.inputId, v.value);
@@ -239,6 +261,10 @@
         break;
       case 'state': {
         if (!target.initialId) return stop('子行为缺少初始状态');
+        if (cmd.runState) {
+          r = cmd.runState(target, values, prev, stack);
+          break;
+        }
         const sc = B.scene(d, target.id);
         let frame = prev?.frame || B.begin(sc, { values, stack });
         let state = sc.stateMap.get(frame.at);
@@ -246,6 +272,7 @@
           frame = B.tick(sc, frame, { ...cmd, values, stack });
           state = sc.stateMap.get(frame.at);
         }
+        cmd.trace?.('nested', target, { entry: frame.log.at(-1), pending: frame.pending });
         r = {
           status: frame.pending ? 'unknown' : state?.final ? 'success' : 'running',
           reason: frame.pending?.question,
@@ -265,6 +292,12 @@
         const a = args.find((a) => a.portId === p.id);
         if (a?.inputId && r.values.has(p.inputId)) writes.set(a.inputId, r.values.get(p.inputId));
       }
+    cmd.trace?.('return', target, {
+      caller: caller.id,
+      result: r.result || r.status,
+      writes,
+      values: new Map(r.values)
+    });
     return { ...r, writes, result: r.result || r.status };
   }
   Object.assign(B, { invoke, tickTree, statuses });

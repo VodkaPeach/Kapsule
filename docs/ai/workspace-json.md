@@ -18,7 +18,7 @@
 | 成长记录和验证 | [走查起点与方案](examples/minimal.walk.progression.json) | [按原步骤验证](examples/minimal.case.progression.json) | [沉船示例的逐级修改](examples/delta.edits.progression.json) |
 | 数值表与曲线 | [单列水深](examples/tables-minimal.economy.json) | [水深与装备](examples/tables-full.economy.json) | [调整耗氧与回收率](examples/tables-delta.economy.json) |
 | 数值推演 | [潜水耗氧](examples/minimal.economy.json) | [沉船打捞](examples/full.economy.json) | [改变成本和回收率](examples/delta.economy.json) |
-| 状态与行为 | [听见异响](examples/minimal.behavior.json) | [巡游鱼警戒巡逻](examples/full.behavior.json)、[多图组合](examples/combination.behavior.json)、[两种巡游鱼](examples/advanced.behavior.json) | [调整调查时间与听觉范围](examples/delta.behavior.json) |
+| 状态与行为 | [听见异响](examples/minimal.behavior.json) | [巡游鱼警戒巡逻](examples/full.behavior.json)、[多图组合](examples/combination.behavior.json)、[两种巡游鱼](examples/advanced.behavior.json)、[独立推演](examples/lab.behavior.json) | [调整调查时间与听觉范围](examples/delta.behavior.json) |
 | 关卡设计 | [码头一只巡游鱼](examples/minimal.level.json) | [两层沉船打捞](examples/full.level.json) | [只调整一只巡游鱼](examples/delta.level.json) |
 | 区域与批量布置 | [码头通路](examples/minimal.structure.level.json) | [沉船通路与组合模板](examples/full.level.json) | [局部移速与通行成本](examples/delta.structure.level.json) |
 | 感知、巡逻与生成 | [栈桥哨兵](examples/minimal.dynamics.level.json) | [交替巡逻与货舱补给](examples/full.level.json) | [快进、视野和数量](examples/delta.dynamics.level.json) |

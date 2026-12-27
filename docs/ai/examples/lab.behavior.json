@@ -1,0 +1,2334 @@
+{
+  "behaviorPlans": [
+    {
+      "id": "watch",
+      "name": "普通型巡游鱼",
+      "mainId": "main",
+      "notes": "靠近沉船的声源会引起调查。"
+    },
+    {
+      "id": "shy-watch",
+      "name": "胆小型巡游鱼",
+      "mainId": "shy-main",
+      "notes": "靠近沉船的声源会引起调查。",
+      "baseId": "watch",
+      "ownFields": [
+        "name"
+      ]
+    },
+    {
+      "id": "dive",
+      "name": "游泳",
+      "mainId": "dive-chart",
+      "priority": 50,
+      "interrupt": "pause"
+    },
+    {
+      "id": "lamp",
+      "name": "照明",
+      "mainId": "lamp-chart",
+      "priority": 50,
+      "interrupt": "pause"
+    },
+    {
+      "id": "open",
+      "name": "开箱",
+      "mainId": "open-chart",
+      "priority": 50,
+      "interrupt": "cancel"
+    }
+  ],
+  "machines": [
+    {
+      "id": "main",
+      "name": "沉船外巡逻",
+      "planId": "watch",
+      "initialId": "patrol"
+    },
+    {
+      "id": "search-tree",
+      "kind": "tree",
+      "planId": "watch",
+      "order": 1,
+      "name": "搜索附近"
+    },
+    {
+      "id": "noise-rules",
+      "kind": "rules",
+      "planId": "watch",
+      "order": 2,
+      "name": "是否调查",
+      "policy": "first"
+    },
+    {
+      "id": "door-rules",
+      "kind": "rules",
+      "planId": "watch",
+      "order": 3,
+      "name": "水密门通行",
+      "policy": "first"
+    },
+    {
+      "id": "door-time",
+      "kind": "sequence",
+      "planId": "watch",
+      "order": 4,
+      "name": "警报与关门",
+      "timing": "exact"
+    },
+    {
+      "id": "focus",
+      "planId": "watch",
+      "order": 5,
+      "name": "调查过程",
+      "initialId": "approach"
+    },
+    {
+      "id": "shy-main",
+      "name": "沉船外巡逻",
+      "planId": "shy-watch",
+      "initialId": "shy-patrol",
+      "baseId": "main"
+    },
+    {
+      "id": "shy-search-tree",
+      "kind": "tree",
+      "planId": "shy-watch",
+      "order": 1,
+      "name": "搜索附近",
+      "baseId": "search-tree"
+    },
+    {
+      "id": "shy-noise-rules",
+      "kind": "rules",
+      "planId": "shy-watch",
+      "order": 2,
+      "name": "是否调查",
+      "policy": "first",
+      "baseId": "noise-rules"
+    },
+    {
+      "id": "shy-door-rules",
+      "kind": "rules",
+      "planId": "shy-watch",
+      "order": 3,
+      "name": "水密门通行",
+      "policy": "first",
+      "baseId": "door-rules"
+    },
+    {
+      "id": "shy-door-time",
+      "kind": "sequence",
+      "planId": "shy-watch",
+      "order": 4,
+      "name": "警报与关门",
+      "timing": "exact",
+      "baseId": "door-time"
+    },
+    {
+      "id": "shy-focus",
+      "planId": "shy-watch",
+      "order": 5,
+      "name": "调查过程",
+      "initialId": "shy-approach",
+      "baseId": "focus"
+    },
+    {
+      "id": "dive-chart",
+      "planId": "dive",
+      "name": "游泳",
+      "initialId": "dive-active"
+    },
+    {
+      "id": "lamp-chart",
+      "planId": "lamp",
+      "name": "照明",
+      "initialId": "lamp-active"
+    },
+    {
+      "id": "open-chart",
+      "planId": "open",
+      "name": "开箱",
+      "initialId": "open-active"
+    }
+  ],
+  "behaviorInputs": [
+    {
+      "id": "heard",
+      "name": "听见异响",
+      "planId": "watch",
+      "kind": "event",
+      "capsuleId": "bait"
+    },
+    {
+      "id": "seen",
+      "name": "发现玩家",
+      "planId": "watch",
+      "kind": "event",
+      "capsuleId": "diver",
+      "topic": "found"
+    },
+    {
+      "id": "lost",
+      "name": "失去目标",
+      "planId": "watch",
+      "kind": "event",
+      "topic": "lost"
+    },
+    {
+      "id": "arrived",
+      "name": "到达路线",
+      "planId": "watch",
+      "kind": "event"
+    },
+    {
+      "id": "distance",
+      "name": "声源距离（米）",
+      "planId": "watch",
+      "kind": "number",
+      "value": 6
+    },
+    {
+      "id": "limit",
+      "name": "听觉范围（米）",
+      "planId": "watch",
+      "kind": "number",
+      "value": 10
+    },
+    {
+      "id": "power",
+      "planId": "watch",
+      "kind": "flag",
+      "name": "已供电",
+      "value": true
+    },
+    {
+      "id": "unlocked",
+      "planId": "watch",
+      "kind": "flag",
+      "name": "已解锁",
+      "value": false
+    },
+    {
+      "id": "alert",
+      "planId": "watch",
+      "kind": "event",
+      "name": "警报"
+    },
+    {
+      "id": "shut",
+      "planId": "watch",
+      "kind": "event",
+      "name": "关门"
+    },
+    {
+      "id": "near",
+      "planId": "watch",
+      "kind": "event",
+      "name": "到达声源"
+    },
+    {
+      "id": "allow",
+      "planId": "watch",
+      "kind": "flag",
+      "name": "需要调查",
+      "value": false
+    },
+    {
+      "id": "pursue",
+      "planId": "watch",
+      "name": "追踪时长",
+      "order": 13,
+      "kind": "time",
+      "value": 8,
+      "unit": "秒",
+      "scope": "parameter"
+    },
+    {
+      "id": "speed",
+      "planId": "watch",
+      "name": "游速",
+      "order": 14,
+      "kind": "number",
+      "scope": "attribute",
+      "capsuleId": "fish",
+      "attrKey": "游速",
+      "value": 2.5,
+      "unit": "米/秒"
+    },
+    {
+      "id": "alert-value",
+      "planId": "watch",
+      "name": "警戒程度",
+      "order": 15,
+      "kind": "number",
+      "scope": "shared",
+      "sharedKey": "警戒程度",
+      "value": 0
+    },
+    {
+      "id": "investigations",
+      "planId": "watch",
+      "name": "调查次数",
+      "order": 16,
+      "kind": "integer",
+      "scope": "local",
+      "value": 0
+    },
+    {
+      "id": "report",
+      "planId": "watch",
+      "name": "同伴报告",
+      "order": 17,
+      "kind": "event",
+      "topic": "report"
+    },
+    {
+      "id": "shy-heard",
+      "name": "听见异响",
+      "planId": "shy-watch",
+      "kind": "event",
+      "capsuleId": "bait",
+      "baseId": "heard"
+    },
+    {
+      "id": "shy-seen",
+      "name": "发现玩家",
+      "planId": "shy-watch",
+      "kind": "event",
+      "capsuleId": "diver",
+      "topic": "found",
+      "baseId": "seen"
+    },
+    {
+      "id": "shy-lost",
+      "name": "失去目标",
+      "planId": "shy-watch",
+      "kind": "event",
+      "topic": "lost",
+      "baseId": "lost"
+    },
+    {
+      "id": "shy-arrived",
+      "name": "到达路线",
+      "planId": "shy-watch",
+      "kind": "event",
+      "baseId": "arrived"
+    },
+    {
+      "id": "shy-distance",
+      "name": "声源距离（米）",
+      "planId": "shy-watch",
+      "kind": "number",
+      "value": 6,
+      "baseId": "distance"
+    },
+    {
+      "id": "shy-limit",
+      "name": "听觉范围（米）",
+      "planId": "shy-watch",
+      "kind": "number",
+      "value": 10,
+      "baseId": "limit"
+    },
+    {
+      "id": "shy-power",
+      "planId": "shy-watch",
+      "kind": "flag",
+      "name": "已供电",
+      "value": true,
+      "baseId": "power"
+    },
+    {
+      "id": "shy-unlocked",
+      "planId": "shy-watch",
+      "kind": "flag",
+      "name": "已解锁",
+      "value": false,
+      "baseId": "unlocked"
+    },
+    {
+      "id": "shy-alert",
+      "planId": "shy-watch",
+      "kind": "event",
+      "name": "警报",
+      "baseId": "alert"
+    },
+    {
+      "id": "shy-shut",
+      "planId": "shy-watch",
+      "kind": "event",
+      "name": "关门",
+      "baseId": "shut"
+    },
+    {
+      "id": "shy-near",
+      "planId": "shy-watch",
+      "kind": "event",
+      "name": "到达声源",
+      "baseId": "near"
+    },
+    {
+      "id": "shy-allow",
+      "planId": "shy-watch",
+      "kind": "flag",
+      "name": "需要调查",
+      "value": false,
+      "baseId": "allow"
+    },
+    {
+      "id": "shy-pursue",
+      "planId": "shy-watch",
+      "name": "追踪时长",
+      "order": 13,
+      "kind": "time",
+      "value": 2,
+      "unit": "秒",
+      "scope": "parameter",
+      "baseId": "pursue",
+      "ownFields": [
+        "value"
+      ]
+    },
+    {
+      "id": "shy-speed",
+      "planId": "shy-watch",
+      "name": "游速",
+      "order": 14,
+      "kind": "number",
+      "scope": "attribute",
+      "capsuleId": "fish",
+      "attrKey": "游速",
+      "value": 2.5,
+      "unit": "米/秒",
+      "baseId": "speed"
+    },
+    {
+      "id": "shy-alert-value",
+      "planId": "shy-watch",
+      "name": "警戒程度",
+      "order": 15,
+      "kind": "number",
+      "scope": "shared",
+      "sharedKey": "警戒程度",
+      "value": 0,
+      "baseId": "alert-value"
+    },
+    {
+      "id": "shy-investigations",
+      "planId": "shy-watch",
+      "name": "调查次数",
+      "order": 16,
+      "kind": "integer",
+      "scope": "local",
+      "value": 0,
+      "baseId": "investigations"
+    },
+    {
+      "id": "shy-report",
+      "planId": "shy-watch",
+      "name": "同伴报告",
+      "order": 17,
+      "kind": "event",
+      "topic": "report",
+      "baseId": "report"
+    }
+  ],
+  "states": [
+    {
+      "id": "patrol",
+      "machineId": "main",
+      "name": "巡逻",
+      "x": 0,
+      "y": 0,
+      "description": "沿沉船外侧巡游。"
+    },
+    {
+      "id": "investigate",
+      "machineId": "main",
+      "name": "调查",
+      "x": 325,
+      "y": 0,
+      "description": "在声源附近停留 3 秒。",
+      "linkId": "focus",
+      "child": true,
+      "history": "deep"
+    },
+    {
+      "id": "chase",
+      "machineId": "main",
+      "name": "追踪",
+      "x": 650,
+      "y": 0,
+      "description": "持续跟随目标。"
+    },
+    {
+      "id": "search",
+      "machineId": "main",
+      "name": "搜索",
+      "x": 650,
+      "y": 245,
+      "description": "搜索最后看到玩家的位置。"
+    },
+    {
+      "id": "back",
+      "machineId": "main",
+      "name": "返回",
+      "x": 325,
+      "y": 245,
+      "description": "回到最近的路线点。",
+      "capsuleId": "door"
+    },
+    {
+      "id": "approach",
+      "name": "靠近声源",
+      "machineId": "focus",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "listen-here",
+      "name": "仔细聆听",
+      "machineId": "focus",
+      "x": 330,
+      "y": 0,
+      "final": true,
+      "result": "已到达"
+    },
+    {
+      "id": "shy-patrol",
+      "machineId": "shy-main",
+      "name": "巡逻",
+      "x": 0,
+      "y": 0,
+      "description": "沿沉船外侧巡游。",
+      "baseId": "patrol"
+    },
+    {
+      "id": "shy-investigate",
+      "machineId": "shy-main",
+      "name": "调查",
+      "x": 325,
+      "y": 0,
+      "description": "在声源附近停留 3 秒。",
+      "linkId": "shy-focus",
+      "child": true,
+      "history": "deep",
+      "baseId": "investigate"
+    },
+    {
+      "id": "shy-chase",
+      "machineId": "shy-main",
+      "name": "追踪",
+      "x": 650,
+      "y": 0,
+      "description": "持续跟随目标。",
+      "baseId": "chase"
+    },
+    {
+      "id": "shy-search",
+      "machineId": "shy-main",
+      "name": "搜索",
+      "x": 650,
+      "y": 245,
+      "description": "搜索最后看到玩家的位置。",
+      "baseId": "search"
+    },
+    {
+      "id": "shy-back",
+      "machineId": "shy-main",
+      "name": "返回",
+      "x": 325,
+      "y": 245,
+      "description": "回到最近的路线点。",
+      "capsuleId": "door",
+      "baseId": "back"
+    },
+    {
+      "id": "shy-approach",
+      "name": "靠近声源",
+      "machineId": "shy-focus",
+      "x": 0,
+      "y": 0,
+      "baseId": "approach"
+    },
+    {
+      "id": "shy-listen-here",
+      "name": "仔细聆听",
+      "machineId": "shy-focus",
+      "x": 330,
+      "y": 0,
+      "final": true,
+      "result": "已到达",
+      "baseId": "listen-here"
+    },
+    {
+      "id": "flee",
+      "machineId": "shy-main",
+      "name": "逃离",
+      "x": 960,
+      "y": 0,
+      "description": "先逃离，3 秒后返回。收到群体警报时改为追踪。"
+    },
+    {
+      "id": "dive-active",
+      "name": "游泳",
+      "machineId": "dive-chart",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "lamp-active",
+      "name": "照明",
+      "machineId": "lamp-chart",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "open-active",
+      "name": "开箱",
+      "machineId": "open-chart",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "transitions": [
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 1,
+      "condition": "group",
+      "id": "investigate-noise",
+      "from": "patrol",
+      "to": "investigate",
+      "eventId": "heard",
+      "ruleId": "audible"
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 90,
+      "order": 2,
+      "condition": "always",
+      "id": "spot",
+      "from": "investigate",
+      "to": "chase",
+      "eventId": "seen"
+    },
+    {
+      "machineId": "main",
+      "trigger": "timeout",
+      "priority": 30,
+      "order": 3,
+      "condition": "always",
+      "id": "timeout",
+      "from": "investigate",
+      "to": "back",
+      "seconds": 3
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 4,
+      "condition": "always",
+      "id": "lose",
+      "from": "chase",
+      "to": "search",
+      "eventId": "lost"
+    },
+    {
+      "machineId": "main",
+      "trigger": "timeout",
+      "priority": 50,
+      "order": 5,
+      "condition": "always",
+      "id": "return-home",
+      "from": "search",
+      "to": "back",
+      "seconds": 4
+    },
+    {
+      "machineId": "main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 6,
+      "condition": "always",
+      "id": "resume",
+      "from": "back",
+      "to": "patrol",
+      "eventId": "arrived",
+      "bends": [
+        [
+          92,
+          290
+        ]
+      ]
+    },
+    {
+      "id": "to-listen",
+      "machineId": "focus",
+      "from": "approach",
+      "to": "listen-here",
+      "eventId": "near",
+      "trigger": "event"
+    },
+    {
+      "machineId": "shy-main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 1,
+      "condition": "group",
+      "id": "shy-investigate-noise",
+      "from": "shy-patrol",
+      "to": "shy-investigate",
+      "eventId": "shy-heard",
+      "ruleId": "shy-audible",
+      "baseId": "investigate-noise"
+    },
+    {
+      "machineId": "shy-main",
+      "trigger": "event",
+      "priority": 90,
+      "order": 2,
+      "condition": "always",
+      "id": "shy-spot",
+      "from": "shy-investigate",
+      "to": "flee",
+      "eventId": "shy-seen",
+      "baseId": "spot",
+      "ownFields": [
+        "to"
+      ]
+    },
+    {
+      "machineId": "shy-main",
+      "trigger": "timeout",
+      "priority": 30,
+      "order": 3,
+      "condition": "always",
+      "id": "shy-timeout",
+      "from": "shy-investigate",
+      "to": "shy-back",
+      "seconds": 3,
+      "baseId": "timeout"
+    },
+    {
+      "machineId": "shy-main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 4,
+      "condition": "always",
+      "id": "shy-lose",
+      "from": "shy-chase",
+      "to": "shy-search",
+      "eventId": "shy-lost",
+      "baseId": "lose"
+    },
+    {
+      "machineId": "shy-main",
+      "trigger": "timeout",
+      "priority": 50,
+      "order": 5,
+      "condition": "always",
+      "id": "shy-return-home",
+      "from": "shy-search",
+      "to": "shy-back",
+      "seconds": 4,
+      "baseId": "return-home"
+    },
+    {
+      "machineId": "shy-main",
+      "trigger": "event",
+      "priority": 50,
+      "order": 6,
+      "condition": "always",
+      "id": "shy-resume",
+      "from": "shy-back",
+      "to": "shy-patrol",
+      "eventId": "shy-arrived",
+      "bends": [
+        [
+          92,
+          290
+        ]
+      ],
+      "baseId": "resume"
+    },
+    {
+      "id": "shy-to-listen",
+      "machineId": "shy-focus",
+      "from": "shy-approach",
+      "to": "shy-listen-here",
+      "eventId": "shy-near",
+      "trigger": "event",
+      "baseId": "to-listen"
+    },
+    {
+      "id": "flee-turn",
+      "machineId": "shy-main",
+      "from": "flee",
+      "to": "shy-chase",
+      "eventId": "shy-alert",
+      "priority": 80
+    },
+    {
+      "id": "flee-home",
+      "machineId": "shy-main",
+      "from": "flee",
+      "to": "shy-back",
+      "trigger": "timeout",
+      "seconds": 3
+    }
+  ],
+  "behaviorSteps": [
+    {
+      "id": "patrol-act",
+      "stateId": "patrol",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "swim"
+    },
+    {
+      "id": "investigate-act",
+      "stateId": "investigate",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "listen"
+    },
+    {
+      "id": "chase-act",
+      "stateId": "chase",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "follow"
+    },
+    {
+      "id": "search-act",
+      "stateId": "search",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "seek"
+    },
+    {
+      "id": "back-act",
+      "stateId": "back",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "return"
+    },
+    {
+      "id": "start-tree",
+      "stateId": "search",
+      "when": "during",
+      "kind": "call",
+      "targetId": "search-tree",
+      "order": 2
+    },
+    {
+      "id": "count-investigate",
+      "when": "enter",
+      "stateId": "investigate",
+      "kind": "increase",
+      "inputId": "investigations",
+      "amount": 1,
+      "order": 1
+    },
+    {
+      "id": "shy-patrol-act",
+      "stateId": "shy-patrol",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "swim",
+      "baseId": "patrol-act"
+    },
+    {
+      "id": "shy-investigate-act",
+      "stateId": "shy-investigate",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "listen",
+      "baseId": "investigate-act"
+    },
+    {
+      "id": "shy-chase-act",
+      "stateId": "shy-chase",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "follow",
+      "baseId": "chase-act"
+    },
+    {
+      "id": "shy-search-act",
+      "stateId": "shy-search",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "seek",
+      "baseId": "search-act"
+    },
+    {
+      "id": "shy-back-act",
+      "stateId": "shy-back",
+      "when": "during",
+      "kind": "describe",
+      "order": 1,
+      "capsuleId": "return",
+      "baseId": "back-act"
+    },
+    {
+      "id": "shy-start-tree",
+      "stateId": "shy-search",
+      "when": "during",
+      "kind": "call",
+      "targetId": "shy-search-tree",
+      "order": 2,
+      "baseId": "start-tree"
+    },
+    {
+      "id": "shy-count-investigate",
+      "when": "enter",
+      "stateId": "shy-investigate",
+      "kind": "increase",
+      "inputId": "shy-investigations",
+      "amount": 1,
+      "order": 1,
+      "baseId": "count-investigate"
+    }
+  ],
+  "behaviorBindings": [
+    {
+      "id": "fish-watch",
+      "planId": "watch",
+      "capsuleId": "fish",
+      "primary": true,
+      "combination": "choice",
+      "slot": "警戒",
+      "enabled": true
+    },
+    {
+      "id": "fish-shy",
+      "planId": "shy-watch",
+      "capsuleId": "fish",
+      "combination": "choice",
+      "slot": "警戒"
+    },
+    {
+      "id": "dive-link",
+      "planId": "dive",
+      "capsuleId": "diver",
+      "combination": "parallel",
+      "primary": true,
+      "enabled": true
+    },
+    {
+      "id": "lamp-link",
+      "planId": "lamp",
+      "capsuleId": "diver",
+      "combination": "parallel",
+      "primary": false,
+      "enabled": true
+    },
+    {
+      "id": "open-link",
+      "planId": "open",
+      "capsuleId": "diver",
+      "combination": "parallel",
+      "primary": false,
+      "enabled": true
+    }
+  ],
+  "behaviorNodes": [
+    {
+      "machineId": "search-tree",
+      "order": 1,
+      "id": "search-root",
+      "name": "选择搜索方向",
+      "nodeType": "selector"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 2,
+      "id": "towards",
+      "name": "核对声源",
+      "parentId": "search-root",
+      "nodeType": "sequence"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 3,
+      "id": "check-noise",
+      "name": "判断距离",
+      "parentId": "towards",
+      "nodeType": "call",
+      "targetId": "noise-rules"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 4,
+      "id": "check-allow",
+      "name": "需要调查",
+      "parentId": "towards",
+      "nodeType": "condition",
+      "inputId": "allow",
+      "op": "eq",
+      "literal": true
+    },
+    {
+      "machineId": "search-tree",
+      "order": 5,
+      "id": "close-by",
+      "name": "沿声源搜索",
+      "parentId": "towards",
+      "nodeType": "action",
+      "capsuleId": "seek",
+      "result": "成功搜索"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 6,
+      "id": "follow-route",
+      "name": "沿路线返回",
+      "parentId": "search-root",
+      "nodeType": "action",
+      "capsuleId": "return",
+      "result": "继续巡逻"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 1,
+      "id": "shy-search-root",
+      "name": "选择搜索方向",
+      "nodeType": "selector",
+      "baseId": "search-root"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 2,
+      "id": "shy-towards",
+      "name": "核对声源",
+      "parentId": "shy-search-root",
+      "nodeType": "sequence",
+      "baseId": "towards"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 3,
+      "id": "shy-check-noise",
+      "name": "判断距离",
+      "parentId": "shy-towards",
+      "nodeType": "call",
+      "targetId": "shy-noise-rules",
+      "baseId": "check-noise"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 4,
+      "id": "shy-check-allow",
+      "name": "需要调查",
+      "parentId": "shy-towards",
+      "nodeType": "condition",
+      "inputId": "shy-allow",
+      "op": "eq",
+      "literal": true,
+      "baseId": "check-allow"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 5,
+      "id": "shy-close-by",
+      "name": "沿声源搜索",
+      "parentId": "shy-towards",
+      "nodeType": "action",
+      "capsuleId": "seek",
+      "result": "成功搜索",
+      "baseId": "close-by"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 6,
+      "id": "shy-follow-route",
+      "name": "沿路线返回",
+      "parentId": "shy-search-root",
+      "nodeType": "action",
+      "capsuleId": "return",
+      "result": "继续巡逻",
+      "baseId": "follow-route"
+    }
+  ],
+  "behaviorColumns": [
+    {
+      "machineId": "noise-rules",
+      "order": 1,
+      "id": "noise-dist",
+      "name": "距离",
+      "role": "in",
+      "itemType": "number",
+      "inputId": "distance"
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 2,
+      "id": "invest",
+      "name": "调查",
+      "role": "out",
+      "itemType": "flag",
+      "inputId": "allow"
+    },
+    {
+      "machineId": "door-rules",
+      "order": 1,
+      "id": "powered",
+      "name": "已供电",
+      "role": "in",
+      "itemType": "flag",
+      "inputId": "power"
+    },
+    {
+      "machineId": "door-rules",
+      "order": 2,
+      "id": "opened",
+      "name": "已解锁",
+      "role": "in",
+      "itemType": "flag",
+      "inputId": "unlocked"
+    },
+    {
+      "machineId": "door-rules",
+      "order": 3,
+      "id": "response",
+      "name": "处理结果",
+      "role": "out",
+      "itemType": "text"
+    },
+    {
+      "machineId": "shy-noise-rules",
+      "order": 1,
+      "id": "shy-noise-dist",
+      "name": "距离",
+      "role": "in",
+      "itemType": "number",
+      "inputId": "shy-distance",
+      "baseId": "noise-dist"
+    },
+    {
+      "machineId": "shy-noise-rules",
+      "order": 2,
+      "id": "shy-invest",
+      "name": "调查",
+      "role": "out",
+      "itemType": "flag",
+      "inputId": "shy-allow",
+      "baseId": "invest"
+    },
+    {
+      "machineId": "shy-door-rules",
+      "order": 1,
+      "id": "shy-powered",
+      "name": "已供电",
+      "role": "in",
+      "itemType": "flag",
+      "inputId": "shy-power",
+      "baseId": "powered"
+    },
+    {
+      "machineId": "shy-door-rules",
+      "order": 2,
+      "id": "shy-opened",
+      "name": "已解锁",
+      "role": "in",
+      "itemType": "flag",
+      "inputId": "shy-unlocked",
+      "baseId": "opened"
+    },
+    {
+      "machineId": "shy-door-rules",
+      "order": 3,
+      "id": "shy-response",
+      "name": "处理结果",
+      "role": "out",
+      "itemType": "text",
+      "baseId": "response"
+    }
+  ],
+  "behaviorRows": [
+    {
+      "machineId": "noise-rules",
+      "order": 1,
+      "id": "inside",
+      "name": "范围内"
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 2,
+      "id": "outside",
+      "name": "忽略",
+      "fallback": true
+    },
+    {
+      "machineId": "door-rules",
+      "order": 1,
+      "id": "pass",
+      "name": "允许通行",
+      "priority": 80
+    },
+    {
+      "machineId": "door-rules",
+      "order": 2,
+      "id": "deny",
+      "name": "等待解锁",
+      "priority": 40
+    },
+    {
+      "machineId": "door-rules",
+      "order": 3,
+      "id": "offline",
+      "name": "断电",
+      "fallback": true
+    },
+    {
+      "machineId": "shy-noise-rules",
+      "order": 1,
+      "id": "shy-inside",
+      "name": "范围内",
+      "baseId": "inside"
+    },
+    {
+      "machineId": "shy-noise-rules",
+      "order": 2,
+      "id": "shy-outside",
+      "name": "忽略",
+      "fallback": true,
+      "baseId": "outside"
+    },
+    {
+      "machineId": "shy-door-rules",
+      "order": 1,
+      "id": "shy-pass",
+      "name": "允许通行",
+      "priority": 80,
+      "baseId": "pass"
+    },
+    {
+      "machineId": "shy-door-rules",
+      "order": 2,
+      "id": "shy-deny",
+      "name": "等待解锁",
+      "priority": 40,
+      "baseId": "deny"
+    },
+    {
+      "machineId": "shy-door-rules",
+      "order": 3,
+      "id": "shy-offline",
+      "name": "断电",
+      "fallback": true,
+      "baseId": "offline"
+    }
+  ],
+  "behaviorCells": [
+    {
+      "id": "inside-noise-dist",
+      "machineId": "noise-rules",
+      "rowId": "inside",
+      "columnId": "noise-dist",
+      "test": "formula",
+      "formula": "[距离] <= [听觉范围（米）]"
+    },
+    {
+      "id": "inside-invest",
+      "machineId": "noise-rules",
+      "rowId": "inside",
+      "columnId": "invest",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "outside-invest",
+      "machineId": "noise-rules",
+      "rowId": "outside",
+      "columnId": "invest",
+      "literal": false,
+      "test": "eq"
+    },
+    {
+      "id": "pass-powered",
+      "machineId": "door-rules",
+      "rowId": "pass",
+      "columnId": "powered",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "pass-opened",
+      "machineId": "door-rules",
+      "rowId": "pass",
+      "columnId": "opened",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "pass-response",
+      "machineId": "door-rules",
+      "rowId": "pass",
+      "columnId": "response",
+      "literal": "开门",
+      "test": "eq"
+    },
+    {
+      "id": "deny-powered",
+      "machineId": "door-rules",
+      "rowId": "deny",
+      "columnId": "powered",
+      "literal": true,
+      "test": "eq"
+    },
+    {
+      "id": "deny-opened",
+      "machineId": "door-rules",
+      "rowId": "deny",
+      "columnId": "opened",
+      "literal": false,
+      "test": "eq"
+    },
+    {
+      "id": "deny-response",
+      "machineId": "door-rules",
+      "rowId": "deny",
+      "columnId": "response",
+      "literal": "保持锁定",
+      "test": "eq"
+    },
+    {
+      "id": "offline-response",
+      "machineId": "door-rules",
+      "rowId": "offline",
+      "columnId": "response",
+      "literal": "保持关闭",
+      "test": "eq"
+    },
+    {
+      "id": "shy-inside-noise-dist",
+      "machineId": "shy-noise-rules",
+      "rowId": "shy-inside",
+      "columnId": "shy-noise-dist",
+      "test": "formula",
+      "formula": "[距离] <= [听觉范围（米）]",
+      "baseId": "inside-noise-dist"
+    },
+    {
+      "id": "shy-inside-invest",
+      "machineId": "shy-noise-rules",
+      "rowId": "shy-inside",
+      "columnId": "shy-invest",
+      "literal": true,
+      "test": "eq",
+      "baseId": "inside-invest"
+    },
+    {
+      "id": "shy-outside-invest",
+      "machineId": "shy-noise-rules",
+      "rowId": "shy-outside",
+      "columnId": "shy-invest",
+      "literal": false,
+      "test": "eq",
+      "baseId": "outside-invest"
+    },
+    {
+      "id": "shy-pass-powered",
+      "machineId": "shy-door-rules",
+      "rowId": "shy-pass",
+      "columnId": "shy-powered",
+      "literal": true,
+      "test": "eq",
+      "baseId": "pass-powered"
+    },
+    {
+      "id": "shy-pass-opened",
+      "machineId": "shy-door-rules",
+      "rowId": "shy-pass",
+      "columnId": "shy-opened",
+      "literal": true,
+      "test": "eq",
+      "baseId": "pass-opened"
+    },
+    {
+      "id": "shy-pass-response",
+      "machineId": "shy-door-rules",
+      "rowId": "shy-pass",
+      "columnId": "shy-response",
+      "literal": "开门",
+      "test": "eq",
+      "baseId": "pass-response"
+    },
+    {
+      "id": "shy-deny-powered",
+      "machineId": "shy-door-rules",
+      "rowId": "shy-deny",
+      "columnId": "shy-powered",
+      "literal": true,
+      "test": "eq",
+      "baseId": "deny-powered"
+    },
+    {
+      "id": "shy-deny-opened",
+      "machineId": "shy-door-rules",
+      "rowId": "shy-deny",
+      "columnId": "shy-opened",
+      "literal": false,
+      "test": "eq",
+      "baseId": "deny-opened"
+    },
+    {
+      "id": "shy-deny-response",
+      "machineId": "shy-door-rules",
+      "rowId": "shy-deny",
+      "columnId": "shy-response",
+      "literal": "保持锁定",
+      "test": "eq",
+      "baseId": "deny-response"
+    },
+    {
+      "id": "shy-offline-response",
+      "machineId": "shy-door-rules",
+      "rowId": "shy-offline",
+      "columnId": "shy-response",
+      "literal": "保持关闭",
+      "test": "eq",
+      "baseId": "offline-response"
+    }
+  ],
+  "behaviorActors": [
+    {
+      "machineId": "door-time",
+      "order": 1,
+      "id": "alarm",
+      "name": "警报器"
+    },
+    {
+      "machineId": "door-time",
+      "order": 2,
+      "id": "door-actor",
+      "name": "水密门",
+      "capsuleId": "door"
+    },
+    {
+      "machineId": "door-time",
+      "order": 3,
+      "id": "diver-actor",
+      "name": "潜水员",
+      "capsuleId": "diver"
+    },
+    {
+      "machineId": "shy-door-time",
+      "order": 1,
+      "id": "shy-alarm",
+      "name": "警报器",
+      "baseId": "alarm"
+    },
+    {
+      "machineId": "shy-door-time",
+      "order": 2,
+      "id": "shy-door-actor",
+      "name": "水密门",
+      "capsuleId": "door",
+      "baseId": "door-actor"
+    },
+    {
+      "machineId": "shy-door-time",
+      "order": 3,
+      "id": "shy-diver-actor",
+      "name": "潜水员",
+      "capsuleId": "diver",
+      "baseId": "diver-actor"
+    }
+  ],
+  "behaviorMessages": [
+    {
+      "machineId": "door-time",
+      "order": 1,
+      "id": "raise",
+      "name": "警报",
+      "fromId": "alarm",
+      "toId": "door-actor",
+      "kind": "message",
+      "eventId": "alert"
+    },
+    {
+      "machineId": "door-time",
+      "order": 2,
+      "id": "pause",
+      "name": "等待撤离",
+      "kind": "wait",
+      "duration": 2,
+      "fromId": "door-actor"
+    },
+    {
+      "machineId": "door-time",
+      "order": 3,
+      "id": "close",
+      "name": "关门",
+      "kind": "self",
+      "eventId": "shut",
+      "fromId": "door-actor",
+      "toId": "door-actor"
+    },
+    {
+      "machineId": "shy-door-time",
+      "order": 1,
+      "id": "shy-raise",
+      "name": "警报",
+      "fromId": "shy-alarm",
+      "toId": "shy-door-actor",
+      "kind": "message",
+      "eventId": "shy-alert",
+      "baseId": "raise"
+    },
+    {
+      "machineId": "shy-door-time",
+      "order": 2,
+      "id": "shy-pause",
+      "name": "等待撤离",
+      "kind": "wait",
+      "duration": 2,
+      "fromId": "shy-door-actor",
+      "baseId": "pause"
+    },
+    {
+      "machineId": "shy-door-time",
+      "order": 3,
+      "id": "shy-close",
+      "name": "关门",
+      "kind": "self",
+      "eventId": "shy-shut",
+      "fromId": "shy-door-actor",
+      "toId": "shy-door-actor",
+      "baseId": "close"
+    }
+  ],
+  "behaviorPorts": [
+    {
+      "machineId": "noise-rules",
+      "order": 1,
+      "id": "dist-in",
+      "name": "声源距离",
+      "inputId": "distance",
+      "role": "in",
+      "required": true
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 2,
+      "id": "limit-in",
+      "name": "听觉范围",
+      "inputId": "limit",
+      "role": "in",
+      "literal": 10
+    },
+    {
+      "machineId": "noise-rules",
+      "order": 3,
+      "id": "decision",
+      "name": "是否调查",
+      "inputId": "allow",
+      "role": "out"
+    },
+    {
+      "machineId": "shy-noise-rules",
+      "order": 1,
+      "id": "shy-dist-in",
+      "name": "声源距离",
+      "inputId": "shy-distance",
+      "role": "in",
+      "required": true,
+      "baseId": "dist-in"
+    },
+    {
+      "machineId": "shy-noise-rules",
+      "order": 2,
+      "id": "shy-limit-in",
+      "name": "听觉范围",
+      "inputId": "shy-limit",
+      "role": "in",
+      "literal": 10,
+      "baseId": "limit-in"
+    },
+    {
+      "machineId": "shy-noise-rules",
+      "order": 3,
+      "id": "shy-decision",
+      "name": "是否调查",
+      "inputId": "shy-allow",
+      "role": "out",
+      "baseId": "decision"
+    }
+  ],
+  "behaviorArgs": [
+    {
+      "machineId": "search-tree",
+      "order": 1,
+      "id": "arg-distance",
+      "portId": "dist-in",
+      "inputId": "distance",
+      "nodeId": "check-noise"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 2,
+      "id": "arg-limit",
+      "portId": "limit-in",
+      "inputId": "limit",
+      "nodeId": "check-noise"
+    },
+    {
+      "machineId": "search-tree",
+      "order": 3,
+      "id": "arg-allow",
+      "portId": "decision",
+      "inputId": "allow",
+      "nodeId": "check-noise"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 1,
+      "id": "shy-arg-distance",
+      "portId": "shy-dist-in",
+      "inputId": "shy-distance",
+      "nodeId": "shy-check-noise",
+      "baseId": "arg-distance"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 2,
+      "id": "shy-arg-limit",
+      "portId": "shy-limit-in",
+      "inputId": "shy-limit",
+      "nodeId": "shy-check-noise",
+      "baseId": "arg-limit"
+    },
+    {
+      "machineId": "shy-search-tree",
+      "order": 3,
+      "id": "shy-arg-allow",
+      "portId": "shy-decision",
+      "inputId": "shy-allow",
+      "nodeId": "shy-check-noise",
+      "baseId": "arg-allow"
+    }
+  ],
+  "behaviorEventFields": [
+    {
+      "id": "intensity",
+      "planId": "watch",
+      "name": "强度",
+      "order": 1,
+      "eventId": "heard",
+      "kind": "number",
+      "value": 1
+    },
+    {
+      "id": "noise-pos",
+      "planId": "watch",
+      "name": "声源位置",
+      "order": 2,
+      "eventId": "heard",
+      "kind": "point"
+    },
+    {
+      "id": "shy-intensity",
+      "planId": "shy-watch",
+      "name": "强度",
+      "order": 1,
+      "eventId": "shy-heard",
+      "kind": "number",
+      "value": 1,
+      "baseId": "intensity"
+    },
+    {
+      "id": "shy-noise-pos",
+      "planId": "shy-watch",
+      "name": "声源位置",
+      "order": 2,
+      "eventId": "shy-heard",
+      "kind": "point",
+      "baseId": "noise-pos"
+    }
+  ],
+  "behaviorConditions": [
+    {
+      "id": "audible",
+      "planId": "watch",
+      "name": "听见且可以调查",
+      "order": 1,
+      "operator": "all"
+    },
+    {
+      "id": "nearby",
+      "planId": "watch",
+      "name": "声源在范围内",
+      "order": 2,
+      "operator": "compare",
+      "parentId": "audible",
+      "inputId": "distance",
+      "compareId": "limit",
+      "op": "lte"
+    },
+    {
+      "id": "can-move",
+      "planId": "watch",
+      "name": "可以移动",
+      "order": 3,
+      "operator": "expr",
+      "parentId": "audible",
+      "expression": "[游速] > 0"
+    },
+    {
+      "id": "shy-audible",
+      "planId": "shy-watch",
+      "name": "听见且可以调查",
+      "order": 1,
+      "operator": "all",
+      "baseId": "audible"
+    },
+    {
+      "id": "shy-nearby",
+      "planId": "shy-watch",
+      "name": "声源在范围内",
+      "order": 2,
+      "operator": "compare",
+      "parentId": "shy-audible",
+      "inputId": "shy-distance",
+      "compareId": "shy-limit",
+      "op": "lte",
+      "baseId": "nearby"
+    },
+    {
+      "id": "shy-can-move",
+      "planId": "shy-watch",
+      "name": "可以移动",
+      "order": 3,
+      "operator": "expr",
+      "parentId": "shy-audible",
+      "expression": "[游速] > 0",
+      "baseId": "can-move"
+    }
+  ],
+  "behaviorSenses": [
+    {
+      "id": "eyes",
+      "planId": "watch",
+      "name": "发现玩家",
+      "order": 1,
+      "kind": "vision",
+      "capsuleId": "fish",
+      "rangeId": "sight",
+      "targetCapsuleId": "diver",
+      "ttl": 6,
+      "loss": 0.1,
+      "confidence": 1,
+      "eventId": "seen"
+    },
+    {
+      "id": "ears",
+      "planId": "watch",
+      "name": "听见诱饵",
+      "order": 2,
+      "kind": "sound",
+      "capsuleId": "fish",
+      "rangeId": "ear",
+      "targetCapsuleId": "bait",
+      "eventId": "heard",
+      "ttl": 5,
+      "gradual": true,
+      "levelName": "警戒程度",
+      "gain": 30,
+      "decay": 15,
+      "delay": 1,
+      "low": 0,
+      "high": 100,
+      "enter": 70,
+      "leave": 30,
+      "thresholds": "30, 70, 100"
+    },
+    {
+      "id": "shy-eyes",
+      "planId": "shy-watch",
+      "name": "发现玩家",
+      "order": 1,
+      "kind": "vision",
+      "capsuleId": "fish",
+      "rangeId": "sight",
+      "targetCapsuleId": "diver",
+      "ttl": 6,
+      "loss": 0.1,
+      "confidence": 1,
+      "eventId": "shy-seen",
+      "baseId": "eyes"
+    },
+    {
+      "id": "shy-ears",
+      "planId": "shy-watch",
+      "name": "听见诱饵",
+      "order": 2,
+      "kind": "sound",
+      "capsuleId": "fish",
+      "rangeId": "ear",
+      "targetCapsuleId": "bait",
+      "eventId": "shy-heard",
+      "ttl": 5,
+      "gradual": true,
+      "levelName": "警戒程度",
+      "gain": 30,
+      "decay": 15,
+      "delay": 1,
+      "low": 0,
+      "high": 100,
+      "enter": 70,
+      "leave": 30,
+      "thresholds": "30, 70, 100",
+      "baseId": "ears"
+    }
+  ],
+  "behaviorTargets": [
+    {
+      "id": "hunter",
+      "planId": "watch",
+      "name": "优先追踪威胁",
+      "order": 1,
+      "strategy": "score",
+      "sources": [
+        "sensed",
+        "memory",
+        "team"
+      ],
+      "weights": {
+        "距离": -1,
+        "可信度": 10
+      },
+      "hold": 2,
+      "margin": 3,
+      "pursue": 4,
+      "limit": 1
+    },
+    {
+      "id": "shy-hunter",
+      "planId": "shy-watch",
+      "name": "优先追踪威胁",
+      "order": 1,
+      "strategy": "score",
+      "sources": [
+        "sensed",
+        "memory",
+        "team"
+      ],
+      "weights": {
+        "距离": -1,
+        "可信度": 10
+      },
+      "hold": 2,
+      "margin": 3,
+      "pursue": 4,
+      "limit": 1,
+      "baseId": "hunter"
+    }
+  ],
+  "behaviorChannels": [
+    {
+      "id": "swimming",
+      "planId": "watch",
+      "name": "移动",
+      "order": 1,
+      "mode": "exclusive",
+      "interrupt": "pause",
+      "priority": 50
+    },
+    {
+      "id": "shy-swimming",
+      "planId": "shy-watch",
+      "name": "移动",
+      "order": 1,
+      "mode": "exclusive",
+      "interrupt": "pause",
+      "priority": 50,
+      "baseId": "swimming"
+    },
+    {
+      "id": "dive-channel",
+      "planId": "dive",
+      "name": "移动",
+      "mode": "exclusive"
+    },
+    {
+      "id": "lamp-channel",
+      "planId": "lamp",
+      "name": "照明",
+      "mode": "exclusive"
+    },
+    {
+      "id": "open-channel",
+      "planId": "open",
+      "name": "交互",
+      "mode": "exclusive"
+    }
+  ],
+  "behaviorTeams": [
+    {
+      "id": "school",
+      "planId": "watch",
+      "name": "沉船警戒组",
+      "order": 1,
+      "shareTargets": true,
+      "sharePosition": true,
+      "shareAlert": true,
+      "confidence": 0.65,
+      "ttl": 4
+    },
+    {
+      "id": "shy-school",
+      "planId": "shy-watch",
+      "name": "沉船警戒组",
+      "order": 1,
+      "shareTargets": true,
+      "sharePosition": true,
+      "shareAlert": true,
+      "confidence": 0.65,
+      "ttl": 4,
+      "baseId": "school"
+    }
+  ],
+  "behaviorRandoms": [
+    {
+      "id": "direction",
+      "planId": "watch",
+      "name": "搜索方向",
+      "order": 1,
+      "mode": "bag",
+      "repeat": false,
+      "cooldown": 1
+    },
+    {
+      "id": "shy-direction",
+      "planId": "shy-watch",
+      "name": "搜索方向",
+      "order": 1,
+      "mode": "bag",
+      "repeat": false,
+      "cooldown": 1,
+      "baseId": "direction"
+    }
+  ],
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "behavior",
+  "source": "kapsule-behavior-lab",
+  "name": "沉船打捞 · 异响与追踪",
+  "groups": [
+    {
+      "id": "enemy",
+      "name": "敌人",
+      "color": "#c04335"
+    },
+    {
+      "id": "parts",
+      "name": "关卡构件",
+      "color": "#506a85"
+    },
+    {
+      "id": "loot",
+      "name": "道具",
+      "fixedRole": "item",
+      "color": "#b45309"
+    },
+    {
+      "id": "actions",
+      "name": "动作",
+      "fixedRole": "action",
+      "color": "#2563eb"
+    }
+  ],
+  "items": [
+    {
+      "id": "fish",
+      "title": "巡游鱼",
+      "groupId": "enemy",
+      "attrs": [
+        {
+          "key": "游速",
+          "value": "2.5",
+          "type": "text"
+        }
+      ],
+      "appearance": {
+        "ranges": [
+          {
+            "id": "sight",
+            "name": "前方视野",
+            "shape": "sector",
+            "radius": 8,
+            "arc": 100,
+            "block": "sight"
+          },
+          {
+            "id": "ear",
+            "name": "听觉范围",
+            "shape": "circle",
+            "radius": 10,
+            "block": "none"
+          }
+        ]
+      }
+    },
+    {
+      "id": "door",
+      "title": "水密门",
+      "groupId": "parts"
+    },
+    {
+      "id": "bait",
+      "title": "声响诱饵",
+      "groupId": "loot"
+    },
+    {
+      "id": "diver",
+      "title": "潜水员"
+    },
+    {
+      "id": "swim",
+      "title": "沿路线巡游",
+      "groupId": "actions"
+    },
+    {
+      "id": "listen",
+      "title": "游向声源",
+      "groupId": "actions"
+    },
+    {
+      "id": "follow",
+      "title": "跟随目标",
+      "groupId": "actions"
+    },
+    {
+      "id": "seek",
+      "title": "搜索附近",
+      "groupId": "actions"
+    },
+    {
+      "id": "return",
+      "title": "返回路线",
+      "groupId": "actions"
+    }
+  ],
+  "behaviorScenes": [
+    {
+      "id": "sound",
+      "name": "异响之后 · 定时输入",
+      "order": 1,
+      "planId": "watch",
+      "mode": "logic",
+      "width": 32,
+      "height": 18,
+      "grid": 1,
+      "unit": "米",
+      "seed": "274",
+      "delta": 0.1
+    },
+    {
+      "id": "wreck",
+      "name": "断桅遮挡 · 空间测试",
+      "order": 2,
+      "planId": "watch",
+      "mode": "space",
+      "width": 32,
+      "height": 18,
+      "grid": 1,
+      "unit": "米",
+      "seed": "274",
+      "delta": 0.1
+    }
+  ],
+  "behaviorObjects": [
+    {
+      "id": "sound-01",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "巡游鱼 01",
+      "kind": "actor",
+      "x": 8,
+      "y": 9,
+      "order": 1,
+      "capsuleId": "fish",
+      "solutionId": "watch"
+    },
+    {
+      "id": "sound-player",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "潜水员",
+      "kind": "player",
+      "x": 13,
+      "y": 9,
+      "order": 2,
+      "capsuleId": "diver",
+      "speed": 4
+    },
+    {
+      "id": "wreck-01",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "巡游鱼 01",
+      "kind": "actor",
+      "x": 8,
+      "y": 9,
+      "order": 3,
+      "capsuleId": "fish",
+      "solutionId": "watch"
+    },
+    {
+      "id": "wreck-player",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "潜水员",
+      "kind": "player",
+      "x": 22,
+      "y": 9,
+      "order": 4,
+      "capsuleId": "diver",
+      "speed": 4
+    },
+    {
+      "id": "wreck-wall",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "断桅",
+      "kind": "wall",
+      "x": 15,
+      "y": 9,
+      "order": 5,
+      "w": 0.6,
+      "h": 5,
+      "blockSight": true,
+      "blockMove": true
+    },
+    {
+      "id": "wreck-hull",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "残骸",
+      "kind": "obstacle",
+      "x": 23,
+      "y": 4,
+      "order": 6,
+      "w": 5,
+      "h": 2,
+      "angle": 12
+    },
+    {
+      "id": "wreck-zone",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "返回点",
+      "kind": "zone",
+      "x": 5,
+      "y": 9,
+      "order": 7,
+      "w": 3,
+      "h": 4,
+      "receiverId": "wreck-01",
+      "eventId": "arrived"
+    },
+    {
+      "id": "wreck-line",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "船尾巡逻线",
+      "kind": "route",
+      "x": 7,
+      "y": 14,
+      "order": 8,
+      "points": [
+        [
+          7,
+          14
+        ],
+        [
+          20,
+          14
+        ],
+        [
+          26,
+          12
+        ],
+        [
+          20,
+          14
+        ]
+      ],
+      "loop": true
+    },
+    {
+      "id": "wreck-02",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "巡游鱼 02",
+      "kind": "actor",
+      "x": 7,
+      "y": 14,
+      "order": 9,
+      "capsuleId": "fish",
+      "solutionId": "shy-watch",
+      "routeId": "wreck-line",
+      "speed": 1.5,
+      "loop": true
+    }
+  ],
+  "behaviorSignals": [
+    {
+      "id": "sound-noise",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "听见异响",
+      "kind": "event",
+      "receiverId": "sound-01",
+      "time": 2,
+      "order": 1,
+      "eventId": "heard",
+      "payload": {
+        "强度": 2,
+        "声源位置": {
+          "x": 12,
+          "y": 8
+        }
+      }
+    },
+    {
+      "id": "sound-seen",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "发现玩家",
+      "kind": "sense",
+      "receiverId": "sound-01",
+      "time": 4,
+      "order": 2,
+      "senseId": "eyes",
+      "subjectId": "sound-player",
+      "value": true
+    },
+    {
+      "id": "sound-lost",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "失去目标",
+      "kind": "sense",
+      "receiverId": "sound-01",
+      "time": 6,
+      "order": 3,
+      "senseId": "eyes",
+      "subjectId": "sound-player",
+      "value": false
+    },
+    {
+      "id": "sound-away",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "潜水员游远",
+      "kind": "position",
+      "receiverId": "sound-player",
+      "time": 6.1,
+      "order": 4,
+      "x": 25,
+      "y": 9
+    },
+    {
+      "id": "sound-home",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "到达路线",
+      "kind": "event",
+      "receiverId": "sound-01",
+      "time": 11,
+      "order": 5,
+      "eventId": "arrived"
+    },
+    {
+      "id": "sound-preset",
+      "sceneId": "sound",
+      "planId": "watch",
+      "name": "再来一次异响",
+      "kind": "event",
+      "receiverId": "sound-01",
+      "time": 0,
+      "order": 6,
+      "eventId": "heard",
+      "preset": true,
+      "payload": {
+        "强度": 1
+      }
+    },
+    {
+      "id": "wreck-noise",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "听见异响",
+      "kind": "event",
+      "receiverId": "wreck-01",
+      "time": 2,
+      "order": 7,
+      "eventId": "heard",
+      "payload": {
+        "强度": 2,
+        "声源位置": {
+          "x": 12,
+          "y": 8
+        }
+      }
+    },
+    {
+      "id": "wreck-enter",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "游入视野",
+      "kind": "position",
+      "receiverId": "wreck-player",
+      "time": 4,
+      "order": 8,
+      "x": 13,
+      "y": 9
+    },
+    {
+      "id": "wreck-hide",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "躲到断桅后",
+      "kind": "position",
+      "receiverId": "wreck-player",
+      "time": 6,
+      "order": 9,
+      "x": 15.8,
+      "y": 9
+    },
+    {
+      "id": "wreck-preset",
+      "sceneId": "wreck",
+      "planId": "watch",
+      "name": "再来一次异响",
+      "kind": "event",
+      "receiverId": "wreck-01",
+      "time": 0,
+      "order": 10,
+      "eventId": "heard",
+      "preset": true,
+      "payload": {
+        "强度": 1
+      }
+    }
+  ]
+}

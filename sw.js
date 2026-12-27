@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v26';
+const CACHE_NAME = 'capsule-board-static-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './assets/economy-lab.css',
   './assets/behavior.css',
   './assets/behavior-charts.css',
+  './assets/behavior-lab.css',
   './assets/level-model.js',
   './assets/level-structure.js',
   './assets/level-dynamics.js',
@@ -72,11 +73,19 @@ const CORE_ASSETS = [
   './assets/behavior-targets.js',
   './assets/behavior-parallel.js',
   './assets/behavior-derive.js',
+  './assets/behavior-lab-model.js',
   './assets/behavior-versions.js',
   './assets/behavior-advanced-sample.js',
   './assets/behavior-run.js',
   './assets/behavior-checks.js',
   './assets/behavior-layout.js',
+  './assets/behavior-lab-sample.js',
+  './assets/behavior-simulation.js',
+  './assets/behavior-sim-space.js',
+  './assets/behavior-sim-channels.js',
+  './assets/behavior-sim-states.js',
+  './assets/behavior-sim-steps.js',
+  './assets/behavior-sim-calls.js',
   './assets/behavior-sample.js',
   './assets/projects.js',
   './assets/mapping.js',
@@ -258,6 +267,9 @@ const CORE_ASSETS = [
   './assets/behavior-config-ui.js',
   './assets/behavior-reuse-ui.js',
   './assets/behavior-actions-ui.js',
+  './assets/behavior-lab-forms.js',
+  './assets/behavior-lab-map.js',
+  './assets/behavior-lab-view.js',
   './assets/exchange-ai.js',
   './app.js',
   './manifest.webmanifest',

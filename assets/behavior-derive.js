@@ -147,7 +147,7 @@
   }
   function differences(before, after) {
     const list = [];
-    for (const k of inheritedKinds) {
+    for (const k of B.historyKinds) {
       const prev = B.byId(before[k] || []),
         next = B.byId(after[k] || []);
       for (const id of new Set([...prev.keys(), ...next.keys()])) {

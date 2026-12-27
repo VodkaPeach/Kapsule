@@ -109,7 +109,16 @@
       const result = { value, error };
       path.delete(row.id);
       cache.set(row.id, result);
-      evidence.push({ id: row.id, name: row.name, op, left, right, high: row.high, ...result });
+      evidence.push({
+        id: row.id,
+        name: row.name,
+        op,
+        predicate: row.op || 'eq',
+        left,
+        right,
+        high: row.high,
+        ...result
+      });
       return result;
     }
     return { ...run(root), evidence };
@@ -126,7 +135,15 @@
     const explanation = r.evidence
       ?.filter((a) => a.left != null)
       .map(
-        (a) => a.name + ' ' + B.valueText(a.left) + ' ' + (B.operators[a.op] || '') + ' ' + B.valueText(a.right)
+        (a) =>
+          a.name +
+          ' ' +
+          B.valueText(a.left) +
+          ' ' +
+          (a.op === 'range' ? '落在' : a.op === 'contains' ? '包含' : B.operators[a.predicate] || '') +
+          ' ' +
+          B.valueText(a.right) +
+          (a.op === 'range' ? ' 至 ' + B.valueText(a.high) : '')
       )
       .join('、');
     return {

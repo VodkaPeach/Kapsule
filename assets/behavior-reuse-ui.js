@@ -570,10 +570,45 @@
         form(
           '方案优先级与中断',
           num('priority', '优先级', plan.priority ?? 50, null) +
-            choose('interrupt', '被抢占时', B.interrupts, plan.interrupt || 'wait'),
+            choose('interrupt', '被抢占时', B.interrupts, plan.interrupt || 'wait') +
+            select(
+              'interruptPlanId',
+              '允许抢占的行为',
+              B.maybe(
+                e.d.behaviorPlans.filter((a) => a.id !== plan.id),
+                '不限行为'
+              ),
+              plan.interruptPlanId || ''
+            ) +
+            select(
+              'interruptEventId',
+              '允许抢占的事件',
+              B.maybe(e.chartEvents(), '不限事件'),
+              plan.interruptEventId || ''
+            ) +
+            choose('resume', '恢复方式', B.resumeModes, plan.resume || 'decide') +
+            select(
+              'resumeRuleId',
+              '恢复前检查',
+              B.maybe(
+                B.planRows(e.d, 'behaviorConditions', plan.id).filter((a) => !a.parentId),
+                '检查原目标是否有效'
+              ),
+              plan.resumeRuleId || ''
+            ) +
+            select(
+              'followId',
+              '指定后续行为',
+              B.maybe(e.d.behaviorPlans.filter((a) => a.id !== plan.id)),
+              plan.followId || ''
+            ),
           (v) => {
             e.edit((d) =>
-              Object.assign(B.find(d.behaviorPlans, plan.id), { priority: +v.priority, interrupt: v.interrupt })
+              Object.assign(B.find(d.behaviorPlans, plan.id), {
+                ...v,
+                priority: +v.priority,
+                interrupt: v.interrupt
+              })
             );
             done();
           }
@@ -659,7 +694,8 @@
       )
         return false;
       const entries = B.impact(current, p.id, next.behavior);
-      if (!entries[0]?.edits.length) return false;
+      if (!entries[0]?.edits.length || entries.every((a) => a.edits.every((c) => B.sceneKinds.includes(c.k))))
+        return false;
       if (
         entries.every(
           (a) =>

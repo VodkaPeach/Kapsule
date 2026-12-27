@@ -65,6 +65,7 @@
   }
   function ownership(index, k, r) {
     const own = [index.plan(k, r), index.chart(k, r), r.stateId, r.transitionId];
+    if (r.sceneId) own.push(r.sceneId);
     if (B.chartRows.includes(k)) own.push(r.nodeId, r.stepId, r.portId, r.rowId, r.columnId, r.parentId);
     return fingerprint(own);
   }
@@ -85,7 +86,7 @@
   const rules =
     B.generation.join('\n') +
     '\n' +
-    'behaviorPlans 是行为方案，mainId 指向主图。machines 用 planId 指向方案，initialId 指向图内状态。states 写 machineId、name，x、y 为左上角。transitions 需 machineId、from、to。trigger 为 event、condition、delay、timeout 或 result。eventId 引用 behaviorInputs 中的 event，seconds 为非负秒数。condition 为 always、manual、draft、compare、group 或 expression。group 通过 ruleId 引用命名条件，expression 通过 expression 写布尔公式。比较时用 inputId 指向参数，op 用 eq、ne、lt、lte、gt、gte，右值为 value 或 compareId。优先级 priority 大者优先，同级按 order 升序。behaviorSteps 用 stateId 和 enter、during、exit，或用 transitionId 和 effect。kind 可选 ' +
+    'behaviorPlans 是行为方案，mainId 指向主图。machines 用 planId 指向方案，initialId 指向图内状态。states 写 machineId、name，x、y 为左上角。transitions 需 machineId、from、to。trigger 为 event、condition、delay、timeout 或 result。eventId 引用 behaviorInputs 中的 event，seconds 为非负秒数。condition 为 always、manual、draft、compare、group 或 expression。group 通过 ruleId 引用命名条件，expression 通过 expression 写布尔公式。比较时用 inputId 指向参数，op 用 eq、ne、lt、lte、gt、gte，右值为 value 或 compareId。优先级 priority 大者优先，同级按 order 升序。behaviorSteps 用 stateId 和 enter、during、exit、interrupt，或用 transitionId 和 effect。kind 可选 ' +
     Object.keys(B.operations).join('、') +
     '。引用胶囊用 capsuleId，不得创建画布实例。';
   function task(s, options) {
@@ -133,7 +134,12 @@
           if (!selected) continue;
           const writable = Object.keys(B.fields[k]).filter(
             (f) =>
-              allowed.has(f) &&
+              (B.sceneKinds.includes(k) && ['x', 'y', 'width', 'height', 'w', 'h'].includes(f)
+                ? allowedFields
+                  ? allowed.has(f)
+                  : categories.includes('rules')
+                : allowed.has(f)) &&
+              f !== 'sceneId' &&
               !(k === 'machines' && f === 'kind') &&
               !(k === 'behaviorInputs' && f === 'kind') &&
               !(k === 'behaviorMarks' && f === 'kind')
@@ -267,7 +273,13 @@
               continue;
             }
             const ref = B.references[k]?.[f];
-            if (!allowed.has(f) || (v && ref && !task.references[ref]?.includes(v)))
+            const nested =
+              f === 'plans'
+                ? v.some((id) => !task.references.behaviorPlans?.includes(id))
+                : f === 'values' &&
+                  Array.isArray(v) &&
+                  v.some((a) => !task.references.behaviorInputs?.includes(a.inputId));
+            if (!allowed.has(f) || nested || (v && ref && !task.references[ref]?.includes(v)))
               denied.push(title + ' · ' + f);
             else next[f] = v;
           }

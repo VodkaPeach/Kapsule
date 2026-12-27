@@ -317,6 +317,7 @@
                 'checks',
                 on(ui.bottom === 'checks') + (pending ? ' sb-warning' : '')
               ) +
+              btn('lab', '独立推演', 'clock') +
               e.view.runButton()
           : !e.machine
             ? btn('import', '导入行为方案', 'json') + fill + btn('task', '从描述新建', 'book', 'new')
@@ -345,6 +346,7 @@
                 'checks',
                 on(ui.bottom === 'checks') + (pending ? ' sb-warning' : '')
               ) +
+              btn('lab', '独立推演', 'clock') +
               btn('bottom', '推演', 'play', 'run', ui.bottom === 'run' ? 'is-on' : 'ld-primary')
       );
     }

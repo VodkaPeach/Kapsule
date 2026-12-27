@@ -85,7 +85,7 @@ for (const k of B.collections) {
     if (properties[hint])
       (def.allOf ??= []).push({ if: { required: [hint] }, then: { properties: { [key]: { const: '' } } } });
   const full = (behavior.then.properties[k] ??= { items: { properties: { unset: false } } });
-  full.items.required = B.needs[k].filter((name) => !['x', 'y'].includes(name));
+  full.items.required = B.needs[k].filter((name) => B.sceneKinds.includes(k) || !['x', 'y'].includes(name));
   behavior.else.properties[k] = { items: { required: ['id'] } };
 }
 writeFileSync(file, JSON.stringify(s, null, 2) + '\n');
