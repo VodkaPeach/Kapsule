@@ -260,8 +260,8 @@
           layout.locked = layout.locked.filter((w) => w !== id);
           unlock(slots.get(id).pane);
         } else layout.locked.push(id);
-        host.onLock();
         changed();
+        host.onLock(id);
         return;
       }
       if (key === 'stay') return $('#ia-stay').click();

@@ -10,7 +10,43 @@
       name: options.name || row.name || row.title || row.label || row.text || options.fallback,
       refs: [...new Set(refs.filter((id) => typeof id === 'string' && id))]
     };
+
+  function writingUses(s, o) {
+    const idx = window.GW.index(s.writing);
+    const links = new Set();
+    for (const link of s.uiDesign.uiCopyLinks) {
+      const usage = idx.usages.get(link.usageId);
+      if (usage?.archived) continue;
+      if (
+        o.kind === 'usages'
+          ? o.id === link.usageId
+          : o.entryId && o.entryId === (usage ? usage.entryId : link.entryId)
+      )
+        links.add(link.id);
+    }
+    if (!links.size) return [];
+    const rows = [];
+    for (const t of K.eachTarget(s, 'ui')) {
+      if (links.has(t.row.copyId)) rows.push(t);
+    }
+    for (const layout of s.uiDesign.uiLayouts) {
+      if (!links.has(layout.values?.copyId)) continue;
+      const t = window.UID.layoutTarget(s, layout.id);
+      if (t) rows.push({ ...t, path: [t.path, layout.name || '布局覆盖'].filter(Boolean).join(' · ') });
+    }
+    return rows;
+  }
   function matches(s, from, to, o) {
+    if (from === 'ui' && to === 'writing' && o.writing) {
+      const { kind, id } = o.writing;
+      const t = { kind, id };
+      const entry = window.GW.index(s.writing)[kind]?.get(id);
+      return entry && !entry.deleted && !entry.archived ? [t] : [];
+    }
+    if (from === 'writing' && to === 'ui') {
+      const targets = writingUses(s, o);
+      if (targets.length) return targets;
+    }
     const refs = new Set(o.refs || []);
     if (to === 'behavior' && o.objectId && from === 'level') {
       const instance = s.levelDesign.objects.find((r) => r.id === o.objectId);
@@ -69,6 +105,8 @@
         if (t.kind === 'phases' && t.row.systems.includes(o.id)) rows.push(t);
         continue;
       }
+      if (to === 'writing' && (t.kind === 'revisions' || (t.kind === 'usages' && !refs.has(t.row.owner))))
+        continue;
       if (to === 'progression' && t.kind !== 'growthItems') continue;
       if (to === 'level' && t.kind !== 'objects') continue;
       if (to === 'economy' && !['ecBindings', 'ecResources', 'ecStocks'].includes(t.kind)) continue;
@@ -95,7 +133,7 @@
       origin,
       choices = [];
     const current = (id) => editors[id]?.current?.();
-    const key = (id, o) => JSON.stringify([id, o?.kind, o?.id, o?.plan, o?.sheet, o?.objectId]);
+    const key = (id, o) => JSON.stringify([id, o?.kind, o?.id, o?.plan, o?.sheet, o?.objectId, o?.writing]);
     const text = (el, label) => {
       if (el.textContent !== label) el.textContent = label;
     };

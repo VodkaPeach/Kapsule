@@ -331,7 +331,10 @@
     K.playback = K.createPlayback(revision);
     const split = K.createSplitView({
       active: () => active, focus, switchTo, applyPanels, areas, toast, project,
-      onLock: () => shared.schedule(),
+      onLock(id) {
+        if (id === 'writing') writingEditor.draw();
+        shared.schedule();
+      },
       menu: trigger => navigation.menu(trigger),
       temporary: id => trail.temporary(id),
       remember: () => trail.schedule()

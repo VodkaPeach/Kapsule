@@ -2913,6 +2913,10 @@
       dom.dragGhost.hidden = true;
     }
     cancelGraphGestures.push(reset);
+    // An intervening action in the other pane ends a possible double-click on a library card.
+    window.addEventListener('pointerdown', e => {
+      if (lastClick && !dom.poolList.contains(e.target)) lastClick = null;
+    }, true);
     window.addEventListener('pointercancel', reset);
     window.addEventListener('blur', reset);
     window.addEventListener('keydown', e => { if (e.key === 'Escape') reset(); });
@@ -4437,12 +4441,13 @@
     }
   });
   const writingEditor = window.GW.createEditor({
-    drafts,
+    drafts, locked: () => workspace.locked('writing'),
     get: () => state, project: () => current.id, toast: showToast, download: downloadFile,
     locate: locateCapsule, reveal: side => workspace.reveal(side), dismiss: () => workspace.dismiss(),
     switchTo: area => workspace.switchTo(area),
     undo, redo, flush, revision: () => revision,
     commit(next) {
+      window.GW.check(!workspace.locked('writing'), '文案策划为只读参考，解除只读后才能修改');
       if (next.decisions.length > state.writing.decisions.length || window.GW.permanent?.(state.writing, next)) {
         // A human decision is an audit boundary. Preserve undo for adjacent unrelated edits.
         const keep = [];
@@ -4451,7 +4456,8 @@
         history.past = keep;
         history.future = [];
         updateHistoryButtons();
-      } else pushHistory();
+        workspace.changed('writing');
+      } else pushHistory(null, 'writing');
       state.writing = next;
       persistState();
     }

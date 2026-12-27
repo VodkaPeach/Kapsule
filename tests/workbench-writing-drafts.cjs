@@ -1,0 +1,48 @@
+'use strict';
+const { splitProject, suite, assert, activate, reload, edit } = require('./support/split.cjs');
+suite(async (browser) => {
+  const { p, pane, beside, state, done } = await splitProject(browser, {
+    viewport: { width: 2400, height: 1020 }
+  });
+  const { fromJson, view, action, field, form, book } = require('./support/writing-browser.cjs');
+  await activate(p, 'writing');
+  await fromJson(p, require('./writing-batch.cjs').sample(3));
+  await view(p, 'library');
+  await p.check('#writing-area [name=select-page]');
+  await view(p, 'write');
+  await action(p, 'new-chapter');
+  await field(p, 'name').fill('短波电台');
+  await field(p, 'mode').selectOption('dialogue');
+  await form(p, 'submit');
+  const initial = await book(p);
+  const lines = p.locator('#writing-stage [name=writing]');
+  await beside('graph');
+  const fish = (await state()).items.find((i) => i.title === '巡游鱼');
+  const draft = '听到回声，准备下潜。';
+  await lines.nth(2).fill(draft);
+  await p.click(`.pool-capsule[data-item-id="${fish.id}"]`);
+  await edit(p, '#cap-title', '银尾鱼');
+  assert.equal(await lines.nth(2).inputValue(), draft);
+  assert.deepEqual(await book(p), initial);
+  const lock = pane('writing').locator('[data-panel=lock]');
+  await lock.click();
+  await lines.nth(2).focus();
+  await p.keyboard.press('Control+Enter');
+  assert(await p.locator('#writing-area [data-gw=save-text]').first().isDisabled());
+  assert.deepEqual(await book(p), initial);
+  assert.equal(await lines.nth(2).inputValue(), draft);
+  await lock.click();
+  await reload(p);
+  assert.equal(await lines.nth(2).inputValue(), draft);
+  assert.deepEqual(await book(p), initial);
+  await action(p, 'save-text');
+  const updated = await book(p);
+  assert.equal(updated.revisions.length, initial.revisions.length + 1);
+  assert.equal(updated.revisions.at(-1).text, draft);
+  assert.match(await p.innerText('#ia-undo-label'), /文案策划/);
+  await p.click('#btn-undo');
+  assert.deepEqual(await book(p), initial);
+  assert.equal((await state()).items.find((i) => i.id === fish.id).title, '银尾鱼');
+  await done();
+  console.log('PASS 并排写作保留台词草稿，只读时不插入或保存，重开后保存可按工程顺序撤销');
+});

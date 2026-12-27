@@ -135,13 +135,53 @@
   }
   U.editors.push((E) => {
     const { s, host, commit } = E;
+
+    // Writing transactions share unchanged rows. Keep the original book without copying recordings.
+    E.captureWriting = (state) => {
+      if (!state.writing || !state.uiDesign.uiCopyLinks.length) return;
+      const uses = U.copyUsage(state);
+      const links = state.uiDesign.uiCopyLinks.filter((link) => uses.has(link.id));
+      if (!links.length) return;
+      const book = state.writing,
+        original = window.GW.index(book);
+      const different = (a = [], b = []) => a.length !== b.length || a.some((row, i) => row !== b[i]);
+      let last = book,
+        stale = false;
+      return {
+        book,
+        changed(next) {
+          if (next === last) return stale;
+          last = next;
+          if (next === book || !next || book.language !== next.language) {
+            stale = next !== book;
+            return stale;
+          }
+          const now = window.GW.index(next);
+          stale = links.some((link) => {
+            const usage = original.usages.get(link.usageId);
+            if (usage !== now.usages.get(link.usageId)) return true;
+            const id = usage ? usage.entryId : link.entryId;
+            return (
+              id &&
+              (original.entries.get(id) !== now.entries.get(id) ||
+                different(original.all(id), now.all(id)) ||
+                different(original.decisions.get(id), now.decisions.get(id)))
+            );
+          });
+          return stale;
+        }
+      };
+    };
+    E.writingSource = (data) => {
+      if (!data?.entry || data.entry.deleted) return;
+      if (data.revision) return { kind: 'revisions', id: data.revision.id };
+      if (data.usage) return { kind: 'usages', id: data.usage.id };
+      return { kind: 'entries', id: data.entry.id };
+    };
     function openSource(data) {
-      const rev = data.revision;
-      if (!data.entry) return host.toast('请先在文案策划中登记条目');
-      host.locateWriting(
-        rev ? 'revisions' : data.usage ? 'usages' : 'entries',
-        rev?.id || data.usage?.id || data.entry.id
-      );
+      const source = E.writingSource(data);
+      if (!source) return host.toast('请先在文案策划中登记条目');
+      host.locateWriting(source.kind, source.id);
     }
     function copyDialog(place) {
       const c = E.c,

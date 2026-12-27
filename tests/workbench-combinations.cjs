@@ -6,7 +6,7 @@ suite(async (browser) => {
     hasTouch: true
   });
   const ids = await p.locator('[data-area]').evaluateAll((bs) => bs.map((b) => b.dataset.area));
-  assert(new Set(ids).size === ids.length && ids.length >= 8);
+  assert(new Set(ids).size === ids.length && ids.length >= 9 && ids.includes('writing'));
   const before = await state();
   const size = async (width, height, visible) => {
     await p.setViewportSize({ width, height });

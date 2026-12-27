@@ -464,6 +464,7 @@
       if (s.view !== 'write' || ev.isComposing || ev.keyCode === 229) return;
       if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
         ev.preventDefault();
+        if (!K.canEdit('writing')) return;
         if (get(c)?.mode === 'dialogue') insert(c, s.id);
         else save(c, [s.id]);
       }

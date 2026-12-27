@@ -521,3 +521,35 @@
 .ia-inner-hidden {
   display: none !important;
 }
+
+.ia-drawer #writing-area .gw-mobile {
+  display: inline-flex;
+}
+.ia-readonly #writing-stage .gw-decisions {
+  position: static;
+}
+.ia-readonly #writing-stage .gw-decisions .gw-primary:disabled {
+  background: var(--bg-panel);
+  color: var(--ink-secondary);
+  border-color: var(--border-default);
+  opacity: 1;
+}
+@media (max-height: 660px) {
+  .ia-pane #writing-actions {
+    max-height: 32%;
+  }
+  .ia-pane #writing-area[data-view='review'] #writing-actions :is(.gw-heading, .gw-bar) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-block: 5px;
+    min-height: 44px;
+    scrollbar-width: thin;
+  }
+  .ia-pane #writing-area[data-view='review'] #writing-actions .gw-heading > :not(.gw-spacer) {
+    flex: none;
+  }
+  .ia-pane #writing-stage .gw-decisions {
+    position: static;
+  }
+}

@@ -3,6 +3,13 @@
   const G = window.GW;
   const { btn, tabs, esc, title, read, store, actions, dialog, input, stamp } = G.ui;
   const views = { library: '文案表', write: '写作', usage: '使用位置', review: '审核台' };
+  // Do not open a writing or decision form from a read-only reference. The host also checks every commit.
+  const editActions = new Set([
+    'new', 'edit', 'new-usage', 'edit-usage', 'context', 'copy', 'restore-draft', 'edit-approve',
+    'approve', 'return', 'reject', 'keep', 'comment', 'withdraw', 'confirm', 'restore', 'confirm-many',
+    'batch-choice', 'fill', 'remove', 'paste', 'replace', 'import', 'sample',
+    'new-chapter', 'insert-line', 'save-text', 'send-page', 'new-folder', 'move-folder', 'archive', 'unarchive'
+  ]);
   const fresh = () => ({
     view: 'library',
     id: '',
@@ -73,7 +80,7 @@
         return read('by', '');
       },
       get narrow() {
-        return matchMedia('(max-width: 960px)').matches;
+        return area.clientWidth <= 960;
       },
       latest: (key = s.id) => c.idx.newest(key, c.lang, s.variant),
       formal: (key = s.id) => c.idx.formal(key, c.lang, s.variant),
@@ -171,8 +178,10 @@
       });
     }
     function dispatch(action, k = '', ev, el) {
+      if (editActions.has(action) && !K.canEdit('writing')) return;
       try {
         const result = handlers[action]?.(k, ev, el);
+        if (action === 'row') protectActions(right);
         if (result?.catch) result.catch((e) => host.toast(e.message));
       } catch (e) {
         host.toast(e.message);
@@ -200,6 +209,22 @@
         },
         { passive: true }
       );
+    function showActiveTab() {
+      if (area.hidden || !tools.clientWidth) return;
+      const tab = tools.querySelector('[aria-pressed=true]');
+      if (tab) {
+        const rect = tab.getBoundingClientRect(),
+          frame = tools.getBoundingClientRect();
+        if (rect.right > frame.right) tools.scrollLeft += rect.right - frame.right;
+        if (rect.left < frame.left) tools.scrollLeft += rect.left - frame.left;
+      }
+    }
+    new ResizeObserver(showActiveTab).observe(tools);
+    function protectActions(root) {
+      if (!host.locked()) return;
+      for (const button of root.querySelectorAll('button[data-gw]'))
+        if (editActions.has(button.dataset.gw)) button.disabled = true;
+    }
     function draw() {
       if (area.hidden) return;
       if (project !== host.project()) reset();
@@ -220,13 +245,7 @@
         Object.entries(c.views).filter(([id]) => G.views[id] && G.views[id].visible?.(c) !== false)
       );
       tools.innerHTML = tabs('view', views, s.view);
-      const tab = tools.querySelector('[aria-pressed=true]');
-      if (tab) {
-        const rect = tab.getBoundingClientRect(),
-          frame = tools.getBoundingClientRect();
-        if (rect.right > frame.right) tools.scrollLeft += rect.right - frame.right;
-        if (rect.left < frame.left) tools.scrollLeft += rect.left - frame.left;
-      }
+      showActiveTab();
       const view = G.views[s.view];
       const result = view.render(c);
       nodes.actions.innerHTML = result.toolbar || '';
@@ -236,7 +255,7 @@
       bottom.innerHTML = result.bottom || '';
       bottom.hidden = !result.bottom;
       foot.innerHTML =
-        `<span>${esc(result.foot || '')}</span>` +
+        `<span>${esc(host.locked() ? '只读参考' : result.foot || '')}</span>` +
         actions(
           c.e ? btn('aside', '详情', 'right', 'gw-mobile') : '',
           ...G.plugins.map((plugin) => plugin.foot?.(c) || ''),
@@ -244,6 +263,7 @@
         );
       view.bind?.(c);
       for (const plugin of G.plugins) plugin.draw?.(c);
+      protectActions(area);
       stage.scrollTop = pos[0] || 0;
       stage.scrollLeft = pos[1] || 0;
       left.scrollTop = pos[2] || 0;
@@ -329,6 +349,7 @@
       (ev) => {
         if (
           area.hidden ||
+          !K.acceptsKey('writing', ev) ||
           ev.isComposing ||
           ev.keyCode === 229 ||
           ev.defaultPrevented ||
@@ -358,6 +379,41 @@
       restore,
       openFile: G.openFile,
       imported,
+      current() {
+        const revision = s.view === 'review' && !s.reviewList && c.r;
+        const usage = s.view === 'usage' && c.u;
+        const entry = c.idx.entries.get(revision?.entryId || usage?.entryId || s.id);
+        if (!usage && (!entry || entry.deleted)) return;
+        const kind = revision ? 'revisions' : usage ? 'usages' : 'entries';
+        const name = usage?.name || entry?.title || '未命名条目';
+        return K.paneObject(kind, revision || usage || entry, [usage?.owner, ...(entry?.refs || [])], {
+          name: revision ? name + ' · V' + revision.number : name,
+          entryId: entry?.id
+        });
+      },
+      useCapsule(ref) {
+        const capsule = c.p.items.find(r => r.id === ref);
+        if (!capsule) return;
+        const entry = c.e;
+        const options = [
+          ['find', '查找关联文案'],
+          ['new', '新建关联文案']
+        ];
+        if (entry && !entry.deleted && !entry.archived && !entry.refs.includes(ref))
+          options.push(['entry', '关联当前条目 · ' + (entry.title || '未命名条目')]);
+        const current = c.w;
+        K.form(
+          '在文案策划中使用「' + capsule.title + '」',
+          K.choice('use', '用途', options, 'find'),
+          ({ use }) => {
+            if (c.w !== current || !c.p.items.some(r => r.id === ref)) return '工程已变化，请重新选择';
+            if (use === 'find') return filter({ ref });
+            if (!K.canEdit('writing')) return;
+            c.editEntry(use === 'entry' ? entry.id : '', { placeRef: ref, details: true });
+          },
+          [['ok', '继续']]
+        );
+      },
       fromCapsule(ref) {
         choose('');
         s.view = 'library';

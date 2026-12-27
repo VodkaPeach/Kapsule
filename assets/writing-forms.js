@@ -113,6 +113,8 @@
     const draftKey = !meta.baseId || legacy?.baseId === meta.baseId ? channel : channel + '\n' + meta.baseId;
     const buf = buffer(draftKey, host, meta);
     const draft = host.drafts.get('writing.' + draftKey);
+    if (opts.placeRef && draft)
+      return host.toast('这里有未提交的文案，请先在本地编辑草稿中处理后再关联');
     if (draft && conflict(c, draft)) {
       host.drafts.show();
       return;
@@ -171,6 +173,10 @@
                 .includes(helper.value.toLocaleLowerCase());
           };
         buf.restore(form);
+        if (opts.placeRef) {
+          const ref = [...form.querySelectorAll('[name=refs]')].find(el => el.value === opts.placeRef);
+          if (ref) ref.checked = true;
+        }
         if (old) G.bindTokenBar?.(c, form, key, { ...r, entryId: key, lang, variant });
         if (!buf.saved) field.focus();
         const capture = () => buf.capture(form);

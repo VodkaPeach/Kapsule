@@ -10,7 +10,8 @@
     cycle: '添加阶段引用',
     ui: '放置界面元素',
     mapping: '绑定操作',
-    economy: '创建库存'
+    economy: '创建库存',
+    writing: '关联文案'
   };
   function sourceId(from, el, s) {
     switch (from) {

@@ -80,10 +80,14 @@
     function adapt() {
       let state = source();
       if (!s.walk) E.walkSource = null;
-      else E.walkSource ??= K.playback.capture(state, ({ uiDesign, controls, groups, items, economy }) =>
-        ({ uiDesign, controls, groups, items, economy }));
-      E.walkChanged = !!E.walkSource?.changed(state);
-      if (E.walkChanged) state = { ...state, ...E.walkSource.data };
+      else if (!E.walkSource) {
+        E.walkSource = K.playback.capture(state, ({ uiDesign, controls, groups, items, economy }) =>
+          ({ uiDesign, controls, groups, items, economy }));
+        E.walkSource.copy = E.captureWriting?.(state);
+      }
+      const copy = E.walkSource?.copy;
+      E.walkChanged = !!(E.walkSource?.changed(state) || copy?.changed(state.writing));
+      if (E.walkChanged) state = { ...state, ...E.walkSource.data, writing: copy?.book || state.writing };
       const live = host.get();
       if (
         !live.controls &&
@@ -411,6 +415,7 @@
           plan: c.scheme.id,
           sheet: s.sheet,
           page: n.pageId,
+          writing: E.writingSource?.(row()?.a?.copy),
           name: n.label || n.type
         });
       },

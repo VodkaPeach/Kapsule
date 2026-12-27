@@ -380,7 +380,7 @@
     });
   }
   function edit(c, td) {
-    if (!td || td.querySelector('textarea')) return;
+    if (!td || td.querySelector('textarea') || !K.canEdit('writing')) return;
     const k = td.dataset.col,
       key = td.closest('tr').dataset.key,
       e = c.idx.entries.get(key);

@@ -24,13 +24,13 @@
     progression: '移动成长项'
   };
   const field = 'input,select,textarea,[contenteditable=true]';
-  const lookup = `[type=search],#pool-search,#pool-group-filter,#perspective,#label-mode,[data-bind=search],
+  const lookup = `[type=search],#writing-actions [name=column-set],#writing-actions [name=review-status],#pool-search,#pool-group-filter,#perspective,#label-mode,[data-bind=search],
  [data-bind=filter],[data-bfield=query],#guide input,.subbar select,#ld-options input,#ld-bottom [name=walkScrub],
  [data-ui-setting],[data-change=node],[data-change=interfacePlan],[data-change=interfaceDevice],
  [data-change=scene],[data-change=plan],[data-field=graph].pg-switch,[data-field=search],
  [data-lab-field=sideView],[data-lab-field=sideId],[data-bfield=reference], [data-bfield=group], [data-bfield=filter],#ec-playback input,#ec-playback select`;
   const graphBrowse = `[data-panel],[data-tab],[data-shared],[data-filter-group],[data-filter-rel],[data-toggle-group],
- [data-pool-action=locate],[data-jump-edge],[data-jump-node],#btn-goto-groups,#btn-cancel-connect,#cap-references,#btn-jump-own-sys,#to-behavior,#to-mapping,#btn-snap-grid,
+ [data-pool-action=locate],[data-jump-edge],[data-jump-node],#btn-goto-groups,#btn-cancel-connect,#cap-references,#btn-jump-own-sys,#to-behavior,#to-mapping,#to-writing,#btn-snap-grid,
  #btn-zoom-in,#btn-zoom-out,#btn-zoom-reset,#btn-fit-view,#btn-mode-select,#guide button,[data-guide]`;
   function labelFor(id, e) {
     const el = e.target;
