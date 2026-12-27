@@ -37,6 +37,8 @@ const ctx = X.preview(other, d),
   w = ctx.result.writing,
   received = ctx.result.workbench.bookmarks;
 assert.equal(received.length, 3);
+assert.equal(G.comparisonCount(ctx.d), 6);
+assert.equal([...G.compare(other, ctx.d)].length, G.comparisonCount(ctx.d));
 assert.equal(received[1].target.id, w.revisions[1].id);
 assert.notEqual(received[1].target.id, marks[1].target.id);
 const loaded = P.normalize(X.commitData(other, ctx));

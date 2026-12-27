@@ -170,18 +170,19 @@
     }
     return entry;
   }
-  function acceptFeedback({ t, d, opt, add, ensureBatch }) {
-    if (!d.feedback) return;
-    check(Array.isArray(d.feedback), '反馈格式无效');
+  function* acceptFeedback({ t, d, opt, add, ensureBatch }) {
     const known = new Set(t.w.batches.flatMap((b) => (b.feedback || []).map((v) => v.origin)));
     const ids = new Set(),
       scope = new Set(d.ids);
     for (const row of d.feedback) {
+      yield;
       check(
         plain(row) &&
           valid(row.id) &&
           !ids.has(row.id) &&
           valid(row.entryId) &&
+          (row.lang === undefined || valid(row.lang)) &&
+          (row.variant === undefined || valid(row.variant)) &&
           typeof row.message === 'string' &&
           row.message.trim(),
         '每项反馈需有标识、对应文案和内容'
@@ -190,11 +191,15 @@
       if (d.scope === 'selection') check(scope.has(row.entryId), '审校建议超出所选条目范围');
       const origin = JSON.stringify([d.taskId || d.source, row.id, window.WorkspaceIO.fingerprint(row)]);
       if (known.has(origin)) continue;
+      const entry = t.idx.entries.get(row.entryId);
+      const revision =
+        t.idx.revisions.get(authorizedBase(opt, row)) ||
+        t.idx.newest(row.entryId, row.lang || d.language || t.w.language, row.variant);
       const note = {
         id: row.id,
         entryId: row.entryId,
         origin,
-        revisionId: authorizedBase(opt, row) || t.idx.newest(row.entryId)?.id || ''
+        revisionId: revision?.id || ''
       };
       for (const key of ['quote', 'message', 'basis', 'suggestion', 'confidence', 'category'])
         note[key] = typeof row[key] === 'string' ? row[key] : '';
@@ -209,10 +214,12 @@
         },
         {
           label: '审校建议',
-          reason: !t.idx.entries.has(row.entryId) ? '缺少对应条目' : '',
-          message: note.suggestion
+          reason: !entry ? '缺少对应条目' : !revision ? '该语种或表达版本尚无对应稿件' : ''
         }
       );
+      line.title = entry?.title || row.entryId;
+      line.revision = revision;
+      line.feedback = note;
       if (line.selected) line.targetId = note.revisionId;
     }
   }

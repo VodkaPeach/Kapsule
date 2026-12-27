@@ -192,12 +192,7 @@
       wide: true,
       content:
         grid(
-          input(
-            'name',
-            '任务名称',
-            G.taskTypes[type] + ' · ' + (rows.length ? rightHint.slice(0, 36) : '新文案'),
-            'required maxlength="180"'
-          ),
+          input('name', '任务名称', '', 'required maxlength="180"'),
           select('type', '任务', screens, type),
           select('scope', '可改范围', choices, scope),
           languageOptions.length ? select('lang', '译入语言', languageOptions, c.lang) : '',
@@ -219,11 +214,21 @@
           history(c);
         };
         const kind = form.elements.type,
-          grant = form.elements.allowText;
+          grant = form.elements.allowText,
+          name = form.elements.namedItem('name');
+        let suggested = '';
         function sync() {
           grant.disabled = kind.value !== 'inspect';
           if (grant.disabled) grant.checked = false;
           const scope = form.elements.scope.value;
+          if (name.value === suggested) {
+            const target =
+              scope === 'review' && rightHint
+                ? rightHint.slice(0, 36)
+                : form.elements.scope.selectedOptions[0].text;
+            suggested = G.taskTypes[kind.value] + ' · ' + target;
+            name.value = suggested;
+          }
           const current =
             scope === 'review'
               ? rows
@@ -317,8 +322,8 @@
   function taskSummary(d, opt, ctx) {
     if (!opt.grant) return '';
     const rights = opt.grant.rights;
-    const returned = new Set(ctx.rows.filter((v) => !v.blocked).map((v) => v.entryId));
-    return `<p>本机任务 · ${esc(opt.grant.name)}　授权 ${rights.length} 项 · 本次可接收 ${returned.size} 项。未回传的需求保留。</p>`;
+    const returned = new Set(ctx.rows.filter((v) => v.right).map((v) => v.right));
+    return `<p>本机任务 · ${esc(opt.grant.name)}　授权 ${rights.length} 项 · 本次可接收 ${returned.size} 项。${returned.size < rights.length ? '未回传的需求保留。' : ''}</p>`;
   }
   function notes(c, r) {
     const list = c.w.batches.flatMap((b) =>

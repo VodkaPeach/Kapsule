@@ -42,7 +42,7 @@
 
 - 按任务的 `reply` 返回对象，原样保留 `taskId`。目标由 `entryId`、`lang` 和 `variant` 对应。依据原稿用 `baseId`。授权范围和改稿基准以本机记录为准，未回传的目标继续保留。
 - `texts` 中每条新稿使用独立标识。同一次比选的候选可手动合成。批准合成稿时保留原稿来源和同组审阅结果。
-- `feedback` 中每项写 `id`、`entryId`、`message`，可附 `lang`、`variant`、`quote`、`basis`、`suggestion`、`category` 和 `confidence`。只要求审校的任务中，提交正文会被排除。审校建议跟随被检查的原版本，仍需人判断。
+- `feedback` 中每项写 `id`、`entryId`、`message`，可附 `lang`、`variant`、`quote`、`basis`、`suggestion`、`category` 和 `confidence`。只要求审校的任务中，提交正文会被排除。任务回传的审校建议跟随授权时的原稿，即使之后另有新稿。没有任务标识的外部意见按条目、语种和表达版本匹配预览中的最新稿，找不到对应稿件时不能接收。请在预览中核对标题、版本和引用片段。接收意见会保留依据和建议，正文仍由人处理。
 - 退回稿可在「批次」中准备返修。共同要求、逐条意见、标注的词句与范例会显示在外发预览里。返修稿保留原依据，单独进入审核。
 
 变量、条件分支、表达版本和设备用例见[动态文案说明](writing-dynamic.md)与[随身氧气示例](examples/dynamic.writing.json)。

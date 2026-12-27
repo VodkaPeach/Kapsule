@@ -547,6 +547,9 @@
   margin: 12px 0;
   grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
 }
+.gw-note-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
 .gw-comparison > section,
 .gw-change-pair > div {
   min-width: 0;

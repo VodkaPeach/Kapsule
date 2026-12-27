@@ -16,11 +16,13 @@ browserTest(async (p) => {
   const cancel = async (title, trigger) => {
     // Cancel after the first real chunk. A cross-process round trip can exceed the entire run on fast devices.
     await p.evaluate((label) => {
+      delete document.documentElement.dataset.cancelled;
       const observer = new MutationObserver(() => {
         const modal = document.querySelector('.gw-dialog[open][aria-label="' + label + '"]');
         const progress = modal?.querySelector('progress');
         if (!progress?.value || progress.value >= progress.max) return;
         observer.disconnect();
+        document.documentElement.dataset.maxItems = String(progress.max);
         modal.querySelector('footer [data-gw=cancel]').click();
         document.documentElement.dataset.cancelled = label;
       });
@@ -44,6 +46,31 @@ browserTest(async (p) => {
   const original = await book(p);
   assert.equal(original.revisions.length, 2000);
   assert(!original.decisions.length);
+  const notes = {
+    ...sample(0),
+    feedback: Array.from({ length: 4800 }, (_, i) => ({
+      id: 'note-' + i,
+      entryId: original.entries[i % original.entries.length].id,
+      message: '请检查气闸编号 ' + i
+    }))
+  };
+  await cancel('核对文案改动', () => fromJson(p, notes, false));
+  assert.equal(await p.locator('html').getAttribute('data-max-items'), String(notes.feedback.length));
+  await p.locator('#io-input').waitFor();
+  assert.deepEqual(await book(p), original);
+  await p.keyboard.press('Escape');
+  await fromJson(p, notes, false);
+  await p.waitForSelector('#exchange [data-io=apply]:enabled');
+  assert.match(await p.innerText('#exchange'), /审校建议 · 提示 0 · V1/);
+  assert.equal(await p.locator('#exchange .gw-change').count(), 40);
+  assert.equal(await p.locator('#exchange .gw-change').first().locator('pre:empty').count(), 0);
+  await snapshot(p, 'feedback-preview');
+  await p.click('#exchange [data-io=close]');
+  const deletions = { ...sample(0), delete: { entries: original.entries.map((e) => e.id) } };
+  await cancel('核对文案改动', () => fromJson(p, deletions, false));
+  await p.locator('#io-input').waitFor();
+  assert.deepEqual(await book(p), original);
+  await p.keyboard.press('Escape');
   await view(p, 'library');
   await action(p, 'table-tools');
   await form(p, 'replace');
@@ -62,6 +89,6 @@ browserTest(async (p) => {
   await cancel('本机文案审校', () => action(p, 'run-inspection'));
   assert.deepEqual(await book(p), original);
   console.log(
-    'PASS interrupt file comparison, find, staged revision batch and editorial checks without touching saved writing'
+    'PASS interrupt text, feedback and deletion previews, find, staged revision batch and editorial checks without touching saved writing'
   );
 });

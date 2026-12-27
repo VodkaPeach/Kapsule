@@ -58,6 +58,10 @@
     for (const k of Object.keys(d)) check(keys.includes(k), '不支持的交换范围 · ' + k);
     check(!d.language || valid(d.language), '原文语言无效');
     check(!d.taskId || valid(d.taskId), '任务标识无效');
+    if (d.feedback !== undefined) {
+      check(Array.isArray(d.feedback), '反馈格式无效');
+      check(!d.feedback.length || G.acceptFeedback, '缺少审校建议模块，无法接收');
+    }
     check(!d.batch || (plain(d.batch) && valid(d.batch.name)), '批次名称无效');
     check(!d.baseline || plain(d.baseline), '缺少有效比较基准');
     check(
@@ -180,6 +184,16 @@
       step = stages.next();
     } while (!step.done);
     return step.value;
+  }
+  // Each row yields once, including blocked suggestions and duplicates.
+  function comparisonCount(d) {
+    const lists = [
+      ...Object.keys(names).map((k) => d[k]),
+      d.feedback,
+      d.sharedBookmarks,
+      ...Object.values(d.delete || {})
+    ];
+    return lists.reduce((n, rows) => n + (rows?.length || 0), 0);
   }
   // Both synchronous callers and the cancellable browser preview run this same isolated transaction.
   function* compare(p, d, opt = {}) {
@@ -373,16 +387,19 @@
       adapters.get(row.kind).preview({ t, d, opt, row, add, mapped, ensureBatch });
     }
     for (const [k, list] of Object.entries(d.delete || {}))
-      for (const key of list)
+      for (const key of list) {
+        yield;
         add(k, { id: key }, key, '建议删除', () => {}, {
           reason: '请在库内检查引用后手动处理。导入不会删除文案或历史'
         });
-    G.acceptFeedback?.({ t, d, opt, add, ensureBatch });
+      }
+    if (d.feedback?.length) yield* G.acceptFeedback({ t, d, opt, add, ensureBatch });
     const bookmarks = [];
     if (d.sharedBookmarks?.length) {
       const existing = new Map((p.workbench?.bookmarks || []).map((x) => [x.id, x]));
       const ignored = new Set(rows.filter((v) => !v.selected).map((v) => v.key));
       for (const mark of d.sharedBookmarks) {
+        yield;
         const next = structuredClone(mark),
           target = next.target;
         const kind = target.kind === 'revisions' ? 'texts' : target.kind;
@@ -507,6 +524,7 @@
     deltaFile,
     preview,
     compare,
+    comparisonCount,
     adapters,
     fileCounts,
     sample,

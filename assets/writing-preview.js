@@ -2,6 +2,25 @@
 (() => {
   const G = window.GW;
   const { esc, btn, box, dialog, actions, empty } = G.ui;
+  function feedbackRow(v) {
+    const r = v.revision,
+      note = v.feedback;
+    const label = [v.label, v.title, G.ui.stamp(r), r?.lang, r?.variant !== 'default' && r?.variant]
+      .filter(Boolean)
+      .join(' · ');
+    const fields = [
+      ['引用片段', note.quote],
+      ['问题', note.message],
+      ['依据', note.basis],
+      ['建议', note.suggestion]
+    ];
+    return `<article class="gw-change ${v.blocked ? 'gw-blocked' : ''}">${box('receive', label, v.key, v.selected, v.blocked ? 'disabled' : '')}
+      ${v.blocked ? `<p>${esc(v.blocked)}</p>` : ''}
+      <div class="gw-change-pair gw-note-fields">${fields
+        .filter(([, text]) => text)
+        .map(([name, text]) => `<div>${name}<pre>${esc(text)}</pre></div>`)
+        .join('')}</div></article>`;
+  }
   function previewUI(s, d, edit) {
     const { host, page, body, notice, dialog, at, error } = s;
     const owner = host.state(),
@@ -18,12 +37,13 @@
       ctx,
       filter = '',
       limit = 40;
-    const count = d.entries.length + d.usages.length + d.texts.length + d.materials.length;
+    const count = G.comparisonCount(d);
     async function compare(restore) {
       try {
         const steps = G.compare(owner, d, opt);
-        let outcome;
-        const complete = await G.processSteps('核对文案改动', count + 1, () => {
+        // compare pauses before each row. Start it once so the counter only includes actual changes.
+        let outcome = steps.next();
+        const complete = await G.processSteps('核对文案改动', count, () => {
           outcome = steps.next();
         });
         if (!dialog.open || !body.isConnected) return;
@@ -70,17 +90,24 @@
       const X = window.WorkspaceIO;
       const describe = (value) =>
         typeof value === 'object' ? JSON.stringify(value, null, 2) : (value ?? '');
-      const row = (
-        v
-      ) => `<article class="gw-change ${v.blocked ? 'gw-blocked' : ''}">${box('receive', v.label + ' · ' + (v.title || v.id), v.key, v.selected, v.blocked ? 'disabled' : '')}${v.conflict ? '<strong>需选择是否采用外部资料</strong>' : ''}${v.message || v.blocked ? `<p>${esc(v.blocked || v.message)}</p>` : ''}
+      const row = (v) =>
+        v.feedback
+          ? feedbackRow(v)
+          : `<article class="gw-change ${v.blocked ? 'gw-blocked' : ''}">${box('receive', v.label + ' · ' + (v.title || v.id), v.key, v.selected, v.blocked ? 'disabled' : '')}${v.conflict ? '<strong>需选择是否采用外部资料</strong>' : ''}${v.message || v.blocked ? `<p>${esc(v.blocked || v.message)}</p>` : ''}
           ${v.currentSource != null ? `<div class="gw-change-pair"><div>翻译依据<pre>${esc(v.base)}</pre></div><div>当前原文<pre>${esc(v.currentSource)}</pre></div></div>` : ''}
           ${v.base != null && v.currentSource == null ? `<div>改稿基准<pre>${esc(v.base)}</pre></div>` : ''}
           <div class="gw-change-pair">${v.before != null ? `<div>当前内容<pre>${esc(describe(v.before))}</pre></div>` : ''}<div>文件内容<pre>${esc(describe(v.after))}</pre></div></div></article>`;
       const all = ctx.rows.length,
         counts = ctx.counts;
+      const onlyNotes = counts.接收 && ctx.rows.every((v) => !v.selected || v.kind === 'feedback');
+      const summary = onlyNotes ? `${counts.接收} 条审校建议` : `${counts.接收} 项改动`;
+      const effect = onlyNotes
+        ? '正文和审核记录保持不变。'
+        : (counts.待审核 ? `${counts.待审核} 份稿件进入待审核。` : '') +
+          '文件里的批准、署名和位置确认不能代替本地审核。';
       page(
         `<div class="gw-import"><h3>文案改动 · ${esc(d.name || d.source || '外部文件')}</h3>
-        <p>接收 ${counts.接收} 项，${counts.待审核} 份稿件进入待审核。文件里的批准、署名和位置确认不能代替本地审核。</p>
+        <p>将接收 ${summary}。${effect}</p>
         ${G.taskSummary?.(d, opt, ctx) || ''}
         ${actions(btn('filter', '全部 ' + all), btn('filter', '稿件', 'texts'), btn('filter', '冲突与越界', 'conflict'), btn('choose-all', '选中可直接接收的改动'), btn('clear-all', '全部取消'))}
         ${rows.length ? `<p>${start + 1}–${Math.min(rows.length, start + limit)} / ${rows.length}</p>` : empty(all ? '该筛选下没有改动' : '没有新改动', '未改变原有文案与审核记录。')}
@@ -147,7 +174,7 @@
           G.verifyGrant?.(d, opt, owner);
           await host.apply(ctx, owner, rev);
           dialog.close();
-          host.toast?.('已接收 ' + counts.待审核 + ' 份待审稿');
+          host.toast?.('已接收 ' + summary + (counts.待审核 ? `，${counts.待审核} 份稿件待审核` : ''));
         } catch (e) {
           error(e);
         } finally {

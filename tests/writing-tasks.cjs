@@ -61,6 +61,9 @@ assert.equal(checked.counts.待审核, 0);
 assert.equal(checked.rows.filter((r) => r.blocked).length, 1);
 assert.equal(checked.result.writing.batches[0].feedback[0].message, '语气过强');
 assert.equal(checked.result.writing.revisions.length, 2);
+const late = X.preview(v4, feedback, { grant: inspect.grant, targetProject: 'here' });
+assert.equal(late.result.writing.batches.at(-1).feedback[0].revisionId, 'v3');
+assert.equal(G.index(late.result.writing).formal('air').id, 'v4');
 assert(!X.preview(checked.result, feedback, { grant: inspect.grant, targetProject: 'here' }).changed);
 const plan = G.prepare(p, 'here', { type: 'draft', name: '按位置补写', usages: ['empty'] });
 const suggestion = {
@@ -74,3 +77,38 @@ assert.equal(G.gaps(filled.result).find((g) => g.usageId === 'empty').reason, '�
 assert(!X.preview(filled.result, suggestion, { grant: plan.grant, targetProject: 'here' }).changed);
 assert.throws(() => G.prepare(p, 'here', { type: 'revision', name: '返修', revisions: ['v3'] }), /退回/);
 console.log('PASS report-only tasks and empty positions, no implicit decisions');
+
+const variants = {
+  ...p,
+  writing: G.change(p, (t) => {
+    t.revise('air', '低氧！', { id: 'short', variant: 'compact' });
+    G.locale(t, { id: 'en', name: '英语' });
+    t.revise('air', 'Oxygen low.', { id: 'en', lang: 'en', baseId: 'v3' });
+  })
+};
+const annotated = {
+  type: 'kapsule-workspace',
+  version: 1,
+  workspace: 'writing',
+  source: 'studio',
+  feedback: [
+    { id: 'n1', entryId: 'air', variant: 'compact', message: '面罩能显示叹号吗？' },
+    { id: 'n2', entryId: 'air', lang: 'en', message: '对照英语术语' },
+    { id: 'n3', entryId: 'air', lang: 'ja', message: '没有译文' }
+  ],
+  delete: { entries: ['test'] }
+};
+const checkedVariants = X.preview(variants, annotated);
+assert.deepEqual(
+  checkedVariants.result.writing.batches.at(-1).feedback.map((row) => row.revisionId),
+  ['short', 'en']
+);
+assert.match(checkedVariants.rows.find((row) => row.id === 'n3').blocked, /对应稿件/);
+assert.equal(checkedVariants.result.writing.entries.length, 2);
+assert.deepEqual(checkedVariants.result.writing.decisions, variants.writing.decisions);
+assert.throws(() => X.preview(variants, { ...annotated, feedback: { length: 10000 } }), /反馈格式/);
+assert.equal(G.comparisonCount(checkedVariants.d), 4);
+assert.equal([...G.compare(variants, checkedVariants.d)].length, G.comparisonCount(checkedVariants.d));
+console.log(
+  'PASS versioned feedback follows language and expression, missing drafts and deletion requests stay blocked'
+);
