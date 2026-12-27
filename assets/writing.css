@@ -1020,6 +1020,9 @@
   }
 }
 
+.gw-interface small > span {
+  white-space: nowrap;
+}
 .gw-feedback {
   border-inline-start: 3px solid var(--gw-line);
   padding: 0 12px;

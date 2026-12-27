@@ -4381,7 +4381,10 @@
   const interfaceEditor = window.UID.createEditor({
     project: () => current.id,
     trial: id => economy.trial(id),
-    locateWriting: (kind, id) => workspace.navigate({ area: 'writing', kind, id }),
+    locateWriting: (kind, id) => workspace.navigate({
+      area: 'writing', kind, id,
+      owner: kind === 'revisions' ? window.GW.index(state.writing).revisions.get(id)?.entryId : undefined
+    }),
     get: () => state,
     toast: showToast, locate: locateCapsule,
     reveal: side => workspace.reveal(side),

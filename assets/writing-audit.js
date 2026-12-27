@@ -87,6 +87,7 @@
     const compare = before && base && base.id !== before.id && base !== r;
     const meta = [
       revName(idx, r),
+      !official && '尚无正式稿',
       r.lang,
       r.variant === 'default'
         ? ''
@@ -111,7 +112,7 @@
       <p class="gw-meta">${esc(meta.join(' · '))}</p>
       ${prior.length ? `<details class="gw-prior"><summary>${esc(G.actions[prior.at(-1).action])} · ${esc(prior.at(-1).note || prior.at(-1).by)}</summary>${prior.map((d) => `<p>${esc([when(d.at), d.by, G.actions[d.action], d.note].join(' · '))}</p>`).join('')}</details>` : ''}
       ${G.plugins.map((p) => p.beforeReview?.(c, r) || '').join('')}
-      <div class="gw-comparison">${compare ? line('改稿基准', base) : ''}${line(before && before === official ? '当前正式稿' : base ? '改稿基准' : '尚无正式稿', before)}${line(official === r ? '当前正式稿' : '审阅正文', r)}</div>
+      <div class="gw-comparison">${compare ? line('改稿基准', base) : ''}${before ? line(before === official ? '当前正式稿' : '改稿基准', before) : ''}${line(official === r ? '当前正式稿' : '审阅正文', r)}</div>
       ${before ? `<details ${c.s.hideDiff ? '' : 'open'} class="gw-inline"><summary>行内差异</summary><div class="gw-prose">${diff(before.text, r.text)}</div></details>` : ''}
       <div class="gw-review-notes"><h3>用在哪里 · ${idx.positions(e.id).length} 处</h3>${
         idx
@@ -120,7 +121,7 @@
           .join('') || '<p>尚未关联使用位置。</p>'
       }${G.details(c, e)}</div>
       ${checkList(c, r)}${G.plugins.map((p) => p.reviewTools?.(c, r) || '').join('')}
-      <div class="gw-decisions">${approve || actions(btn('restore-draft', '另建草稿', r.id), current === 'approved' ? btn('withdraw', '撤销批准', r.id, 'gw-danger') : '', current === 'approved' && official !== r ? btn('restore', '恢复正式稿', r.id) : '', btn('next', '下一份'))}</div>
+      <div class="gw-decisions">${approve || actions(btn('restore-draft', '另建草稿', r.id), current === 'approved' ? btn('withdraw', '撤销批准', r.id, 'gw-danger') : '', current === 'approved' && official !== r ? btn('restore', '恢复正式稿', r.id) : '', c.currentQueue.length ? btn('next', '下一份') : '')}</div>
       </section>`;
   }
   function render(c) {
@@ -138,7 +139,11 @@
     c.currentQueue = list;
     c.observeRevision?.(r);
     const options = [['', '全部未完成'], ...Object.entries(G.labels)];
-    const toolbar = `<div class="gw-heading">${btn('aside', '目录', 'left', 'gw-mobile')}<h2>审核台 <small>${list.length}</small></h2>${btn('previous', '上一份', '', '', !list.length ? 'disabled' : '')}<span>${i < 0 ? '—' : i + 1} / ${list.length}</span>${btn('next', '下一份', '', '', !list.length ? 'disabled' : '')}<span class="gw-spacer"></span>${btn('import', '导入改稿')}</div>
+    const progress = i < 0 && r ? esc(revName(idx, r)) : i < 0 ? '当前清单为空' : `${i + 1} / ${list.length}`;
+    const pager = list.length
+      ? `${btn('previous', '上一份')}<span>${progress}</span>${btn('next', '下一份')}`
+      : `<small>${progress}</small>`;
+    const toolbar = `<div class="gw-heading">${btn('aside', '目录', 'left', 'gw-mobile')}<h2>审核台</h2>${pager}<span class="gw-spacer"></span>${btn('import', '导入改稿')}</div>
       <div class="gw-bar"><input type="search" name="search" placeholder="搜索稿件" aria-label="搜索稿件" value="${esc(q.text)}"><select name="review-status" aria-label="审核进度">${G.ui.options(options, q.status || '')}</select>${q.batch || q.ai ? btn('todo', '清除条件', 'pending') : ''}${G.reviewActions?.(c) || ''}</div>`;
     const start = Math.max(0, Math.min(Math.max(0, list.length - 32), i - 5));
     const strip = list

@@ -484,6 +484,7 @@ const CORE_ASSETS = [
   './assets/writing-table.js',
   './assets/writing-forms.js',
   './assets/writing-audit.js',
+  './assets/writing-interface.js',
   './assets/writing-production.js',
   './assets/writing-timeline.js',
   './assets/writing-listening.js',
