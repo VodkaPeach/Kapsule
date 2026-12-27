@@ -560,8 +560,7 @@ async function installed(manifestId) {
     const growth = await app.evaluate(() => K.projectView.get().progression);
     assert.equal(growth.growthItems[0].capsuleId, fish);
     await app.click('[data-area=economy]');
-    await app.click('#economy-tools [data-ec=example]');
-    await app.click('[data-io=apply]');
+    await require('./support/economy-pwa.cjs').sample(app);
     await app.waitForSelector('.ec-node');
     await app.locator('#ec-list [data-id="' + fish + '"][data-ec=pick]').click();
     await app.click('#ec-right [data-ec=promote]');
@@ -605,6 +604,7 @@ async function installed(manifestId) {
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().economy), economy);
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().progression), growth);
     console.log('PASS installed offline numeric workbench, linked capsule, edit, settlement and undo');
+    await require('./support/economy-pwa.cjs').offline(reopened,economy);
     await reopened.click('[data-area=behavior]');
     assert.deepEqual(await reopened.evaluate(() => K.projectView.get().behavior), behavior);
     assert(await reopened.locator('#sb-bottom').isHidden());

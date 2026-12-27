@@ -88,6 +88,17 @@
         '</option>';
       if (++n >= limit) break;
     }
+    for (const [key, name] of v.sc.symbols) {
+      if (!/^(curve|query|subject):/.test(key) || (q && !name.toLocaleLowerCase().includes(q))) continue;
+      html +=
+        '<option value="' +
+        esc(key) +
+        '">' +
+        esc(name) +
+        (key.startsWith('curve:') ? ' · 采样' : key.startsWith('subject:') ? ' · 情境取值' : ' · 查表') +
+        '</option>';
+      n++;
+    }
     return n ? html : '<option value="">没有匹配的引用</option>';
   }
   function references(v) {
@@ -167,6 +178,10 @@
         : details(
             '范围与精度',
             duo(expression(v, 'min', '下限', r.min, '不限'), expression(v, 'max', '上限', r.max, '不限')) +
+              duo(
+                number('suggestMin', '建议下限', r.suggestMin),
+                number('suggestMax', '建议上限', r.suggestMax)
+              ) +
               duo(
                 number('step', '调整步长', r.step, 'min="0"'),
                 precision('digits', '显示小数位', r.digits)
@@ -629,7 +644,13 @@
         '</div>'
       );
     if (k === 'ecResources') return button('stock', '创建库存', { id: r.capsuleId, icon: 'stock' });
-    if (k === 'ecDefinitions') return button('bind', '关联胶囊属性', { id: r.id, icon: 'link' });
+    if (k === 'ecDefinitions')
+      return (
+        '<div class="ec-actions">' +
+        button('bind', '关联胶囊属性', { id: r.id, icon: 'link' }) +
+        button('dependency', '计算依赖', { id: r.id, k, icon: 'flow' }) +
+        '</div>'
+      );
     return '';
   }
   function modelStatus(v) {
@@ -837,10 +858,21 @@
       if (E.numericTypes.has(row.type)) {
         text('unit', 'rounding');
         formulas('min', 'max');
-        numbers('step', 'digits', 'precision');
+        numbers('step', 'digits', 'precision', 'suggestMin', 'suggestMax');
         if (row.type === 'percent') row.unit = '%';
       } else
-        for (const key of ['unit', 'min', 'max', 'step', 'digits', 'precision', 'rounding']) delete row[key];
+        for (const key of [
+          'unit',
+          'min',
+          'max',
+          'suggestMin',
+          'suggestMax',
+          'step',
+          'digits',
+          'precision',
+          'rounding'
+        ])
+          delete row[key];
       if (row.type === 'enum')
         row.options = String(r.options || '')
           .split(/[,，]/)
@@ -928,13 +960,19 @@
     v.save(
       (s, d) => {
         if (k === 'ecUnits' && initial && initial.name !== row.name) {
-          for (const a of [...d.ecUnits, ...d.ecDefinitions, ...d.ecResources]) {
-            const key = a.base ? 'base' : 'unit';
-            if (a[key])
-              a[key] = a[key]
-                .split(/([*/·])/)
-                .map((t) => (t.trim() === initial.name ? row.name : t))
-                .join('');
+          for (const a of [
+            ...d.ecUnits,
+            ...d.ecDefinitions,
+            ...d.ecResources,
+            ...d.ecColumns,
+            ...d.ecCurves
+          ]) {
+            for (const key of ['base', 'unit', 'inputUnit'])
+              if (a[key])
+                a[key] = a[key]
+                  .split(/([*/·])/)
+                  .map((t) => (t.trim() === initial.name ? row.name : t))
+                  .join('');
           }
         }
         if (k === 'ecBindings' && !row.definitionId) {
@@ -1018,6 +1056,9 @@
     }
   }
   const tips = {
+    sample: '[曲线], 输入',
+    lookup: '[查表规则], 输入, 可选第二键',
+    at: '[列], [行]',
     clamp: '数值, 下限, 上限',
     if: '条件, 成立时的值, 否则的值',
     pow: '底数, 指数',
@@ -1054,6 +1095,21 @@
         name: a.name,
         text: v.sc.readable('[' + a.key + ']'),
         detail: v.sc.names.get(a.name).length > 1 ? a.key : valueText(v, a.key)
+      });
+    }
+    for (const [key, name] of v.sc.symbols) {
+      if (items.length >= 7) break;
+      if (!name.toLocaleLowerCase().includes(query) && !key.toLowerCase().includes(query)) continue;
+      items.push({
+        name,
+        text: v.sc.readable('[' + key + ']'),
+        detail: key.startsWith('curve:')
+          ? '曲线采样'
+          : key.startsWith('query:')
+            ? '查表'
+            : key.startsWith('subject:')
+              ? '情境取值'
+              : '列引用'
       });
     }
     if (!items.length) return;
@@ -1126,6 +1182,17 @@
   }
   E.forms = {
     inspector,
+    input,
+    pick,
+    number,
+    check,
+    note,
+    details,
+    label,
+    duo,
+    pairs,
+    blank,
+    direct,
     current,
     update,
     store,

@@ -1,0 +1,698 @@
+/* Keep the numeric editors inside the same project shell and its two drawers. */
+#economy-tools select[name='ecDesk'] {
+  width: 105px;
+  min-width: 91px;
+  flex: none;
+}
+@media (max-width: 360px) {
+  #economy-tools:has([data-lab='more-tools']) select[name='ecDesk'] {
+    min-width: 0;
+    width: 86px;
+    padding-inline: 6px;
+  }
+}
+@media (min-width: 961px) {
+  .ec-desk-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+  }
+}
+#economy-tools select[data-lab-field='model'] {
+  width: auto;
+  min-width: 100px;
+  max-width: 180px;
+}
+#economy-area .ec-lab-list .ec-head {
+  background: transparent;
+}
+#ec-content.ec-lab {
+  display: flex;
+  min-height: 0;
+  overflow: clip;
+}
+.ec-layout,
+.ec-pane,
+.ec-companion,
+.ec-curve {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  position: relative;
+}
+.ec-layout {
+  flex-direction: row;
+  max-width: 100%;
+}
+.ec-pane,
+.ec-companion,
+.ec-curve {
+  flex-direction: column;
+  overflow: clip;
+}
+.ec-pane {
+  flex-basis: 0;
+  container: ec-pane/inline-size;
+}
+.ec-companion {
+  overflow: auto;
+}
+.ec-pane-handle {
+  flex: 0 0 7px;
+  touch-action: none;
+  background: var(--bg-subtle);
+  border-inline: 1px solid var(--border-default);
+  cursor: col-resize;
+}
+.ec-pane-handle:hover,
+.ec-pane-handle:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.ec-lab-empty {
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+  width: min(100%, 480px);
+  overflow: auto;
+}
+.ec-lab-tools,
+.ec-formula-line,
+.ec-grid-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+.ec-lab-tools > .ec-btn {
+  flex: none;
+}
+#economy-area .ec-lab-tools > select {
+  width: auto;
+  min-width: 100px;
+  max-width: min(62%, 224px);
+  flex-shrink: 0;
+}
+.ec-lab-tools > span,
+.ec-ref,
+.ec-grid-foot,
+.ec-at {
+  color: var(--ink-secondary);
+}
+.ec-lab-list .ec-head {
+  padding: 3px 8px;
+  min-height: 34px;
+  border: none;
+  background: none;
+}
+.ec-lab-list .ec-head h3 {
+  color: var(--ink-muted);
+}
+.ec-lab-list .ec-btn.ec-row {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.ec-lab-list .ec-row.ec-lab-current {
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-soft);
+}
+.ec-lab-list {
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ec-picks {
+  max-height: 190px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-bottom: 10px;
+}
+.ec-picks label {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.ec-inspect :is(form, details, .ec-actions, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.ec-inspect [data-lab-field] {
+  margin: 0 0 8px;
+}
+.ec-inspect .ec-btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ec-before {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+.ec-reading {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.ec-equation {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  background: var(--bg-subtle);
+  border-radius: 4px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.ec-formula-line {
+  overflow: visible;
+}
+.ec-formula-line .ec-ref {
+  flex: none;
+  min-width: 40px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ec-grid {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-panel);
+  scrollbar-width: thin;
+  position: relative;
+  outline: none;
+}
+.ec-grid table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  min-width: 100%;
+  font-size: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ec-grid :is(th, td) {
+  height: 36px;
+  line-height: 18px;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  white-space: nowrap;
+  text-align: right;
+  background: var(--bg-panel);
+}
+.ec-grid th {
+  cursor: pointer;
+  color: var(--ink-secondary);
+  background: var(--bg-canvas);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 550;
+  text-align: left;
+}
+.ec-grid thead th {
+  height: 36px;
+  z-index: 4;
+}
+.ec-grid.ec-frozen thead th {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+}
+.ec-grid.ec-frozen th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+}
+.ec-grid.ec-frozen thead th:first-child {
+  z-index: 10;
+}
+.ec-grid.ec-frozen:not(.ec-thaw) tr > :nth-child(2) {
+  position: sticky;
+  left: var(--ec-index-width);
+  z-index: 2;
+}
+.ec-grid.ec-frozen:not(.ec-thaw) thead tr > th:nth-child(2) {
+  z-index: 9;
+}
+.ec-grid .ec-col-resize {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.ec-grid .ec-col-resize:hover {
+  background: var(--border-default);
+}
+.ec-grid .ec-spacer td {
+  height: auto;
+  pointer-events: none;
+  border: 0;
+  background: none;
+}
+.ec-grid td.ec-text {
+  text-align: left;
+}
+.ec-grid td .ec-cell-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.ec-grid td[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+.ec-grid td.ec-cursor {
+  box-shadow: inset 0 0 0 2px var(--selection-fill);
+  z-index: 3;
+}
+.ec-grip {
+  display: block;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--selection-fill);
+  cursor: crosshair;
+  touch-action: none;
+}
+.ec-grip:before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+.ec-fx {
+  position: absolute;
+  color: var(--ink-muted);
+  left: 5px;
+  font-size: 11px;
+}
+.ec-override {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border-inline-start: 6px solid transparent;
+  border-top: 6px solid var(--ec-c0);
+}
+.ec-grid td.ec-cell-warn {
+  color: var(--warning-ink);
+  background: color-mix(in srgb, var(--ec-c1) 9%, var(--bg-panel));
+}
+#economy-area .ec-grid td .ec-editing {
+  position: absolute;
+  inset: 1px;
+  height: 33px;
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  text-align: inherit;
+  min-width: 100%;
+  border-radius: 0;
+}
+.ec-grid-foot {
+  border-block: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+.ec-cell-info {
+  white-space: normal;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ec-at {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#economy-area .ec-at input {
+  width: 98px;
+  flex: none;
+}
+.ec-curve {
+  overflow: auto;
+  background: var(--bg-panel);
+}
+.ec-chart-host {
+  min-height: 214px;
+  min-width: 0;
+  flex: 1;
+  position: relative;
+}
+.ec-chart-host > .ec-warn {
+  padding: 16px;
+}
+.ec-plot {
+  display: block;
+  max-width: 100%;
+  font: inherit;
+  color: var(--ink-secondary);
+}
+.ec-chart-host > .ec-plot {
+  position: absolute;
+  inset: 0;
+}
+.ec-plot text {
+  fill: currentColor;
+  font-size: 11px;
+  pointer-events: none;
+}
+.ec-guide,
+.ec-line,
+.ec-threshold,
+.ec-handle-line,
+.ec-read-line {
+  stroke: var(--border-subtle);
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.ec-line {
+  stroke: var(--line-ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ec-dot {
+  fill: var(--line-ink);
+}
+.ec-color-0 {
+  --line-ink: var(--selection-fill);
+}
+.ec-color-1 {
+  --line-ink: var(--ec-c1);
+}
+.ec-color-2 {
+  --line-ink: var(--ec-c0);
+}
+.ec-color-3 {
+  --line-ink: var(--ec-c4);
+}
+.ec-color-4 {
+  --line-ink: var(--ec-c2);
+}
+.ec-reference {
+  stroke-dasharray: 5 4;
+}
+.ec-threshold,
+.ec-read-line,
+.ec-handle-line {
+  stroke: var(--ec-c2);
+  stroke-dasharray: 5 4;
+}
+.ec-read-line,
+.ec-handle-line {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 3 4;
+}
+.ec-tolerance {
+  fill: var(--ec-c2);
+  opacity: 0.08;
+}
+.ec-chart-host[data-side='false'] {
+  touch-action: pinch-zoom;
+}
+.ec-control,
+.ec-handle {
+  touch-action: none;
+  cursor: grab;
+}
+.ec-control:active,
+.ec-handle:active {
+  cursor: grabbing;
+}
+.ec-control:focus-visible {
+  outline: 1px solid var(--accent);
+}
+.ec-marker,
+.ec-handle {
+  fill: var(--bg-panel);
+  stroke: var(--selection-fill);
+  stroke-width: 2;
+}
+.ec-active .ec-marker,
+.ec-control:hover .ec-marker,
+.ec-handle:hover {
+  fill: var(--selection-fill);
+}
+.ec-curve-values {
+  display: grid;
+  gap: 6px;
+  max-height: 36%;
+  min-height: 42px;
+  overflow: auto;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+.ec-legend {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+.ec-legend strong {
+  color: var(--ink-primary);
+  border-left: 4px solid var(--line-ink);
+  padding-left: 8px;
+}
+.ec-legend b {
+  color: var(--line-ink);
+}
+.ec-legend small,
+.ec-grid small,
+.ec-before small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+#economy-area :is([data-lab], .ec-pane-handle):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@container ec-center (max-width:900px) {
+  .ec-layout {
+    flex-direction: column;
+  }
+  .ec-pane-handle {
+    cursor: row-resize;
+    border: 0;
+    border-block: 1px solid var(--border-default);
+  }
+}
+@media (max-width: 960px) {
+  .ec-wide {
+    display: none;
+  }
+  .ec-lab-tools .ec-btn,
+  .ec-formula-line .ec-btn {
+    min-height: 34px;
+  }
+  .ec-grip {
+    width: 10px;
+    height: 10px;
+  }
+}
+@media (max-height: 520px) {
+  .ec-lab-tools,
+  .ec-formula-line,
+  .ec-grid-foot {
+    padding: 3px 6px;
+  }
+  .ec-lab-tools .ec-btn,
+  .ec-formula-line .ec-btn {
+    min-height: 28px;
+  }
+  .ec-grid-foot {
+    min-height: 26px;
+    padding-block: 0;
+  }
+  .ec-curve .ec-lab-tools {
+    position: static;
+  }
+  .ec-chart-host {
+    margin-inline: 13px;
+  }
+  .ec-curve-values {
+    max-height: none;
+    flex: none;
+  }
+}
+@container ec-pane (max-width:420px) {
+  .ec-formula-line {
+    padding: 4px;
+    gap: 4px;
+  }
+  .ec-formula-line .ec-ref {
+    min-width: 24px;
+  }
+  .ec-grid-foot {
+    gap: 2px;
+    padding-inline: 6px;
+  }
+  .ec-grid-foot .ec-cell-info {
+    max-height: 40px;
+    overflow: auto;
+  }
+  .ec-grid-foot .ec-link {
+    flex: none;
+  }
+  .ec-grid-foot > span:last-child {
+    display: none;
+  }
+}
+
+.ec-tuning,
+.ec-tree {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 14px 16px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--bg-panel);
+  flex: 1;
+}
+.ec-tuning > *,
+.ec-tree > * {
+  flex: none;
+}
+.ec-pin,
+.ec-branch {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 10px 0;
+}
+.ec-pin-heading,
+.ec-pin-control,
+.ec-adjust,
+.ec-branch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ec-pin-heading,
+.ec-branch {
+  flex-wrap: wrap;
+}
+.ec-pin-heading .ec-link:first-child,
+.ec-branch .ec-link:first-of-type {
+  font-weight: 600;
+}
+.ec-pin-heading small,
+.ec-outcome small,
+.ec-branch-kind {
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+.ec-pin-control {
+  justify-content: flex-end;
+}
+#economy-area .ec-pin-control input[type='range'] {
+  flex: 1;
+  accent-color: var(--selection-fill);
+  height: 32px;
+  outline-offset: 2px;
+  padding: 0;
+  cursor: pointer;
+}
+#economy-area .ec-adjust input {
+  width: 92px;
+  text-align: center;
+  padding-inline: 4px;
+}
+.ec-adjust {
+  gap: 4px;
+}
+.ec-adjust .ec-btn {
+  min-width: 32px;
+}
+.ec-outcome {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+  margin-block: 8px;
+  border-block: 1px solid var(--border-default);
+}
+.ec-outcome > div {
+  display: grid;
+  color: var(--ink-secondary);
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.ec-outcome strong {
+  font-size: 17px;
+  color: var(--ink-primary);
+}
+.ec-outcome > div:first-child strong {
+  color: var(--ec-c2);
+}
+.ec-compare {
+  min-height: 0;
+  overflow: auto;
+}
+.ec-compare .ec-sheet {
+  min-width: 420px;
+}
+.ec-branch {
+  margin-left: calc(var(--indent) * 16px);
+  padding: 8px 8px 8px 14px;
+  border-left: 1px solid var(--border-default);
+  position: relative;
+}
+.ec-branch:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20px;
+  width: 12px;
+  border-top: 1px solid var(--border-default);
+}
+.ec-branch :is(p, code) {
+  width: 100%;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  color: var(--ink-secondary);
+}
+.ec-branch code {
+  white-space: normal;
+}
+@container ec-pane (max-width:420px) {
+  .ec-tuning,
+  .ec-tree {
+    padding: 10px;
+  }
+  .ec-outcome {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ec-branch {
+    margin-left: calc(var(--indent) * 8px);
+  }
+  .ec-adjust {
+    gap: 2px;
+  }
+  #economy-area .ec-adjust input {
+    width: 76px;
+  }
+  .ec-pin-heading {
+    gap: 4px;
+  }
+}

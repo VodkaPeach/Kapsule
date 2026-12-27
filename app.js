@@ -4307,6 +4307,11 @@
       change(state);
       persistState();
     },
+    snapshot(name) {
+      const { snapshots = [], ...design } = state;
+      state.snapshots = [{ id: uid('snapshot'), name, time: Date.now(), data: clone(design) }, ...snapshots];
+      persistState();
+    },
     importData: data => window.WorkspaceIO.openData(data)
   });
   const workspace = window.createWorkspaces({

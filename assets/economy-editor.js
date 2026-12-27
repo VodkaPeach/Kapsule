@@ -39,6 +39,33 @@
     });
     const v = start(),
       graph = E.diagram(v, stage, at('ec-scene'), at('ec-zoom'));
+    const lab = E.createLab({
+      v,
+      host,
+      area,
+      tools,
+      left,
+      right,
+      content,
+      bar,
+      stage,
+      playback,
+      narrow,
+      render,
+      refresh: () => {
+        calculate();
+        render();
+      },
+      pause,
+      showInspector,
+      showLibrary,
+      central,
+      discard,
+      save,
+      pick,
+      create,
+      guard
+    });
     let timer;
     function pause() {
       clearTimeout(timer);
@@ -61,6 +88,7 @@
       pause();
       Object.assign(v, start());
       graph.reset();
+      lab.reset();
     }
     function leave() {
       if (!discard()) return false;
@@ -68,6 +96,7 @@
       v.connect = null;
       v.temporary.clear();
       v.idx = 0;
+      lab.suspend();
       return true;
     }
     function calculate() {
@@ -90,11 +119,15 @@
     function showInspector(scroll = false) {
       const pos = scroll ? 0 : right.scrollTop;
       v.expression = null;
-      right.innerHTML = F.inspector(v);
+      right.innerHTML = lab.inspector() ?? F.inspector(v);
       right.scrollTop = pos;
     }
     function showLibrary() {
       const y = at('ec-list')?.scrollTop || 0;
+      if (lab.active()) {
+        lab.library();
+        return;
+      }
       left.innerHTML = U.libraryHead(v);
       at('ec-list').innerHTML = U.library(v);
       at('ec-list').scrollTop = y;
@@ -111,6 +144,14 @@
       followStep();
     }
     function central() {
+      playback.hidden = lab.active();
+      content.classList.toggle('ec-lab', lab.active());
+      if (lab.active()) {
+        stage.hidden = true;
+        content.hidden = false;
+        lab.center();
+        return;
+      }
       const flow = v.view === 'flow' && v.hasNodes;
       stage.hidden = !flow;
       content.hidden = flow;
@@ -129,7 +170,8 @@
     }
     function render(scroll = false) {
       frame();
-      tools.innerHTML = U.tools(v);
+      lab.sync();
+      tools.innerHTML = lab.navigation() + (lab.active() ? lab.tools() : U.tools(v));
       showLibrary();
       central();
       showInspector(scroll);
@@ -139,12 +181,13 @@
       pause();
       if (v.d && v.d !== host.get().economy) {
         clearEdit();
+        lab.invalidate();
         v.temporary.clear();
         v.idx = 0;
         v.connect = null;
       }
       calculate();
-      if (!v.sc.model && v.d.ecDefinitions.length) v.view = 'values';
+      if (!lab.active() && !v.sc.model && v.d.ecDefinitions.length) v.view = 'values';
       render();
     }
     function setModel(id) {
@@ -159,6 +202,11 @@
     }
     function imported(ctx) {
       const model = v.d.ecModels.find((m) => ctx.included.ecModels.has(m.id));
+      if (lab.imported(ctx, model)) {
+        calculate();
+        render(true);
+        return;
+      }
       if (model) {
         setModel(model.id);
         v.view = 'flow';
@@ -197,11 +245,13 @@
     function save(change, selection = v.sel, settings = {}) {
       pause();
       const s = { ...v.s, items: structuredClone(v.s.items), economy: structuredClone(v.d) };
+      if (settings.level) s.levelDesign = structuredClone(v.s.levelDesign);
       change(s, s.economy);
       E.validate(s);
       const continuation = v.afterCreate;
       const added = !!v.edit;
       host.commit((project) => {
+        if (settings.level) project.levelDesign = s.levelDesign;
         project.items = s.items;
         project.economy = s.economy;
       });
@@ -327,6 +377,11 @@
     function pick(k, id, nodeId, focus = false) {
       const r = v.sc.m[k]?.get(id);
       if (!r) throw Error('没有找到这个对象');
+      if (E.schema[k]?.extended) {
+        if (discard()) lab.locate(k, id);
+        return;
+      }
+      if (lab.active()) v.view = k === 'ecRules' || k === 'ecStocks' ? 'flow' : 'values';
       if (v.connect && k === 'ecStocks') return connectTo(r);
       if (!discard()) return;
       const onFlow = v.view === 'flow' && !stage.hidden && !v.connect && !v.playing;
@@ -489,6 +544,14 @@
     }
     function more(v, el) {
       const { id, k } = el.dataset;
+      if (el.dataset.ec === 'dependency') {
+        if (discard()) lab.locate(k, id, true);
+        return;
+      }
+      if (el.dataset.ec === 'lab') {
+        if (discard()) lab.go(id);
+        return;
+      }
       switch (el.dataset.ec) {
         case 'more':
           v.limits.set(k, (v.limits.get(k) || 75) + 75);
@@ -732,6 +795,11 @@
     function change(e) {
       const target = e.target,
         form = target.closest('#ec-form');
+      if (target.name === 'ecDesk') {
+        if (discard()) lab.go(target.value);
+        else target.value = lab.active() ? v.view : 'flow';
+        return;
+      }
       if (target.closest('.ec-log-filter')) {
         v.filters[target.name] = target.value;
         central();
@@ -753,7 +821,9 @@
           target.value = '';
           return;
         }
-        const text = v.sc.readable('[' + target.value + ']');
+        let text = v.sc.readable('[' + target.value + ']');
+        if (/^(curve|query):/.test(target.value))
+          text = (target.value.startsWith('curve:') ? 'sample' : 'lookup') + '(' + text + ', 0)';
         input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
         input.focus();
         input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -779,7 +849,7 @@
     }
     right.addEventListener('submit', (e) => {
       e.preventDefault();
-      guard(() => F.store(v, e.target));
+      if (e.target.id === 'ec-form') guard(() => F.store(v, e.target));
     });
     right.addEventListener('focusin', (e) => {
       if (e.target.matches('[data-expression]')) v.expression = e.target;
@@ -806,7 +876,7 @@
       }
     });
     left.addEventListener('input', (e) => {
-      if (e.target.type !== 'search') return;
+      if (lab.active() || e.target.type !== 'search') return;
       v.query = e.target.value;
       at('ec-list').innerHTML = U.library(v);
     });
@@ -818,6 +888,7 @@
     });
     area.addEventListener('keydown', (e) => {
       if (e.isComposing || area.hidden || F.keydown(v, e)) return;
+      if (lab.active() && lab.keydown(e)) return;
       if (e.key === 'Escape') {
         if (v.connect) {
           v.connect = null;

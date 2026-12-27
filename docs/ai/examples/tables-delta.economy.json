@@ -1,0 +1,31 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "mode": "delta",
+  "source": "kapsule-economy-wreck",
+  "ecCells": [
+    {
+      "id": "mult20",
+      "value": 1.4
+    }
+  ],
+  "ecPoints": [
+    {
+      "id": "cargo20",
+      "amount": 1.25
+    }
+  ],
+  "ecAdjustments": [
+    {
+      "id": "hardRate",
+      "value": 84
+    }
+  ],
+  "ecPins": [
+    {
+      "id": "ratePin",
+      "step": 0.5
+    }
+  ]
+}

@@ -12,7 +12,7 @@
   const economy = window.EC.collections;
   const kinds = [...common, ...graph, ...cycle, ...mapping, ...level, ...progression, ...economy, ...behavior];
   const scopes = {
-    economy: ['all', 'ecModels', 'ecDefinitions'],
+    economy: ['all', 'ecModels', 'ecDefinitions', 'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects'],
     graph: ['all', 'systems', 'selection'],
     progression: Object.keys(window.PG.exchangeScopes),
     behavior: ['all', 'behaviorPlans', 'machines', 'selection', 'behaviorInputs'],
@@ -155,6 +155,7 @@
       [
         'ecModels',
         'ecDefinitions',
+        'ecTables', 'ecCurves', 'ecPlans', 'ecTemplates', 'ecQueries', 'ecSubjects',
         'behaviorPlans',
         'machines',
         'behaviorInputs',

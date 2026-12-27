@@ -38,7 +38,8 @@
     ecUnits: { label: '自定义单位', fields: 'name base factor', required: 'name' },
     ecDefinitions: {
       label: '数值定义',
-      fields: 'name role type unit value formula min max step digits rounding precision options',
+      fields:
+        'name role type unit value formula min max suggestMin suggestMax step digits rounding precision options',
       required: 'name'
     },
     ecResources: {
@@ -115,7 +116,8 @@
   const keyFor = { def: 'ecDefinitions', stock: 'ecStocks', attr: 'ecBindings' };
   const tagFor = new Map(Object.entries(keyFor).map(([tag, kind]) => [kind, tag]));
   const keyOf = (kind, id) => (tagFor.has(kind) ? tagFor.get(kind) + ':' + id : undefined);
-  const refPattern = /\[(def|stock|attr):([^\[\]\r\n]+)\]/g;
+  const expressionRefs = { ...keyFor };
+  const refPattern = /\[([a-zA-Z]+):([^\[\]\r\n]+)\]/g;
   const expressionKeys = {
     ecDefinitions: ['formula', 'min', 'max'],
     ecOverrides: ['formula'],
@@ -125,6 +127,7 @@
   // One traversal for exchange, local copies, usage lists and protected deletion.
   function valueType(kind, row, data) {
     if (kind === 'ecDefinitions') return row.type;
+    if (schema[kind]?.valueType) return schema[kind].valueType(row, data);
     if (kind !== 'ecOverrides' || !data) return;
     const id = row.definitionId || data.ecBindings.find((a) => a.id === row.bindingId)?.definitionId;
     return data.ecDefinitions.find((a) => a.id === id)?.type;
@@ -134,15 +137,24 @@
       if (row[key]) row[key] = ref(target, row[key]);
     const expression = (v) =>
       typeof v === 'string'
-        ? v.replace(refPattern, (_, tag, id) => '[' + tag + ':' + ref(keyFor[tag], id) + ']')
+        ? v.replace(
+            refPattern,
+            (_, tag, id) => '[' + tag + ':' + (expressionRefs[tag] ? ref(expressionRefs[tag], id) : id) + ']'
+          )
         : v;
     for (const key of expressionKeys[kind] || [])
       if (Object.hasOwn(row, key)) row[key] = expression(row[key]);
+    for (const [field, target] of Object.entries(schema[kind]?.many || {}))
+      if (row[field]) row[field] = row[field].map((id) => ref(target, id));
+    schema[kind]?.translate?.(row, ref, expression, type);
     if (kind === 'ecRules') {
-      for (const leg of [...(row.inputs || []), ...(row.outputs || [])]) {
-        leg.stockId = ref('ecStocks', leg.stockId);
-        leg.amount = expression(leg.amount);
-      }
+      for (const k of ['inputs', 'outputs'])
+        if (row[k])
+          row[k] = row[k].map((leg) => ({
+            ...leg,
+            stockId: ref('ecStocks', leg.stockId),
+            amount: expression(leg.amount)
+          }));
       if (row.lossIds) row.lossIds = row.lossIds.map((id) => ref('ecStocks', id));
     }
     if (type === 'capsule' && row.value) row.value = ref('items', row.value);
@@ -152,15 +164,20 @@
     const result = [];
     translate(
       kind,
-      structuredClone(row),
+      // Standard fields are replaced on the copy. A custom translator can also touch nested data.
+      schema[kind]?.translate ? structuredClone(row) : { ...row },
       (k, id) => {
         result.push([k, id]);
         return id;
       },
       valueType(kind, row, data)
     );
-    if (data && (row.unit || row.base)) {
-      const names = (row.unit || row.base).split(/[*/·]/).map((s) => s.trim());
+    if (data?.ecUnits?.length && (row.unit || row.base || row.inputUnit)) {
+      const names = [row.unit, row.base, row.inputUnit]
+        .filter(Boolean)
+        .join('*')
+        .split(/[*/·]/)
+        .map((s) => s.trim());
       for (const u of data.ecUnits) if (names.includes(u.name)) result.push(['ecUnits', u.id]);
     }
     return result;
@@ -168,7 +185,10 @@
   const token = (k, id) => JSON.stringify([k, id]);
   function byId(s) {
     const maps = { items: new Map(s.items.map((r) => [r.id, r])) };
-    for (const k of collections) maps[k] = new Map(s.economy[k].map((r) => [r.id, r]));
+    for (const k of collections) {
+      const map = (maps[k] = new Map());
+      for (const r of s.economy[k] || []) map.set(r.id, r);
+    }
     return maps;
   }
   function display(m, k, r) {
@@ -184,7 +204,7 @@
       );
     if (k === 'ecNodes')
       return m.ecStocks.get(r.stockId)?.name || m.ecRules.get(r.ruleId)?.name || '图上展示';
-    return r.name || r.id;
+    return schema[k]?.display?.(m, r) || r.name || r.id;
   }
   function reverse(data) {
     const index = new Map();
@@ -221,6 +241,17 @@
           (valueType(k, r, data) === 'capsule' && ids.has(r.value))
         )
           matched.push([k, r]);
+    for (const k of collections)
+      if (schema[k].extended)
+        for (const r of data[k] || []) {
+          if (
+            ids.has(r.capsuleId) ||
+            r.capsuleIds?.some((id) => ids.has(id)) ||
+            (schema[k].usesCapsules &&
+              refs(k, r, data).some(([target, id]) => target === 'items' && ids.has(id)))
+          )
+            matched.push([k, r]);
+        }
     return matched;
   }
   const expression = (v) => Number.isFinite(v) || (typeof v === 'string' && v.length <= 1024);
@@ -239,7 +270,33 @@
         continue;
       }
       req(d.fields.includes(key), '未知字段 ' + key);
-      if (Object.hasOwn(enums, key))
+      if (d.spec?.[key]) {
+        const t = d.spec[key];
+        const ok = Array.isArray(t)
+          ? t.includes(val)
+          : t[0] === '@' || t === 'id'
+            ? validId(val)
+            : t[0] === '*' || t === 'list'
+              ? Array.isArray(val) && val.every(validId) && new Set(val).size === val.length
+              : t === 'expr'
+                ? expression(val)
+                : t === 'value'
+                  ? expression(val) ||
+                    typeof val === 'boolean' ||
+                    (Array.isArray(val) && val.length === 2 && val.every(Number.isFinite))
+                  : t === 'number'
+                    ? Number.isFinite(val)
+                    : t === 'positive'
+                      ? Number.isFinite(val) && val > 0
+                      : t === 'count'
+                        ? Number.isSafeInteger(val) && val >= 0
+                        : t === 'bool'
+                          ? typeof val === 'boolean'
+                          : t === 'text'
+                            ? typeof val === 'string' && (!d.required.includes(key) || nonblank(val))
+                            : false;
+        req(ok, key + ' 格式或取值无效');
+      } else if (Object.hasOwn(enums, key))
         req(typeof val === 'string' && Object.hasOwn(enums[key], val), key + ' 选项无效');
       else if (d.refs?.[key] || ['objectId', 'scaleLevelId'].includes(key))
         req(validId(val), key + ' 引用无效');
@@ -265,7 +322,8 @@
       else if (['digits', 'precision'].includes(key))
         req(Number.isInteger(val) && val >= 0 && val <= 10, key + ' 应在 0 到 10 之间');
       else if (['factor', 'step'].includes(key)) req(Number.isFinite(val) && val > 0, key + ' 应为正数');
-      else if (['x', 'y', 'order'].includes(key)) req(Number.isFinite(val), key + ' 应为有限数');
+      else if (['x', 'y', 'order', 'suggestMin', 'suggestMax'].includes(key))
+        req(Number.isFinite(val), key + ' 应为有限数');
       else if (key === 'value')
         req(
           expression(val) ||
@@ -278,6 +336,9 @@
     }
     if (partial) return;
     for (const key of d.required) req(Object.hasOwn(r, key), '缺少 ' + key);
+    d.checkRow?.(r, req);
+    if (k === 'ecDefinitions' && r.suggestMin !== undefined && r.suggestMax !== undefined)
+      req(r.suggestMin <= r.suggestMax, '建议下限不能超过建议上限');
     if (k === 'ecOverrides') req(!!r.definitionId !== !!r.bindingId, '请选择一项定义或属性');
     if (k === 'ecNodes') req(!!r.stockId !== !!r.ruleId, '请选择一个库存或规则');
     if (k === 'ecUnits') req(!/[*/·\s]/.test(r.name), '单位名不能包含空格、乘除符号');
@@ -301,6 +362,7 @@
     const data = s.economy;
     check(record(data) && Object.keys(data).every((k) => collections.includes(k)), '数值工作区数据不兼容');
     for (const k of collections) {
+      if (schema[k].extended && !Object.hasOwn(data, k)) data[k] = [];
       check(Array.isArray(data[k]), '数值工作区缺少 ' + k);
       const ids = new Set();
       for (const row of data[k]) {
@@ -317,9 +379,16 @@
           if (!r[field]) continue;
           const obj = m[target].get(r[field]);
           req(obj, '找不到' + (labels[target] || '胶囊') + ' · ' + r[field]);
-          if (target === 'ecStocks' || target === 'ecRules')
+          if (
+            (target === 'ecStocks' || target === 'ecRules') &&
+            (!schema[k].extended || schema[k].modelOwned)
+          )
             req(obj.modelId === (k === 'ecModels' ? r.id : r.modelId), '引用了其他模型的库存或规则');
         }
+        for (const [field, target] of Object.entries(schema[k].many || {}))
+          for (const id of r[field] || [])
+            req(m[target].has(id), '找不到' + (labels[target] || '胶囊') + ' · ' + id);
+        schema[k].checkLinks?.(r, m, req);
         if (valueType(k, r, data) === 'capsule' && r.value) req(m.items.has(r.value), '引用的胶囊不存在');
         if (k === 'ecRules') {
           for (const id of [...(r.inputs || []), ...(r.outputs || [])]
@@ -352,7 +421,34 @@
       const keys = data[k].map(rowKey);
       check(new Set(keys).size === keys.length, labels[k] + '重复，请复用已有对象');
     }
+    for (const verify of E.checkDesign) verify(s, m);
     return m;
+  }
+  // Extensions declare fields once so imports, drafts, selective removal and remapping agree.
+  function register(kind, label, required, spec, config = {}) {
+    const fields = Object.keys(spec),
+      must = required.split(' ').filter(Boolean);
+    const refs = {},
+      many = {};
+    expressionKeys[kind] = [];
+    for (const [key, type] of Object.entries(spec)) {
+      if (type[0] === '@') refs[key] = type.slice(1);
+      if (type[0] === '*') many[key] = type.slice(1);
+      if (type === 'expr') expressionKeys[kind].push(key);
+    }
+    schema[kind] = {
+      label,
+      fields,
+      required: must,
+      optional: fields.filter((key) => !must.includes(key)),
+      refs,
+      many,
+      spec,
+      extended: true,
+      ...config
+    };
+    labels[kind] = label;
+    collections.push(kind);
   }
   function copyModel(data, id, uid) {
     const model = data.ecModels.find((a) => a.id === id);
@@ -401,6 +497,9 @@
     return nodes;
   }
   Object.assign(E, {
+    register,
+    expressionRefs,
+    checkDesign: [],
     startLayout,
     copyModel,
     schema,

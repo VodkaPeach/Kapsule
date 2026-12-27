@@ -4,10 +4,12 @@
     { check, unitName, clean, numericLiteral } = E;
   const objectName = (s, id) => s.levelDesign?.objects.find((r) => r.id === id)?.name || id;
   const numericTypes = new Set(['number', 'integer', 'percent', 'ratio', 'probability', 'duration']);
-  function scene(s, modelId) {
+  function scene(s, modelId, planId, independent = false) {
+    const plan = planId && s.economy.ecPlans.find((a) => a.id === planId);
+    if (planId) s = E.planProject(s, planId);
     const d = s.economy,
       m = E.byId(s);
-    const model = m.ecModels.get(modelId) || (!modelId && d.ecModels[0]);
+    const model = m.ecModels.get(modelId) || (!modelId && !independent && d.ecModels[0]);
     const owned = (r) => model && r.modelId === model.id;
     const stocks = d.ecStocks.filter(owned);
     const rules = d.ecRules.filter(owned).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -30,6 +32,30 @@
         names.get(name).push(info);
         entries.set(key, info);
       }
+    const symbols = new Map(),
+      aliases = new Map();
+    function symbol(key, name) {
+      symbols.set(key, name);
+      if (!aliases.has(name)) aliases.set(name, []);
+      aliases.get(name).push(key);
+    }
+    for (const [prefix, kind] of [
+      ['curve', 'ecCurves'],
+      ['query', 'ecQueries'],
+      ['subject', 'ecSubjects']
+    ])
+      for (const r of d[kind] || []) symbol(prefix + ':' + r.id, r.name);
+    for (const col of d.ecColumns || []) {
+      const title = m.ecTables.get(col.tableId)?.name + ' · ' + col.name;
+      for (const [tag, label] of [
+        ['col', '本行'],
+        ['prev', '上行'],
+        ['next', '下行']
+      ])
+        symbol(tag + ':' + col.id, label + ' · ' + title);
+    }
+    const subjects = new Map(d.ecSubjects.map((r) => [r.id, r.bindingId]));
+    for (const a of d.ecAssignments.filter(owned)) subjects.set(a.subjectId, a.bindingId);
     function entry(key) {
       const found = entries.get(key);
       if (found) return found;
@@ -39,11 +65,30 @@
       return candidates[0];
     }
     // Names only exist at the editing boundary. Ambiguous names keep their stable key visible.
+    const specialToken = (name) =>
+      ['x', 'input', 'first', 'last', 'index'].includes(name) ||
+      /^(col|prev|next|row|cell|curve|query|subject):/.test(name);
     function readable(v) {
       if (typeof v !== 'string') return v;
       return v.replace(/\[([^\]]+)\]/g, (raw, key) => {
+        const title = symbols.get(key);
+        if (
+          title &&
+          aliases.get(title)?.length === 1 &&
+          !names.has(title) &&
+          !specialToken(title) &&
+          !/[\[\]\n\r]/.test(title) &&
+          !entries.has(title) &&
+          !symbols.has(title)
+        )
+          return '[' + title + ']';
         const a = entries.get(key);
-        return a && names.get(a.name)?.length === 1 && !/[\[\]\n\r]/.test(a.name) && !entries.has(a.name)
+        return a &&
+          names.get(a.name)?.length === 1 &&
+          !/[\[\]\n\r]/.test(a.name) &&
+          !entries.has(a.name) &&
+          !aliases.has(a.name) &&
+          !specialToken(a.name)
           ? '[' + a.name + ']'
           : raw;
       });
@@ -62,7 +107,16 @@
               /^\s*\(/.test(v.slice(pos + raw.length)))
           )
             return raw;
-          return '[' + entry(bracket || raw).key + ']';
+          const name = bracket || raw;
+          if (bracket && specialToken(name)) return raw;
+          if (!entries.has(name) && aliases.has(name)) {
+            check(
+              aliases.get(name).length === 1 && !names.has(name),
+              '有多项「' + name + '」，请选择带标识的引用'
+            );
+            return '[' + aliases.get(name)[0] + ']';
+          }
+          return '[' + entry(name).key + ']';
         }
       );
     }
@@ -75,6 +129,9 @@
       d,
       m,
       model,
+      plan,
+      symbols,
+      subjects,
       stocks,
       rules,
       entries,
@@ -142,36 +199,80 @@
     return { min, max };
   }
   // Resolve every expression in the same pre-transaction environment, without mutating the project.
-  function context(sc, balances = new Map(), variables = new Map(), temporary = new Map()) {
+  function context(sc, balances = new Map(), variables = new Map(), temporary = new Map(), path = new Set()) {
     const { m, unit, entry, tree } = sc;
     const computed = new Map(),
       stack = new Set(),
       reads = new Map();
-    function formula(text) {
-      return E.calculate(tree(text), (key) => {
-        check(sc.entries.has(key), '找不到稳定引用「' + key + '」，请从数值列表重新选择');
-        const a = resolve(key);
-        reads.set(key, a);
-        return a.quantity;
-      });
+    let tables, curves;
+    const grid = () => (tables ??= E.tableContext(sc, api));
+    const curve = () => (curves ??= E.curveContext(sc, api));
+    function invoke(op, args, evaluate) {
+      const id = (a, tag) => {
+        check(a?.ref?.startsWith(tag + ':'), '请为函数选择' + E.labels[E.expressionRefs[tag]]);
+        return a.ref.slice(tag.length + 1);
+      };
+      if (op === 'at') {
+        check(args.length === 2, '指定行需要列和行');
+        return grid().read(id(args[1], 'row'), id(args[0], 'col')).quantity;
+      }
+      const values = args.slice(1).map(evaluate);
+      const literal = (a) => 'n' in a || (['u+', 'u-'].includes(a.op) && 'n' in a.args[0]);
+      if (op === 'lookup') return grid().lookup(id(args[0], 'query'), values, args.slice(1).map(literal));
+      check(values.length === 1, '曲线采样需要一个输入');
+      return curve().sample(id(args[0], 'curve'), values[0], literal(args[1]));
     }
-    function number(input, expected = '') {
+    function formula(text, local) {
+      return E.calculate(
+        tree(text),
+        (key) => {
+          const special = local?.(key);
+          if (special) return special;
+          if (key.startsWith('subject:')) {
+            const id = key.slice(8),
+              subject = m.ecSubjects.get(id);
+            check(subject, '情境取值已失效');
+            const target = temporary.get(key) ?? sc.subjects.get(id);
+            check(
+              m.ecBindings.get(target)?.definitionId === m.ecBindings.get(subject.bindingId)?.definitionId,
+              '取值对象未关联相同定义'
+            );
+            const a = resolve('attr:' + target);
+            reads.set(key, { ...a, name: subject.name + ' → ' + a.name });
+            return a.quantity;
+          }
+          if (key.startsWith('cell:')) {
+            const cell = m.ecCells.get(key.slice(5));
+            check(cell, '单元格已失效');
+            return grid().read(cell.rowId, cell.columnId).quantity;
+          }
+          check(sc.entries.has(key), '找不到稳定引用「' + key + '」，请从数值列表重新选择');
+          const a = resolve(key);
+          reads.set(key, a);
+          return a.quantity;
+        },
+        invoke
+      );
+    }
+    function number(input, expected = '', local) {
       const u = unit(expected);
       if (typeof input === 'number' || (typeof input === 'string' && numericLiteral.test(input.trim()))) {
         check(Number.isFinite(+input), '数值无效');
         return +input;
       }
-      const q = formula(input);
+      const q = formula(input, local);
       check(E.same(u.dims, q.dims), '单位不兼容，需要' + (expected || '无单位数值'));
       const result = E.numeric(q) / u.scale;
       check(Number.isFinite(result), '单位换算超出范围');
       return clean(result);
     }
+    function typedExpression(def, expr, local) {
+      return numericTypes.has(def.type || 'number')
+        ? number(expr, unitName(def), local)
+        : formula(expr, local).v;
+    }
     function readTyped(def, val, expr) {
-      if (expr !== undefined && expr !== '') {
-        if (numericTypes.has(def.type || 'number')) val = number(expr, unitName(def));
-        else val = formula(expr).v;
-      }
+      if (expr !== undefined && expr !== '') val = typedExpression(def, expr);
       if (def.rounding && def.rounding !== 'none' && numericTypes.has(def.type || 'number')) {
         if (typeof val === 'string' && numericLiteral.test(val.trim())) val = Number(val);
         if (typeof val === 'number') val = E.roundTo(val, def.rounding, def.precision || 0);
@@ -260,7 +361,8 @@
         stack.delete(key);
       }
     }
-    return { resolve, number, formula, readTyped, reads };
+    const api = { sc, resolve, number, formula, readTyped, typedExpression, reads, grid, curve, path };
+    return api;
   }
   function inspect(sc, balances, variables, temporary) {
     const c = context(sc, balances, variables, temporary),

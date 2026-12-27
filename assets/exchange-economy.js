@@ -4,10 +4,18 @@
     E = window.EC;
   const { check, token, copy, canonical } = X;
   const owned = E.collections.filter((k) => E.schema[k].refs?.modelId);
-  X.selectEconomy = ['ecModels', 'ecDefinitions', 'ecUnits'];
+  X.selectEconomy = [...X.scopes.economy.slice(1), 'ecUnits'];
+  X.economyOwners = (k, row, byId) => {
+    const parent = E.parent(k, row);
+    if (!parent) return [];
+    if (parent[0] === 'ecRows') return [byId.ecRows.get(parent[1])?.tableId].filter(Boolean);
+    return [parent[1]];
+  };
   E.exchangeRules = () =>
     [
-      'scope 可用 all、ecModels、ecDefinitions。完整内容用 full。增量用 delta，只列变化。引用现有胶囊时，沿用当前工程的 source 和胶囊 id，可省略已有胶囊行。不要建立重复资源。禁止删除共享胶囊与分组。',
+      'scope 可用 ' +
+        X.scopes.economy.join('、') +
+        '。完整内容用 full。增量用 delta，只列变化。引用现有胶囊时，沿用当前工程的 source 和胶囊 id，可省略已有胶囊行。不要建立重复资源。禁止删除共享胶囊与分组。',
       '每行须有 id。完整行另需下列必填字段。可选字段在增量中用 unset 列表清除。模型只持有库存、规则、局部覆盖和图上展示。库存持有量与钱包收入由本地试算产生，禁止写回。',
       ...E.collections.map(
         (k) =>
@@ -29,11 +37,23 @@
       ),
       '属性关联按 capsuleId 和已有的 attrs.key 取值。局部覆盖指定 definitionId 或 bindingId 二选一。字段 value 填原值，formula 只写表达式。百分比 85 表示 85%，概率 0.85 表示八成五。单位允许组合，例如 点/秒。自定义单位先声明，1 个新单位等于 factor 个 base。',
       '引用须使用稳定标识 [def:id]、[attr:id]、[stock:id]。允许四则运算、比较、条件及 min、max、floor、ceil、round，禁止脚本和循环依赖。加减须同量纲。每笔操作按 order 递增执行，先核对全部投入和容量。inputs、outputs 为 {stockId,amount} 数组。转移只允许同资源的两个库存，数量须相等。交易、转换需要投入与产出。event 用于防止重复执行。exit 失败时清空 lossIds 的正余额，成功出售填写 when 为 success。',
+      'ecSubjects 用 name、bindingId 定义默认取值对象，公式用 [subject:id]。ecAssignments 的 modelId、subjectId、bindingId 改用同一定义的另一对象。suggestMin 和 suggestMax 是定义的建议范围，不作硬限制。',
+      'ecTables 的 mode 为 config、attributes 或 parameters。ecColumns 使用 tableId，ecRows 使用 tableId 和业务顺序 order。仅 config 在 ecCells 保存 rowId、columnId 及 value、itemId 或 formula 之一。属性列用 definitionId，行用 capsuleId 和可选 objectId。参数行可指定 targetModelId 或 planId。ecTemplates 存 definitionIds 和持续关联的 capsuleIds。',
+      '单元格公式可读 [col:id]、[prev:id]、[next:id]、[first]、[last]、[index] 和 at([col:id],[row:id])。lookup([query:id],输入) 调用 ecQueries。match 选 ' +
+        Object.keys(E.matches).join('、') +
+        '。区间使用 keyId 和 endId，默认左闭右开。pair、band 另填 key2Id 和第二个输入。',
+      'sample([curve:id],输入) 读取 ecCurves。origin 选 points、table、formula 或只读 reference。table 绑定 tableId、xId、yId。formula 用 [x] 代表坐标。ecPoints 的 at 是输入，amount 是输出。ecAdjustments 只写相对基础的改变，用 planId、definitionId 和 field、value、beforeValue 表示参数调整。ecPins 关联滑块，不改变基础值。',
       'ecNodes 每行指定 stockId 或 ruleId 二选一并填写 x、y。图上展示不增加库存或执行次数。规则缺少必要配置时显式标为 draft: true，作为草稿保存。scaleLevelId 可关联当前工程的关卡比例。'
     ].join('\n');
 
   // The capsule chosen in the shared matcher determines the resource identity.
+  const cellLookup = new WeakMap();
   X.matchEconomy = (local, k, r, mapped) => {
+    if (k === 'ecCells' && r.rowId && r.columnId) {
+      if (!cellLookup.has(local))
+        cellLookup.set(local, new Map(local[k].map((a) => [token(a.rowId, a.columnId), a])));
+      return cellLookup.get(local).get(token(mapped('ecRows', r.rowId), mapped('ecColumns', r.columnId)));
+    }
     if (k === 'ecResources' && r.capsuleId)
       return local[k].find((a) => a.capsuleId === mapped('items', r.capsuleId));
     if (k === 'ecBindings' && r.capsuleId && r.key) {
@@ -55,6 +75,9 @@
   X.forkEconomy = (k, r, opt, d) =>
     d.mode === 'full' &&
     ((r.modelId && opt.matches?.[token('ecModels', r.modelId)] === '@new') ||
+      (E.parent(k, r) && opt.matches?.[token(...E.parent(k, r))] === '@new') ||
+      (k === 'ecCells' &&
+        opt.matches?.[token('ecTables', d.ecRows.find((a) => a.id === r.rowId)?.tableId)] === '@new') ||
       (r.capsuleId && opt.matches?.[token('items', r.capsuleId)] === '@new'));
 
   // Optional scene references travel as IDs only. A foreign ID alone cannot identify a local scene.
@@ -99,11 +122,27 @@
         for (const k of owned) for (const r of a[k]) if (models.has(r.modelId)) include(k, r.id);
       }
     }
+    const kids = all ? null : E.contents(a);
     // A Set iterator also visits newly appended dependencies, including nested attributes.
     for (const t of wanted) {
       const [k, id] = JSON.parse(t),
         r = maps[k]?.get(id);
       if (!r) continue;
+      if (!all && k !== 'ecModels') for (const [to, id] of kids.get(t) || []) include(to, id);
+      if (!all && k === 'ecTables' && r.mode === 'attributes') {
+        const capsuleIds = new Set(a.ecRows.filter((row) => row.tableId === id).map((row) => row.capsuleId));
+        const defs = new Set(a.ecColumns.filter((col) => col.tableId === id).map((col) => col.definitionId));
+        for (const b of a.ecBindings)
+          if (capsuleIds.has(b.capsuleId) && defs.has(b.definitionId)) include('ecBindings', b.id);
+      }
+      if (!all && k === 'ecTemplates' && r.capsuleIds?.length) {
+        const linked = new Set(r.capsuleIds),
+          defs = new Set(r.definitionIds);
+        for (const b of a.ecBindings)
+          if (!b.objectId && linked.has(b.capsuleId) && defs.has(b.definitionId)) include('ecBindings', b.id);
+      }
+      if (!all && k === 'ecRows' && r.targetModelId)
+        for (const o of a.ecOverrides) if (o.modelId === r.targetModelId) include('ecOverrides', o.id);
       if (k === 'items') {
         itemIds.add(id);
         for (const attr of r.attrs || []) if (attr.type === 'capsule' && attr.value) include(k, attr.value);
@@ -127,11 +166,74 @@
       }
     return (c.economyModels = models);
   }
+  // Value, formula and item are alternate representations of one cell. A conflict must
+  // present one choice for the whole value, even when an update also clears the old field.
+  X.economyPayload = (ctx, k, t, title, prev, incoming, unset, next, baseline, stamp, previous) => {
+    if (k !== 'ecCells' && k !== 'ecAdjustments') return;
+    const keys = ['value', 'formula', 'itemId'];
+    if (k === 'ecCells') keys.push('original');
+    const written = keys.filter((key) => Object.hasOwn(incoming, key));
+    const edits = keys.filter((key) => written.includes(key) || unset.includes(key));
+    if (!edits.length) return;
+    if (k === 'ecAdjustments' && incoming.field !== undefined) keys.push('field');
+    const fields = (r) =>
+      Object.fromEntries(keys.filter((key) => Object.hasOwn(r, key)).map((key) => [key, r[key]]));
+    const local = fields(prev),
+      remote = fields(incoming);
+    if (!written.length) {
+      Object.assign(remote, local);
+      for (const key of unset) delete remote[key];
+    }
+    if (k === 'ecAdjustments' && incoming.field !== undefined) edits.push('field');
+    const missing = X.fingerprint(undefined);
+    const same = canonical(local) === canonical(remote);
+    const remoteChange = edits.some((key) => stamp[key] !== baseline[key]);
+    if (!remoteChange) return keys;
+    const localChange = keys.some((key) => (baseline[key] ?? missing) !== X.fingerprint(prev[key]));
+    if (written.length) for (const key of keys) if (!Object.hasOwn(remote, key)) stamp[key] = missing;
+    if (
+      !same &&
+      (!previous || localChange) &&
+      !X.conflict(ctx, token(t, 'payload'), title + ' · 取值方式和内容', local, remote)
+    )
+      return keys;
+    for (const key of keys) delete next[key];
+    Object.assign(next, copy(remote));
+    return keys;
+  };
   X.economyImpact = (c, k, prev, next, users) => {
-    if (!['items', 'ecDefinitions', 'ecBindings', 'ecResources', 'ecUnits'].includes(k)) return;
+    if (
+      ![
+        'items',
+        'ecDefinitions',
+        'ecBindings',
+        'ecResources',
+        'ecUnits',
+        'ecCurves',
+        'ecColumns',
+        'ecPoints',
+        'ecCells',
+        'ecQueries',
+        'ecTables',
+        'ecSubjects'
+      ].includes(k)
+    )
+      return;
     const data = c.m.original;
-    c.ecReverse ??= E.reverse(data);
+    c.ecReverse ??= E.valueUsers(data);
     const refs = E.dependents(data, k, prev.id, true, c.ecReverse);
+    if (c.d.scope !== 'all' || c.d.workspace !== 'economy') {
+      const outside = refs.filter(
+        ([kind, r]) => ['ecCurves', 'ecPlans', 'ecTables'].includes(kind) && !c.included[kind].has(r.id)
+      );
+      const tableIds = new Set(
+        refs
+          .filter(([kind, r]) => kind === 'ecColumns' && !c.included.ecTables.has(r.tableId))
+          .map(([, r]) => r.tableId)
+      );
+      for (const table of data.ecTables) if (tableIds.has(table.id)) outside.push(['ecTables', table]);
+      for (const [kind, r] of outside) users.push(E.labels[kind] + ' · ' + r.name);
+    }
     const changed = new Set(
       refs.map(([kind, a]) => (kind === 'ecModels' ? a.id : a.modelId)).filter(Boolean)
     );
@@ -198,6 +300,14 @@
         )
           remove[k].add(row.id);
       }
+    const scope = c.d.scope;
+    E.cascade(
+      c.out,
+      remove,
+      c.opt.mode === 'replace' && ['ecTables', 'ecCurves', 'ecPlans'].includes(scope)
+        ? { kind: scope, ids: c.included[scope], included: c.included }
+        : null
+    );
     for (const r of c.out.ecNodes)
       if (remove.ecStocks.has(r.stockId) || remove.ecRules.has(r.ruleId)) remove.ecNodes.add(r.id);
     for (const k of E.collections)
@@ -276,6 +386,10 @@
         )
           add(v.error);
       }
+      if (!c.ecReview) {
+        c.ecReview = E.auditTables(scene, 40);
+        for (const issue of c.ecReview.issues) add(issue.message);
+      }
       if (!model) continue;
       const run = E.simulate(scene);
       for (const issue of run.issues) add(model.name + ' · ' + issue.reason);
@@ -323,6 +437,39 @@
         '</p></section>'
       );
     });
+    const changes = c.changes.filter(
+      (r) => ['ecCells', 'ecPoints', 'ecAdjustments'].includes(r.k) && r.action !== '复用'
+    );
+    if (changes.length) {
+      const m = E.byId(c.result);
+      const text = (r) =>
+        r
+          ? 'at' in r
+            ? r.at + ' → ' + r.amount
+            : (r.formula ?? r.value ?? r.itemId ?? r.original ?? '继承')
+          : '—';
+      out.push(
+        '<section class="ec-import"><h4>数值改动 · ' +
+          changes.length +
+          ' 项</h4><table><thead><tr><th>对象</th><th>原值</th><th>导入后</th></tr></thead><tbody>' +
+          changes
+            .slice(0, 25)
+            .map(
+              ({ k, before, after }) =>
+                '<tr><td>' +
+                esc(E.display(m, k, after || before)) +
+                '</td><td>' +
+                esc(text(before)) +
+                '</td><td>' +
+                esc(text(after)) +
+                '</td></tr>'
+            )
+            .join('') +
+          '</tbody></table>' +
+          (changes.length > 25 ? '<p>显示前 25 项，完整内容见变更清单。</p>' : '') +
+          '</section>'
+      );
+    }
     return out.join('');
   };
 })();

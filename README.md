@@ -96,6 +96,12 @@
 4. 点「执行顺序」调整先后，或点「运行单局」核对流水。按玩家钱包筛选沉船示例，第一笔支出 100 金币，最后一笔收入 255 金币。点时间轴上的「打捞遗物」，可看到出售前的持有估值和实际余额。
 5. 点「JSON」导出模型、定义或相对快照的增量。导入会先预览，确认合并后可整次撤销。见[数值推演 AI 规范与示例](docs/ai/economy-json.md)。
 
+### 数值表与曲线
+
+- 在顶部切到「数值表」，预览「水深与装备示例」。20 米水深的耗氧倍率从 1.3 改到 1.4，预计耗氧会从 45.5 点变成 49 点。在「曲线」拖动同一控制点会回写源表。
+- 「潜水装备」和「装备采购价」共用标准瓶的采购价。批量改动先预览，再整批应用或撤销。「表格文件」支持 CSV、TSV、XLSX，保留稳定引用请导出工作区 JSON。
+- 在「调参」固定参数后可对照多个方案。点「应用到设计」只采纳勾选的调整。宽屏可分屏对照，手机从「工具」打开示例、选择模型或保存数值快照。
+
 ## 状态与行为
 
 1. 打开「状态与行为」，点「新建方案」。双击空白处依次添加「巡逻」和「调查」。第一个状态会成为初始状态。也可以点「沉船打捞示例」预览五个状态，选新建工程单独试用。
@@ -145,7 +151,7 @@
 
 ## 本地验证
 
-[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)。
+[数值推演规格](docs/specs/economy.md)和阶段记录见 [EC-00 原型评审](docs/verification/economy-ec00.md)、[EC-01 数值基础与单局经济](docs/verification/economy-ec01.md)、[EC-02 数值表与调参](docs/verification/economy-ec02.md)。
 
 状态与行为的阶段记录见 [SB-00 交互原型](docs/verification/state-behavior-sb00.md)、[SB-01 状态机与基础推演](docs/verification/state-behavior-sb01.md)、[SB-02 多种行为表达](docs/verification/state-behavior-sb02.md)。
 

@@ -129,6 +129,11 @@
     }
     return rows;
   }
+  function columnName(index) {
+    let name = '';
+    for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
+    return name;
+  }
   function xlsx(table, sheetName = '操作说明') {
     const ns = 'http://schemas.openxmlformats.org';
     const types = ns + '/package/2006/content-types',
@@ -144,8 +149,9 @@
           row
             .map(
               (value, j) =>
+                Number.isFinite(value) ? '<c r="' + columnName(j) + (i + 1) + '" t="n"><v>' + value + '</v></c>' :
                 '<c r="' +
-                String.fromCharCode(65 + j) +
+                columnName(j) +
                 (i + 1) +
                 '" t="inlineStr"><is><t xml:space="preserve">' +
                 esc(value)
@@ -162,7 +168,7 @@
       '_rels/.rels': `<Relationships xmlns="${rels}"><Relationship Id="rId1" Type="${doc}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
       'xl/workbook.xml': `<workbook xmlns="${main}" xmlns:r="${doc}"><sheets><sheet name="${esc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
       'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${rels}"><Relationship Id="rId1" Type="${doc}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
-      'xl/worksheets/sheet1.xml': `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="26" width="22" customWidth="1"/></cols><sheetData>${xml}</sheetData><autoFilter ref="A1:${String.fromCharCode(64 + table[0].length)}${table.length}"/></worksheet>`
+      'xl/worksheets/sheet1.xml': `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="26" width="22" customWidth="1"/></cols><sheetData>${xml}</sheetData><autoFilter ref="A1:${columnName(table[0].length - 1)}${table.length}"/></worksheet>`
     });
   }
   function report(opts) {
@@ -219,5 +225,5 @@
   K.panels.push(() =>
     K.$('#checks .map-row').insertAdjacentHTML('beforeend', button('report', '表格与报告'))
   );
-  Object.assign(output, { collect, xlsx });
+  Object.assign(output, { collect, xlsx, columnName });
 })();

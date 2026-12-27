@@ -1,0 +1,36 @@
+{
+  "type": "kapsule-workspace",
+  "version": 1,
+  "workspace": "economy",
+  "source": "ec-depth-example",
+  "ecTables": [
+    {
+      "id": "depths",
+      "name": "水深",
+      "mode": "config"
+    }
+  ],
+  "ecColumns": [
+    {
+      "id": "meters",
+      "tableId": "depths",
+      "name": "水深",
+      "unit": "米"
+    }
+  ],
+  "ecRows": [
+    {
+      "id": "surface",
+      "tableId": "depths",
+      "order": 1
+    }
+  ],
+  "ecCells": [
+    {
+      "id": "surfaceMeters",
+      "rowId": "surface",
+      "columnId": "meters",
+      "value": 0
+    }
+  ]
+}

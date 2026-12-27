@@ -90,7 +90,7 @@
     (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) :
       d.workspace === 'behavior' ? ['all', 'behaviorPlans'].includes(d.scope) :
       d.workspace === 'progression' ? ['all', 'growthGraphs'].includes(d.scope) : d.scope !== 'selection') &&
-    (d.workspace !== 'economy' || ['all', 'ecModels'].includes(d.scope));
+    (d.workspace !== 'economy' || ['all', 'ecModels', 'ecTables', 'ecCurves', 'ecPlans'].includes(d.scope));
   function conflict(ctx, t, label, before, after, options = ['保留本地', '采用外部']) {
     const value = ctx.opt.decisions?.[t];
     ctx.conflicts.push({ t, label, before, after, options, value, owner: ctx.owner });
@@ -109,7 +109,9 @@
     const baseline = (m.same && ctx.d.baseline?.[t]) || (known ? link.base : {});
     const title = labels[k] + ' · ' + (prev && X.progression.includes(k)
       ? window.PG.rowTitle(ctx.growthIndex ??= window.PG.index(ctx.s), k, prev)
-      : name(prev) || name(r)),
+      : prev && X.economy.includes(k) && window.EC.schema[k].display
+        ? window.EC.display(ctx.ecNames ??= window.EC.byId(ctx.s), k, prev)
+        : name(prev) || name(r)),
       next = copy(prev || { id });
     const unset = canUnset(k) ? incoming.unset || [] : [];
     if (canUnset(k)) delete incoming.unset;
@@ -160,7 +162,9 @@
     const previous = !!(known || (m.same && id === r.id));
     if (X.progression.includes(k))
       window.PG.mergeCells(ctx, k, r, incoming, prev, next, baseline, stamp, title);
+    const payload = prev ? X.economyPayload?.(ctx, k, t, title, prev, incoming, unset, next, baseline, stamp, previous) : undefined;
     for (const [key, v] of Object.entries(incoming)) {
+      if (payload?.includes(key)) continue;
       if (key === 'id' || v === undefined) continue;
       if (prev) {
         if ((X.behavior.includes(k) && X.behaviorLayout.includes(key)) || (!X.level.includes(k) && ['x', 'y'].includes(key)) || (X.level.includes(k) && key === 'node')) {
@@ -199,6 +203,7 @@
       next[key] = copy(v);
     }
     for (const key of unset) {
+      if (payload?.includes(key)) continue;
       if ((key === 'node' || (X.behavior.includes(k) && X.behaviorLayout.includes(key))) && opt.layout !== 'file') continue;
       if (!prev || !Object.hasOwn(prev, key) || baseline[key] === stamp[key]) continue;
       if (
@@ -546,7 +551,7 @@
               .map((s) => s.id);
           if (['phases', 'flows'].includes(k))
             link.owners = normalized.loops.filter((l) => l[k].includes(id)).map((l) => l.id);
-          if (X.economy.includes(k) && row.modelId) link.owners = [row.modelId];
+          if (X.economy.includes(k)) link.owners = X.economyOwners(k, row, currentById);
           if (X.behavior.includes(k)) link.owners = X.behaviorOwners(k, row, currentById);
           if (X.level.includes(k)) link.owners = X.levelOwners(k, row, currentById);
           if (X.progression.includes(k)) link.owners = X.growthOwners(k, row, currentById);

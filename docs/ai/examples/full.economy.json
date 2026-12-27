@@ -355,6 +355,19 @@
       "y": 380
     }
   ],
+  "ecSubjects": [],
+  "ecAssignments": [],
+  "ecTemplates": [],
+  "ecTables": [],
+  "ecColumns": [],
+  "ecRows": [],
+  "ecCells": [],
+  "ecQueries": [],
+  "ecCurves": [],
+  "ecPoints": [],
+  "ecPlans": [],
+  "ecAdjustments": [],
+  "ecPins": [],
   "items": [
     {
       "id": "oxygen",

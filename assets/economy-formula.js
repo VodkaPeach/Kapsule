@@ -130,7 +130,10 @@
     abs: '绝对值',
     pow: '幂',
     log: '对数',
-    if: '条件'
+    if: '条件',
+    sample: '采样',
+    lookup: '查表',
+    at: '指定行'
   };
   const precedence = {
     '||': 1,
@@ -214,11 +217,15 @@
     check(!t.text, '多余的公式内容 · 第 ' + (t.pos + 1) + ' 个字符');
     return tree;
   }
-  function calculate(tree, resolve) {
+  function calculate(tree, resolve, custom) {
     function evaluate(t) {
       if ('n' in t) return quantity(t.n);
       if (t.ref) return resolve(t.ref);
       const { op, args } = t;
+      if (['sample', 'lookup', 'at'].includes(op)) {
+        check(custom, '此处不能读取表格或曲线');
+        return custom(op, args, evaluate);
+      }
       const one = evaluate(args[0]);
       if (op === 'if') {
         check(args.length === 3, '条件需要三个参数');

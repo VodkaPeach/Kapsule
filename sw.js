@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v24';
+const CACHE_NAME = 'capsule-board-static-v25';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   './defaults.js',
   './assets/level.css',
   './assets/economy.css',
+  './assets/economy-lab.css',
   './assets/behavior.css',
   './assets/behavior-charts.css',
   './assets/level-model.js',
@@ -45,8 +46,15 @@ const CORE_ASSETS = [
   './assets/economy-model.js',
   './assets/economy-formula.js',
   './assets/economy-values.js',
+  './assets/economy-tables.js',
+  './assets/economy-curves.js',
+  './assets/economy-plans.js',
+  './assets/economy-edits.js',
+  './assets/economy-sheets.js',
+  './assets/economy-dependencies.js',
   './assets/economy-run.js',
   './assets/economy-sample.js',
+  './assets/economy-lab-sample.js',
   './assets/behavior-model.js',
   './assets/behavior-validation.js',
   './assets/behavior-charts.js',
@@ -214,6 +222,12 @@ const CORE_ASSETS = [
   './assets/economy-view.js',
   './assets/economy-diagram.js',
   './assets/economy-forms.js',
+  './assets/economy-lab.js',
+  './assets/economy-grid.js',
+  './assets/economy-table-panel.js',
+  './assets/economy-curve-panel.js',
+  './assets/economy-tuning.js',
+  './assets/economy-trace.js',
   './assets/economy-editor.js',
   './assets/behavior-editor.js',
   './assets/behavior-geometry.js',

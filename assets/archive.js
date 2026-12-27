@@ -272,5 +272,5 @@
       }
     };
   }
-  K.archive = { init, zip, unzip, pack, unpack, bytes, download };
+  K.archive = { init, zip, unzip, pack, unpack, bytes, download, crc };
 })();

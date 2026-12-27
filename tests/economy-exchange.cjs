@@ -275,7 +275,9 @@ console.log(
       ['id', ...E.schema[k].fields, 'unset'].sort(),
       k
     );
-    assert.deepEqual(definition.properties.unset.items.enum, E.schema[k].optional);
+    if (E.schema[k].optional.length)
+      assert.deepEqual(definition.properties.unset.items.enum, E.schema[k].optional);
+    else assert.equal(definition.properties.unset, false, k);
     for (const f of E.schema[k].fields)
       if (E.enums[f]) assert.deepEqual(definition.properties[f].enum, Object.keys(E.enums[f]));
   }

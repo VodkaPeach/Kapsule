@@ -118,6 +118,13 @@
       const pending = E.refs('ecStocks', { minimum: s.minimum, capacity: s.capacity }),
         seen = new Set();
       for (const [kind, id] of pending) {
+        // A lookup or curve may select a different row after any change. Recheck these
+        // bounds against the prospective state rather than freezing the initial row.
+        if (E.schema[kind]?.extended) {
+          if (!readers.has('*')) readers.set('*', new Set());
+          readers.get('*').add(s);
+          continue;
+        }
         const key = E.keyOf(kind, id);
         const ref = sc.entries.get(key);
         if (!ref || seen.has(key)) continue;
@@ -137,6 +144,7 @@
     const readers = sc.limitReaders;
     if (!readers.size) return;
     const stocks = new Set(e.variable ? readers.get('def:' + e.variable.id) : []);
+    if (e.variable || e.changes.length) for (const stock of readers.get('*') || []) stocks.add(stock);
     for (const a of e.changes) for (const s of readers.get('stock:' + a.stockId) || []) stocks.add(s);
     if (!stocks.size) return;
     const next = new Map(balances),
