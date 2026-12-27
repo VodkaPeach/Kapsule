@@ -92,6 +92,15 @@
     a.states[1].description = '绕过涡轮，前往声源。';
     delete a.states[4].capsuleId;
     a.states[3].description = '在最后一次发现玩家的位置附近搜索。';
+    a.behaviorInputs.push({
+      id: 'duration',
+      kind: 'time',
+      scope: 'parameter',
+      planId: 'watch',
+      name: '调查时长',
+      value: 5
+    });
+    a.transitions.find((t) => t.id === 'timeout').secondsId = 'duration';
     a.behaviorInputs.push({ id: 'alarm', kind: 'event', planId: 'watch', name: '发现入侵者' });
     a.behaviorOverrides = [
       {

@@ -13,7 +13,7 @@
       local = current.local;
     check(current.plan?.id === planId, '当前方案与实例使用的方案不同，请重新进入');
     const inputs = s.behavior.behaviorInputs.filter(
-      (r) => r.planId === planId && current.values.has(r.id) && inputIds.includes(r.id)
+      (r) => r.planId === planId && B.adjustable(r) && current.values.has(r.id) && inputIds.includes(r.id)
     );
     const states = s.behavior.states.filter((r) => r.machineId === current.machine?.id);
     check(inputs.length || (allowInitial && states.length), '请勾选允许修改的实例参数或初始状态');
@@ -92,7 +92,8 @@
     ].join('\n\n');
     return { record, text };
   }
-  function limitInstance(s, d, task, denied) {
+  function limitInstance(s, d, task, review) {
+    const { denied, pick } = review;
     const o = instance(s, task.objectId);
     check(o?.capsuleId === task.capsuleId, '实例或来源胶囊已变化，请重新发起任务');
     const effective = B.effective(s, o),
@@ -106,7 +107,7 @@
     for (const k of X.allowed.behavior) {
       for (const r of d[k]) {
         if (k !== kind || r.id !== rights.id) {
-          denied.push(X.labels[k] + ' · ' + r.id);
+          denied.push(X.labels[k] + ' · ' + (X.name(B.find(s.behavior[k] || s[k] || [], r.id) || r) || r.id));
           continue;
         }
         check(
@@ -121,34 +122,55 @@
     const next = { id: local?.id || rights.id, objectId: o.id, capsuleId: o.capsuleId };
     const base = local ? X.baseOf(local) : {};
     for (const key of Object.keys(patch))
-      if (!['id', 'objectId', 'capsuleId', 'initialId', 'values'].includes(key)) denied.push('实例覆盖 · ' + key);
-    const conflict = (key) => {
-      check(local, '本机的生效值已经更改，请复核后重新发起任务');
-      base[key] = 'changed';
+      if (!['id', 'objectId', 'capsuleId', 'initialId', 'values'].includes(key))
+        denied.push(
+          '实例覆盖 · ' + ({ walk: '关卡走查开关', planId: '使用方案', plans: '方案组合' }[key] || key)
+        );
+    const accept = (key, label, current, value, original) => {
+      if (original === fingerprint(value) || !pick(kind, rights.id, key, label, current, value)) return false;
+      if (original === fingerprint(current)) return true;
+      return X.conflict(review, JSON.stringify([kind, rights.id, key]), label + ' · 本地已更改', current, value);
     };
     if ('initialId' in patch) {
       if (!rights.fields.includes('initialId') || !task.references.states.includes(patch.initialId))
         denied.push('实例初始状态');
-      else {
+      else if (accept('initialId', '实例初始状态', effective.initialId, patch.initialId, task.base.initialId))
         next.initialId = patch.initialId;
-        if (fingerprint(effective.initialId) !== task.base.initialId) conflict('initialId');
-      }
     }
     const values = new Map((local?.values || []).map((a) => [a.inputId, a]));
+    const seen = new Set();
     for (const a of patch.values || []) {
       if (!rights.inputIds.includes(a.inputId)) {
-        denied.push('实例参数 · ' + a.inputId);
+        denied.push('实例参数 · ' + (B.find(s.behavior.behaviorInputs, a.inputId)?.name || a.inputId));
         continue;
       }
-      check(effective.values.has(a.inputId), '指定参数已移除');
-      if (fingerprint(effective.values.get(a.inputId)) !== task.base.values[a.inputId]) conflict('values');
-      values.set(a.inputId, a);
+      check(!seen.has(a.inputId), '实例参数不能重复提交');
+      seen.add(a.inputId);
+      const i = B.find(s.behavior.behaviorInputs, a.inputId);
+      check(B.adjustable(i) && effective.values.has(a.inputId), '指定参数已移除或不再允许调整');
+      if (
+        !accept(
+          'value:' + a.inputId,
+          i.name + (i.kind === 'time' ? '（秒）' : ''),
+          effective.values.get(a.inputId),
+          a.value,
+          task.base.values[a.inputId]
+        )
+      )
+        continue;
+      values.set(a.inputId, { inputId: a.inputId, value: a.value });
       next.values = [...values.values()];
     }
-    check(next.values || next.initialId, '回传没有范围内的实例修改。' + denied.join('、'));
-    d[kind] = [next];
+    check(
+      seen.size ||
+        ('initialId' in patch &&
+          rights.fields.includes('initialId') &&
+          task.references.states.includes(patch.initialId)),
+      '回传没有范围内的实例修改。' + denied.join('、')
+    );
+    if (next.values || next.initialId) d[kind] = [next];
     d.baseline = local ? { [token(kind, local.id)]: base } : {};
-    return denied;
+    return review;
   }
   function verifyInstance(task, change) {
     const { before, after, k } = change,

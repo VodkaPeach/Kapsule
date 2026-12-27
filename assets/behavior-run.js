@@ -12,6 +12,7 @@ window.SB.readerModule(() => {
   };
   const fmt = (v) => (v == null ? '未设' : B.valueText(v));
   const seconds = (t) => Math.round(t * 1e6) / 1e6;
+  const waitSeconds = (t, r) => (t.secondsId ? r.values.get(t.secondsId) : undefined) ?? t.seconds ?? 0;
   function trigger(sc, t) {
     const event = sc.inputMap.get(t.eventId)?.name || '未设事件';
     if (t.trigger === 'result')
@@ -23,8 +24,9 @@ window.SB.readerModule(() => {
           '任意结果')
       );
     if (t.trigger === 'condition') return '检查条件';
-    if (t.trigger === 'timeout') return '超时 ' + (t.seconds || 0) + ' 秒';
-    if (t.trigger === 'delay') return event + ' 后 ' + (t.seconds || 0) + ' 秒';
+    const wait = sc.inputMap.get(t.secondsId)?.name || (t.seconds || 0) + ' 秒';
+    if (t.trigger === 'timeout') return '超时 ' + wait;
+    if (t.trigger === 'delay') return event + ' 后 ' + wait;
     return event;
   }
   function condition(sc, t) {
@@ -122,7 +124,7 @@ window.SB.readerModule(() => {
   function timers(sc, r) {
     const due = (sc.outgoing.get(r.at) || [])
       .filter((t) => t.trigger === 'timeout' && !r.fired.includes(t.id))
-      .map((t) => ({ id: t.id, at: seconds(r.entered + (t.seconds || 0)) }));
+      .map((t) => ({ id: t.id, at: seconds(r.entered + waitSeconds(t, r)) }));
     if (r.child) {
       const child = B.scene(sc.design, sc.stateMap.get(r.at).linkId);
       for (const task of timers(child, r.child)) due.push({ ...task, at: r.time + task.at - r.child.time });
@@ -165,14 +167,14 @@ window.SB.readerModule(() => {
     for (const t of sc.outgoing.get(prev.at) || []) {
       if (t.trigger === 'delay') {
         if (events.includes(t.eventId)) {
-          if (t.seconds > 0) {
-            r.waiting.push({ id: t.id, at: seconds(now + t.seconds) });
+          if (waitSeconds(t, r) > 0) {
+            r.waiting.push({ id: t.id, at: seconds(now + waitSeconds(t, r)) });
             notes.push(trigger(sc, t) + '检查转换');
           } else due.add(t.id);
         }
         if (due.has(t.id)) candidates.push(t);
       } else if (t.trigger === 'timeout') {
-        if (now >= seconds(r.entered + (t.seconds || 0)) && !r.fired.includes(t.id)) {
+        if (now >= seconds(r.entered + waitSeconds(t, r)) && !r.fired.includes(t.id)) {
           r.fired.push(t.id);
           candidates.push(t);
         }
@@ -264,5 +266,18 @@ window.SB.readerModule(() => {
     answers.set(pending.id, !!answer);
     return tick(sc, r, { ...pending.cmd, answers });
   }
-  Object.assign(B, { operators, phases, fmt, seconds, trigger, condition, reason, begin, timers, tick, respond });
+  Object.assign(B, {
+    operators,
+    phases,
+    fmt,
+    seconds,
+    waitSeconds,
+    trigger,
+    condition,
+    reason,
+    begin,
+    timers,
+    tick,
+    respond
+  });
 });

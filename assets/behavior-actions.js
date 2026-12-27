@@ -303,6 +303,7 @@
           ib('search', 'search', '查找与定位 (⌘/Ctrl K)') +
           (e.plan ? btn('settings', '行为设置', 'sliders') : '') +
           btn('task', 'AI 任务', 'json') +
+          (e.plan ? btn('deliver', '交付', 'download') : '') +
           ib('more', 'more', '更多操作')
       );
       e.replace(

@@ -379,6 +379,8 @@
     History,
     historyState,
     currentDesign,
+    evidenceAt: (sim, time, op, cmd) =>
+      stateAt(sim, { time, op, cmd: cmd ?? sim.commands.filter((a) => a.time <= time).length }),
     preserve,
     recall,
     revise,

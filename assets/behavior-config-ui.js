@@ -116,6 +116,8 @@
           return (
             name +
             choose('topic', '触发来源', B.topics, a.topic || 'custom') +
+            field('sharedKey', '公共事件标识', a.sharedKey, 'text', '', 'placeholder="可选，例如 ship.alarm"') +
+            note('跨方案收发时，双方填写同一标识。接收对象由发送步骤指定。') +
             select('capsuleId', '关联胶囊', maybe(e.s.items), a.capsuleId || '') +
             area('notes', '备注', a.notes)
           );
@@ -169,6 +171,7 @@
         if (!name) return '请填写名称';
         if (e.sc.inputs.some((a) => a.name === name && a.id !== id)) return '本方案已使用该名称';
         const updates = { ...v, kind: v.kind || kind, name };
+        if (event) updates.sharedKey = (v.sharedKey || '').trim();
         if (!event) updates.value = readValue(updates, updates.kind === 'flag' ? !!v.flag : v.value);
         delete updates.flag;
         let key;

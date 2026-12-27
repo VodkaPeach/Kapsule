@@ -1001,3 +1001,52 @@ button.sb-config-item:hover {
     min-width: 38px;
   }
 }
+
+.sb-delivery-columns {
+  display: grid;
+  grid-template-columns: minmax(270px, 4fr) minmax(0, 5fr);
+  gap: 24px;
+  align-items: start;
+}
+.sb-delivery-columns > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.sb-delivery-columns svg {
+  width: 100%;
+  height: clamp(190px, 32dvh, 350px);
+  display: block;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+}
+.sb-delivery-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow: auto;
+}
+.sb-delivery [data-submit] {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg-panel);
+  padding-block: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+.sb-delivery .ld-check {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 24px;
+  flex: none;
+}
+@media (pointer: coarse) {
+  .sb-delivery :is(.ld-check, .ld-btn, select, summary) { min-height: 38px; }
+  .sb-delivery summary { line-height: 38px; }
+  .sb-delivery-list { max-height: 198px; }
+}
+@media (max-width: 760px) {
+  .sb-delivery-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .sb-delivery-list { max-height: 158px; }
+}

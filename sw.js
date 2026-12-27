@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'capsule-board-static-v32';
+const CACHE_NAME = 'capsule-board-static-v33';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -104,6 +104,7 @@ const CORE_ASSETS = [
   './assets/behavior-lab-model.js',
   './assets/behavior-test-model.js',
   './assets/behavior-joint-model.js',
+  './assets/behavior-dependencies.js',
   './assets/behavior-versions.js',
   './assets/behavior-advanced-sample.js',
   './assets/behavior-run.js',
@@ -232,6 +233,13 @@ const CORE_ASSETS = [
   './assets/level-export.js',
   './assets/level-delivery-panel.js',
   './assets/behavior-instance-task.js',
+  './assets/behavior-review.js',
+  './assets/behavior-evidence.js',
+  './assets/behavior-delivery.js',
+  './assets/behavior-documents.js',
+  './assets/behavior-salvage.js',
+  './assets/behavior-scope.js',
+  './assets/behavior-destination.js',
   './assets/behavior-task.js',
   './assets/exchange-behavior.js',
   './assets/exchange-level.js',
@@ -311,7 +319,15 @@ const CORE_ASSETS = [
   './assets/behavior-references.js',
   './assets/behavior-check-panel.js',
   './assets/behavior-debug.js',
+  './assets/behavior-review-ui.js',
   './assets/behavior-ai.js',
+  './assets/behavior-storage.js',
+  './assets/behavior-plates.js',
+  './assets/behavior-pages.js',
+  './assets/behavior-reader.js',
+  './assets/behavior-reader-file.js',
+  './assets/behavior-export.js',
+  './assets/behavior-delivery-ui.js',
   './assets/behavior-tools.js',
   './assets/behavior-panes.js',
   './assets/behavior-ports.js',

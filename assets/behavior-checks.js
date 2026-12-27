@@ -43,7 +43,7 @@
       charts = B.byId(s.behavior.machines);
     function caption(key, v) {
       if (['from', 'to'].includes(key)) return sc.stateMap.get(v)?.name;
-      if (['eventId', 'inputId', 'compareId'].includes(key)) return sc.inputMap.get(v)?.name;
+      if (['eventId', 'inputId', 'compareId', 'secondsId'].includes(key)) return sc.inputMap.get(v)?.name;
       if (key === 'linkId') return charts.get(v)?.name;
       if (key === 'capsuleId') return items.get(v)?.title;
       return v;
@@ -68,7 +68,7 @@
           transitionId = t?.id,
           machineId = m.id;
         const inputs = t
-          ? [t.eventId, t.inputId, t.compareId].filter(Boolean).map((id) => sc.inputMap.get(id))
+          ? [t.eventId, t.inputId, t.compareId, t.secondsId].filter(Boolean).map((id) => sc.inputMap.get(id))
           : [];
         const stamp = window.WorkspaceIO.fingerprint([
           rule,
@@ -164,7 +164,12 @@
             auto.get(n.id).push(t);
           }
           if (t.draft || t.condition === 'draft') continue;
-          const key = JSON.stringify([t.trigger || 'event', t.eventId, t.seconds || 0, t.priority ?? 50]);
+          const key = JSON.stringify([
+            t.trigger || 'event',
+            t.eventId,
+            t.secondsId || t.seconds || 0,
+            t.priority ?? 50
+          ]);
           if (seen.has(key)) {
             const other = seen.get(key);
             const effect = (a) => sc.actions(a.id, 'effect').map(logic);
@@ -190,6 +195,16 @@
           t = sc.edgeMap.get(a.transitionId);
         missing(a, n, t);
         const description = !a.kind || a.kind === 'describe';
+        if (a.kind === 'timer' && (a.timerPolicy === 'keep' || (!a.timerPolicy && a.survive)))
+          add(
+            'late-timer-' + a.when + '-' + sc.actions(a.stateId || a.transitionId, a.when).indexOf(a),
+            '离开状态后计时仍会继续，到期可能触发事件。若只在本状态有效，请改为离开时取消。',
+            n,
+            t,
+            '警告',
+            '指定配置',
+            [logic(a)]
+          );
         if (
           a.draft ||
           (description && !a.text && !a.capsuleId && !a.capsuleRef) ||

@@ -92,7 +92,12 @@ behavior.then.properties.behaviorInputs.items.oneOf = B.fields.behaviorInputs.ki
   properties: { kind: { const: k }, value: typed[k] ?? types.text },
   ...(k === 'event' ? {} : { required: ['value'] })
 }));
+const stateStep = behavior.then.properties.behaviorSteps.items.oneOf.find((a) => a.required.includes('stateId'));
+stateStep.properties.when.enum = B.fields.behaviorSteps.when.filter((k) => k !== 'effect');
 const block = s.allOf.filter((c) => c.then !== behavior);
+s.properties.behaviorPartial = { const: true };
+for (const c of block) c.then.properties.behaviorPartial = false;
+behavior.else.properties.behaviorPartial = false;
 behavior.properties.scope.enum = X.scopes.behavior;
 s.properties.scope.enum = [...new Set([...s.properties.scope.enum, ...X.scopes.behavior])];
 for (const k of B.collections) {
@@ -111,10 +116,7 @@ for (const k of B.collections) {
   const fields = X.behaviorOptional[k];
   if (fields.length) properties.unset = { ...list({ enum: fields }), uniqueItems: true };
   const def = (s.$defs[k] = { type: 'object', properties, additionalProperties: false });
-  for (const [hint, key] of [
-    ['capsuleRef', 'capsuleId'],
-    ['chartRef', B.chartFields[k]]
-  ])
+  for (const [hint, key] of B.hints(k))
     if (properties[hint])
       (def.allOf ??= []).push({ if: { required: [hint] }, then: { properties: { [key]: { const: '' } } } });
   const full = (behavior.then.properties[k] ??= { items: { properties: { unset: false } } });

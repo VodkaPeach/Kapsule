@@ -25,6 +25,7 @@
     op: '比较',
     inputId: '参数',
     compareId: '比较参数',
+    secondsId: '计时来源',
     initialId: '初始状态',
     ruleId: '条件组',
     text: '步骤说明',
@@ -96,6 +97,7 @@
     final: '结束状态',
     draft: '待完善'
   };
+  B.fieldNames = labels;
   const caption = (x) => x?.name || x?.title || x?.text || B.operations[x?.kind] || x?.id || '未设置';
   const text = (v) =>
     v == null ? '未设置' : typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : B.valueText(v);

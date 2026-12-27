@@ -112,6 +112,7 @@ require('../../assets/behavior-derive.js');
 require('../../assets/behavior-lab-model.js');
 require('../../assets/behavior-test-model.js');
 require('../../assets/behavior-joint-model.js');
+require('../../assets/behavior-dependencies.js');
 require('../../assets/behavior-versions.js');
 require('../../assets/behavior-advanced-sample.js');
 require('../../assets/behavior-run.js');
@@ -152,6 +153,13 @@ for (const name of [
   require('../../assets/exchange-' + name + '.js');
 require('../../assets/exchange-progression.js');
 require('../../assets/behavior-instance-task.js');
+require('../../assets/behavior-review.js');
+require('../../assets/behavior-evidence.js');
+require('../../assets/behavior-delivery.js');
+require('../../assets/behavior-documents.js');
+require('../../assets/behavior-salvage.js');
+require('../../assets/behavior-scope.js');
+require('../../assets/behavior-destination.js');
 require('../../assets/behavior-task.js');
 const { WorkspaceIO: X, LD: L, KapsuleProjects: P } = window;
 const old = (version = 6) => ({

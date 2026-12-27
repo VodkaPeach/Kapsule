@@ -348,7 +348,10 @@
                 'expression',
                 '替换条件（布尔表达式）',
                 changed === 'edge' ? t.expression : (v.expression ?? t.expression)
-              ) + (['timeout', 'delay'].includes(t.trigger) ? num('seconds', '计时（秒）', t.seconds) : '')
+              ) +
+              (['timeout', 'delay'].includes(t.trigger)
+                ? num('seconds', t.secondsId ? '改用固定秒数' : '计时（秒）', t.secondsId ? undefined : t.seconds)
+                : '')
             : '') +
           note('临时值只用于新分支。从头重试会重放输入，不会沿用当时的人工回答。')
         );
@@ -366,7 +369,10 @@
             if (B.formulaSyntax(v.expression)) return B.formulaSyntax(v.expression);
             Object.assign(t, { condition: 'expression', expression: v.expression });
           }
-          if (v.seconds != null) t.seconds = v.seconds;
+          if (v.seconds != null) {
+            t.seconds = v.seconds;
+            delete t.secondsId;
+          }
         }
         B.propagate(s.behavior, d);
         const beginning = cmd === 'start';
@@ -400,7 +406,11 @@
         )
         .join('') +
       row(btn('compareBranches', '并排对照', 'multi'), btn('retry', '修改后重试', 'reset')) +
-      row(btn('saveRecord', '保存记录', 'check'), btn('makeCase', '转为用例', 'inspect')) +
+      row(
+        btn('saveRecord', '保存记录', 'check'),
+        btn('makeCase', '转为用例', 'inspect'),
+        btn('analyzeRun', '分析此次推演', 'book')
+      ) +
       heading('已保存的记录') +
       list(
         records,
@@ -509,6 +519,8 @@
       branch: (id) => l.showBranch(l.h.select(id)),
       compareBranches: () => compare(l),
       retry: () => retry(l),
+      analyzeRun: () =>
+        l.e.actions.task({ kind: 'analysis', sim: l.sim, goal: '分析当前推演，找出异常决策和可能原因。' }),
       saveRecord: () =>
         form(
           '保存推演记录',

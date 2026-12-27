@@ -136,15 +136,30 @@
   }
   const subjectKey = (r) =>
     r.capsuleRef ? JSON.stringify([r.capsuleRef.source, r.capsuleRef.key]) : JSON.stringify([r.capsuleId]);
-  const chartFields = { behaviorPlans: 'mainId', machines: 'initialId', states: 'linkId' };
+  const chartFields = {
+    behaviorPlans: 'mainId',
+    machines: 'initialId',
+    states: 'linkId',
+    behaviorSteps: 'targetId',
+    behaviorNodes: 'targetId',
+    behaviorCells: 'targetId'
+  };
+  const hints = (k) =>
+    [
+      ['capsuleRef', 'capsuleId'],
+      ['chartRef', chartFields[k]],
+      ['entryRef', 'entryId'],
+      ['portRef', 'portId'],
+      ['baseRef', 'baseId']
+    ].filter(([hint]) => B.fields[k][hint]);
   function pending(d) {
     const rows = [];
-    for (const k of collections)
-      for (const r of d[k]) {
-        if (r.capsuleRef) rows.push({ k, r, field: 'capsuleId', ref: r.capsuleRef, kind: 'items' });
-        if (r.chartRef)
-          rows.push({ k, r, field: chartFields[k], ref: r.chartRef, kind: references[k][chartFields[k]] });
-      }
+    for (const k of collections) {
+      const fields = hints(k);
+      for (const r of d[k])
+        for (const [hint, field] of fields)
+          if (r[hint]) rows.push({ k, r, field, hint, ref: r[hint], kind: references[k][field] });
+    }
     return rows;
   }
   function makeDefault(d, binding) {
@@ -216,11 +231,7 @@
   function reconcile(s, keep, keepLinks) {
     const d = s.behavior,
       objects = byId(s.levelDesign.objects);
-    for (const k of collections)
-      for (const r of d[k]) {
-        if (r.capsuleId && r.capsuleRef) delete r.capsuleRef;
-        if (r.chartRef && r[chartFields[k]]) delete r.chartRef;
-      }
+    for (const { r, field, hint } of pending(d)) if (r[field]) delete r[hint];
     if (!d?.behaviorOverrides.length) return d && B.repairLinks(s, keepLinks);
     const inputs = byId(d.behaviorInputs),
       states = byId(d.states);
@@ -263,6 +274,7 @@
       eventId: 'behaviorInputs',
       inputId: 'behaviorInputs',
       compareId: 'behaviorInputs',
+      secondsId: 'behaviorInputs',
       capsuleId: 'items'
     },
     behaviorSteps: {
@@ -350,6 +362,7 @@
         const copy = translate(k, structuredClone(row), resolve);
         copy.id = resolve(k, row.id);
         delete copy.baseId;
+        delete copy.baseRef;
         delete copy.ownFields;
         adjust(k, copy, row);
         d[k].push(copy);
@@ -383,7 +396,7 @@
     const stepIds = new Set(steps.map((r) => r.id));
     const behaviorArgs = sc.design.behaviorArgs.filter((a) => stepIds.has(a.stepId) || ids.has(a.stateId));
     const uses = new Set(
-      [...transitions, ...steps, ...behaviorArgs].flatMap((t) => [t.inputId, t.eventId, t.compareId])
+      [...transitions, ...steps, ...behaviorArgs].flatMap((t) => [t.inputId, t.eventId, t.compareId, t.secondsId])
     );
     return structuredClone({
       states,
@@ -463,7 +476,7 @@
       }
     for (const a of d.behaviorMarks) if (a.members) a.members = a.members.filter((v) => !gone('states', v));
     for (const t of [...d.transitions, ...d.behaviorSteps])
-      for (const f of ['eventId', 'inputId', 'compareId'])
+      for (const f of ['eventId', 'inputId', 'compareId', 'secondsId'])
         if (gone('behaviorInputs', t[f])) {
           delete t[f];
           t.draft = true;
@@ -509,6 +522,7 @@
     subjectKey,
     pending,
     chartFields,
+    hints,
     append,
     copyKinds: [],
     cleanups: [],

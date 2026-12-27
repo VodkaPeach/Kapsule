@@ -193,6 +193,7 @@
       (first
         ? '<div class="sb-first">' +
           heading('首次差异 · ' + show(first.time) + ' 秒', btn('inspectFailure', '回到现场', 'focus', index)) +
+          row(btn('analyzeFailure', '分析此次推演', 'book', index)) +
           note(
             (B.find(state.behavior.behaviorObjects, first.actor)?.name || '') +
               ' · ' +
@@ -271,7 +272,7 @@
           draw();
         },
         ...Object.fromEntries(
-          ['seeCase', 'inspectSample', 'inspectFailure', 'adjudicate'].map((k) => [
+          ['seeCase', 'inspectSample', 'inspectFailure', 'analyzeFailure', 'adjudicate'].map((k) => [
             k,
             (v, d) => {
               d.close();
@@ -348,7 +349,10 @@
       return (
         heading(
           '已覆盖 ' + counts.covered + ' · 未覆盖 ' + counts.uncovered + ' · 结构不可达 ' + counts.unreachable,
-          btn('map', '在图上查看', 'focus')
+          row(
+            btn('map', '在图上查看', 'focus'),
+            counts.uncovered ? btn('coverTask', '补充未覆盖路径', 'book') : ''
+          )
         ) +
         row(
           solo('filter', '覆盖状态', [['', '全部状态'], ...Object.entries(B.coverageLabels)], filter),
@@ -393,6 +397,13 @@
     B.labSheet('行为覆盖', draw, {
       map,
       focus: map,
+      coverTask: () => {
+        const rows = cov.items.filter((a) => a.status === 'uncovered').map((a) => a.name);
+        l.e.actions.task({
+          kind: 'cases',
+          goal: '为这些未覆盖路径补充用例，先核对现有方案是否仍有对应路径。' + rows.join('、')
+        });
+      },
       change: (t, _, draw) => {
         if (t.name === 'filter') filter = t.value;
         else kind = t.value;
@@ -572,6 +583,12 @@
         run(l, new B.Experiment(l.e.s, conf, failed));
       },
       inspectSample: (id) => inspect(l, id),
+      analyzeFailure: (i) => {
+        const sample = l.report.samples[i],
+          { sim } = B.runCase(l.resultDesign, sample.caseId, sample.variation);
+        if (!sim) return l.notify('该用例没有可回看的现场');
+        l.e.actions.task({ kind: 'analysis', sample, sim });
+      },
       inspectFailure: (id) => inspect(l, id, true),
       results: () => showResults(l),
       sampleInfo: (i) =>
@@ -579,7 +596,7 @@
           '样本 ' + (+i + 1),
           () => details(l, l.report.samples[i], i, true),
           Object.fromEntries(
-            ['inspectSample', 'inspectFailure', 'adjudicate', 'seeCase'].map((k) => [
+            ['inspectSample', 'inspectFailure', 'analyzeFailure', 'adjudicate', 'seeCase'].map((k) => [
               k,
               (v, d) => {
                 d.close();

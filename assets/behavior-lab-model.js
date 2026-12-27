@@ -354,7 +354,7 @@ window.SB.readerModule(() => {
     if (phase === 'before' && wholePlan) {
       if (scope === 'behaviorScenes') for (const r of a.behaviorScenes) if (keys.has(r.id)) plans.add(r.planId);
       for (const id of plans) {
-        if (!opt.independent) for (const p of B.parents(a, id)) plans.add(p.id);
+        if (!opt.independent && !opt.omitParents) for (const p of B.parents(a, id)) plans.add(p.id);
         for (const key of relatedPlans(a, B.family(a, id, B.historyKinds), include)) plans.add(key);
       }
     }

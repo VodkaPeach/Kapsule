@@ -140,6 +140,14 @@
       "value": 10
     },
     {
+      "id": "duration",
+      "kind": "time",
+      "scope": "parameter",
+      "planId": "watch",
+      "name": "调查时长",
+      "value": 5
+    },
+    {
       "id": "alarm",
       "kind": "event",
       "planId": "watch",
@@ -223,7 +231,8 @@
       "id": "timeout",
       "from": "investigate",
       "to": "back",
-      "seconds": 5
+      "seconds": 5,
+      "secondsId": "duration"
     },
     {
       "machineId": "main",

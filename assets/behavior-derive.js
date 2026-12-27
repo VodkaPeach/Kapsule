@@ -11,7 +11,7 @@ window.SB.readerModule(() => {
     'behaviorMarks',
     ...B.copyKinds
   ];
-  const meta = new Set(['id', 'baseId', 'ownFields']);
+  const meta = new Set(['id', 'baseId', 'baseRef', 'ownFields']);
   for (const k of inheritedKinds) B.extend(k, { baseId: 'ref', ownFields: 'strings' }, { baseId: k });
   const diffKeys = (a = {}, b = {}) =>
     [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !meta.has(k) && !equal(a[k], b[k]));
@@ -22,6 +22,7 @@ window.SB.readerModule(() => {
       window.WorkspaceIO.canonical(a) === window.WorkspaceIO.canonical(b));
   const detachRow = (r) => {
     delete r.baseId;
+    delete r.baseRef;
     delete r.ownFields;
     return r;
   };
@@ -91,6 +92,19 @@ window.SB.readerModule(() => {
   // Each derived object has a local identity. Only explicit field differences shadow its source.
   // Process ancestors before descendants so one parent edit reaches all generations atomically.
   function propagate(d, previous, options = {}) {
+    if (previous && d.behaviorPlans.some((p) => p.baseRef)) {
+      for (const k of inheritedKinds) {
+        const before = B.byId(previous[k] || []);
+        for (const r of d[k])
+          if (r.baseRef) {
+            const old = before.get(r.id);
+            if (!old?.baseRef || !equal(old.baseRef, r.baseRef)) continue;
+            const own = new Set(r.ownFields);
+            for (const f of diffKeys(old, r)) own.add(f);
+            if (own.size) r.ownFields = [...own];
+          }
+      }
+    }
     const derived = d.behaviorPlans
       .filter((p) => p.baseId)
       .map((p) => ({ p, depth: parents(d, p.id).length }))
@@ -237,6 +251,17 @@ window.SB.readerModule(() => {
     for (const k of inheritedKinds) {
       const paired = new Set();
       for (const r of d[k]) {
+        if (r.baseRef) {
+          check(
+            maps.behaviorPlans.get(own.plan(k, r))?.baseRef?.source === r.baseRef.source,
+            '待解析的继承记录必须和父方案来自同一来源'
+          );
+          check(
+            (r.ownFields || []).every((f) => Object.hasOwn(B.fields[k], f) && !meta.has(f)),
+            '无效的派生字段'
+          );
+          continue;
+        }
         if (!r.baseId) {
           check(!r.ownFields?.length, '未继承的内容不能声明覆盖字段');
           continue;
@@ -257,16 +282,22 @@ window.SB.readerModule(() => {
   B.cleanups.push((d, removed, gone) => {
     for (const k of inheritedKinds) for (const r of d[k]) if (gone(k, r.baseId)) detachRow(r);
   });
-  B.scopedRows.push(({ a, out, scope, plans, all, wholePlan, opt }, phase) => {
-    if (phase === 'before' && wholePlan && !all && !opt.independent)
+  B.scopedRows.push(({ a, out, scope, plans, all, wholePlan, opt, source }, phase) => {
+    if (phase === 'before' && wholePlan && !all && !opt.independent && !opt.omitParents)
       for (const id of plans) for (const p of parents(a, id)) plans.add(p.id);
     if (phase !== 'end' || all) return;
     for (const k of inheritedKinds) {
       const included = new Set(out[k].map((r) => r.id));
       for (const r of out[k])
-        if (r.baseId && (opt.independent || !included.has(r.baseId))) {
+        if ((r.baseId || r.baseRef) && (opt.independent || (r.baseId && !included.has(r.baseId)))) {
+          if (opt.omitParents && !opt.independent && scope === 'behaviorPlans') {
+            const origin = B.find(a[k], r.baseId);
+            r.baseRef = { source, key: r.baseId, name: origin?.name || B.labels[k] + ' · ' + r.baseId };
+            delete r.baseId;
+            continue;
+          }
           if (k === 'behaviorPlans' && opt.independent) {
-            const from = B.find(a.behaviorPlans, r.baseId)?.name;
+            const from = r.baseRef?.name || B.find(a.behaviorPlans, r.baseId)?.name;
             if (from) r.notes = [r.notes, '独立导出自「' + from + '」的派生方案。'].filter(Boolean).join('\n');
           }
           detachRow(r);

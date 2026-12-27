@@ -132,26 +132,34 @@ window.SB.readerModule(() => {
         while (a?.baseId) a = this.map.behaviorInputs.get(a.baseId);
         return a?.id;
       };
-      if (!this.run(o, input.planId)) {
-        const match = this.d.behaviorInputs.find(
-          (a) => a.kind === 'event' && this.run(o, a.planId) && base(a) === base(input)
-        );
-        if (match) id = match.id;
-      }
-      const msg = {
+      // A public event uses an explicit key. Equal display names alone never join two plans.
+      const key = input.sharedKey?.trim();
+      const listeners =
+        key || !this.run(o, input.planId)
+          ? this.d.behaviorInputs.filter(
+              (a) =>
+                a.kind === 'event' &&
+                this.run(o, a.planId) &&
+                (key ? a.sharedKey?.trim() === key : base(a) === base(input))
+            )
+          : [];
+      const messages = (listeners.length ? listeners : [input]).map((listener) => ({
         ...extra,
-        id,
-        eventId: id,
+        id: listener.id,
+        eventId: listener.id,
         receiver: o.id,
         time: this.q.time,
-        payload: B.payload(this.d, id, extra.payload)
-      };
-      o.inbox.push(msg);
-      this.record('event', o.name + ' · ' + input.name, {
-        ...msg,
-        actor: o.id,
-        plan: this.map.behaviorInputs.get(id).planId
-      });
+        payload: B.payload(this.d, listener.id, extra.payload)
+      }));
+      for (const msg of messages) {
+        const listener = this.map.behaviorInputs.get(msg.id);
+        o.inbox.push(msg);
+        this.record('event', o.name + ' · ' + listener.name, {
+          ...msg,
+          actor: o.id,
+          plan: listener.planId
+        });
+      }
     },
     topic(o, r, topic, extra = {}, preferred) {
       const ids = new Set(preferred ? [preferred] : []);

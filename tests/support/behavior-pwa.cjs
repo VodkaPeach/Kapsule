@@ -58,6 +58,16 @@ async function offline(page, before) {
   assert.deepEqual(await behavior(), before);
   console.log('PASS offline event injection, independent simulation, scene save and undo');
   console.log('PASS offline plan version, device library, independent import and undo in installed PWA');
+  await page.click('#behavior-tools [data-sb=deliver]');
+  await page.selectOption('.sb-delivery [name=format]', 'json');
+  const receive=page.waitForEvent('download');
+  await page.click('.sb-delivery [data-sb=download]');
+  const file=await receive;
+  assert(file.suggestedFilename().endsWith('.behavior-data.json'));
+  const delivered=JSON.parse(await require('node:fs/promises').readFile(await file.path(),'utf8'));
+  assert.deepEqual(delivered.behavior.states,before.states);
+  await page.click('.sb-delivery [data-ld=close]');
+  assert.deepEqual(await behavior(),before);
   const joint = await page.evaluate(async () => {
     const X = window.WorkspaceIO,
       B = window.SB,
@@ -76,6 +86,15 @@ async function offline(page, before) {
       relationTypes: [{ id: 'r', name: '依赖', color: '#115599' }]
     });
     const sample = X.preview(X.preview(s, B.jointLevel()).result, B.jointSample()).result;
+    const subject=sample.levelDesign.objects.find(o=>o.name==='巡游鱼 02');
+    const duration=sample.behavior.behaviorInputs.find(i=>i.name==='调查时长');
+    const task=B.task(sample,{source:sample.exchange.source,planId:duration.planId,scope:'instance',objectId:subject.id,inputIds:[duration.id],goal:'离线核对'}).record;
+    const pending=X.preview(sample,{...X.defaults,workspace:'behavior',mode:'delta',source:task.source,taskId:task.id,behaviorOverrides:[{id:task.rights[0].id,values:[{inputId:duration.id,value:2}]}]},{behaviorTask:task});
+    if(B.effective(pending.result,subject).values.get(duration.id)!==2)throw Error('离线回传没有应用到指定实例');
+    const test=X.preview(s,B.testSample()).result;
+    const opt={...B.deliveryDefaults,scope:'all',mode:'interactive'};
+    const reader=await B.renderDelivery(B.deliverySlice(test,opt),opt);
+    if(!(await reader.blob.text()).includes('class Simulation'))throw Error('离线交付缺少推演器');
     const w = new L.Walk(sample, { journeyId: sample.levelDesign.journeys[0].id, seed: 7 });
     w.advance(4);
     const at = w.checkpoint();
@@ -98,7 +117,7 @@ async function offline(page, before) {
   assert.deepEqual(joint, ['closed', 'open', '追踪', true]);
   assert.deepEqual(await behavior(), before);
   console.log(
-    'PASS installed offline joint patrol, door rewind and self-contained level export on an isolated copy'
+    'PASS installed offline instance task, engine data, standalone interactive HTML, joint patrol, door rewind and level export'
   );
 }
 module.exports = { offline };

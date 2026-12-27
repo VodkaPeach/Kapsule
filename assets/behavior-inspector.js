@@ -632,6 +632,7 @@
           e.edgeEdit((t, d) => {
             t.trigger = 'event';
             delete t.seconds;
+            delete t.secondsId;
             t.eventId = B.event(d, ui.planId, v);
           });
       },
@@ -652,6 +653,7 @@
               'value',
               'priority',
               'seconds',
+              'secondsId',
               'draft',
               'capsuleId',
               'description',

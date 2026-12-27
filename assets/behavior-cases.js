@@ -1,5 +1,5 @@
 'use strict';
-(() => {
+window.SB.caseModule = () => {
   const B = window.SB;
   const instant = new Set(['at', 'value', 'position', 'target', 'parallel']);
   const base = (v, c) => v.time ?? v.end ?? c.duration;
@@ -455,4 +455,5 @@
     return { ...report, sim: task.sim };
   }
   Object.assign(B, { expectIssue, scenarioOf, caseFromRun, fromSequence, variation, CaseRun, runCase, statusOf });
-})();
+};
+window.SB.caseModule();

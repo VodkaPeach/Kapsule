@@ -358,8 +358,18 @@ window.SB.readerModule(() => {
             call?.machineId ||
             maps.states.get(call?.stateId)?.machineId ||
             maps.transitions.get(call?.transitionId)?.machineId;
+          if (r.portRef) {
+            check(
+              [r.stateId, r.nodeId, r.stepId].filter(Boolean).length === 1 &&
+                chart === m.id &&
+                (call.targetId || call.linkId || call.chartRef),
+              '待解析的端口缺少对应调用'
+            );
+            continue;
+          }
           check(
-            [r.stateId, r.nodeId, r.stepId].filter(Boolean).length === 1 &&
+            port &&
+              [r.stateId, r.nodeId, r.stepId].filter(Boolean).length === 1 &&
               chart === m.id &&
               (call.targetId || call.linkId) === port.machineId,
             '调用映射的来源或目标不符'
@@ -443,7 +453,7 @@ window.SB.readerModule(() => {
     if (phase === 'before') {
       if (wholePlan) return;
       if (scope !== 'selection') {
-        for (const id of chartSet(a, machines, false)) machines.add(id);
+        if (!ctx.opt.omitCalls) for (const id of chartSet(a, machines, false)) machines.add(id);
         return;
       }
       const local = new Set();
@@ -474,7 +484,9 @@ window.SB.readerModule(() => {
         ...a.behaviorNodes.filter((r) => nodeSet.has(r.id)),
         ...a.behaviorCells.filter((r) => rowSet.has(r.rowId))
       ];
-      const deps = chartSet(a, calls.map((r) => r.targetId || r.linkId).filter(Boolean), false);
+      const deps = ctx.opt.omitCalls
+        ? new Set()
+        : chartSet(a, calls.map((r) => r.targetId || r.linkId).filter(Boolean), false);
       for (const id of deps) {
         machines.add(id);
         local.delete(id);

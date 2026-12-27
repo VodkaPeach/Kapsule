@@ -233,6 +233,7 @@
     const opt = {
       ...s.options,
       review: d.workspace === 'level',
+      behaviorReview: d.workspace === 'behavior',
       growthReview: d.workspace === 'progression',
       mode: 'merge',
       layout: s.options?.growthTask?.rights.some(r => r.fields.some(f => ['x','y'].includes(f))) || s.options?.behaviorTask?.rights.some(r => r.fields.some(k => X.behaviorPosition(r.k,k))) ? 'file' : 'keep',
@@ -303,7 +304,12 @@
           opt.styles
         ) +
         '</div>';
-      if (opt.growthTask) {
+      if (opt.behaviorTask) {
+        const task=opt.behaviorTask, scope=task.scope==='instance'?'仅此实例':task.kind==='new'?'新建独立方案':X.scopeNames[task.scope]||'按任务授权';
+        fields='<strong>'+esc(task.goal)+'</strong><p>'+esc(scope+' · '+bytes(raw)+' → '+owner.meta.title)+'</p>';
+        if(task.rights.some(r=>r.fields.some(k=>X.behaviorPosition(r.k,k))))
+          fields+=select('layout','已有内容的布局',[['keep','保留本地位置'],['file','采用任务授权的位置']],opt.layout);
+      } else if (opt.growthTask) {
         const task = opt.growthTask;
         fields = '<strong>' + esc(task.name) + (task.kind === 'xp' ? ' · ' + task.from + '–' + task.to + ' 级' : '') +
           ' → ' + esc(owner.meta.title) + '</strong><p>' + esc(task.request) + '</p>';
@@ -358,6 +364,7 @@
       if (c) {
         const progress = c.growthReview && window.PG.progressHeader(c);
         fields += '<strong>' + countText(progress?.counts || c.counts) + '</strong>';
+        if (d.workspace === 'behavior') fields += window.SB.reviewText(c,target,details);
         if (c.denied?.length)
           fields += details('已排除 ' + c.denied.length + ' 项越界改动', c.denied.map(esc).join('<br>'), true)
             + box('confirmScope', '仅接收任务范围内的改动');
@@ -464,6 +471,7 @@
       const reviewScroll = $('.ld-diff-rows');
       if (reviewScroll && view.scroll) reviewScroll.scrollTop = view.scroll;
       const reviewAction = c?.growthReview ? window.PG.bindReview(s, c, target, opt, view, render) : c?.review && window.LD.reviewUI.reviewActions(s, c, opt, view, render);
+      const behaviorAction = c && d.workspace === 'behavior' && window.SB.bindBehaviorReview(s,c,opt,render,()=>serial===generation&&dialog.open);
       at('edit').onclick = () => {
         generation++;
         edit();
@@ -478,6 +486,8 @@
       body.onchange = (e) => {
         const el = e.target,
           key = el.name;
+        if (behaviorAction && behaviorAction(el)) return;
+        if(opt.behaviorReview)delete opt.behaviorDestination;
         if (reviewAction && reviewAction(el)) return;
         if (key.startsWith('confirm') || key === 'temporary') return ready();
         if (key.startsWith('match-')) {

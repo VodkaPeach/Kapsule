@@ -143,7 +143,7 @@
           'baseline',
           'attachments',
           ...(w === 'progression' ? ['growthRefs', 'growthScope', 'growthEdits', 'growthTaskId'] : []),
-          ...(w === 'behavior' ? ['taskId'] : []),
+          ...(w === 'behavior' ? ['taskId','behaviorPartial'] : []),
           ...(w === 'level' ? ['placements', 'scopeInfo'] : [])
         ].includes(k),
         '不支持的字段 ' + k

@@ -78,8 +78,10 @@
       t.trigger = v;
       if (v !== 'result') delete t.result;
       if (!['event', 'delay'].includes(v)) delete t.eventId;
-      if (!['timeout', 'delay'].includes(v)) delete t.seconds;
-      else t.seconds ??= 1;
+      if (!['timeout', 'delay'].includes(v)) {
+        delete t.seconds;
+        delete t.secondsId;
+      } else t.seconds ??= 1;
     }
     function changeInput(t, id) {
       const i = e.sc.inputMap.get(id);
@@ -102,7 +104,12 @@
         ? eventField('edgeEvent', '事件', e.sc.inputMap.get(t.eventId)?.name || '')
         : '') +
       (['timeout', 'delay'].includes(t.trigger)
-        ? field('seconds', '等待秒数', t.seconds ?? 0, 'number', '', 'min="0" required')
+        ? select(
+            'secondsId',
+            '计时来源',
+            [['', '固定秒数'], ...pairs(inputs().filter((i) => i.kind === 'time' && B.adjustable(i)))],
+            t.secondsId || ''
+          ) + (t.secondsId ? '' : field('seconds', '等待秒数', t.seconds ?? 0, 'number', '', 'min="0" required'))
         : '') +
       e.resultFields(t) +
       select('edgeCondition', '附加条件', kinds, t.condition || 'always') +
@@ -153,6 +160,7 @@
               'value',
               'op',
               'seconds',
+              'secondsId',
               'eventId',
               'result',
               'ruleId',
@@ -171,7 +179,7 @@
           event = value;
           return;
         }
-        if (!['edgeCondition', 'edgeTrigger', 'edgeInput', 'compareId'].includes(name)) return;
+        if (!['edgeCondition', 'edgeTrigger', 'edgeInput', 'secondsId', 'compareId'].includes(name)) return;
         t.priority = +values.priority;
         t.order = +values.order;
         t.description = values.description;
@@ -182,6 +190,10 @@
         if ('edgeExpr' in values) t.expression = values.edgeExpr;
         if ('edgeOp' in values) t.op = values.edgeOp;
         if ('edgeValue' in values) t.value = parse(e.sc.inputMap.get(t.inputId), values.edgeValue);
+        if (name === 'secondsId') {
+          if (value) t.secondsId = value;
+          else delete t.secondsId;
+        }
         if (name === 'edgeTrigger') changeTrigger(t, value);
         if (name === 'edgeCondition') changeCondition(t, value);
         if (name === 'edgeInput') changeInput(t, value);

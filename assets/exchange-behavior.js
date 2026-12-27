@@ -30,6 +30,7 @@
             B.labels[k] + ' 增量需要稳定标识'
           );
       }
+    if (d.behaviorPartial!==undefined)check(d.behaviorPartial===true&&d.mode==='full'&&d.scope==='behaviorPlans','局部方案文件只允许完整内容合并');
     if (d.mode === 'full' && d.scope === 'selection')
       check(B.selectionKeys(d).length, '请选择要导出的状态、节点、规则或时序内容');
   }
@@ -62,12 +63,9 @@
       if (k === 'behaviorVersions' && r.data)
         r.data = B.mapVersion(r.data, (kind, id) => c.m.resolve(kind, id) || id);
       B.translate(k, r, (kind, key) => (kind === 'objects' ? key : c.ref(kind, key)));
-      for (const [key, field] of [
-        ['capsuleRef', 'capsuleId'],
-        ['chartRef', B.chartFields[k]]
-      ])
+      for (const [key, field] of B.hints(k))
         if (r[key]) {
-          const id = externalMatch(c, B.references[k][field], r[key]);
+          const id = key==='baseRef'?null:externalMatch(c, B.references[k][field], r[key]);
           if (id || prev?.[field]) {
             delete r[key];
             if (id) r[field] = id;
@@ -151,8 +149,9 @@
   }
   function finishBehavior(c) {
     const { out, d, opt, included } = c;
-    const waiting = new Set();
+    const waiting = B.resolveParents(out,(k,ref)=>externalMatch(c,k,ref));
     for (const { r, field, ref, kind } of B.pending(out)) {
+      if(field==='baseId')continue;
       const id = externalMatch(c, kind, ref);
       if (!r[field] && id) r[field] = id;
       if (!r[field]) waiting.add(ref.name);
@@ -160,10 +159,10 @@
     if (waiting.size && d.workspace === 'behavior')
       c.warnings.push('外部引用待解析 · ' + [...waiting].join('、') + '。可在「查找引用」中指定对应对象。');
     // A resolved live field takes precedence over its old external hint.
-    for (const { r, field } of B.pending(out))
-      if (r[field]) delete r[field === 'capsuleId' ? 'capsuleRef' : 'chartRef'];
+    for (const { r, field, hint } of B.pending(out)) if (r[field]) delete r[hint];
     if (d.workspace === 'behavior') {
       const defaults = new Map();
+      const requested=new Map(d.behaviorBindings.filter(b=>b.primary).map(b=>[c.m.resolve('behaviorBindings',b.id),b.id]));
       for (const b of out.behaviorBindings)
         if (b.primary) {
           const subject = B.subjectKey(b),
@@ -172,12 +171,12 @@
             defaults.set(subject, b);
             continue;
           }
-          const incoming = included.behaviorBindings.has(b.id) ? b : prev,
+          const incoming = requested.has(b.id) ? b : prev,
             local = incoming === b ? prev : b;
-          check(!included.behaviorBindings.has(local.id), '同一行为主体不能有多个默认方案');
+          check(!requested.has(local.id), '同一行为主体不能有多个默认方案');
           const remote = X.conflict(
             c,
-            token('default', incoming.id),
+            token('default', requested.get(incoming.id)||incoming.id),
             '默认方案 · ' + (X.name(B.find(out.items, b.capsuleId)) || b.capsuleRef?.name),
             X.name(B.find(out.behaviorPlans, local.planId)),
             X.name(B.find(out.behaviorPlans, incoming.planId))
@@ -271,7 +270,8 @@
           plans.add(i.planId);
         }
     const wholePlan = all || scope === 'behaviorPlans' || scope === 'behaviorScenes' || B.testScopes.includes(scope);
-    const scopeData = { a, out, plans, machines, inputs, wholePlan, all, scope, keys, opt, s };
+    const source = s.exchange?.source || opt.source || (out.source = X.uid());
+    const scopeData = {source, a, out, plans, machines, inputs, wholePlan, all, scope, keys, opt, s };
     for (const fn of B.scopedRows) fn(scopeData, 'before');
     for (const m of a.machines)
       if (all || machines.has(m.id) || (wholePlan && plans.has(m.planId))) {
@@ -305,7 +305,8 @@
     }
     if (!all) for (const r of out.behaviorOverrides) if (r.plans) r.plans = r.plans.filter((id) => plans.has(id));
     for (const fn of B.scopedRows) fn(scopeData, 'end');
-    const source = s.exchange?.source || opt.source || (out.source = X.uid());
+    B.cutCalls(scopeData);
+    B.omitExtras(scopeData);
     const hold = (r, field, targets) => {
       const key = r[field];
       r[field === 'capsuleId' ? 'capsuleRef' : 'chartRef'] = {

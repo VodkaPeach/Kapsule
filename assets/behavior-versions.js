@@ -260,25 +260,6 @@ window.SB.readerModule(() => {
     }
     return Object.fromEntries(['root', 'groups', 'items', ...blueprintKinds].map((k) => [k, out[k]]));
   }
-  const prefix = 'kapsule.behavior.library.';
-  function personal() {
-    const list = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key?.startsWith(prefix)) continue;
-      try {
-        const row = JSON.parse(localStorage.getItem(key));
-        if (key === prefix + row.id && validBlueprint(row.data)) list.push(row);
-      } catch {}
-    }
-    return list.sort((a, b) => b.time - a.time);
-  }
-  function keepPersonal(s, planId, name, notes = '', id = B.id()) {
-    const row = { id, name, notes, time: Date.now(), data: blueprint(s, planId) };
-    localStorage.setItem(prefix + id, JSON.stringify(row));
-    return row;
-  }
-  const removePersonal = (id) => localStorage.removeItem(prefix + id);
   Object.assign(B, {
     blueprintKinds,
     blueprint,
@@ -289,9 +270,30 @@ window.SB.readerModule(() => {
     versionDiff,
     insertBlueprint,
     restoreVersion,
-    mapVersion,
-    personal,
-    keepPersonal,
-    removePersonal
+    mapVersion
   });
 });
+(() => {
+  const B = window.SB,
+    { blueprint } = B;
+  const prefix = 'kapsule.behavior.library.';
+  function personal() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(prefix)) continue;
+      try {
+        const row = JSON.parse(localStorage.getItem(key));
+        if (key === prefix + row.id && B.types.blueprint(row.data)) list.push(row);
+      } catch {}
+    }
+    return list.sort((a, b) => b.time - a.time);
+  }
+  function keepPersonal(s, planId, name, notes = '', id = B.id()) {
+    const row = { id, name, notes, time: Date.now(), data: blueprint(s, planId) };
+    localStorage.setItem(prefix + id, JSON.stringify(row));
+    return row;
+  }
+  const removePersonal = (id) => localStorage.removeItem(prefix + id);
+  Object.assign(B, { personal, keepPersonal, removePersonal });
+})();

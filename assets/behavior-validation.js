@@ -60,6 +60,7 @@ window.SB.readerModule(() => {
       op: ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'],
       value,
       seconds: 'seconds',
+      secondsId: ref,
       priority: number,
       order: number,
       description: text,
@@ -169,7 +170,7 @@ window.SB.readerModule(() => {
       );
     }
     check(
-      !(r.capsuleId && r.capsuleRef) && !(r.chartRef && r[B.chartFields[k]]),
+      B.hints(k).every(([hint, field]) => !(r[hint] && r[field])),
       where + ' 不可同时关联本地对象和外部引用'
     );
     if (partial) return;
@@ -233,6 +234,16 @@ window.SB.readerModule(() => {
       for (const r of d[k]) {
         if (k === 'transitions')
           check(sameState(r.machineId, r.from) && sameState(r.machineId, r.to), '转换端点应属于同一张状态图');
+        if (r.secondsId) {
+          const i = maps.behaviorInputs.get(r.secondsId);
+          check(
+            i?.kind === 'time' &&
+              i.planId === own.plan(k, r) &&
+              B.adjustable(i) &&
+              ['timeout', 'delay'].includes(r.trigger),
+            '计时来源应为当前方案的时间参数'
+          );
+        }
         for (const key of ['eventId', 'inputId', 'compareId'])
           if (r[key]) {
             const i = maps.behaviorInputs.get(r[key]);

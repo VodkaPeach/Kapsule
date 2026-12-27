@@ -8,6 +8,7 @@
     function groups() {
       const index = new Map();
       for (const a of B.pending(e.d)) {
+        if (a.hint === 'baseRef' && a.k !== 'behaviorPlans') continue;
         const key = sourceId(a);
         if (!index.has(key)) index.set(key, []);
         index.get(key).push(a);
@@ -48,6 +49,17 @@
     function assign(id) {
       const list = e.waiting[id],
         { kind, ref } = list[0];
+      if (list[0].hint === 'baseRef')
+        return form(
+          '父方案待解析',
+          note(
+            '补入「' + ref.name + '」及其原始依赖，会按来源和标识恢复继承。来源 ' + ref.source + ' · ' + ref.key
+          ) + note('也可将本方案转为独立设计。当前生效内容将保留，以后不会跟随父方案。'),
+          () => e.edit((d) => B.independent(d, list[0].r.id), '已转为独立方案'),
+          '转为独立方案'
+        );
+      if (['entryId', 'portId'].includes(list[0].field))
+        return e.toast('请导入包含「' + ref.name + '」的子行为，按原标识连接。');
       const options = candidates(list[0]);
       if (!options.length)
         return e.toast('找不到可关联的' + window.WorkspaceIO.labels[kind] + '。请先导入或建立对应对象。');

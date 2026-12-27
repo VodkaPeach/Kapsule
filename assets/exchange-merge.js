@@ -88,7 +88,7 @@
   const canReplace = (d) =>
     d.mode !== 'delta' &&
     (d.workspace === 'level' ? ['levels', 'all'].includes(d.scope) :
-      d.workspace === 'behavior' ? ['all', 'behaviorPlans'].includes(d.scope) :
+      d.workspace === 'behavior' ? !d.behaviorPartial && ['all', 'behaviorPlans'].includes(d.scope) :
       d.workspace === 'progression' ? ['all', 'growthGraphs'].includes(d.scope) : d.scope !== 'selection') &&
     (d.workspace !== 'economy' || ['all', 'ecModels', 'ecTables', 'ecCurves', 'ecPlans', 'ecScenarios'].includes(d.scope));
   function conflict(ctx, t, label, before, after, options = ['保留本地', '采用外部']) {
@@ -580,6 +580,7 @@
           action: current ? '更新' : '删除'
         });
       }
+    if (d.workspace === 'behavior') window.SB.collectAdditions(ctx,originalById,currentById,changed);
     ctx.counts = Object.fromEntries(
       ['新增', '更新', '复用', '删除'].map((a) => [a, ctx.changes.filter((c) => c.action === a).length])
     );
@@ -590,6 +591,8 @@
       canonical(state.exchange?.levelPending || []) !== canonical(exchange.levelPending || []);
     if (opt.guard) window.LD.guardResult(state, ctx, opt.guard);
     if (blocked) window.SB.verify(state, ctx, blocked);
+    else if (opt.behaviorReview && d.workspace === 'behavior' && opt.mode !== 'new')
+      window.SB.reviewDestination(state,ctx);
     return ctx;
   }
   Object.assign(X, { baseOf, conflict, preview, canReplace });

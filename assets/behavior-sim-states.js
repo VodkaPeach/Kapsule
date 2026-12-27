@@ -7,7 +7,7 @@ window.SB.readerModule(() => {
   Object.assign(B.Simulation.prototype, {
     edgeTimer(o, r, layer, t) {
       const name = B.trigger(this.chart(t.machineId), t);
-      return this.schedule(this.job('due', o, r, { edge: t.id, name }), t.seconds || 0, {
+      return this.schedule(this.job('due', o, r, { edge: t.id, name }), B.waitSeconds(t, r), {
         actor: o.id,
         plan: r.id,
         owner: layer.serial,
@@ -96,8 +96,8 @@ window.SB.readerModule(() => {
               eligible = r.due.has(t.id);
               break;
             case 'delay':
-              if (incoming.length && t.seconds > 0) this.edgeTimer(o, r, layer, t);
-              eligible = r.due.has(t.id) || (!t.seconds && incoming.length > 0);
+              if (incoming.length && B.waitSeconds(t, r) > 0) this.edgeTimer(o, r, layer, t);
+              eligible = r.due.has(t.id) || (!B.waitSeconds(t, r) && incoming.length > 0);
               break;
             default:
               eligible = !!incoming.length;

@@ -131,7 +131,26 @@
         if (w === 'level') fields += window.LD.scopeUI.manifest(data);
         if (w === 'progression') fields += window.PG.scopeManifest(a, data, opt, state);
         if (w === 'behavior' && !basis) {
-          if(scope==='behaviorPlans'&&a.behaviorPlans.some(r=>r.baseId&&opt.ids.includes(r.id)))fields+=box('independent','导出为独立方案，合并当前生效的继承内容',opt.independent);
+          if (scope === 'behaviorPlans') {
+            if (a.behaviorPlans.some(r => (r.baseId || r.baseRef) && opt.ids.includes(r.id))) {
+              fields += box('independent','导出为独立方案，合并当前生效的继承内容',opt.independent);
+              if (!opt.independent) fields += box('omitParents','只保留父方案引用与局部覆盖，省略父方案定义',opt.omitParents);
+            }
+            const offered = opt.excludeCases?.length || opt.omitHistory
+              ? X.exportData(state,w,{...opt,excludeCases:[],omitHistory:false}) : data;
+            if (offered.behaviorCases.length) fields += '<details '+(opt.expandCases?'open':'')+
+              '><summary>随附用例 · '+data.behaviorCases.length+' / '+offered.behaviorCases.length+'</summary>'+
+              '<p>取消用例后，依赖它的批量实验和所有历史存档也会省略。</p>'+
+              list(offered.behaviorCases,'sbCases',data.behaviorCases.map(a=>a.id))+'</details>';
+            if ([...window.SB.archiveKinds,'behaviorVersions'].some(k=>offered[k].length)&&!opt.excludeCases?.length)
+              fields += box('omitHistory','省略方案快照、推演记录与实验结果',opt.omitHistory);
+            if (data.behaviorPartial) fields += '<p>这份文件只用于合并，接收方原有的用例与存档会保留。</p>';
+          }
+          if (['machines','selection'].includes(scope))
+            fields += box('omitCalls','仅保留调用引用，省略未选择的子行为',opt.omitCalls);
+          const refs = window.SB.pending(data).filter(v=>v.hint!=='baseRef'||v.k==='behaviorPlans');
+          if (refs.length) fields += '<details><summary>待接回的外部引用 · '+refs.length+'</summary>'+
+            refs.map(a=>'<p>'+esc(window.SB.externalKind(a)+' · '+a.ref.name)+'</p>').join('')+'</details>';
           const omitted = a.states.length - data.states.length;
           const offered = opt.excludeCapsules?.length ? X.exportData(state, w, {...opt, excludeCapsules: []}).items : data.items;
           const attached = data.items.map(i => i.id);
@@ -193,13 +212,19 @@
         }
         if (w === 'progression' && window.PG.scopeChange(body, opt, el)) return render();
         if (w === 'level' && window.LD.scopeUI.change(opt, el)) return render();
+        if (w === 'behavior' && key === 'sbCases') {
+          opt.expandCases = true;
+          opt.excludeCases = Array.from(body.querySelectorAll('[name=sbCases]:not(:checked)'), el => el.value);
+          return render();
+        }
+        if (w === 'behavior' && key === 'independent') opt.omitParents = false;
         if (w === 'behavior' && key === 'capsules') {
           opt.expandCapsules = true;
           opt.excludeCapsules = Array.from(body.querySelectorAll('[name=capsules]:not(:checked)'), el => el.value);
           return render();
         }
         if (key === 'scope') {
-          if (w === 'behavior') {opt.excludeCapsules = [];opt.independent=false;}
+          if (w === 'behavior') Object.assign(opt,{excludeCapsules:[],excludeCases:[],independent:false,omitHistory:false,omitParents:false,omitCalls:false});
           if (w === 'progression') opt.extra = {};
           if (w === 'level') window.LD.scopeUI.clear(opt);
           opt.scope = el.value;
