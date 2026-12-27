@@ -1792,6 +1792,10 @@ dialog {
 }
 dialog::backdrop { background: rgba(14,25,46,.4); }
 #settings { width: min(355px, 94vw); }
+#startup-error { width: min(420px, 94vw); overflow-wrap: anywhere; }
+#startup-error :is(h2, p) { margin: 0; }
+#startup-error h2 { font-size: 16px; }
+#startup-error button { min-height: 36px; }
 .project-row { padding: 10px 0; border-top: 1px solid var(--border-subtle); }
 .project-open {
   text-align: left;
