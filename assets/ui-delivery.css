@@ -71,6 +71,14 @@
 .ui-out-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.ui-out-pair:has(select[name='format']) {
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 34%);
+}
+@media (max-width: 355px) {
+  .ui-out-pair:has(select[name='format']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .ui-out-row {
   display: flex;
   gap: 6px;

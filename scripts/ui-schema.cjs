@@ -362,7 +362,7 @@ const extra = {
       Object.entries(window.UID.deliveryOptions).map(([k, v]) => [k, enumeration(...Object.keys(v))])
     ),
     embed: flag,
-    legacyImages: flag,
+    legacyImages: { const: false },
     safe: flag,
     hits: flag,
     all: flag,

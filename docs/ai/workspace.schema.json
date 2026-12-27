@@ -25290,7 +25290,7 @@
           "type": "boolean"
         },
         "legacyImages": {
-          "type": "boolean"
+          "const": false
         },
         "safe": {
           "type": "boolean"

@@ -64,6 +64,30 @@ async function run(p, b) {
   await stage.waitForSelector('#stage [aria-label="氧气不足"]');
   await stage.close();
   await begin(p);
+  await p.setViewportSize({ width: 375, height: 720 });
+  await p.selectOption(key('format'), 'workspace');
+  assert(
+    await p.locator(key('format')).evaluate((el) => {
+      const ctx = document.createElement('canvas').getContext('2d'),
+        style = getComputedStyle(el);
+      ctx.font = style.fontSize + ' ' + style.fontFamily;
+      return (
+        ctx.measureText(el.selectedOptions[0].text).width <=
+        el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      );
+    })
+  );
+  await p.check(key('legacyImages'));
+  await submit(p, 'review');
+  await p.waitForSelector(D + ' .ui-delivery-report');
+  const shared = await output(p);
+  await p.setViewportSize({ width: 1400, height: 850 });
+  const editable = JSON.parse(shared.data.toString());
+  assert.equal(editable.uiDeliveries[0].legacyImages, false);
+  assert.equal(editable.uiDeliveries[0].format, 'workspace');
+  assert(editable.media.some((r) => r.data));
+  await begin(p);
+  assert(!(await p.isChecked(key('legacyImages'))));
   await p.selectOption(key('saved'), opt.id);
   await p.selectOption(key('format'), 'engine');
   await p.selectOption(key('layout'), 'resolved');

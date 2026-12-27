@@ -77,6 +77,8 @@
     opt.situations[0].previewId = temporary.id;
     return { c: { ...c, design, state: { ...c.state, uiDesign: design } }, opt, temporary };
   }
+  // The acknowledgement is only for this download. It must never travel with a reusable preset.
+  const deliveryPreset = (opt) => ({ ...opt, legacyImages: false });
   function saveDelivery(c, opt, temporary) {
     validate(opt);
     if (
@@ -86,7 +88,7 @@
     )
       c.design.uiPreviews.push(structuredClone(temporary));
     const existing = find(c.design.uiDeliveries, opt.id);
-    const copy = structuredClone({ ...opt, legacyImages: false });
+    const copy = structuredClone(deliveryPreset(opt));
     if (existing) Object.assign(existing, copy);
     else c.design.uiDeliveries.push(copy);
   }
@@ -139,7 +141,10 @@
     }
   }
   U.validators.push(({ uiDesign }) => {
-    for (const opt of uiDesign.uiDeliveries) validate(opt);
+    for (const opt of uiDesign.uiDeliveries) {
+      validate(opt);
+      check(!opt.legacyImages, '交付设置不能保存本次图片分发许可，请在导出时确认');
+    }
   });
   const triggerOwners = new Set(['uiFlows', 'uiPages', 'uiRoutes', 'uiDisplays', 'uiPlans', 'plans']);
   function related(a, has, add) {
@@ -222,7 +227,7 @@
   }
   function deliverySlice(c, opt, problems = []) {
     const X = window.WorkspaceIO;
-    const state = { ...c.state, uiDesign: { ...c.design, uiDeliveries: [{ ...opt, legacyImages: false }] } };
+    const state = { ...c.state, uiDesign: { ...c.design, uiDeliveries: [deliveryPreset(opt)] } };
     const args = opt.all ? {} : { scope: 'uiDeliveries', ids: [opt.id] };
     const data = X.exportData(state, 'ui', {
       ...args,
@@ -260,6 +265,7 @@
     deliveryWidths: widths,
     newDelivery,
     deliveryDraft,
+    deliveryPreset,
     saveDelivery,
     validateDelivery: validate,
     deliveryChoice: choice,

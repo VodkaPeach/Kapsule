@@ -75,7 +75,10 @@ async function run(p) {
       () => {},
       () => false
     );
-    const workspace = await U.renderDelivery({ ...flat, opt: { ...flat.opt, format: 'workspace' } });
+    const workspace = await U.renderDelivery({
+      ...flat,
+      opt: { ...flat.opt, format: 'workspace', legacyImages: true }
+    });
     const editable = JSON.parse(await workspace.blob.text());
     return {
       bundle: pack.name,
@@ -107,7 +110,8 @@ async function run(p) {
         editable.type,
         editable.workspace,
         editable.uiDeliveries.length,
-        editable.uiDeliveries[0].format
+        editable.uiDeliveries[0].format,
+        editable.uiDeliveries[0].legacyImages
       ],
       formats: [
         txt('ui.csv').includes('图层'),
@@ -137,7 +141,7 @@ async function run(p) {
   assert.deepEqual(actual.svg, ['', '', true, true, true, true]);
   assert.deepEqual(actual.flat.slice(1), ['image/svg+xml', '', true, true, true]);
   assert.deepEqual(actual.engine, ['rules', 2, 3]);
-  assert.deepEqual(actual.editable, ['kapsule-workspace', 'ui', 1, 'workspace']);
+  assert.deepEqual(actual.editable, ['kapsule-workspace', 'ui', 1, 'workspace', false]);
   for (const [file, w, h, colors] of actual.images) {
     assert.equal(w, 800);
     if (file.startsWith('screen')) assert.equal(h, 450);

@@ -274,7 +274,7 @@
     };
     if (!(await progress('整理交付内容'))) return;
     if (format === 'workspace') {
-      const ws = { ...pkg.workspace, uiDeliveries: [opt] };
+      const ws = { ...pkg.workspace, uiDeliveries: [U.deliveryPreset(opt)] };
       return file(json(ws), 'ui.json');
     }
     U.check(pkg.frames.length, '没有可交付的画面，请先补齐情境');

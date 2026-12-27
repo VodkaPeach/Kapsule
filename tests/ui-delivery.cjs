@@ -161,6 +161,7 @@ if (require.main === module) {
     { format: 'exe' },
     { width: -1 },
     { mode: 'accepted' },
+    { legacyImages: true },
     { situations: [] },
     { layout: 'raw' }
   ]) {

@@ -70,6 +70,10 @@ console.log(
 );
 
 assert(!linked.workspace.uiDeliveries[0].legacyImages);
+const claimed = structuredClone(pkg.workspace);
+claimed.uiDeliveries[0].legacyImages = true;
+assert.throws(() => X.preview(blank(), claimed), /交付设置不能保存/);
+assert.deepEqual(X.preview(blank(), pkg.workspace).problems, []);
 U.saveDelivery(c, { ...opt, legacyImages: true });
 assert(!d.uiDeliveries.at(-1).legacyImages);
 console.log('PASS unregistered image acknowledgement stays local to a single handoff');
