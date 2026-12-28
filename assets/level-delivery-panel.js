@@ -96,6 +96,44 @@
       }
     );
   }
+  function mappingProof(pkg) {
+    const { engine, missing, mapped, placed, unplaced } = L.deliveryMapping(pkg);
+    const total = missing.length + mapped.length;
+    const keys = (item) =>
+      engine ? L.engineKey(item, engine) : item.engineRefs.map((r) => r.engine + ' · ' + r.key).join('，');
+    let info = divider(
+      (engine || '任一引擎') +
+        ' · ' +
+        (total ? '已对应 ' + mapped.length + ' / ' + total + ' 种胶囊' : '未涉及胶囊')
+    );
+    info += note('关卡实例已布置 ' + placed + ' 个，待布置 ' + unplaced + ' 个。');
+    if (missing.length)
+      info +=
+        note(missing.length + ' 种胶囊未对应，点选补填外部资源标识。') +
+        '<div class="ld-unmapped">' +
+        missing.map((i) => btn('resource', i.title, '', i.id)).join('') +
+        '</div>';
+    if (mapped.length)
+      info += section(
+        missing.length ? '已对应的外部资源标识' : engine ? '外部资源标识已填齐' : '每种胶囊都有外部资源标识',
+        '<div class="ld-mapped">' +
+          mapped.map((i) => btn('resource', i.title + ' · ' + keys(i), '', i.id)).join('') +
+          '</div>',
+        false,
+        '查看或修改'
+      );
+    for (const l of pkg.state.levelDesign.levels) {
+      const meters = l.unit === '米' && l.meters === 1 ? '' : ' = ' + l.meters + ' 米';
+      const scale = Number((l.meters * pkg.opt.unit).toPrecision(12));
+      info += note(l.name + ' · 1 ' + l.unit + meters + ' = ' + scale + ' 引擎单位');
+    }
+    return (
+      info +
+      note(
+        '原点 (0, 0)，X 向右，Y 向下。以对象中心定位，向右为 0°，顺时针为正。空间层高度单独计算，向上为正。'
+      )
+    );
+  }
   const assign = (array, key, on) => (on ? [...new Set([...array, key])] : array.filter((id) => id !== key));
   function openDelivery(e, initialFormat = 'html') {
     const root = dialog('交付资料', '', 'ld-delivery');
@@ -207,7 +245,7 @@
                     .join('') +
                   '</datalist>' +
                   btn('resource', '编辑胶囊资源标识', 'link') +
-                  note('向右、向下为正，旋转从正右起顺时针增加。目标引擎留空时附上全部资源对应。')
+                  note('目标引擎留空时，填过任一引擎的外部资源标识就计为已对应，并导出全部标识。')
               )
             : ''
         }
@@ -272,6 +310,7 @@
                 s.items.length +
                 ' 个胶囊'
             );
+            if (['engine', 'bundle'].includes(format)) info += mappingProof(pkg);
             const sc = L.scene(s, opt.levelId),
               v = opt.views[0];
             if (v === 'plane' && sc.visible.length < 1800) {
@@ -288,17 +327,6 @@
               info += note(sc.floor.name + ' · 范围预览');
             } else if (v !== 'plane' && exportFlags() && d.objects.length < 1800)
               info += '<div class="ld-graph-proof">' + L.deliveryNetwork(sc, v, opt).svg + '</div>';
-            if (['engine', 'bundle'].includes(format)) {
-              const engine = opt.engine.trim();
-              for (const l of d.levels)
-                info += note(l.name + ' · 1 ' + l.unit + ' = ' + L.fmt(l.meters * opt.unit, 7) + ' 引擎单位');
-              const missing = L.unmappedItems(s.items, engine);
-              info +=
-                divider((engine || '资源') + ' · ' + missing.length + ' 种胶囊未对应') +
-                '<div class="ld-unmapped">' +
-                missing.map((i) => btn('resource', i.title, '', i.id)).join('') +
-                '</div>';
-            }
             if (format === 'html' || format === 'bundle')
               info += note(
                 d.runs.length +

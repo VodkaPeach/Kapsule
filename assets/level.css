@@ -2314,6 +2314,18 @@ button.ld-truncate .ld-icon {
 .ld-task-window .ld-note {
   margin: 0;
 }
+.ld-task-context > label:has(input) {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+}
+.ld-task-window .ld-task-context .ld-field {
+  flex-basis: min(320px, 100%);
+}
+.ld-task-context select {
+  text-overflow: ellipsis;
+}
 @media (max-width: 540px) {
   .ld-task-window .ld-row {
     flex-wrap: wrap;
@@ -2629,12 +2641,20 @@ button.ld-truncate .ld-icon {
   border-radius: var(--radius-md);
   overflow-wrap: anywhere;
 }
-.ld-unmapped {
+.ld-unmapped,
+.ld-mapped {
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
   max-height: 122px;
   overflow: auto;
+}
+.ld-unmapped .ld-btn,
+.ld-mapped .ld-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 .ld-graph-proof svg {
   width: 100%;

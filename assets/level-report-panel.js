@@ -51,17 +51,21 @@
         if (active()) e.fit([]);
       });
     }
-    function fromWalk() {
-      const p = ui.walk;
-      if (!p) return;
-      e.pauseWalk();
-      const { w, mode } = p;
+    function currentRecord({ w, mode }) {
       const r = L.recordRun(w);
       r.mode = mode;
       if (mode !== 'route' && !r.inputs.some((a) => a.action.auto)) {
         r.journey = null;
         r.name = (mode === 'topology' ? '拓扑走查' : '自由走查') + ' · ' + r.model.name;
       }
+      return r;
+    }
+    function fromWalk() {
+      const p = ui.walk;
+      if (!p) return;
+      e.pauseWalk();
+      const { w, mode } = p;
+      const r = currentRecord(p);
       show(r, {
         id: r.id,
         updated: e.sc.level.updated,
@@ -99,6 +103,18 @@
         new Date(r.time).toLocaleTimeString('zh-CN', { hour12: false })
       );
     }
+    e.walkRecords = () => {
+      const list = records().map((run) => {
+        const time = new Date(run.time).toLocaleString('zh-CN', { hour12: false });
+        const seed = run.seed == null || run.seed === '' ? '沿用生成器' : '种子 ' + run.seed;
+        return { run, label: [time, seed, saved(run.id) ? '已保存' : '临时', run.name].join(' · ') };
+      });
+      if (ui.walk) {
+        const run = currentRecord(ui.walk);
+        if (run.levelId === ui.levelId) list.unshift({ run, label: '当前走查 · ' + run.name });
+      }
+      return list;
+    };
     const menu = (list, extra = false) => [
       ...(extra ? [['', '添加对照记录']] : []),
       ...list.map((a) => [a.id, label(a)])

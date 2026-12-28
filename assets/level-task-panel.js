@@ -22,6 +22,7 @@
         }
       const sc = e.sc,
         a = X.rows(sc.s),
+        records = sc.level ? e.walkRecords() : [],
         picked = e.picked().map((r) => r.id);
       a.areas = a.objects.filter((o) => o.kind === 'area');
       const options = Object.entries(L.levelTasks)
@@ -47,9 +48,22 @@
                 note(L.levelTasks[ui.lastTask.task].name + ' · 更多记录见工程 AI 任务')
               )
             : '') +
-          '<div class="ld-task-scope io-list"></div><div class="ld-task-manifest"></div>' +
+          '<div class="ld-task-scope io-list"></div>' +
+          '<div class="ld-row ld-task-context">' +
+          X.ui.box('includeNotes', '附带设计意图与备注') +
+          X.ui.box('includeEngineRefs', '附带外部资源标识') +
+          select(
+            'walkRunId',
+            '附带走查摘要',
+            [
+              ['', records.length ? '不附带' : '本关暂无走查记录'],
+              ...records.map(({ run, label }) => [run.id, label])
+            ],
+            ''
+          ) +
+          '</div><div class="ld-task-manifest"></div>' +
           '<label class="ld-task-output">任务内容<textarea readonly spellcheck="false"></textarea></label>' +
-          note('在本机生成，核对后自行交给外部 Agent。省略图片、快照、备注、资源路径与走查记录。') +
+          '<p class="ld-note ld-task-hint"></p>' +
           '<div class="ld-row ld-wrap ld-task-actions">' +
           primary('copy', '复制任务', 'copy') +
           btn('file', '下载文本', 'download') +
@@ -60,7 +74,10 @@
       const $ = (s) => root.querySelector(s),
         area = $('textarea'),
         content = $('.ld-task-scope'),
+        walk = $('[name=walkRunId]'),
+        hint = $('.ld-task-hint'),
         summary = $('.ld-task-manifest');
+      walk.disabled = !records.length;
       const scopeOptions = [
         ['levels', '本关'],
         ['areas', '指定区域'],
@@ -93,11 +110,17 @@
         items = new Set(a.items.map((i) => i.id));
       function build() {
         const { model, trip } = sc.level ? e.chooseRun() : {};
+        const includeNotes = $('[name=includeNotes]').checked,
+          includeEngineRefs = $('[name=includeEngineRefs]').checked;
+        hint.textContent = '';
         try {
           packet = L.taskPacket(sc, {
             task: task(),
             scope,
             remove,
+            includeNotes,
+            includeEngineRefs,
+            walkRun: records.find(({ run }) => run.id === walk.value)?.run,
             goal: $('[name=goal]').value,
             source: X.currentSource(),
             issues,
@@ -109,7 +132,17 @@
           });
           area.value = packet.text;
           const data = packet.context;
-          const needsModel = task() === 'cases' && (!data.data.players?.length || !data.data.journeys?.length);
+          const omitted = ['图片', '快照'];
+          if (!includeNotes) omitted.push('备注与说明');
+          if (!includeEngineRefs) omitted.push('外部资源标识');
+          if (!data.walkSummary) omitted.push('走查记录');
+          hint.textContent =
+            '在本机生成，核对后自行交给外部 AI。省略' +
+            omitted.join('、') +
+            '。' +
+            (data.walkSummary ? '走查记录「' + data.walkSummary.name + '」仅附摘要。' : '');
+          const needsModel =
+            task() === 'cases' && (!data.data.players?.length || !data.data.journeys?.length);
           summary.innerHTML =
             L.scopeUI.manifest(data.data) +
             (needsModel ? note('生成用例需要玩家模型与方案。可将范围改为本关，或手动添加依赖。') : '') +
@@ -134,7 +167,9 @@
       function draw() {
         const type = task(),
           k = scope.scope;
+        walk.closest('label').hidden = type === 'create';
         if (type === 'create') {
+          walk.value = '';
           content.innerHTML =
             '<details class="ld-manifest"><summary>可复用的胶囊 · ' +
             items.size +
@@ -195,7 +230,8 @@
                 : el.value === 'all' || !id
                   ? []
                   : [id];
-        } else if (k === 'target') scope.ids = [el.value];
+        } else if (['includeNotes', 'includeEngineRefs', 'walkRunId'].includes(k)) return build();
+        else if (k === 'target') scope.ids = [el.value];
         else if (k === 'taskRemove') {
           remove = el.checked;
           return build();

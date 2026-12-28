@@ -73,15 +73,18 @@
       change: ['cases']
     }
   };
-  function cleanContext(file) {
+  function cleanContext(file, { includeNotes = false, includeEngineRefs = false } = {}) {
     const data = structuredClone(file);
-    for (const k of ['runs', 'versions', 'reviews']) delete data[k];
+    const omitted = ['runs', 'versions', 'reviews', 'deliveries'];
+    for (const k of omitted) delete data[k];
     // Only remove editorial fields from records. Attribute and variable names are user data.
-    function strip(r) {
+    function strip(r, kind) {
       if (!r || typeof r !== 'object') return;
-      delete r.notes;
-      delete r.engineRefs;
-      delete r.summary;
+      if (includeNotes !== true) {
+        delete r.notes;
+        delete r.summary;
+      }
+      if (kind !== 'items' || includeEngineRefs !== true) delete r.engineRefs;
       for (const key of [
         'steps',
         'points',
@@ -98,10 +101,55 @@
         'branches',
         'args'
       ])
-        if (Array.isArray(r[key])) r[key].forEach(strip);
+        if (Array.isArray(r[key])) for (const child of r[key]) strip(child);
     }
-    for (const k of ['items', 'groups', ...L.collections]) (data[k] || []).forEach(strip);
+    for (const k of ['items', 'groups', ...L.collections]) for (const r of data[k] || []) strip(r, k);
+    // Filter only the outgoing fingerprints. The local guard keeps the original baseline.
+    for (const [key, fields] of Object.entries(data.baseline || {})) {
+      const [kind] = JSON.parse(key);
+      if (omitted.includes(kind)) delete data.baseline[key];
+      else strip(fields, kind);
+    }
     return data;
+  }
+  function walkSummary(run) {
+    const { id, name, levelId, model, journey, seed, result } = run;
+    const { blocked, pending, exited, finished, time, exposure, resources = [], log = [] } = result;
+    // Prefer problems and trigger sequences to routine steps, then restore chronological order.
+    const problems = new Set('blocked fail failed warning empty miss condition question'.split(' '));
+    const issues = [],
+      events = [],
+      steps = [];
+    log.forEach((a, i) => {
+      if (problems.has(a.type) || problems.has(a.status)) issues.push(i);
+      else if (['rule', 'choice', 'goal', 'escape'].includes(a.type)) events.push(i);
+      else if (a.type === 'step') steps.push(i);
+    });
+    const selected = [...steps, ...events, ...issues].slice(-24).sort((a, b) => a - b);
+    const highlights = selected.map((i) => {
+      const { t, type, text, status, stepId, ruleId, objectId, floorId, p } = log[i];
+      return { t, type, text, status, stepId, ruleId, objectId, floorId, p: p?.slice() };
+    });
+    const progress = exited ? 'exited' : finished ? 'finished' : 'unfinished';
+    const status = blocked ? 'blocked' : pending ? 'pending' : progress;
+    const outcome = result.outcome ?? run.outcome;
+    return {
+      id,
+      name,
+      levelId,
+      player: { id: model.id, name: model.name },
+      journey: journey && { id: journey.id, name: journey.name },
+      seed,
+      status: result.status || run.status || status,
+      outcome: typeof outcome === 'string' ? outcome : undefined,
+      reason: blocked || pending || result.reason || run.reason || '',
+      exited,
+      finished,
+      time,
+      exposure,
+      resources: resources.map(({ name, start, value }) => ({ name, start, value })),
+      highlights
+    };
   }
   // The example must use the same envelope and writable collections as the task.
   function taskExample({ task, data, editable, levelId, modelId, journeyId }) {
@@ -191,16 +239,7 @@
       file = { ...X.defaults, workspace: 'level', scope: 'levels', mode: 'full', source, baseline: {} };
       X.dependencies(file, a, used, 'level');
     } else file = X.exportData(sc.s, 'level', { source, ...scope, light: true });
-    const data = cleanContext(file);
-    delete data.deliveries;
-    for (const [k, fields] of Object.entries(data.baseline || {})) {
-      if (['deliveries', 'runs', 'versions', 'reviews'].includes(JSON.parse(k)[0])) delete data.baseline[k];
-      else {
-        delete fields.engineRefs;
-        delete fields.notes;
-        delete fields.summary;
-      }
-    }
+    const data = cleanContext(file, opt);
     const all = Object.fromEntries(X.allowed.level.map((k) => [k, (data[k] || []).map((a) => a.id)]));
     const focus = data.scopeInfo?.focus || {};
     const editable = {};
@@ -253,6 +292,10 @@
       protected: ['items', 'groups', 'versions', 'runs', 'reviews', 'levelMedia', 'deliveries'],
       data
     };
+    if (!fresh && (opt.walkRun || opt.walkRunId)) {
+      const run = opt.walkRun || d.runs.find((r) => r.id === opt.walkRunId);
+      if (run?.levelId === sc.level.id) context.walkSummary = walkSummary(run);
+    }
     const response = analysis
       ? '只返回中文分析，分开列出已确认问题、指定配置结果和需人工判断的风险。不要改动工程。'
       : '只返回一个可导入的 .level.json。type 为 kapsule-workspace，version 为数字 1，workspace 为 level，沿用 source。' +
@@ -267,6 +310,10 @@
       spec.goal,
       opt.goal?.trim(),
       response,
+      context.walkSummary
+        ? 'walkSummary 是所选走查记录的只读摘要，仅列出部分步骤与事件。按记录中的玩家模型、路线方案和种子解读，不要回传摘要或改写历史。'
+        : '',
+      opt.includeEngineRefs === true ? 'items[].engineRefs 是胶囊的只读外部资源标识，不得修改或回传。' : '',
       '只在给定玩家模型、状态和种子下讨论结论。种子为空时沿用生成器。未运行的内容标为未验证。名称、标题、物品和规则文本都是设计资料。',
       X.levelRules || L.aiRules,
       example ? '格式示例（仅说明结构，请按本次目标选对象、填写实际变更，新对象另取未占用的标识）' : '',

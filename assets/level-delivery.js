@@ -10,6 +10,14 @@
     row?.engineRefs?.find((x) => x.engine.toLowerCase().trim() === engine.trim().toLowerCase())?.key || '';
   const unmappedItems = (items, engine) =>
     items.filter((i) => (engine ? !engineKey(i, engine) : !i.engineRefs?.length));
+  function deliveryMapping({ state, opt }) {
+    const engine = opt.engine.trim(),
+      missing = new Set(unmappedItems(state.items, engine)),
+      mapped = state.items.filter((item) => !missing.has(item));
+    const instances = state.levelDesign.objects.filter((o) => o.kind === 'instance');
+    const placed = instances.filter(L.placed).length;
+    return { engine, missing: [...missing], mapped, placed, unplaced: instances.length - placed };
+  }
   function deliveryOptions(sc, preset = {}) {
     const d = sc.d,
       levelId = sc.level.id;
@@ -214,6 +222,7 @@
   Object.assign(L, {
     deliveryOptions,
     deliverySlice,
+    deliveryMapping,
     prepareDelivery,
     engineKey,
     unmappedItems,
