@@ -101,9 +101,37 @@
     });
   const format = (n) =>
     n >= 1048576 ? (n / 1048576).toFixed(2) + ' MiB' : n >= 1024 ? Math.ceil(n / 1024) + ' KiB' : n + ' B';
-  const basis = (s) => JSON.stringify([s.economy, s.items, s.levelDesign]);
+  // A saved run supplies fixed readings. A live case also consumes the participating
+  // instances, their plans and links, including levels reachable through portals.
+  function basis(s, scenarioId) {
+    const d = s.levelDesign, B = window.SB, economy = s.economy || {};
+    if (!d) return JSON.stringify([s.economy, s.items]);
+    const scenarios = (economy.ecScenarios || []).filter((q) => scenarioId === undefined || q.id === scenarioId);
+    const runIds = new Set(scenarios.map((q) => q.routeRunId));
+    const caseIds = new Set(scenarios.map((q) => q.routeCaseId));
+    const runs = (d.runs || []).filter((r) => runIds.has(r.id));
+    const cases = (d.cases || []).filter((r) => caseIds.has(r.id));
+    if (!cases.length) {
+      // Attribute bindings and unit conversion can still refer to the live level.
+      const scales = new Set((economy.ecModels || []).map((m) => m.scaleLevelId));
+      const levels = (d.levels || []).filter((a) => scales.has(a.id)).map(({ id, grid, meters }) => [id, grid, meters]);
+      const ids = new Set([...(economy.ecBindings || []), ...(economy.ecRows || [])].map((r) => r.objectId));
+      const objects = (d.objects || []).filter((a) => ids.has(a.id));
+      return JSON.stringify([s.economy, s.items, levels, objects, runs]);
+    }
+    const state = { levelDesign: { ...d, runs, cases }, items: (s.items || []).slice() };
+    if (s.behavior?.behaviorOverrides?.some((r) => r.walk && !r.objectSource)) {
+      if (B?.jointSlice && B.walkLevels && d.floors && d.objects) {
+        const players = B.byId(d.players || []);
+        const starts = cases.map((r) => players.get(r.playerId)?.levelId);
+        B.jointSlice(s, state, B.walkLevels(d, starts), []);
+      } else state.behavior = s.behavior;
+    }
+    return JSON.stringify([s.economy, s.items, state.levelDesign, state.behavior]);
+  }
+  const changed = (s, snapshot, scenarioId) => basis(s, scenarioId) !== basis(snapshot, scenarioId);
   const meta = (id) => request(['records'], 'readonly', (get) => get('records').get(id));
   const parts = (id, first, last) =>
     request(['parts'], 'readonly', (get) => get('parts').getAll(IDBKeyRange.bound([id, first], [id, last])));
-  E.records = { copyDesign, list, load, save, remove, bytes, format, basis, meta, parts };
+  E.records = { copyDesign, list, load, save, remove, bytes, format, basis, changed, meta, parts };
 })();

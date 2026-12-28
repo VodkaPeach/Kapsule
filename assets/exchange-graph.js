@@ -82,7 +82,7 @@
       a = X.rows(s);
     check(scope === 'all' || ids.length, '请选择要导出的内容');
     if (w === 'mapping' && !a.plans.length && scope === 'all')
-      a.plans.push({ id: 'default-plan', name: '默认方案', scenes: [], bindings: [] });
+      a.plans.push(X.defaultPlan());
     const part = X.exporters[w](a, scope, ids, opt, s);
     if (w !== 'level')
       for (const a of part.items || []) {

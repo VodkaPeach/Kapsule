@@ -288,6 +288,10 @@
     behaviorOverrides: { capsuleId: 'items', planId: 'behaviorPlans', initialId: 'states', objectId: 'objects' },
     behaviorReviews: { machineId: 'machines', stateId: 'states', transitionId: 'transitions' }
   };
+  // Only capsule-typed parameters are library references. Text values may look like object IDs.
+  function overrideCapsules(r, inputs) {
+    return (r.values || []).filter((v) => v.value && inputs.get(v.inputId)?.kind === 'capsule');
+  }
   function translate(k, r, resolve) {
     for (const [key, target] of Object.entries(references[k])) if (r[key]) r[key] = resolve(target, r[key], key);
     for (const transform of B.translators) transform(k, r, resolve);
@@ -308,6 +312,7 @@
   }
   function usage(d, capsuleId) {
     const used = [],
+      inputs = byId(d.behaviorInputs),
       index = owners(d);
     for (const k of collections)
       if (references[k].capsuleId)
@@ -315,6 +320,7 @@
           if (
             r.capsuleId === capsuleId ||
             r.targetCapsuleId === capsuleId ||
+            (k === 'behaviorOverrides' && overrideCapsules(r, inputs).some((v) => v.value === capsuleId)) ||
             (k === 'behaviorInputs' && r.kind === 'capsule' && r.value === capsuleId)
           )
             used.push({
@@ -335,6 +341,9 @@
       }
   }
   function detach(d, removed) {
+    const inputs = byId(d.behaviorInputs);
+    for (const r of d.behaviorOverrides)
+      for (const v of overrideCapsules(r, inputs)) if (removed.has(v.value)) v.value = '';
     for (const i of d.behaviorInputs) if (i.kind === 'capsule' && removed.has(i.value)) i.value = '';
     for (const a of d.behaviorSenses)
       if (removed.has(a.targetCapsuleId)) {
@@ -504,6 +513,7 @@
     bind,
     makeDefault,
     defaultPlan,
+    overrideCapsules,
     override,
     effective,
     copyOverrides,

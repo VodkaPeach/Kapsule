@@ -25,7 +25,7 @@
         c.positions.set(doc.key, target);
         for (const id of target.refs) {
           if (!c.references.has(id)) c.references.set(id, []);
-          c.references.get(id).push(target);
+          c.references.get(id).push(K.referenceTarget(target, id));
         }
         if (c.documents.length % 128 === 0 && performance.now() > until) {
           await pause();
@@ -42,7 +42,10 @@
           state: getState(), revision: revision(), documents: [], kinds: new Map(),
           positions: new Map([[K.addressKey(board), board]]), references: new Map()
         };
-        c.ready = build(c);
+        c.ready = build(c).catch(error => {
+          if (current === c) current = undefined;
+          throw error;
+        });
       }
       return current.ready;
     }

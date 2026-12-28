@@ -127,7 +127,7 @@
         if (!t.refs.includes(id)) continue;
         if (!groups.has(t.area)) groups.set(t.area, []);
         groups.get(t.area).push(list.length);
-        list.push(t);
+        list.push(K.referenceTarget(t, id));
       }
       $('#ia-heading').textContent = '引用位置 · ' + item.title;
       $('#ia-query').hidden = true;

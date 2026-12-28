@@ -211,34 +211,44 @@ window.SB.readerModule(() => {
       });
     }
   }
-  function joinWalk(w) {
-    const d = w.s.behavior;
-    if (!d?.behaviorOverrides?.some((a) => a.walk && !a.objectSource)) return;
-    const reachable = new Set([w.q.levelId]);
+  function walkLevels(d, starts, portals = B.byId(d.portals || [])) {
+    const reachable = new Set(starts);
     for (const id of reachable)
-      for (const a of w.d.portals) {
+      for (const a of d.portals || []) {
         if (a.levelId !== id || a.enabled === false || !a.targetId) continue;
-        const level = w.maps.portals.get(a.targetId)?.levelId;
+        const level = portals.get(a.targetId)?.levelId;
         if (level) reachable.add(level);
       }
-    const locals = new Map();
-    for (const a of d.behaviorOverrides) {
-      const o = w.maps.objects.get(a.objectId);
+    return reachable;
+  }
+  function walkLocals(s, player, maps = {}) {
+    const d = s.levelDesign,
+      overrides = s.behavior?.behaviorOverrides,
+      locals = new Map();
+    if (!overrides?.some((a) => a.walk && !a.objectSource)) return locals;
+    const reachable = walkLevels(d, [player.levelId], maps.portals),
+      objects = maps.objects || B.byId(d.objects || []),
+      floors = maps.floors || B.byId(d.floors || []);
+    for (const a of overrides) {
+      const o = objects.get(a.objectId);
       if (
         a.walk &&
         !a.objectSource &&
         o &&
         o.kind === 'instance' &&
         o.capsuleId === a.capsuleId &&
-        o.id !== w.model.objectId &&
-        reachable.has(w.maps.floors.get(o.floorId)?.levelId) &&
+        o.id !== player.objectId &&
+        reachable.has(floors.get(o.floorId)?.levelId) &&
         L.placed(o) &&
-        B.activePlans(w.s, o).length
+        B.activePlans(s, o).length
       )
         locals.set(o.id, a);
     }
-    if (!locals.size) return;
-    return new JointWalk(w, locals);
+    return locals;
   }
-  B.joinWalk = joinWalk;
+  function joinWalk(w) {
+    const locals = walkLocals(w.s, w.model, w.maps);
+    if (locals.size) return new JointWalk(w, locals);
+  }
+  Object.assign(B, { joinWalk, walkLevels, walkLocals });
 });

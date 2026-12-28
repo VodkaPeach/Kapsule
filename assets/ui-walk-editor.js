@@ -185,7 +185,7 @@
       if (e.key === 'Escape' && host.dismiss()) return true;
       if (e.target.closest('button') && e.key === 'Enter') return true;
       const cmd = U.keyInput(e);
-      if (!cmd.nav && !U.inputOptions(E.c, walk(), 'keyboard', cmd.keys, E.mapping.rows).length) return false;
+      if (!cmd.nav && !U.acceptsInput(E.c, walk(), 'keyboard', cmd.keys, E.mapping.rows)) return false;
       e.preventDefault();
       if (!e.repeat || Object.hasOwn(U.vectors, cmd.nav)) step(cmd);
       return true;
@@ -476,7 +476,9 @@
       },
       pressKey(id) {
         const r = U.find(E.mapping.rows, id);
-        if (r) step({ type: 'input', platform: r.platform, keys: r.keys });
+        if (!r) return;
+        const inputs = r.mode === '顺序输入' ? r.keys.map((key) => [key]) : [r.keys];
+        for (const keys of inputs) step({ type: 'input', platform: r.platform, keys });
       },
       walkBrowse() {
         const top = frame(),

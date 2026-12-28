@@ -329,7 +329,15 @@
       const device = $('device').value;
       c.settings.device = device;
       c.device = U.find(d.uiDevices, device);
-      c.settings.input = $('input').value;
+      const input = $('input').value;
+      if (c.settings.input !== input) {
+        delete w.sequence;
+        for (const record of frame.copy) {
+          const issue = record.byInput?.[input]?.gap;
+          if (issue) U.logWalk(w, '文案未验证 · ' + issue, 'missing');
+        }
+      }
+      c.settings.input = input;
       c.mapping = U.mappingFor(c);
       paint();
     }
@@ -447,7 +455,7 @@
         return;
       if (e.target.closest('button,summary') && ['Space', 'Enter'].includes(e.code)) return;
       const cmd = U.keyInput(e);
-      if (!cmd.nav && !U.inputOptions(c, w, 'keyboard', cmd.keys).length) return;
+      if (!cmd.nav && !U.acceptsInput(c, w, 'keyboard', cmd.keys)) return;
       e.preventDefault();
       step(cmd);
     });

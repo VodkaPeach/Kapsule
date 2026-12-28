@@ -192,9 +192,16 @@ window.SB.readerModule(() => {
   B.diagnostics.push((s, sc, add) => {
     const d = s.behavior;
     if (!sc.machine || sc.plan?.mainId !== sc.machine?.id) return;
+    const items = B.byId(s.items || []);
     for (const r of d.behaviorOverrides) {
-      if (!r.walk || (r.planId || B.defaultPlan(d, r.capsuleId, r.capsuleRef)) !== sc.plan.id) continue;
+      if ((r.planId || B.defaultPlan(d, r.capsuleId, r.capsuleRef)) !== sc.plan.id) continue;
       const o = B.find(s.levelDesign.objects, r.objectId);
+      for (const v of B.overrideCapsules(r, sc.inputMap))
+        if (!items.has(v.value))
+          add('ref-override-' + r.id + '-' + v.inputId,
+            (o?.name || r.objectId) + ' 的「' + sc.inputMap.get(v.inputId).name + '」引用的胶囊已失效，请重新选择。',
+            null, null, '错误');
+      if (!r.walk) continue;
       if (r.objectSource || !o) {
         add('level-' + r.id, '实例联动待解析 · ' + r.objectId);
         continue;

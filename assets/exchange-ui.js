@@ -61,16 +61,19 @@
     X.currentSource = host.source;
     X.currentProject = host.project;
     X.rememberSource = host.rememberSource;
-    function open(tab, levelIds, options) {
+    function open(tab, levelIds, options = {}) {
+      const active = document.querySelector('[data-area][aria-pressed=true]').dataset.area;
+      options = { ...options, fromArea: options.fromArea || options.transfer?.area || active };
       const session = {
-        host,
+        // Read-only exports can use the current project ID without writing exchange metadata.
+        host: host.importLock(options.fromArea, options) ? { ...host, rememberSource() {} } : host,
         levelIds,
         options,
         dialog,
         $,
         at,
         tab,
-        w: options?.transfer?.area || document.querySelector('[data-area][aria-pressed=true]').dataset.area
+        w: options.transfer?.area || active
       };
       dialog.classList.remove('ld-wide-review', 'pg-wide-review');
       dialog.innerHTML =
@@ -86,7 +89,7 @@
         notice = $('.io-report');
       at('close').onclick = () => dialog.close();
       for (const id in tabs) {
-        at(id).onclick = () => open(id);
+        at(id).onclick = () => open(id, null, options);
         at(id).setAttribute('aria-pressed', String(id === tab));
       }
       async function clipboard(field) {
@@ -191,9 +194,7 @@
       if (choices.length) field.value = choices[0];
       try {
         const d = X.parse(field.value);
-        if (s.options?.expectedTask && d.workspace !== 'writing') throw Error('请选择本次文案任务的回传文件');
-        if (s.options?.transfer && d.workspace !== s.w)
-          throw Error('文件属于' + X.names[d.workspace] + '，当前选择了' + X.names[s.w] + '。请返回工程面板切换工作区。');
+        X.checkDestination(d, s.options);
         if (d.uiTaskId && (!s.options?.uiTask || d.uiTaskId === s.options.uiTask.id)) {
           const raw = field.value, task = await window.UID.lookupTask(d.uiTaskId, s.host.source());
           if (!field.isConnected || !s.dialog.open || field.value !== raw) return;

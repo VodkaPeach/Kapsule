@@ -65,6 +65,8 @@
       groups.find((g) => g.id === r?.groupId) ||
       window.KapsuleProjects.fixedGroups.find((g) => g.id === r?.groupId)
     )?.fixedRole;
+  // A project without stored controls presents one editable default plan.
+  X.defaultPlan = () => ({ id: 'default-plan', name: '默认方案', scenes: [], bindings: [] });
   function match(s, d, opt = {}) {
     const local = rows(s),
       source = opt.copy ? 'copy-' + (opt.copyId || uid()) : d.source || 'input-' + fingerprint(d);
@@ -74,6 +76,14 @@
       ids = new Map(),
       hits = new Map();
     const same = source === (s.exchange?.source || opt.source);
+    // Only the original placeholder has a virtual local counterpart. Never
+    // revive a real plan that the user has deleted since export.
+    if (same && d.workspace === 'mapping' && !local.plans.length) {
+      const plan = X.defaultPlan();
+      if (d.plans.some(p => p.id === plan.id) &&
+          X.canonical(d.baseline?.[token('plans', plan.id)]) === X.canonical(X.baseOf(plan, 'plans')))
+        local.plans.push(plan);
+    }
     const keyed = Object.fromEntries(kinds.map((k) => [k, window.LD.byId(local[k])]));
     const find = (k, id) => keyed[k].get(id);
     const range =

@@ -116,6 +116,12 @@
     if (w==='graph') return selection(valid('instances',host.selection()),one('systems',host.system()));
     if (w==='cycle') return one('loops',host.cycle());
     if (w==='mapping') return one('plans',host.mapping());
+    if (w==='ui') {
+      const current = host.ui();
+      const scope = current.view === 'flow' ? 'uiFlows' : current.view === 'feedback' ? 'uiFeedback'
+        : valid('uiPages', current.uiPages).length ? 'uiPages' : 'uiPlans';
+      return one(scope, current[scope]?.[0]);
+    }
     if (w==='level') {
       const a=host.level();
       return selection(valid('objects',a.ids),one('levels',a.id));
@@ -132,6 +138,21 @@
     if (w==='writing') return selection(host.writing());
     return {};
   };
+  function omittedLayouts(a, opt) {
+    const plans = new Set(opt.scope === 'all' ? a.plans.map(p => p.id) : opt.ids);
+    const sheets = new Set(a.uiPlans.filter(p => plans.has(p.sourceId)).map(p => p.id));
+    const layouts = a.uiLayouts.filter(r => plans.has(r.planId) || sheets.has(r.uiId));
+    if (!layouts.length) return;
+    const games = new Map(a.gameScenes.map(g => [g.id, g.name]));
+    const devices = new Map(a.uiDevices.map(d => [d.id, d.name]));
+    const labels = new Set();
+    for (const r of layouts) {
+      if (r.uiId) sheets.add(r.uiId);
+      const device = devices.get(r.deviceId) || r.deviceId?.replace(/^@/, '');
+      labels.add([games.get(r.gameId), device, r.rotated && '旋转'].filter(Boolean).join(' · ') || '方案搭配');
+    }
+    return { ids: [...sheets], count: layouts.length, labels: [...labels].join('、') };
+  }
   X.ui.export = (s) => {
     const { host, page, body, at, notice, clipboard, $ } = s,
       state = host.state(),
@@ -214,6 +235,10 @@
         fields +=
           box('light', '精简素材，保留名称和位置，省略图片', opt.light) +
           box('usedOnly', '只带方案实际使用的胶囊', opt.usedOnly);
+      const omitted = w === 'mapping' && omittedLayouts(a, opt);
+      if (omitted)
+        fields += '<p class="io-warning">操作映射 JSON 不含 ' + omitted.count + ' 处布局调整（' +
+          esc(omitted.labels) + '）。</p>' + button('withLayouts', '改用界面 JSON，保留布局');
       let message = '',
         src = '';
       try {
@@ -298,6 +323,12 @@
           (src ? '<label>工作区 JSON v1<textarea readonly spellcheck="false"></textarea></label>' : ''),
         src ? button('copy', '复制 JSON') + button('download', '下载 JSON', true) : ''
       );
+      if (omitted) at('withLayouts').onclick = () => {
+        s.w = 'ui';
+        s.options = { transfer: { area: 'ui', scope: 'uiPlans', ids: omitted.ids } };
+        body.scrollTop = 0;
+        X.ui.export(s);
+      };
       if (w === 'economy' && data) bindEconomyLists(body, data, state);
       body.scrollTop = scroll;
       body.onclick = (e) => {

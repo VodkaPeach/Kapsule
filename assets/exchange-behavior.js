@@ -63,6 +63,11 @@
       if (k === 'behaviorVersions' && r.data)
         r.data = B.mapVersion(r.data, (kind, id) => c.m.resolve(kind, id) || id);
       B.translate(k, r, (kind, key) => (kind === 'objects' ? key : c.ref(kind, key)));
+      if (k === 'behaviorOverrides' && r.values) {
+        // Inputs have already been merged, including the unchanged ones absent from a delta.
+        const inputs = (c.behaviorInputs ??= B.byId(c.out.behaviorInputs));
+        for (const v of B.overrideCapsules(r, inputs)) v.value = c.ref('items', v.value);
+      }
       for (const [key, field] of B.hints(k))
         if (r[key]) {
           const id = key==='baseRef'?null:externalMatch(c, B.references[k][field], r[key]);
@@ -328,6 +333,9 @@
       for (const r of out[k]) if (r.capsuleId && !exclude.has(r.capsuleId)) used.add(r.capsuleId);
     for (const r of out.behaviorSenses) if (r.targetCapsuleId) used.add(r.targetCapsuleId);
     for (const i of out.behaviorInputs) if (i.kind === 'capsule' && i.value) used.add(i.value);
+    const definitions = B.byId(out.behaviorInputs);
+    for (const r of out.behaviorOverrides)
+      for (const v of B.overrideCapsules(r, definitions)) used.add(v.value);
     for (const id of used)
       for (const v of items.get(id)?.attrs || []) if (v.type === 'capsule' && v.value) used.add(v.value);
     for (const k of B.collections)

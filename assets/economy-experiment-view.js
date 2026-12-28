@@ -182,6 +182,7 @@
     ' · ' +
     esc(new Date(st.archive.meta.created).toLocaleString('zh-CN')) +
     (st.old ? ' · 使用启动时的旧设计' : '') +
+    (st.archive.jointWarning ? ' · ' + esc(st.archive.jointWarning) : '') +
     (st.archive.meta.done < st.archive.meta.total ? ' · 已保存的部分结果' : '') +
     '</p>';
   const overview = (a, summary) => {

@@ -15,6 +15,11 @@ suite(async (browser) => {
   assert.match(await p.innerText('#pg-left'), /废金属/);
   const now = p.locator('[data-pg=walkLatest]');
   await now.waitFor();
+  await p.click('#pg-bottom [data-pg=walkSave]');
+  await p.click('dialog[open] [type=submit]');
+  assert.match(await p.innerText('dialog[open]'), /废金属.*已变化。请用最新设计重跑后再保存/);
+  await p.keyboard.press('Escape');
+  assert.equal((await state()).progression.growthRuns.length, st.progression.growthRuns.length);
   await p.click('#btn-undo');
   await now.waitFor({ state: 'hidden' });
   await p.click('#btn-redo');

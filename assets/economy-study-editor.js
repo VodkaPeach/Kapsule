@@ -77,10 +77,10 @@
       if (!active()) return;
       v.study = st;
       if (!L.data('ecStudies', st.id)) st.id = v.d.ecStudies[0]?.id || '';
-      if (st.design !== v.d || st.setup?.study?.id !== (st.id || undefined)) {
-        st.design = v.d;
+      if (st.checked !== K.playback.revision() || st.setup?.study?.id !== (st.id || undefined)) {
+        st.checked = K.playback.revision();
         st.setup = S.preview(v, st);
-        if (st.archive) st.old = R.basis(v.s) !== R.basis(st.archive.payload.design);
+        if (st.archive) st.old = R.changed(v.s, st.archive.payload.design, st.ctx.batch?.scenarioId || '');
         S.recheck?.(v, st);
       }
       if (!st.history && !st.fetching) refresh();
@@ -231,7 +231,7 @@
       st.archive = a;
       st.ctx = ctx;
       st.summary = summary;
-      st.old = R.basis(v.s) !== R.basis(design);
+      st.old = R.changed(v.s, design, ctx.batch?.scenarioId || '');
       st.metric = a.rows.some((r) => r.valid && r.metrics.profit != null)
         ? 'profit'
         : 'goal:' + ctx.goals[0].id;
@@ -403,6 +403,7 @@
         '<div class="ec-sim-body ec-batch-body ec-study-body" data-keep="study-' +
         st.tab +
         '">' +
+        (['results', 'compare'].includes(st.tab) && st.archive?.jointWarning ? note(st.archive.jointWarning) : '') +
         html +
         '</div>'
       );
@@ -442,7 +443,7 @@
           ['ecAxes', 'ecGoals'].map((k) => L.data(k, [...c.included[k]][0])?.studyId).find(Boolean);
       },
       invalidate() {
-        st.design = null;
+        st.checked = null;
       },
       reset() {
         clearTimeout(timer);
@@ -450,7 +451,7 @@
       },
       suspend() {
         clearTimeout(timer);
-        st.design = null;
+        st.checked = null;
         st.history = null;
         st.pending = null;
         st.openOnFinish = '';

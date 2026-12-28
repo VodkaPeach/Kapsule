@@ -75,7 +75,8 @@
     }
     let recorded = false;
     function render() {
-      if (opt.grant && !recorded && !ctx.problems.length) {
+      const lock = host.importLock(d.workspace, opt);
+      if (!lock && opt.grant && !recorded && !ctx.problems.length) {
         const g = opt.grant;
         K.taskJournal.write(g.owner, 'writing', g.id, { ...G.taskInfo(g), status: 'review' });
         recorded = true;
@@ -107,6 +108,7 @@
           '文件里的批准、署名和位置确认不能代替本地审核。';
       page(
         `<div class="gw-import"><h3>文案改动 · ${esc(d.name || d.source || '外部文件')}</h3>
+        ${lock ? '<p class="io-warning" role="status">' + esc(lock) + '</p>' : ''}
         <p>将接收 ${summary}。${effect}</p>
         ${G.taskSummary?.(d, opt, ctx) || ''}
         ${actions(btn('filter', '全部 ' + all), btn('filter', '稿件', 'texts'), btn('filter', '冲突与越界', 'conflict'), btn('choose-all', '选中可直接接收的改动'), btn('clear-all', '全部取消'))}
@@ -120,7 +122,7 @@
           X.ui.button('edit', '返回文件') +
           X.ui.button('apply', '接收所选改动', true)
       );
-      at('apply').disabled = !ctx.changed || !!ctx.problems.length;
+      at('apply').disabled = !!lock || !ctx.changed || !!ctx.problems.length;
       at('edit').onclick = edit;
       if (at('earlier'))
         at('earlier').onclick = () => {

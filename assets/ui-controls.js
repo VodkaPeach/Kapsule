@@ -75,7 +75,15 @@ window.UID.readerModule(() => {
       model: c.settings.model || U.controllerModel?.() || 'Xbox'
     });
   }
-  const describeInput = (m, r) => r.keys.map((k) => U.controlLabel?.(m, r.platform, k) ?? k).join(' + ');
+  const describeInput = (c, r, label = U.controlLabel) => {
+    const sep = r.mode === '顺序输入' ? ' → ' : r.mode === '按键拖动' ? ' 拖动至 ' : ' + ';
+    return (
+      r.keys.map((k) => label?.(c, r.platform, k) ?? k).join(sep) +
+      (r.mode === '按键拖动' && r.keys.length === 1 ? ' 拖动' : '') +
+      (r.threshold != null ? ' ≥ ' + r.threshold + '%' : '') +
+      (r.directions && r.directions !== '整体' ? ' · ' + r.directions : '')
+    );
+  };
   const describe = (c, r) => r.targets.map(c.title).join('＋');
   const controlNodes = (c) => (c.layout ? U.visibleNodes(c.layout) : c.scheme.nodes || []);
   Object.assign(U, {

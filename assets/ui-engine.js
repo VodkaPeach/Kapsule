@@ -7,9 +7,34 @@
       ? undefined
       : value;
   const readable = (data) => JSON.parse(JSON.stringify(data, omitPrivate));
-  function copyRecord(c, link) {
-    const r = U.resolveCopy(c, link);
-    return {
+  // Freeze only the approved render, never the editor's variable overrides or private authoring data.
+  function approvedParts(c, revision, interactive = false) {
+    const G = window.GW;
+    if (!G?.renderCopy) return { gap: '无法核验文案变量', parts: [] };
+    const parts = [];
+    const env = { scene: c.scene, platform: c.settings.input || 'touch', model: c.settings.model };
+    const view = G.renderCopy(c.state, revision, env, G.index(c.state.writing), parts);
+    const issue = view.signals.find((s) => s.hold);
+    const trial = view.trace.find((v) => v.simulated);
+    const controls = view.variables.filter((v) => ['key', 'action'].includes(v.type));
+    if (controls.some((v) => v.plan !== c.scheme?.id))
+      return { gap: '操作提示和交付画面的控制方案不同', parts: [] };
+    const result = issue || trial
+      ? { gap: issue?.message || '需在游戏中核对变量「' + trial.name + '」', parts: [] }
+      : { gap: '', parts };
+    if (interactive && controls.length) {
+      // The offline reader can switch inputs without carrying the project's writing library.
+      result.byInput = {};
+      for (const input of ['touch', 'keyboard', 'gamepad']) {
+        if (input === env.platform) continue;
+        result.byInput[input] = approvedParts({ ...c, settings: { ...c.settings, input } }, revision);
+      }
+    }
+    return result;
+  }
+  function copyRecord(c, link, formal = false, interactive = false) {
+    const r = U.resolveCopy(c, link, formal ? { ...U.types(c), edition: 'formal' } : undefined);
+    const record = {
       id: link.id,
       entryId: r.entry?.id || link.entryId,
       usageId: link.usageId,
@@ -30,6 +55,24 @@
       formalId: r.formal?.id,
       shortId: r.shortRevision?.id
     };
+    if (formal) {
+      record.parts = [];
+      if (r.approved && !r.gap) {
+        Object.assign(record, approvedParts(c, r.revision, interactive));
+        if (r.shortRevision && !r.shortGap) {
+          const short = approvedParts(c, r.shortRevision, interactive);
+          record.shortParts = short.parts;
+          record.shortGap = short.gap;
+          if (short.byInput) record.shortByInput = short.byInput;
+        }
+      }
+    }
+    return record;
+  }
+  function freezeCopy(c, source, interactive = false) {
+    // The selected UI slice may omit a capsule read only by a writing variable.
+    const full = { ...c, state: source };
+    c.formalCopy = c.design.uiCopyLinks.map((link) => copyRecord(full, link, true, interactive));
   }
   function valueRecords(c, rows) {
     return c.design.uiDisplays.map((source) => {
@@ -189,7 +232,7 @@
       bindings: bindingRows(live),
       values: readings,
       worlds: worldRecords(live),
-      copy: c.design.uiCopyLinks.map((link) => copyRecord(live, link)),
+      copy: c.formalCopy || c.design.uiCopyLinks.map((link) => copyRecord(live, link)),
       stack: expected.stack,
       startPageId,
       expected,
@@ -235,6 +278,10 @@
       checks = [];
     yield { step: '核对范围和素材', current: 0, total: opt.situations.length };
     const { state, workspace } = U.deliverySlice(c, opt, problems);
+    if (opt.mode === 'formal') {
+      // Editable workspace JSON retains test settings. Runtime designs must not reapply those values.
+      state.uiDesign.uiCopyLinks = state.uiDesign.uiCopyLinks.map((link) => strip(link, ['sample', 'variables']));
+    }
     const files = [...workspace.media, ...workspace.uiFiles].filter((f) => f.data);
     if (files.length) {
       const verified = yield { step: '读取素材', files, state };
@@ -276,6 +323,7 @@
         continue;
       }
       const context = U.frameContext(live, v, c.trial);
+      if (opt.mode === 'formal') freezeCopy(context, c.state, ['html', 'bundle'].includes(opt.format));
       const frame = freeze(context, v, i);
       frames.push(frame);
       const report = checkFrame(frame, waivers);
@@ -354,6 +402,7 @@
     const pages = [];
     for (const pageId of ['', ...c.design.uiPages.map((p) => p.id)]) {
       const next = U.frameContext(c.state, { ...frame.situation, pageId }, c.trial);
+      next.formalCopy = c.formalCopy;
       next.settings.preview = { ...U.preview(next), page: pageId, stack: [] };
       const layers = U.compose(next).filter((r) => (r.n.pageId || '') === pageId);
       pages.push({ pageId, layers: layers.map((r) => layerData(next, r)) });
@@ -424,6 +473,7 @@
   }
   Object.assign(U, {
     copyRecord,
+    freezeCopy,
     valueRecords,
     layerData,
     deliveryDependencies: dependencies,

@@ -479,6 +479,14 @@
         lines.push(used + ' 等将解除胶囊关联，保留文案与审核记录');
         changes.push(() => { state.writing = window.GW.detach(state, owners); });
       }
+      const variables = window.GW.variableUses(state.writing);
+      for (const entry of state.writing.entries) {
+        if (entry.deleted) continue;
+        for (const v of variables.get(entry.id) || []) if (owners.has(v.id)) {
+          const where = [entry.title || '未命名文案', ...(v.places || []), v.label].join(' / ');
+          lines.push('文案策划 · ' + where + ' 将失去「' + capsule(v.id).title + '」的取值，请重新关联');
+        }
+      }
       const references = window.UID.usage(state, owners);
       if (references.length) {
         lines.push('界面引用 · ' + references.length + ' 处将解除胶囊关联，保留布局');
@@ -4653,6 +4661,11 @@
     revision: () => revision,
     restore: (id) => archive.history(id),
     backup: () => downloadFile('导入前备份.json', JSON.stringify(state), 'application/json'),
+    importLock(area, opt) {
+      if (opt.mode === 'new') return '';
+      const locked = [opt.fromArea, area].find(id => id && workspace.locked(id));
+      return locked ? window.WorkspaceIO.names[locked] + '为只读参考。请先解除只读，再导入当前工程。' : '';
+    },
     async apply(ctx, owner, rev) {
       const X = window.WorkspaceIO,
         fresh = ctx.opt.mode === 'new';
@@ -4660,6 +4673,11 @@
       app.inert = true;
       try {
         X.check(owner === state && rev === revision, '工程已变化，请重新预览');
+        const checkLock = () => {
+          const message = this.importLock(ctx.d.workspace, ctx.opt);
+          X.check(!message, message);
+        };
+        checkLock();
         if (store) X.check(await flush(), '保存失败，未执行导入');
         const next = X.commitData(state, ctx);
         if (next === state) return;
@@ -4667,12 +4685,16 @@
         X.check(owner === state && rev === revision, '工程已变化，请重新预览');
         await K.taskJournal.checkExchange(ctx.opt);
         X.check(owner === state && rev === revision, '工程已变化，请重新预览');
+        checkLock();
         if (ctx.opt.behaviorTask) behavior.checkTask(ctx.opt.behaviorTask);
         if (ctx.d.workspace === 'writing') window.GW.verifyGrant?.(ctx.d, ctx.opt, state);
         if (fresh) {
           if (store) await addProject(next);
           else restoreProject(newRecord(next));
         } else {
+          // Keep the immutable book's identity across independent imports. Approval
+          // uses identity to stop undo at the last actual change to the book.
+          if (ctx.d.workspace !== 'writing') next.writing = state.writing;
           const saved = store ? await store.commit({ ...current, data: next }) : null;
           const previous = workspace.checkpoint();
           pushHistory(null, ctx.d.workspace, '导入工作区');
@@ -4688,8 +4710,14 @@
           revision++;
           report('临时会话，请另存', true);
         } else report('已自动保存');
-        if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
-        await K.taskJournal.commit(ctx);
+        // The journal is separate from the project store. Never offer to apply a
+        // second time when only the local receipt failed after a successful write.
+        try {
+          if (ctx.opt.behaviorTask) behavior.completeTask(ctx.opt.behaviorTask);
+          await K.taskJournal.commit(ctx);
+        } catch {
+          alert('改动已导入工程，但未能保存本机任务回执。请查看导入记录，勿重复导入。');
+        }
         workspace.switchTo(ctx.d.workspace);
         if (ctx.d.workspace === 'writing') {
           writingEditor.imported(ctx);

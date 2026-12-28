@@ -63,7 +63,14 @@
       if (k === 'ecDeliveries') window.EC.translateDelivery(r, id);
     }
     if (X.uiKinds.includes(k)) X.translateInterface(k, r, id);
-    if (X.behavior.includes(k)) window.SB.translate(k, r, id);
+    if (X.behavior.includes(k)) {
+      const B = window.SB;
+      if (k === 'behaviorOverrides' && r.values && rows) {
+        const inputs = B.byId(rows.behaviorInputs);
+        for (const v of B.overrideCapsules(r, inputs)) v.value = id('items', v.value);
+      }
+      B.translate(k, r, id);
+    }
     if (X.level.includes(k) || k === 'items') X.translateLevel?.(k, r, id);
     return r;
   }

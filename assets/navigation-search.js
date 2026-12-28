@@ -104,9 +104,10 @@
       count.dataset.complete = String(v.complete);
       if (v.catalog) count.dataset.indexTime = String(v.catalog.duration);
       count.dataset.total = String(rows.length);
-      count.textContent = !v.complete ? '正在查找…' : rows.length ? `找到 ${rows.length} 项` : '未找到匹配项';
+      count.textContent = v.failed ? '未能查找工程对象' : !v.complete ? '正在查找…' : rows.length ? `找到 ${rows.length} 项` : '未找到匹配项';
       let previous = null, html = '';
-      if (!rows.length && v.complete) {
+      if (v.failed) html = '<button id="ia-query-retry">重新查找</button>';
+      else if (!rows.length && v.complete) {
         const hint = v.options.area || v.options.type ? '可放宽工作区或类型筛选。' :
           !v.options.full ? '要查找备注、属性值或公式，请勾选「搜索全部内容」。' : '可换用对象名、标签或路径中的关键词。';
         html = '<p class="ia-scope">' + hint + '</p>';
@@ -160,11 +161,19 @@
       const v = view, locked = () => stamp !== sequence || v !== view || input.hidden || !panel.open;
       const actions = shortcuts(words, v.options);
       const complete = ['@workspace','@command','@guide'].includes(v.options.type);
-      Object.assign(v, { query: input.value, series: 0, rows: actions, cursor: 0, limit: batch, complete, expanded: new Map(), enter: false });
+      Object.assign(v, { query: input.value, series: 0, rows: actions, cursor: 0, limit: batch, complete, failed: false, expanded: new Map(), enter: false });
       body.scrollTop = 0;
       render();
       if (complete) return;
-      const found = await catalog.find(words, v.options, locked);
+      let found;
+      try {
+        found = await catalog.find(words, v.options, locked);
+      } catch (error) {
+        if (locked()) return;
+        console.error(error);
+        v.failed = v.complete = true;
+        return render();
+      }
       if (!found || locked()) return;
       if (v.catalog !== found.catalog) types(found.catalog);
       v.catalog = found.catalog;
@@ -202,6 +211,7 @@
       const el = e.target.closest('button');
       if (!el) return;
       const data = el.dataset;
+      if (el.id === 'ia-query-retry') return query();
       if ('hitBeside' in data) open(+data.hitBeside, null, 0, true);
       else if ('hit' in data) open(+data.hit);
       else if ('expandHit' in data) {
@@ -278,7 +288,14 @@
       if (!item) return;
       let t = item.target, skipped = 0;
       if (!catalog.valid(s.source)) {
-        const fresh = await catalog.prepare();
+        let fresh;
+        try {
+          fresh = await catalog.prepare();
+        } catch (error) {
+          console.error(error);
+          if (ticket === checking) toast('未能更新引用位置，请重新查找');
+          return;
+        }
         if (ticket !== checking || !fresh || !catalog.valid(fresh)) return;
         let found = fresh.positions.get(K.addressKey(t));
         while (!found && step && s.items[at + step]) {
@@ -294,7 +311,7 @@
           else toast(message);
           return;
         }
-        t = { ...found, position: t.position };
+        t = { ...K.referenceTarget(found, t.referenceId), position: t.position };
         if (item.target.mark) t.name = item.target.name;
         else item.target = t;
       }

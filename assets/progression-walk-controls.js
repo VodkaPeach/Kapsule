@@ -356,6 +356,24 @@
         }
       });
     }
+    function staleReason() {
+      const current = host.get();
+      const describe = (key, before, after) => {
+        if (!before || !after || JSON.stringify(before) === JSON.stringify(after)) return;
+        const at = before.findIndex((r, i) => JSON.stringify(r) !== JSON.stringify(after[i]));
+        const row = at < 0 ? after[before.length] : before[at];
+        const label = window.WorkspaceIO.labels[key] || '走查输入';
+        return row?.title || row?.name ? label + '「' + (row.title || row.name) + '」' : label;
+      };
+      const source = { ...e.s.progression, ...e.s.levelDesign, items: e.s.items, groups: e.s.groups };
+      const live = { ...current.progression, ...current.levelDesign, items: current.items, groups: current.groups };
+      for (const key of Object.keys(source)) {
+        if (key === 'growthRuns' || key === 'runs' || !Array.isArray(source[key])) continue;
+        const name = describe(key, source[key], live[key]);
+        if (name) return name + '已变化。请用最新设计重跑后再保存。';
+      }
+      return '走查输入已变化。请用最新设计重跑后再保存。';
+    }
     function save() {
       stop();
       const w = ui.walk;
@@ -370,6 +388,7 @@
           'required autofocus'
         ) + note('保留起点、已执行步骤和当前结果。以后更改规则不会重算这份记录。'),
         (v) => {
+          if (w.changed) return staleReason();
           if (!P.valid(v.name)) return '请填写记录名称';
           let error;
           try {
@@ -676,7 +695,7 @@
     };
     e.beforeChange.push(() => {
       if (ui.walk?.changed) {
-        host.toast('这是原版本走查。用最新设计重跑后再保存');
+        host.toast(staleReason());
         return false;
       }
       return !ui.walk || writing || !!document.querySelector('dialog.pg-sim-manager[open]');

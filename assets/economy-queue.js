@@ -38,6 +38,28 @@
       const current = local.get(m.id)?.meta;
       return current || (!interrupted(m) ? m : { ...m, state: 'interrupted' });
     });
+  // Earlier workers skipped joint walks. Check their saved inputs without replaying or rewriting any rows.
+  function usedJointWalk({ design, engine, spec, attributes }) {
+    const uses = (s, id) => {
+      const e = s?.economy, d = s?.levelDesign;
+      if (!id || !d || !s.behavior?.behaviorOverrides?.length || !window.SB?.walkLocals) return false;
+      const q = e?.ecScenarios?.find((r) => r.id === id);
+      if (!q?.routeCaseId || q.routeRunId || !e.ecRoutes?.some((r) => r.scenarioId === id && r.enabled !== false))
+        return false;
+      const test = d.cases?.find((r) => r.id === q.routeCaseId);
+      if (!test || test.enabled === false || test.missing?.length) return false;
+      if (test.journeyId && !d.journeys?.some((r) => r.id === test.journeyId && r.enabled !== false)) return false;
+      const player = d.players?.find((r) => r.id === test.playerId);
+      return !!player && window.SB.walkLocals(s, player).size > 0;
+    };
+    if (engine === 'comparisons')
+      return spec.groups.some(({ spec: q }) => uses(design, q.scenarioId) || uses(attributes?.candidate, q.scenarioId));
+    if (engine === 'studies') {
+      const e = design.economy, study = e.ecStudies?.find((r) => r.id === spec.studyId);
+      return uses(design, e.ecBatches?.find((r) => r.id === study?.batchId)?.scenarioId);
+    }
+    return uses(design, spec.scenarioId);
+  }
   async function read(id) {
     const meta = await R.meta(id);
     check(meta?.kind === 'task', '未找到本机任务');
@@ -59,7 +81,10 @@
       }
     }
     check(rows.length === meta.done, '已保存的实验数不一致，无法继续计算');
-    return { meta, payload, rows };
+    const data = { meta, payload, rows };
+    if (meta.method === 'worker' && meta.done && !meta.jointVersion && usedJointWalk(payload))
+      data.jointWarning = '旧版后台推演漏算了实例行为。请重新运行后再使用结果。';
+    return data;
   }
   tasks.read = read;
   tasks.sample = (id, n) => R.load(id, detail + n);
@@ -101,6 +126,7 @@
         id,
         kind: 'task',
         engine,
+        jointVersion: 1,
         project,
         name: spec.name,
         subject: spec.id,
@@ -295,8 +321,9 @@
     if (command === 'cancel') return save({ meta }, { state: 'canceled' });
     check(command === 'resume', '未知操作');
     const data = await read(id);
+    check(!data.jointWarning, data.jointWarning);
     const resumed = { meta: data.meta, payload: data.payload };
-    const changes = { state: 'queued', reason: '' };
+    const changes = { state: 'queued', reason: '', jointVersion: 1 };
     if (data.meta.state === 'budget') {
       if (data.meta.budgetMs)
         changes.budgetMs = Math.max(data.meta.ms, data.meta.budgetMs) + data.payload.spec.budgetTime * 1000;

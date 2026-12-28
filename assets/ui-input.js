@@ -55,17 +55,19 @@ window.UID.readerModule(() => {
   const padNav = { A: 'confirm', B: 'back', LB: 'prev', RB: 'next' };
   for (const [i, dir] of ['上', '下', '左', '右'].entries())
     for (const axis of ['十字键', 'LS']) padNav[axis + '·' + dir] = ['up', 'down', 'left', 'right'][i];
+  // A held ordinary key is part of a chord, just like Shift. Record only accepted walk surfaces.
+  const held = new Map();
+  window.addEventListener?.('keyup', (e) => held.delete(e.code), true);
+  window.addEventListener?.('blur', () => held.clear());
   function keyInput(e) {
     const key =
       keyNames[e.code] ||
       (/^(Key|Digit|Numpad)/.test(e.code) ? e.code.replace(/^(Key|Digit|Numpad)/, '') : e.code || e.key);
-    const keys = [
-      ...(e.shiftKey && !key.endsWith('Shift') ? ['左Shift'] : []),
-      ...(e.altKey && !key.endsWith('Alt') ? ['左Alt'] : []),
-      ...(e.ctrlKey && !key.endsWith('Ctrl') ? ['左Ctrl'] : []),
-      key
-    ];
-    return { type: 'input', platform: 'keyboard', keys, nav: keyNav[e.code] };
+    if (e.type === 'keydown') held.set(e.code, key);
+    const keys = e.type === 'keydown' ? [...held.values()] : [key];
+    for (const [down, name] of [[e.ctrlKey, 'Ctrl'], [e.altKey, 'Alt'], [e.shiftKey, 'Shift']])
+      if (down && !keys.some((k) => k.endsWith(name))) keys.unshift('左' + name);
+    return { type: 'input', platform: 'keyboard', keys, nav: keys.length === 1 ? keyNav[e.code] : undefined };
   }
   function padInput(pad) {
     const keys = padCodes.filter((k, i) => pad.buttons[i]?.pressed);
@@ -152,7 +154,7 @@ window.UID.readerModule(() => {
     // Hit testing uses design coordinates. Gesture thresholds stay in CSS pixels at any zoom.
     if (hit) return gestureInput(hit, e.clientX - x, e.clientY - y, performance.now() - time);
     const keys = [['鼠标左键', '中键', '鼠标右键'][button]];
-    if (U.inputOptions(c, w, 'keyboard', keys, mapping).length)
+    if (U.acceptsInput(c, w, 'keyboard', keys, mapping))
       return { type: 'input', platform: 'keyboard', keys };
   }
   Object.assign(U, { keyInput, padInput, hitInput, gestureInput, startPointer, finishPointer });

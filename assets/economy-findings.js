@@ -30,7 +30,7 @@
               ['seed', 'strategyId', 'planId', 'rounds', 'manual'].every(
                 (key) => t[key] === undefined || t[key] === spec[key]
               )));
-        const result = same ? E.verifyExperiment(t, a.rows) : null;
+        const result = same ? (a.jointWarning ? { status: 'unverified' } : E.verifyExperiment(t, a.rows)) : null;
         const proof = result?.proof;
         const run = v.sc.m.ecCases.has(t.id)
           ? button('batch-test', st.old ? '按当前设计验证' : '运行用例', t.id)

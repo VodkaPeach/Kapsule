@@ -23,7 +23,7 @@
           (b.max == null || (b.openMax ? n < b.max : n <= b.max));
   }
   const show = (n) => Number((n * 100).toPrecision(12)) + '%';
-  function renderCopy(p, root, env = {}, idx = G.index(p.writing)) {
+  function renderCopy(p, root, env = {}, idx = G.index(p.writing), parts) {
     const signals = [],
       trace = [],
       deps = new Map(),
@@ -255,6 +255,12 @@
         }
         remaining -= part.length;
         check(remaining >= 0, '动态文案展开过长');
+        // Let typesetting distinguish template emphasis from literal values, including nested names.
+        if (parts && r === root) {
+          if (t.literal != null) parts.push({ literal: part });
+          else if (values.get(t.name)?.type === 'key') parts.push({ text: part, kind: 'key' });
+          else parts.push({ text: part });
+        }
         text += part;
       }
       for (const v of variables.values()) {

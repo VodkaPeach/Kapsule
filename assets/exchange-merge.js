@@ -441,8 +441,21 @@
       (p) => !(p.kind === 'parent' ? remove.loops : remove.phases).has(p.owner)
     );
   }
+  // Check the original task before choosing a workspace-specific preview, including writing.
+  function checkDestination(d, opt = {}) {
+    for (const [area, task] of [
+      ['level', opt.guard], ['progression', opt.growthTask], ['behavior', opt.behaviorTask],
+      ['ui', opt.uiTask], ['writing', opt.expectedTask || opt.grant]
+    ]) {
+      if (task) check(d.workspace === area,
+        '回传来源不符，请选择本次' + X.names[area] + '任务的回传文件。');
+    }
+    if (opt.transfer) check(d.workspace === opt.transfer.area,
+      '文件属于' + X.names[d.workspace] + '，当前选择了' + X.names[opt.transfer.area] + '。请返回工程面板切换工作区。');
+  }
   function preview(state, raw, opt = {}) {
     const d = X.parse(raw);
+    checkDestination(d, opt);
     if (d.workspace === 'writing') return window.GW.preview(state, d, opt);
     if (opt.growthTask || d.growthTaskId) window.PG.checkTask(state, d, opt);
     if (d.workspace === 'progression' && (opt.growthReview || opt.growthTask || d.growthScope))
@@ -644,5 +657,5 @@
       window.SB.reviewDestination(state, ctx);
     return ctx;
   }
-  Object.assign(X, { baseOf, conflict, preview, canReplace });
+  Object.assign(X, { baseOf, conflict, preview, canReplace, checkDestination });
 })();

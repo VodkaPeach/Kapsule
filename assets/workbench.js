@@ -61,7 +61,12 @@
     ['mapping/controls', ['plans','nodes']], ['ui/control', ['plans','nodes']], ['ui/hud',['uiPlans','nodes']],
     ['ui/page',['uiPages','nodes']]
   ]);
-  const views = { game: 'gameScenes', device: 'uiDevices', plan: 'plans' };
+  // Screen presets are portable names. Only project-owned devices need a matching record.
+  function* viewReferences(p) {
+    if (p?.game) yield ['game', 'gameScenes'];
+    if (p?.plan) yield ['plan', 'plans'];
+    if (p?.device && !Object.hasOwn(window.UID.presets, p.device)) yield ['device', 'uiDevices'];
+  }
   function membership(w, scope, part) {
     const X = window.WorkspaceIO, maps = new Map();
     const get = (kind, id) => {
@@ -70,7 +75,7 @@
     };
     return ({ target: t, position: p }) => {
       if (t.area !== w) return false;
-      for (const [key, k] of Object.entries(views)) if (p?.[key] && !get(k, p[key])) return false;
+      for (const [key, k] of viewReferences(p)) if (!get(k, p[key])) return false;
       if (t.kind === 'board') return w === 'graph' && scope === 'all' && t.id === 'graph' && !t.owner;
       const container = nested.get(w + '/' + t.kind);
       if (!container) return !t.owner && X.allowed[w].includes(t.kind) && !!get(t.kind, t.id);
@@ -100,7 +105,7 @@
       const container = nested.get(t.area + '/' + t.kind);
       if (container) t.owner = resolve(container[0], t.owner);
       else if (t.kind !== 'board') t.id = resolve(t.kind, t.id);
-      for (const [key, k] of Object.entries(views)) if (p?.[key]) p[key] = resolve(k, p[key]);
+      for (const [key, k] of viewReferences(p)) p[key] = resolve(k, p[key]);
       if (!contains(mark) || (p && Object.values(p).includes(null))) {
         warnings.push(`未导入「${row.name}」书签，所选内容未包含目标`);
         continue;

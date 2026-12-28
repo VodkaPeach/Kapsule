@@ -193,13 +193,5 @@
     else delete value.threshold;
     if (d.directions) value.directions = d.directions;
   };
-  K.position = (c, r) => {
-    const sep = r.mode === '顺序输入' ? ' → ' : r.mode === '按键拖动' ? ' 拖动至 ' : ' + ';
-    return (
-      r.keys.map((k) => K.label(c, r.platform, k)).join(sep) +
-      (r.mode === '按键拖动' && r.keys.length === 1 ? ' 拖动' : '') +
-      (r.threshold != null ? ' ≥ ' + r.threshold + '%' : '') +
-      (r.directions && r.directions !== '整体' ? ' · ' + r.directions : '')
-    );
-  };
+  K.position = (c, r) => window.UID.describeInput(c, r, K.label);
 })();

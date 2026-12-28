@@ -141,7 +141,7 @@
         : stale
           ? '<div class="ec-request-stale ec-warn">' +
             esc(
-              st.missing ||
+              st.jointWarning || st.missing ||
                 '相关输入已变化 · ' +
                   (st.changes?.map((a) => a.name).join('、') || '任务版本或试算条件不同') +
                   '。请重新试算。'

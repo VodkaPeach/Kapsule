@@ -318,8 +318,9 @@
         resource = 'capsules';
         selected = t.refs[0] || null;
         Object.assign(K.ui, {
-          plan: t.plan, scene: t.kind === 'scenes' ? t.id : '', game: '', sheet: '', key: t.key || '', multi: [], search: ''
+          plan: t.plan, scene: t.kind === 'scenes' ? t.id : t.scene || '', game: '', sheet: '', key: t.key || '', multi: [], search: ''
         });
+        if (t.model) K.ui.model = t.model;
         draw();
       },
       restore(point) {

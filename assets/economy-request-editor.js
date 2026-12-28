@@ -11,6 +11,7 @@
       proof: null,
       trial: null,
       trialId: '',
+      jointWarning: '',
       applied: false,
       needsTrial: false,
       sceneBefore: null,
@@ -56,7 +57,7 @@
       st.proposal = p;
       st.changes = p.changes;
       st.missing = null;
-      if (st.proof) st.needsTrial = !p.allowed || p.basis !== st.trial.basis;
+      if (st.proof) st.needsTrial = !!st.jointWarning || !p.allowed || p.basis !== st.trial.basis;
     } catch (e) {
       st.proposal = null;
       st.problem = e;
@@ -93,6 +94,7 @@
     st.proof = proof;
     st.trial = p;
     st.trialId = a.meta.id;
+    st.jointWarning = a.jointWarning;
     inspect(v, st, p.options, true);
     if (st.requests.find((r) => r.id === task.id)?.revision !== task.revision) st.needsTrial = true;
   }
@@ -372,6 +374,7 @@
     };
     actions['request-apply'] = async () => {
       const st = current();
+      check(!st.jointWarning, st.jointWarning);
       await latest(st);
       const next = E.applyProposal(v.s, st.proposal, st.proof, {
         acknowledge: content.querySelector('[name=acknowledge]')?.checked

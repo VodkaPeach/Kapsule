@@ -124,8 +124,11 @@
       e.s = host.get();
       if (ui.walk !== walk) {
         walk = ui.walk;
-        snapshot = walk && K.playback.capture(e.s, ({progression, items, groups, levelDesign}) => ({
-          progression: {...progression, growthRuns: []}, items, groups, levelDesign
+        snapshot = walk && K.playback.capture(e.s, ({ progression, items, groups, levelDesign }) => ({
+          progression: { ...progression, growthRuns: [] },
+          items,
+          groups,
+          levelDesign: { ...levelDesign, runs: [] }
         }));
       }
       if (walk && (walk.changed = snapshot.changed(e.s))) {

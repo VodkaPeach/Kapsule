@@ -275,28 +275,55 @@ window.UID.readerModule(() => {
     accepted(c, w, cmd);
     logWalk(w, '执行 ' + title + ' · 等待游戏处理', 'game');
   }
-  function inputOptions(c, w, platform, keys, rows, trigger) {
+  // Input probes run before the editor accepts a key. Only physical() advances a sequence.
+  function matchInput(c, w, platform, keys, rows, trigger) {
     const mapping = rows || (c.scheme && U.mappingFor?.(walkContext(c, w))?.rows) || [];
-    const matches = mapping.filter(
-      (r) => r.platform === platform && r.keys.length === keys.length && r.keys.every((k) => keys.includes(k))
-    );
-    const list = matches.filter(
-      (r) => !trigger || !r.trigger || r.trigger === trigger || (trigger === '长按' && r.trigger === '按住')
-    );
+    const scope = JSON.stringify([platform, c.scheme?.id, c.scene, c.settings.model, walkFrame(c, w).pageId]);
+    const prefix = w.sequence?.scope === scope ? w.sequence.keys : [];
+    const history = [...prefix, ...keys];
+    const matches = [];
+    let next;
+    for (const r of mapping) {
+      if (r.platform !== platform) continue;
+      if (trigger && r.trigger && r.trigger !== trigger && !(trigger === '长按' && r.trigger === '按住'))
+        continue;
+      if (r.mode !== '顺序输入') {
+        if (r.keys.length === keys.length && r.keys.every((k) => keys.includes(k))) matches.push(r);
+        continue;
+      }
+      if (keys.length !== 1) continue;
+      // Retain the longest suffix that can still become a binding, including repeated keys.
+      for (let n = Math.min(history.length, r.keys.length); n > 0; n--) {
+        if (!history.slice(-n).every((k, i) => r.keys[i] === k)) continue;
+        if (n === r.keys.length) matches.push(r);
+        else if (!next || n > next.keys.length) next = { scope, keys: history.slice(-n) };
+        break;
+      }
+    }
+    return { matches, next };
+  }
+  function acceptsInput(c, w, platform, keys, rows, trigger) {
+    const { matches, next } = matchInput(c, w, platform, keys, rows, trigger);
+    return !!(w.sequence || next || matches.length);
+  }
+  function inputOptions(c, list) {
     return list.flatMap((r) =>
       r.targets.map((capsuleId) => ({
         name:
           (U.find(c.state.items, capsuleId)?.title || '未找到胶囊') +
           (r.trigger ? ' · ' + r.trigger : '') +
           (r.condition ? ' · ' + r.condition : ''),
-        command: { type: 'action', platform, capsuleId }
+        command: { type: 'action', platform: r.platform, capsuleId }
       }))
     );
   }
   function physical(c, w, cmd) {
-    const options = inputOptions(c, w, cmd.platform, cmd.keys, undefined, cmd.trigger);
+    const { matches, next } = matchInput(c, w, cmd.platform, cmd.keys, undefined, cmd.trigger);
+    w.sequence = next;
+    const options = inputOptions(c, matches);
     if (!options.length) {
-      if (cmd.nav) navigation(c, w, { type: 'nav', nav: cmd.nav });
+      if (next) logWalk(w, '等待后续输入 · ' + next.keys.join(' → '));
+      else if (cmd.nav) navigation(c, w, { type: 'nav', nav: cmd.nav });
       else logWalk(w, '没有生效映射 · ' + cmd.keys.join(' + '), 'missing');
     } else if (options.length === 1) action(c, w, options[0].command);
     else {
@@ -324,8 +351,8 @@ window.UID.readerModule(() => {
     if (!n.hud) {
       const key = cmd.slot ? n.id + '/' + cmd.slot : n.id;
       const match = cmd.type === 'hold' ? '长按' : cmd.type === 'swipe' ? '滑动' : '单击';
-      const choices = inputOptions(c, w, 'touch', [key], undefined, match);
-      if (!choices.length && block) {
+      const { matches, next } = matchInput(c, w, 'touch', [key], undefined, match);
+      if (!matches.length && !next && block) {
         logWalk(w, block.name + ' 阻断了底层操作', 'block');
         return;
       }
@@ -429,6 +456,7 @@ window.UID.readerModule(() => {
     }
     if (record) w.steps.push(structuredClone(cmd));
     if (cmd.type !== 'tick') w.notice = '';
+    if (!['input', 'tick'].includes(cmd.type) && !cmd.control) delete w.sequence;
     w.candidates = [];
     const f = walkFrame(c, w);
     if (!['action', 'click', 'hold', 'swipe', 'result'].includes(cmd.type)) accepted(c, w, cmd);
@@ -592,6 +620,7 @@ window.UID.readerModule(() => {
     replayWalk,
     logWalk,
     timeScale,
-    inputOptions
+    acceptsInput,
+    inputOptions: (...args) => inputOptions(args[0], matchInput(...args).matches)
   });
 });

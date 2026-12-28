@@ -99,6 +99,24 @@
       w?.entries.find((e) => e.refs.some((k) => owners.has(k))) || w?.usages.find((u) => owners.has(u.owner));
     if (hit) return '文案策划 · ' + (hit.title || hit.name || '未命名文案');
   }
+  // An attribute or action is a dependency even when the entry has no explicit capsule links.
+  // Keep its identity after deletion so a missing input cannot silently fall back to a sample.
+  function variableUses(w) {
+    const byEntry = new Map();
+    for (const v of w.variables || []) {
+      const id = v.timing === 'attribute' ? v.object : ['key', 'action'].includes(v.type) ? v.action : '';
+      if (!id) continue;
+      if (!byEntry.has(v.entryId)) byEntry.set(v.entryId, []);
+      byEntry.get(v.entryId).push({
+        id, label: '变量「' + v.name + '」' + (v.timing === 'attribute' ? ' / 属性「' + v.field + '」' : ' / 操作映射')
+      });
+    }
+    for (const u of w.usages) {
+      const uses = byEntry.get(u.entryId);
+      if (!u.archived && uses) for (const use of uses) (use.places ??= []).push(u.name);
+    }
+    return byEntry;
+  }
   G.detach = (p, owners) =>
     G.change(p, (t) => {
       for (const e of p.writing.entries)
@@ -107,5 +125,5 @@
       for (const u of p.writing.usages) if (owners.has(u.owner)) t.usage({ id: u.id, owner: '' });
     });
   G.features.push({ validate });
-  Object.assign(G, { fields, list, validateEntry, validateUsage, validateRevision, usage });
+  Object.assign(G, { fields, list, validateEntry, validateUsage, validateRevision, usage, variableUses });
 })();

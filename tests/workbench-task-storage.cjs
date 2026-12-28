@@ -24,7 +24,7 @@ suite(async (browser) => {
       scope: 'areas',
       mode: 'delta',
       source,
-      objects: [{ id: row.id, angle: 37 }]
+      objects: [{ id: row.id, angle: row.angle === 37 ? 38 : 37 }]
     };
     await p.click('dialog[open] [data-ld=apply]');
     await p.fill('#io-input', JSON.stringify(proposal));
@@ -61,6 +61,24 @@ suite(async (browser) => {
   await p.click('[data-io=close]');
   await other.close();
   await saved(p);
+  // A receipt failure after persistence must not look like a rejected import.
+  const receipt = await task('模拟本机回执失败');
+  await p.evaluate(() => {
+    const commit = K.taskJournal.commit;
+    K.taskJournal.commit = () => {
+      K.taskJournal.commit = commit;
+      throw Error('receipt failed');
+    };
+  });
+  const message = p.waitForEvent('dialog');
+  const click = p.click('#exchange [data-io=apply]');
+  const warning = await message;
+  assert.match(warning.message(), /改动已导入工程.*勿重复导入/);
+  await warning.accept();
+  await click;
+  await p.waitForSelector('#exchange', {state:'hidden'});
+  assert.equal(await p.evaluate(id => K.projectView.get().levelDesign.objects.find(o => o.id === id).angle,
+    receipt.row.id), 37);
   await p.evaluate(() => {
     const open = IDBFactory.prototype.open;
     IDBFactory.prototype.open = function (name, ...args) {

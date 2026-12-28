@@ -69,9 +69,9 @@
       if (!active()) return;
       v.batch = st;
       if (!batch()) st.batch = v.d.ecBatches[0]?.id || '';
-      if (st.data !== v.d) {
-        st.data = v.d;
-        if (st.archive) st.old = R.basis(v.s) !== R.basis(source().design);
+      if (st.checked !== K.playback.revision()) {
+        st.checked = K.playback.revision();
+        if (st.archive) st.old = R.changed(v.s, source().design, source().spec.scenarioId);
       }
       if (!st.history && !st.fetching) refresh();
     }
@@ -344,7 +344,7 @@
       const { design, spec, attributes } = a.payload;
       st.archive = a;
       st.current = id;
-      st.old = R.basis(design) !== R.basis(v.s);
+      st.old = R.changed(v.s, design, spec.scenarioId);
       st.ctx = E.prepareExperiment(design, spec.scenarioId, E.experimentOptions(spec));
       st.checks = null;
       st.filter = {};

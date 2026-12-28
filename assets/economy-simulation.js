@@ -109,10 +109,11 @@
         st.records = null;
       }
       const revision = K.playback.revision();
-      let current;
+      const current = new Map();
       for (const b of st.branches) if (b.checked !== revision) {
-        current ??= E.records.basis(v.s);
-        b.old = !!b.diverged || E.records.basis(b.snapshot) !== current;
+        const id = b.result.scenarioId;
+        if (!current.has(id)) current.set(id, E.records.basis(v.s, id));
+        b.old = !!b.diverged || E.records.basis(b.snapshot, id) !== current.get(id);
         b.checked = revision;
       }
     }
@@ -208,8 +209,8 @@
         '</section>';
       const own = (k) => v.d[k].filter((r) => r.scenarioId === q.id).sort(E.byOrder);
       const stage = q.routeRunId
-        ? v.s.levelDesign?.runs.find((a) => a.id === q.routeRunId)
-        : v.s.levelDesign?.cases.find((a) => a.id === q.routeCaseId);
+        ? v.s.levelDesign?.runs?.find((a) => a.id === q.routeRunId)
+        : v.s.levelDesign?.cases?.find((a) => a.id === q.routeCaseId);
       const basis = [
         sc.model?.name,
         q.planId ? sc.m.ecPlans.get(q.planId)?.name : '基础数值',
@@ -954,7 +955,7 @@
       E.check(data.version === 1, '存档版本不受支持，请保留原记录');
       const snapshot = data.design,
         ctx = E.prepareExperiment(snapshot, data.scenarioId, data.options);
-      const old = E.records.basis(v.s) !== E.records.basis(snapshot);
+      const old = E.records.changed(v.s, snapshot, data.scenarioId);
       await launch([
         {
           snapshot,
@@ -1054,7 +1055,7 @@
     });
     L.replayExperiment = async (snapshot, scenarioId, options, title, index) => {
       const ctx = E.prepareExperiment(snapshot, scenarioId, options),
-        old = E.records.basis(v.s) !== E.records.basis(snapshot);
+        old = E.records.changed(v.s, snapshot, scenarioId);
       if (!old) {
         selectScenario(scenarioId);
         if (options.strategyId) st.strategy = options.strategyId;

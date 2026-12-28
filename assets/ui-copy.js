@@ -68,8 +68,17 @@ window.UID.readerModule(() => {
   }
   // Only the writing workspace can resolve approvals and confirm individual placements.
   function resolveCopy(c, link, t = types(c)) {
-    const saved = link?.id && find(c.readback?.copy, link.id);
-    if (saved) return { ...saved, shortRevision: saved.shortId ? { id: saved.shortId } : undefined };
+    const saved = link?.id && find(c.formalCopy || c.readback?.copy, link.id);
+    if (saved) {
+      const input = c.settings.input || 'touch';
+      const short = saved.shortByInput?.[input];
+      return {
+        ...saved,
+        ...saved.byInput?.[input],
+        ...(short && { shortParts: short.parts, shortGap: short.gap }),
+        shortRevision: saved.shortId ? { id: saved.shortId } : undefined
+      };
+    }
 
     const state = c.state,
       w = state.writing,
@@ -193,7 +202,10 @@ window.UID.readerModule(() => {
     const link = copyOf(c, o);
     if (!link) return;
     const data = resolveCopy(c, link);
-    return U.textRuns(data.text || link.sample || o.text || '', { tokens: tokens(c, link) }).plain;
+    return U.textRuns(data.text || link.sample || o.text || '', {
+      parts: data.parts,
+      tokens: data.parts ? undefined : tokens(c, link)
+    }).plain;
   }
   function checkTypes(t) {
     if (t == null) return;

@@ -38,10 +38,13 @@
     } else if (area === 'writing') {
       object = ref('revisions', s.revision, s.id) || ref('usages', s.usage) || ref('entries', s.id);
     } else if (area === 'ui') {
-      root = ref('uiPages',s.page) || ref('uiPlans', s.sheet);
+      const sheet = ref('uiPlans', s.sheet);
+      root = ref('uiPages', s.page) || sheet;
       const selected = s.selected.at(-1);
-      const pageNode = s.page && get({area,kind:'uiPages',id:s.page})?.row.nodes.find(n=>window.UID.pageKey(s.page,n.id)===selected);
-      object = ref('page',pageNode?.id,s.page) || ref('hud',selected,s.sheet) || ref('control',selected,s.plan) || root;
+      const pageNode = s.page && root?.row.nodes?.find(n => window.UID.pageKey(s.page, n.id) === selected);
+      const node = pageNode || (selected && sheet?.nodeAtView(s, selected));
+      object = !node ? root : node.pageId ? ref('page', node.id, node.pageId) :
+        node.hud ? ref('hud', node.id, s.sheet) : ref('control', node.id, s.plan);
       camera = { x: s.panX, y: s.panY, z: s.zoom };
     } else if (area === 'economy') {
       root = ref('ecModels', s.modelId);

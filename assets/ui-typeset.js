@@ -30,7 +30,18 @@ window.UID.readerModule(() => {
         else for (const g of letters(part)) add(g);
       }
     }
-    for (const str of text.split(/(\*\*|\{\{?[^{}\n]{1,120}\}\}?)/)) {
+    if (options.parts) {
+      // Values from the writing renderer are already resolved. Only template literals may style them.
+      for (const part of options.parts) {
+        if (part.literal != null) {
+          for (const s of part.literal.split(/(\*\*)/)) {
+            if (s === '**') bold = !bold;
+            else plain(s);
+          }
+        } else if (part.kind === 'key') add(part.text, part);
+        else plain(part.text);
+      }
+    } else for (const str of text.split(/(\*\*|\{\{?[^{}\n]{1,120}\}\}?)/)) {
       if (!str) continue;
       if (str === '**') {
         bold = !bold;
@@ -147,7 +158,7 @@ window.UID.readerModule(() => {
       }
       if (op === 'short') {
         if (!options.approved || !options.short) continue;
-        content = runs(options.short, { ...options, direction });
+        content = runs(options.short, { ...options, direction, parts: options.shortParts });
       }
       if (op === 'scroll') {
         const vertical = result.height > h || result.lines.length > 1;

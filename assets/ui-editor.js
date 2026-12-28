@@ -342,6 +342,25 @@
       leave,
       fromMapping,
       locate(t) {
+        if (t.kind === 'uiRoutes' || t.kind === 'uiLessons') {
+          const lesson = t.kind === 'uiLessons';
+          s.flowId = t.row.flowId || s.flowId;
+          s.flowPick = t.row.fromPageId || '';
+          s.page = s.flowPick;
+          E.changeView('flow');
+          draw();
+          host.reveal(lesson ? 'left' : 'right');
+          const action = lesson ? 'lessonSettings' : 'editRoute';
+          const button = [...area.querySelectorAll('[data-ui="' + action + '"]')].find(b => b.dataset.id === t.id);
+          button?.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        if (t.kind === 'uiFeedback') {
+          s.feedbackId = t.id;
+          E.changeView('feedback');
+          draw();
+          return;
+        }
         E.changeView('canvas');
         s.page = t.page || '';
         if (t.sheet) Object.assign(s, { sheet: t.sheet, plan: t.plan, game: '' });
@@ -420,6 +439,7 @@
         });
       },
       selection: () => ({
+        view: s.view,
         uiPlans: [s.sheet].filter(Boolean),
         uiPages: [s.page].filter(Boolean),
         uiFlows: [s.flowId].filter(Boolean),

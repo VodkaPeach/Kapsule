@@ -53,8 +53,10 @@ window.UID.readerModule(() => {
         box,
         { ...style, ...(style.maxW ? { maxW: Math.max(1, style.maxW - px) } : {}) },
         {
-          tokens: U.tokens(c, link, a),
-          growth: t.target && t.target !== U.viewId(c, n) ? 0 : t.growth,
+          tokens: src?.parts ? undefined : U.tokens(c, link, a),
+          parts: src?.parts,
+          shortParts: src?.shortParts,
+          growth: src?.parts || (t.target && t.target !== U.viewId(c, n)) ? 0 : t.growth,
           direction: t.direction,
           elapsed: U.preview(c).elapsed ?? c.settings.walk?.elapsed ?? c.settings.audition?.elapsed ?? 0,
           short: src?.short,

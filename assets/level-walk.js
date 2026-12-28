@@ -99,6 +99,8 @@ window.LD.readerModule(() => {
     }
     restart() {
       const q = (this.q = fresh(this.model, this.seed, this.s));
+      if (!window.SB?.joinWalk && this.s.behavior?.behaviorOverrides?.some((a) => a.walk && !a.objectSource))
+        throw Error('实例行为未加载，无法验证联合走查。请重新打开工程后再试。');
       this.joint = window.SB?.joinWalk?.(this);
       this.frames = [];
       this.cursor = -1;

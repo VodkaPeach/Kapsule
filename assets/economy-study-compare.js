@@ -125,7 +125,7 @@
             ['successes', 'failures'].includes(k) ? '局' : S.metricUnit(ctx, k)
           ])
       : [];
-    const save = st.old ? '' : button('study-save-plan', '另存为方案', '', 'ec-primary');
+    const save = st.old || st.archive.jointWarning ? '' : button('study-save-plan', '另存为方案', '', 'ec-primary');
     return (
       '<div class="ec-study-compare">' +
       header(from + ' → ' + to, button('study-tab', '返回结果', 'results', 'ec-link')) +
@@ -178,7 +178,8 @@
     };
     forms.candidateSave = (f) => {
       const st = current();
-      E.check(R.basis(st.archive.payload.design) === R.basis(v.s), '设计已变化，请重新运行后保存');
+      E.check(!st.archive.jointWarning, st.archive.jointWarning);
+      E.check(!R.changed(v.s, st.archive.payload.design, st.ctx.batch?.scenarioId || ''), '设计已变化，请重新运行后保存');
       commit(
         (s) => E.saveCandidate(s, st.ctx.study.id, st.row, f.get('name').trim(), f.has('asBatch')),
         '已保存新方案，起始值保持不变'

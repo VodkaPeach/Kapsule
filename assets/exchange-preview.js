@@ -64,7 +64,7 @@
               .slice(0, 10)
               .map((b) =>
                 esc(
-                  b.base.keys.join(' + ') +
+                  window.UID.describeInput(null, b.base, null) +
                     ' → ' +
                     b.base.targets.map((id) => state.items.find((i) => i.id === id)?.title).join(' + ')
                 )
@@ -264,6 +264,7 @@
       const isNew = opt.mode === 'new';
       opt.source = isNew ? newSource : host.source();
       const target = isNew ? fresh : owner;
+      const lock = host.importLock(d.workspace, opt);
       let fields =
         '<strong>' +
         X.names[d.workspace] +
@@ -374,7 +375,8 @@
         failed = e;
       }
       if (c) {
-        if (!reviewed) { K.taskJournal.review(opt); reviewed = true; }
+        if (lock) fields += '<p class="io-warning" role="status">' + esc(lock) + '</p>';
+        if (!reviewed && !lock) { K.taskJournal.review(opt); reviewed = true; }
         const progress = c.growthReview && window.PG.progressHeader(c);
         fields += '<strong>' + countText(progress?.counts || c.counts) + '</strong>';
         if (d.workspace === 'behavior') fields += window.SB.reviewText(c,target,details);
@@ -495,7 +497,7 @@
       function ready() {
         if (!at('apply')) return;
         at('apply').disabled =
-          reading || !!opt.uiTask?.readOnly || !!c.problems.length || !!$('[name^=confirm]:not(:checked),[name=temporary]:not(:checked)');
+          !!lock || reading || !!opt.uiTask?.readOnly || !!c.problems.length || !!$('[name^=confirm]:not(:checked),[name=temporary]:not(:checked)');
       }
       body.onchange = (e) => {
         const el = e.target,

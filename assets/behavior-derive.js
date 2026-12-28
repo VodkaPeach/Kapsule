@@ -15,11 +15,17 @@ window.SB.readerModule(() => {
   for (const k of inheritedKinds) B.extend(k, { baseId: 'ref', ownFields: 'strings' }, { baseId: k });
   const diffKeys = (a = {}, b = {}) =>
     [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !meta.has(k) && !equal(a[k], b[k]));
-  const equal = (a, b) =>
-    Object.is(a, b) ||
-    (typeof a === 'object' &&
-      typeof b === 'object' &&
-      window.WorkspaceIO.canonical(a) === window.WorkspaceIO.canonical(b));
+  function equal(a, b) {
+    if (Object.is(a, b)) return true;
+    if (typeof a !== 'object' || typeof b !== 'object') return false;
+    // Simulation also runs in a worker without the editor's exchange module.
+    // Its only structured parameter values are points and ordered lists of object IDs.
+    if (B.types.value(a) && B.types.value(b)) {
+      if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+      return a.x === b.x && a.y === b.y;
+    }
+    return window.WorkspaceIO.canonical(a) === window.WorkspaceIO.canonical(b);
+  }
   const detachRow = (r) => {
     delete r.baseId;
     delete r.baseRef;

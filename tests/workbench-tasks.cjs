@@ -62,6 +62,14 @@ suite(async (browser) => {
     await p.fill('#io-input', JSON.stringify(d));
     await io('check');
   };
+  // Neither switching tabs nor the writing-specific preview may drop a task guard.
+  const before = await p.evaluate(() => K.projectView.get());
+  await io('export');
+  await io('import');
+  await submit(require('../docs/ai/examples/full.writing.json'));
+  assert.match(await p.innerText('#exchange [role=alert]'), /关卡设计任务/);
+  assert.equal(await p.locator('#exchange [data-io=apply]').count(), 0);
+  assert.deepEqual(await p.evaluate(() => K.projectView.get()), before);
   await submit({ ...proposal, source: 'wrong-project' });
   assert.match(await p.innerText('#exchange'), /回传来源不符/);
   if (await p.isVisible('[data-io=edit]')) await io('edit');

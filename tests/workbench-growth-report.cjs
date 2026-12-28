@@ -1,0 +1,27 @@
+'use strict';
+const { splitProject, suite, assert, activate } = require('./support/split.cjs');
+suite(async (browser) => {
+  const { p, ld, beside, state, done } = await splitProject(browser, { viewport: { width: 2520, height: 1080 } });
+  const submit = () => p.locator('dialog[open]').last().locator('[type=submit]').first().click();
+  await activate(p, 'progression');
+  await p.click('#progression-tools [data-pg=walk]');
+  await submit();
+  await p.click('#pg-right [data-pg=walkPatch]');
+  await submit();
+  await submit();
+  await beside('level');
+  await ld.cmd('walk');
+  await ld.cmd('walkNext');
+  await ld.cmd('walkReport');
+  await ld.cmd('saveReport');
+  await ld.ok();
+  assert(!(await p.isVisible('[data-pg=walkLatest]')));
+  assert.match(await p.innerText('#pg-bottom'), /废金属 8 → 10/);
+  await p.click('#pg-bottom [data-pg=walkSave]');
+  await submit();
+  const saved = await state();
+  assert.equal(saved.levelDesign.runs.length, 1);
+  assert.equal(saved.progression.growthRuns.length, 1);
+  await done();
+  console.log('PASS 并排关卡侧保存报告后，成长走查保留手动变更并可独立保存');
+});

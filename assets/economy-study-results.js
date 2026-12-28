@@ -323,7 +323,7 @@
         (row
           ? line(
               choose(row, '对照当前组合') +
-                (!st.old ? button('study-save-plan', '另存为方案') : '') +
+                (!st.old && !st.archive.jointWarning ? button('study-save-plan', '另存为方案') : '') +
                 S.request()
             ) +
             ctx.axes

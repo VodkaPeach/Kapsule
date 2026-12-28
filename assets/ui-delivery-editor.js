@@ -227,7 +227,10 @@
         const format = opt.format;
         for (const group of box.querySelectorAll('[data-config]'))
           group.hidden = !group.dataset.config.split(' ').includes(format);
-        q('format-note').innerHTML = line(help[format]);
+        q('format-note').innerHTML = line(help[format]) +
+          (opt.mode === 'formal' && d.uiCopyLinks.length && format !== 'workspace'
+            ? line('交付使用文案正式稿，排除试排示例。')
+            : '');
         q('range').innerHTML = line(
           opt.all ? '未选中的方案、页面、预览条件和素材也会包含在内。' : '范围限于所选画面、流程和关联内容。'
         );
@@ -262,6 +265,7 @@
         }
         try {
           const ctx = U.frameContext(state, v, c.trial);
+          if (opt.mode === 'formal') U.freezeCopy(ctx, state);
           const walk = U.startWalk(ctx, {
             flowId: v.flowId,
             startPageId: v.pageId || U.preview(ctx).page || ''
